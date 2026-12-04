@@ -7,13 +7,18 @@ import {
   protectedProcedure,
 } from "@/rpc/procedures";
 
+import { NotificationEvents } from "@/modules/notifications/events";
+
 import { BookingService } from "./service";
 
 export const bookingsRouter = o.bookings.router({
   // Customer
   create: protectedProcedure.bookings.create.handler(
-    async ({ input, context }) =>
-      await BookingService.create(input, context.user.id)
+    async ({ input, context }) => {
+      const booking = await BookingService.create(input, context.user.id);
+      void NotificationEvents.bookingCreated(booking.id);
+      return booking;
+    }
   ),
 
   getMyBookings: protectedProcedure.bookings.getMyBookings.handler(
@@ -27,18 +32,43 @@ export const bookingsRouter = o.bookings.router({
   ),
 
   cancel: protectedProcedure.bookings.cancel.handler(
-    async ({ input, context }) =>
-      await BookingService.cancel(input, context.user.id)
+    async ({ input, context }) => {
+      const result = await BookingService.cancel(input, context.user.id);
+      void NotificationEvents.cancelled(input.bookingId, "customer");
+      return result;
+    }
   ),
 
   reschedule: protectedProcedure.bookings.reschedule.handler(
+    async ({ input, context }) => {
+      const result = await BookingService.reschedule(input, context.user.id);
+      void NotificationEvents.rescheduled(input.bookingId);
+      return result;
+    }
+  ),
+
+  listAvailablePartners: protectedProcedure.bookings.listAvailablePartners.handler(
     async ({ input, context }) =>
-      await BookingService.reschedule(input, context.user.id)
+      await BookingService.listAvailablePartners(
+        input.bookingId,
+        context.user.id
+      )
+  ),
+
+  choosePartner: protectedProcedure.bookings.choosePartner.handler(
+    async ({ input, context }) => {
+      const result = await BookingService.assign(input, context.user.id, true);
+      void NotificationEvents.partnerAssigned(input.bookingId);
+      return result;
+    }
   ),
 
   bookByCart: protectedProcedure.bookings.bookByCart.handler(
-    async ({ input, context }) =>
-      await BookingService.bookByCart(input, context.user.id)
+    async ({ input, context }) => {
+      const booking = await BookingService.bookByCart(input, context.user.id);
+      void NotificationEvents.bookingCreated(booking.id);
+      return booking;
+    }
   ),
 
   // Partner
@@ -54,13 +84,25 @@ export const bookingsRouter = o.bookings.router({
     ),
 
   respondToAssignment: partnerProcedure.bookings.respondToAssignment.handler(
-    async ({ input, context }) =>
-      await BookingService.respondToAssignment(input, context.user.id)
+    async ({ input, context }) => {
+      const result = await BookingService.respondToAssignment(
+        input,
+        context.user.id
+      );
+      void NotificationEvents.assignmentResponded(
+        input.assignmentId,
+        input.accept
+      );
+      return result;
+    }
   ),
 
   updateStatus: partnerProcedure.bookings.updateStatus.handler(
-    async ({ input, context }) =>
-      await BookingService.updateStatus(input, context.user.id)
+    async ({ input, context }) => {
+      const result = await BookingService.updateStatus(input, context.user.id);
+      void NotificationEvents.statusChanged(input.bookingId, input.status);
+      return result;
+    }
   ),
 
   updateImage: partnerProcedure.bookings.updateImage.handler(
@@ -78,13 +120,19 @@ export const bookingsRouter = o.bookings.router({
   ),
 
   assign: adminProcedure.bookings.assign.handler(
-    async ({ input, context }) =>
-      await BookingService.assign(input, context.user.id)
+    async ({ input, context }) => {
+      const result = await BookingService.assign(input, context.user.id);
+      void NotificationEvents.partnerAssigned(input.bookingId);
+      return result;
+    }
   ),
 
   adminCancel: adminProcedure.bookings.adminCancel.handler(
-    async ({ input, context }) =>
-      await BookingService.adminCancel(input, context.user.id)
+    async ({ input, context }) => {
+      const result = await BookingService.adminCancel(input, context.user.id);
+      void NotificationEvents.cancelled(input.bookingId, "admin");
+      return result;
+    }
   ),
 
   getStatusHistory: adminProcedure.bookings.getStatusHistory.handler(

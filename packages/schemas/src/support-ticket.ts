@@ -1,0 +1,75 @@
+import { Role, TicketPriority, TicketStatus } from "@repo/shared/enums";
+import z from "zod";
+
+import { offsetPaginationInputSchema } from "./pagination";
+
+export const createTicketSchema = z.object({
+  subject: z.string().trim().min(1, "Subject is required").max(200),
+  description: z.string().trim().min(1, "Description is required").max(5000),
+  bookingId: z.uuid().optional(),
+});
+
+export const replyTicketSchema = z.object({
+  ticketId: z.uuid(),
+  message: z.string().trim().min(1, "Message is required").max(5000),
+});
+
+export const listMyTicketsSchema = offsetPaginationInputSchema.extend({
+  status: z.enum(TicketStatus.values).optional(),
+});
+
+export const listAllTicketsSchema = listMyTicketsSchema.extend({
+  priority: z.enum(TicketPriority.values).optional(),
+});
+
+export const updateTicketSchema = z
+  .object({
+    ticketId: z.uuid(),
+    status: z.enum(TicketStatus.values).optional(),
+    priority: z.enum(TicketPriority.values).optional(),
+  })
+  .refine((v) => v.status !== undefined || v.priority !== undefined, {
+    message: "Provide status or priority",
+  });
+
+export const ticketOutputSchema = z.object({
+  id: z.uuid(),
+  userId: z.uuid(),
+  bookingId: z.uuid().nullable(),
+  subject: z.string(),
+  description: z.string(),
+  status: z.enum(TicketStatus.values),
+  priority: z.enum(TicketPriority.values),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+export const adminTicketOutputSchema = ticketOutputSchema.extend({
+  userName: z.string(),
+  userEmail: z.string(),
+  userRole: z.enum(Role.values),
+});
+
+export const ticketMessageOutputSchema = z.object({
+  id: z.uuid(),
+  ticketId: z.uuid(),
+  senderId: z.uuid(),
+  senderName: z.string(),
+  senderRole: z.enum(Role.values),
+  message: z.string(),
+  createdAt: z.date(),
+});
+
+export const ticketDetailOutputSchema = ticketOutputSchema.extend({
+  messages: z.array(ticketMessageOutputSchema),
+});
+
+export type CreateTicketInput = z.output<typeof createTicketSchema>;
+export type ReplyTicketInput = z.output<typeof replyTicketSchema>;
+export type ListMyTicketsInput = z.output<typeof listMyTicketsSchema>;
+export type ListAllTicketsInput = z.output<typeof listAllTicketsSchema>;
+export type UpdateTicketInput = z.output<typeof updateTicketSchema>;
+export type TicketOutput = z.output<typeof ticketOutputSchema>;
+export type AdminTicketOutput = z.output<typeof adminTicketOutputSchema>;
+export type TicketMessageOutput = z.output<typeof ticketMessageOutputSchema>;
+export type TicketDetailOutput = z.output<typeof ticketDetailOutputSchema>;

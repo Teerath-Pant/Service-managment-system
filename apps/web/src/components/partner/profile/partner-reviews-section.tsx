@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { MessageSquareText, Loader2, Star } from "lucide-react";
 import StarRating from "@/components/review/star-rating";
-import Pagination from "@/components/admin/shared/pagination";
+import Pagination from "@/components/admin/shared/Pagination";
 
 const PAGE_SIZE = 10;
 

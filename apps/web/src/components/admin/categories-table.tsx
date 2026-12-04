@@ -5,7 +5,7 @@ import { rpc } from "@/lib/rpc";
 import { Edit2, ChevronRight, Plus, Loader2 } from "lucide-react";
 import AddCategoryModal from "./add-category-modal";
 import type { CategoryFormData } from "./add-category-modal";
-import Pagination from "./shared/pagination";
+import Pagination from "./shared/Pagination";
 
 const PAGE_SIZE = 10;
 

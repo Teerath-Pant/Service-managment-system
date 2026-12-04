@@ -5,6 +5,8 @@ import {
   protectedProcedure,
 } from "@/rpc/procedures";
 
+import { NotificationEvents } from "@/modules/notifications/events";
+
 import { PartnerProfileService } from "./service";
 
 export const partnerProfilesRouter = o.partners.profile.router({
@@ -113,11 +115,17 @@ export const partnerProfilesRouter = o.partners.profile.router({
 
   updateApprovalStatus:
     adminProcedure.partners.profile.updateApprovalStatus.handler(
-      async ({ input }) =>
-        await PartnerProfileService.updateApprovalStatus(
+      async ({ input }) => {
+        const result = await PartnerProfileService.updateApprovalStatus(
           input.partnerId,
           input.approvalStatus
-        )
+        );
+        void NotificationEvents.partnerApprovalChanged(
+          input.partnerId,
+          input.approvalStatus
+        );
+        return result;
+      }
     ),
 
   updateStatus: adminProcedure.partners.profile.updateStatus.handler(
@@ -126,11 +134,17 @@ export const partnerProfilesRouter = o.partners.profile.router({
   ),
 
   verifyDocument: adminProcedure.partners.profile.verifyDocument.handler(
-    async ({ input, context }) =>
-      await PartnerProfileService.verifyDocument(
+    async ({ input, context }) => {
+      const result = await PartnerProfileService.verifyDocument(
         input.documentId,
         input.verified,
         context.user.id
-      )
+      );
+      void NotificationEvents.documentVerified(
+        input.documentId,
+        input.verified
+      );
+      return result;
+    }
   ),
 });

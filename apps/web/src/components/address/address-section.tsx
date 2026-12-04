@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { MapPin, Plus } from "lucide-react";
-import ModalWrapper from "@/components/user/modal";
+import ModalWrapper from "@/components/user/Modal";
 import AddressCard from "./address-card";
 import AddressForm from "./address-form";
 import type { AddressFormData } from "./address-form";

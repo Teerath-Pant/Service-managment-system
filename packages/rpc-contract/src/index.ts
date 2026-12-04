@@ -8,6 +8,7 @@ import { cartContract } from "./cart";
 import { couponsContract } from "./coupons";
 import { customerProfilesContract } from "./customer-profiles";
 import { dashboardContract } from "./dashboard";
+import { notificationsContract } from "./notifications";
 import { packageAddonsContract } from "./package-addons";
 import { packageFeaturesContract } from "./package-features";
 import { partnerProfilesContract } from "./partner-profiles";
@@ -16,6 +17,7 @@ import { reviewsContract } from "./reviews";
 import { serviceCategoriesContract } from "./service-categories";
 import { servicePackagesContract } from "./service-packages";
 import { serviceSubCategoriesContract } from "./service-sub-categories";
+import { supportContract } from "./support";
 
 export const rpcContract = {
   healthCheck: oc.output(healthCheckOutputSchema),
@@ -39,6 +41,8 @@ export const rpcContract = {
   coupons: couponsContract,
   cart: cartContract,
   dashboard: dashboardContract,
+  notifications: notificationsContract,
+  support: supportContract,
 };
 
 export type RpcContract = typeof rpcContract;

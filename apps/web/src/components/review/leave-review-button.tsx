@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pen, Star } from "lucide-react";
-import ModalWrapper from "@/components/user/modal";
+import ModalWrapper from "@/components/user/Modal";
 import ReviewForm from "./review-form";
 
 interface LeaveReviewButtonProps {

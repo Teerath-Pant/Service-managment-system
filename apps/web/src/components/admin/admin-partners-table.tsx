@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { Eye, Search, Loader2, X, Star, Briefcase } from "lucide-react";
 import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
-import Pagination from "@/components/admin/shared/pagination";
+import Pagination from "@/components/admin/shared/Pagination";
 
 import PartnerActions from "@/components/admin/users/partner-actions";
 import PartnerDocumentsDialog from "@/components/admin/users/partner-documents-dialog";

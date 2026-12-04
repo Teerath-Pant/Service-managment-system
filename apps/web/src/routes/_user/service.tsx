@@ -10,7 +10,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useState } from "react";
-import ModalWrapper from "@/components/user/modal";
+import ModalWrapper from "@/components/user/Modal";
 import PackageDetailsModal from "@/components/user/package-details-modal";
 import type { PackageDetailsData } from "@/components/user/package-details-modal";
 import { useCart } from "@/hooks/use-cart";

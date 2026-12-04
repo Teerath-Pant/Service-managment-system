@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { Loader2, PackageSearch } from "lucide-react";
 import { BookingStatus } from "@repo/shared/enums";
-import Pagination from "@/components/admin/shared/pagination";
+import Pagination from "@/components/admin/shared/Pagination";
 import BookingCard from "./booking-card";
 import BookingDetailsModal from "./booking-details-modal";
 import CancelBookingDialog from "./cancel-booking-dialog";
