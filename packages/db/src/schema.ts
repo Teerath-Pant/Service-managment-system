@@ -215,8 +215,11 @@ export const addresses = d.snakeCase.table(
     state: d.text().notNull(),
     country: d.text().notNull(),
     postalCode: d.text().notNull(),
-    latitude: d.decimal({ precision: 10, scale: 7 }),
-    longitude: d.decimal({ precision: 10, scale: 7 }),
+    // Required: distance to partners is computed from these.
+    // PostGIS `location` (geography) is a generated column added in SQL, see
+    // the postgis_location migration; query it with sql`` (not in this schema).
+    latitude: d.decimal({ precision: 10, scale: 7 }).notNull(),
+    longitude: d.decimal({ precision: 10, scale: 7 }).notNull(),
     isDefault: d.boolean().notNull().default(false),
   },
   (t) => [
@@ -311,6 +314,8 @@ export const partnerDocuments = d.snakeCase.table(
     verified: d.boolean().notNull().default(false),
     verifiedBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
     verifiedAt: d.timestamp(),
+    // Set when an admin rejects; the partner sees it and re-uploads.
+    rejectionReason: d.text(),
   },
 
   (t) => [
@@ -383,11 +388,17 @@ export const partnerLocations = d.snakeCase.table(
       .uuid()
       .primaryKey()
       .references(() => partnerProfiles.id, { onDelete: "cascade" }),
+    // Fixed base point of the partner (set once), plus how far they will travel.
+    // PostGIS `location` generated column: see the postgis_location migration.
     latitude: d.decimal({ precision: 10, scale: 7 }).notNull(),
     longitude: d.decimal({ precision: 10, scale: 7 }).notNull(),
-    lastSeenAt: d.timestamp().notNull(),
+    serviceRadiusKm: d.integer().notNull().default(10),
   },
   (t) => [
+    d.check(
+      "ck_partner_locations_service_radius_km_1_to_25",
+      sql`${t.serviceRadiusKm} BETWEEN 1 AND 25`
+    ),
     d.check(
       "ck_partner_locations_latitude_between_minus_90_and_90",
       sql`${t.latitude} BETWEEN -90 AND 90`
@@ -1149,7 +1160,7 @@ export const auditLogs = d.snakeCase.table(
     action: d.text().notNull(),
     entityType: d.text().notNull(),
     entityId: d.uuid(),
-    metadata: d.jsonb(),
+    metadata: d.jsonb().$type<Record<string, unknown>>(),
   },
   (t) => [
     d.index("idx_audit_logs_user_id").on(t.userId),

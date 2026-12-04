@@ -55,6 +55,15 @@ export const bookingsRouter = o.bookings.router({
       )
   ),
 
+  getAssignedPartnerLocation:
+    protectedProcedure.bookings.getAssignedPartnerLocation.handler(
+      async ({ input, context }) =>
+        await BookingService.getAssignedPartnerLocation(
+          input.id,
+          context.user.id
+        )
+    ),
+
   choosePartner: protectedProcedure.bookings.choosePartner.handler(
     async ({ input, context }) => {
       const result = await BookingService.assign(input, context.user.id, true);

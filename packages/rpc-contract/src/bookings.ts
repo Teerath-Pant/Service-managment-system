@@ -1,6 +1,7 @@
 import { oc } from "@orpc/contract";
 import {
   assignPartnerSchema,
+  assignedPartnerLocationOutputSchema,
   availablePartnerOutputSchema,
   listAvailablePartnersSchema,
   bookingAssignmentOutputSchema,
@@ -35,7 +36,7 @@ import {
   offsetPaginationOutputSchema,
 } from "@repo/schemas/pagination";
 import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 export const bookingsContract = {
   // Customer
@@ -53,6 +54,10 @@ export const bookingsContract = {
   listAvailablePartners: oc
     .input(listAvailablePartnersSchema)
     .output(z.array(availablePartnerOutputSchema)),
+  // Exact partner base point, only once the partner accepted.
+  getAssignedPartnerLocation: oc
+    .input(idInputSchema)
+    .output(assignedPartnerLocationOutputSchema),
   choosePartner: oc
     .input(assignPartnerSchema)
     .output(bookingAssignmentOutputSchema),

@@ -1,4 +1,5 @@
 import { ORPCError } from "@orpc/server";
+import { auth, signupContext } from "@repo/auth";
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import {
@@ -33,12 +34,16 @@ import type {
   PartnerLocationOutput,
 } from "@repo/schemas/partner-location";
 import type {
-  CreatePartnerProfileParsed,
+  PartnerRegisterInput,
   UpdatePartnerProfileParsed,
   PartnerProfileOutput,
   PartnerProfileListOutput,
 } from "@repo/schemas/partner-profile";
-import type { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
+import type {
+  KycStatus,
+  PartnerApprovalStatus,
+  PartnerStatus,
+} from "@repo/shared/enums";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { storage } from "@/lib/storage";
@@ -62,44 +67,62 @@ async function resolvePartnerId(userId: string): Promise<string> {
   return profile.id;
 }
 
+// Verified = at least one admin-verified ID document. Otherwise pending if
+// anything awaits review, rejected if every document was rejected.
+export const deriveKycStatus = (
+  docs: { verified: boolean; rejectionReason: string | null }[]
+): KycStatus => {
+  if (docs.length === 0) {
+    return "not_submitted";
+  }
+  if (docs.some((d) => d.verified)) {
+    return "verified";
+  }
+  return docs.some((d) => d.rejectionReason === null) ? "pending" : "rejected";
+};
+
 export const PartnerProfileService = {
   // Profile
-  create: async (
-    input: CreatePartnerProfileParsed,
-    userId: string
-  ): Promise<PartnerProfileOutput> =>
-    await db.transaction(async (tx) => {
-      const existing = await tx.query.partnerProfiles.findFirst({
-        where: { userId },
-        columns: { id: true },
+  // New partner account in one step. The account is created as a partner from
+  // the start (no customer profile), so one login is never both identities.
+  register: async (input: PartnerRegisterInput): Promise<{ ok: true }> => {
+    const { email, password, ...profile } = input;
+
+    const taken = await db.query.partnerProfiles.findFirst({
+      where: { phone: profile.phone },
+      columns: { id: true },
+    });
+    if (taken) {
+      throw new ORPCError("CONFLICT", {
+        message: "This phone number is already registered",
       });
+    }
 
-      if (existing) {
-        throw new ORPCError("CONFLICT", {
-          message: "Partner profile already exists for this account",
-        });
-      }
+    // Throws (e.g. email already used) before anything is written by us.
+    const { user } = await signupContext.run(
+      { kind: "partner" },
+      async () =>
+        await auth.api.signUpEmail({
+          body: { name: profile.fullName, email, password },
+        })
+    );
 
-      await tx
-        .update(users)
-        .set({ role: "partner" })
-        .where(eq(users.id, userId));
+    try {
+      await db.transaction(async (tx) => {
+        await tx
+          .update(users)
+          .set({ role: "partner" })
+          .where(eq(users.id, user.id));
+        await tx.insert(partnerProfiles).values({ ...profile, userId: user.id });
+      });
+    } catch (error) {
+      // Don't leave a half-made account behind.
+      await db.delete(users).where(eq(users.id, user.id));
+      throw error;
+    }
 
-      const [profile] = await tx
-        .insert(partnerProfiles)
-        .values({ ...input, userId })
-        .returning();
-
-      if (!profile) {
-        throw new DatabaseError(
-          "Failed to create partner profile",
-          "INSERT_FAILED",
-          "partnerProfile"
-        );
-      }
-
-      return profile;
-    }),
+    return { ok: true };
+  },
 
   getMy: async (userId: string): Promise<PartnerProfileOutput> => {
     const profile = await db.query.partnerProfiles.findFirst({
@@ -234,6 +257,46 @@ export const PartnerProfileService = {
     });
 
     return docs;
+  },
+
+  getKycStatus: async (userId: string): Promise<{ status: KycStatus }> => {
+    const partnerId = await resolvePartnerId(userId);
+    const docs = await db.query.partnerDocuments.findMany({
+      where: { partnerId },
+    });
+    return { status: deriveKycStatus(docs) };
+  },
+
+  deleteDocument: async (
+    documentId: string,
+    userId: string
+  ): Promise<{ ok: true }> => {
+    const partnerId = await resolvePartnerId(userId);
+
+    const [doc] = await db
+      .delete(partnerDocuments)
+      .where(
+        and(
+          eq(partnerDocuments.id, documentId),
+          eq(partnerDocuments.partnerId, partnerId),
+          eq(partnerDocuments.verified, false)
+        )
+      )
+      .returning();
+
+    if (!doc) {
+      throw new DatabaseError(
+        "Document not found or already verified",
+        "NOT_FOUND",
+        "partnerDocument"
+      );
+    }
+
+    await storage.delete(doc.frontImage, "private");
+    if (doc.backImage !== null) {
+      await storage.delete(doc.backImage, "private");
+    }
+    return { ok: true };
   },
 
   //  Bank Accounts
@@ -426,6 +489,24 @@ export const PartnerProfileService = {
   },
 
   // Location
+  getLocation: async (userId: string): Promise<PartnerLocationOutput | null> => {
+    const partnerId = await resolvePartnerId(userId);
+
+    const [location] = await db
+      .select({
+        partnerId: partnerLocations.partnerId,
+        latitude: partnerLocations.latitude,
+        longitude: partnerLocations.longitude,
+        serviceRadiusKm: partnerLocations.serviceRadiusKm,
+      })
+      .from(partnerLocations)
+      .where(eq(partnerLocations.partnerId, partnerId))
+      .limit(1);
+
+    return location ?? null;
+  },
+
+  // Base point + travel radius, set once (and editable). No live tracking.
   updateLocation: async (
     input: PartnerLocationUpsertParsed,
     userId: string
@@ -438,23 +519,28 @@ export const PartnerProfileService = {
         partnerId,
         latitude: input.latitude,
         longitude: input.longitude,
-        lastSeenAt: new Date(),
+        serviceRadiusKm: input.serviceRadiusKm,
       })
       .onConflictDoUpdate({
         target: [partnerLocations.partnerId],
         set: {
           latitude: input.latitude,
           longitude: input.longitude,
-          lastSeenAt: new Date(),
+          serviceRadiusKm: input.serviceRadiusKm,
         },
       })
-      .returning();
+      .returning({
+        partnerId: partnerLocations.partnerId,
+        latitude: partnerLocations.latitude,
+        longitude: partnerLocations.longitude,
+        serviceRadiusKm: partnerLocations.serviceRadiusKm,
+      });
 
     if (!location) {
       throw new DatabaseError(
         "Failed to update location",
-        "INSERT_FAILED",
-        "partnerLocation"
+        "UPDATE_FAILED",
+        "partnerLocations"
       );
     }
 
@@ -515,7 +601,7 @@ export const PartnerProfileService = {
 
     const where = filters.length > 0 ? and(...filters) : undefined;
 
-    return await paginate({
+    const result = await paginate({
       query: db
         .select({
           id: partnerProfiles.id,
@@ -548,6 +634,27 @@ export const PartnerProfileService = {
       page,
       pageSize,
     });
+
+    const ids = result.items.map((p) => p.id);
+    const docs =
+      ids.length === 0
+        ? []
+        : await db
+            .select({
+              partnerId: partnerDocuments.partnerId,
+              verified: partnerDocuments.verified,
+              rejectionReason: partnerDocuments.rejectionReason,
+            })
+            .from(partnerDocuments)
+            .where(inArray(partnerDocuments.partnerId, ids));
+
+    return {
+      ...result,
+      items: result.items.map((p) => ({
+        ...p,
+        kycStatus: deriveKycStatus(docs.filter((d) => d.partnerId === p.id)),
+      })),
+    };
   },
 
   get: async (id: string): Promise<PartnerProfileOutput> => {
@@ -614,7 +721,8 @@ export const PartnerProfileService = {
   verifyDocument: async (
     documentId: string,
     verified: boolean,
-    adminUserId: string
+    adminUserId: string,
+    reason?: string
   ): Promise<PartnerDocumentOutput> => {
     const [updated] = await db
       .update(partnerDocuments)
@@ -622,6 +730,7 @@ export const PartnerProfileService = {
         verified,
         verifiedBy: verified ? adminUserId : null,
         verifiedAt: verified ? new Date() : null,
+        rejectionReason: verified ? null : (reason ?? null),
         updatedAt: new Date(),
       })
       .where(eq(partnerDocuments.id, documentId))
@@ -635,5 +744,27 @@ export const PartnerProfileService = {
       );
     }
     return updated;
+  },
+
+  getDocumentImageUrls: async (
+    documentId: string
+  ): Promise<{ front: string; back: string | null }> => {
+    const doc = await db.query.partnerDocuments.findFirst({
+      where: { id: documentId },
+    });
+    if (!doc) {
+      throw new DatabaseError(
+        "Partner document not found",
+        "NOT_FOUND",
+        "partnerDocument"
+      );
+    }
+    return {
+      front: await storage.getPrivateUrl(doc.frontImage),
+      back:
+        doc.backImage === null
+          ? null
+          : await storage.getPrivateUrl(doc.backImage),
+    };
   },
 };

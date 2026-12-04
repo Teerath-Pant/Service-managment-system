@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 
 export const idInputSchema = z.object({ id: z.uuid() });
 export const slugInputSchema = z.object({ slug: z.string() });

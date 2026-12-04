@@ -11,6 +11,8 @@ import {
 } from "@repo/schemas/partner-availability";
 import { partnerBankAccountSchemas } from "@repo/schemas/partner-bank-account";
 import {
+  kycStatusOutputSchema,
+  partnerDocumentImageUrlsSchema,
   partnerDocumentSchemas,
   verifyPartnerDocumentSchema,
 } from "@repo/schemas/partner-document";
@@ -21,17 +23,19 @@ import {
 import {
   partnerProfileSchemas,
   partnerProfileListOutputSchema,
+  partnerRegisterSchema,
   updatePartnerApprovalStatusSchema,
   updatePartnerStatusSchema,
 } from "@repo/schemas/partner-profile";
 import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 export const partnerProfilesContract = {
   // --- Profile ---
-  create: oc
-    .input(partnerProfileSchemas.createSchema)
-    .output(partnerProfileSchemas.outputSchema),
+  // Public: creates a brand-new partner account (never upgrades a customer).
+  register: oc
+    .input(partnerRegisterSchema)
+    .output(z.object({ ok: z.literal(true) })),
 
   getMy: oc.output(partnerProfileSchemas.outputSchema),
 
@@ -49,6 +53,13 @@ export const partnerProfilesContract = {
     .output(partnerDocumentSchemas.outputSchema),
 
   listDocuments: oc.output(z.array(partnerDocumentSchemas.outputSchema)),
+
+  // Only unverified documents can be removed (to re-upload after a rejection).
+  deleteDocument: oc
+    .input(idInputSchema)
+    .output(z.object({ ok: z.literal(true) })),
+
+  getKycStatus: oc.output(kycStatusOutputSchema),
 
   // --- Bank accounts ---
   addBankAccount: oc
@@ -77,6 +88,7 @@ export const partnerProfilesContract = {
   listAvailability: oc.output(z.array(partnerAvailabilityOutputSchema)),
 
   // --- Location ---
+  getLocation: oc.output(partnerLocationOutputSchema.nullable()),
   updateLocation: oc
     .input(partnerLocationUpsertSchema)
     .output(partnerLocationOutputSchema),
@@ -105,6 +117,11 @@ export const partnerProfilesContract = {
   updateStatus: oc
     .input(updatePartnerStatusSchema)
     .output(partnerProfileSchemas.outputSchema),
+
+  // Short-lived signed links; documents live in the private bucket.
+  getDocumentImageUrls: oc
+    .input(idInputSchema)
+    .output(partnerDocumentImageUrlsSchema),
 
   verifyDocument: oc
     .input(verifyPartnerDocumentSchema)

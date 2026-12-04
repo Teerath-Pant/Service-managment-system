@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 
 import { nonNegativeDecimalSchema } from "./decimal";
 import { createCrudSchemas } from "./utils/factory";

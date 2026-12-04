@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ShieldCheck, Sparkles, Clock, ArrowRight } from "lucide-react";
-import z from "zod";
+import { z } from "zod";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { isValidSignInResponse } from "@/types/auth";

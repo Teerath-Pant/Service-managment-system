@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 
 import { createCrudSchemas } from "./utils/factory";
 
@@ -14,20 +14,15 @@ const addressFields = {
   state: z.string(),
   country: z.string(),
   postalCode: z.string(),
-  latitude: z
-    .string()
-    .refine((v) => {
-      const n = Number(v);
-      return !Number.isNaN(n) && n >= -90 && n <= 90;
-    }, "Latitude must be a valid number between -90 and 90")
-    .nullable(),
-  longitude: z
-    .string()
-    .refine((v) => {
-      const n = Number(v);
-      return !Number.isNaN(n) && n >= -180 && n <= 180;
-    }, "Longitude must be a valid number between -180 and 180")
-    .nullable(),
+  // Required: partner distance is computed from the address location.
+  latitude: z.string().refine((v) => {
+    const n = Number(v);
+    return v.trim() !== "" && !Number.isNaN(n) && n >= -90 && n <= 90;
+  }, "Latitude must be a valid number between -90 and 90"),
+  longitude: z.string().refine((v) => {
+    const n = Number(v);
+    return v.trim() !== "" && !Number.isNaN(n) && n >= -180 && n <= 180;
+  }, "Longitude must be a valid number between -180 and 180"),
   isDefault: z.boolean(),
 };
 

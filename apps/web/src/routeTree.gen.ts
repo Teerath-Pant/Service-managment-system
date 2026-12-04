@@ -25,13 +25,16 @@ import { Route as UserCartRouteImport } from './routes/_user/cart'
 import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
 import { Route as UserProfileRouteImport } from './routes/_user/profile'
 import { Route as UserServiceRouteImport } from './routes/_user/service'
+import { Route as UserSupportRouteImport } from './routes/_user/support'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
 import { Route as AdminBookingsRouteImport } from './routes/admin/bookings'
 import { Route as AdminCategoriesRouteImport } from './routes/admin/categories'
 import { Route as AdminCouponsRouteImport } from './routes/admin/coupons'
 import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
 import { Route as AdminProvidersRouteImport } from './routes/admin/providers'
 import { Route as AdminServicesRouteImport } from './routes/admin/services'
+import { Route as AdminSupportRouteImport } from './routes/admin/support'
 import { Route as PartnerIndexRouteImport } from './routes/partner/index'
 import { Route as PartnerAddressRouteImport } from './routes/partner/address'
 import { Route as PartnerBankAccountRouteImport } from './routes/partner/bank-account'
@@ -39,6 +42,7 @@ import { Route as PartnerBookingsRouteImport } from './routes/partner/bookings'
 import { Route as PartnerKycRouteImport } from './routes/partner/kyc'
 import { Route as PartnerProfileRouteImport } from './routes/partner/profile'
 import { Route as PartnerServicesRouteImport } from './routes/partner/services'
+import { Route as PartnerSupportRouteImport } from './routes/partner/support'
 import { Route as PartnerTimeScheduleRouteImport } from './routes/partner/time-schedule'
 import { Route as AdminCategoryIdRouteImport } from './routes/admin/category.$id'
 import { Route as AdminServiceIdRouteImport } from './routes/admin/service.$id'
@@ -122,9 +126,19 @@ const UserServiceRoute = UserServiceRouteImport.update({
   path: '/service',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserSupportRoute = UserSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminBookingsRoute = AdminBookingsRouteImport.update({
@@ -155,6 +169,11 @@ const AdminProvidersRoute = AdminProvidersRouteImport.update({
 const AdminServicesRoute = AdminServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const PartnerIndexRoute = PartnerIndexRouteImport.update({
@@ -190,6 +209,11 @@ const PartnerProfileRoute = PartnerProfileRouteImport.update({
 const PartnerServicesRoute = PartnerServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => PartnerRouteRoute,
+} as any)
+const PartnerSupportRoute = PartnerSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => PartnerRouteRoute,
 } as any)
 const PartnerTimeScheduleRoute = PartnerTimeScheduleRouteImport.update({
@@ -228,18 +252,22 @@ export interface FileRoutesByFullPath {
   '/contact-us': typeof UserContactUsRoute
   '/profile': typeof UserProfileRoute
   '/service': typeof UserServiceRoute
+  '/support': typeof UserSupportRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/providers': typeof AdminProvidersRoute
   '/admin/services': typeof AdminServicesRoute
+  '/admin/support': typeof AdminSupportRoute
   '/partner/address': typeof PartnerAddressRoute
   '/partner/bank-account': typeof PartnerBankAccountRoute
   '/partner/bookings': typeof PartnerBookingsRoute
   '/partner/kyc': typeof PartnerKycRoute
   '/partner/profile': typeof PartnerProfileRoute
   '/partner/services': typeof PartnerServicesRoute
+  '/partner/support': typeof PartnerSupportRoute
   '/partner/time-schedule': typeof PartnerTimeScheduleRoute
   '/admin/': typeof AdminIndexRoute
   '/partner/': typeof PartnerIndexRoute
@@ -260,18 +288,22 @@ export interface FileRoutesByTo {
   '/contact-us': typeof UserContactUsRoute
   '/profile': typeof UserProfileRoute
   '/service': typeof UserServiceRoute
+  '/support': typeof UserSupportRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/providers': typeof AdminProvidersRoute
   '/admin/services': typeof AdminServicesRoute
+  '/admin/support': typeof AdminSupportRoute
   '/partner/address': typeof PartnerAddressRoute
   '/partner/bank-account': typeof PartnerBankAccountRoute
   '/partner/bookings': typeof PartnerBookingsRoute
   '/partner/kyc': typeof PartnerKycRoute
   '/partner/profile': typeof PartnerProfileRoute
   '/partner/services': typeof PartnerServicesRoute
+  '/partner/support': typeof PartnerSupportRoute
   '/partner/time-schedule': typeof PartnerTimeScheduleRoute
   '/admin': typeof AdminIndexRoute
   '/partner': typeof PartnerIndexRoute
@@ -296,18 +328,22 @@ export interface FileRoutesById {
   '/_user/contact-us': typeof UserContactUsRoute
   '/_user/profile': typeof UserProfileRoute
   '/_user/service': typeof UserServiceRoute
+  '/_user/support': typeof UserSupportRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/providers': typeof AdminProvidersRoute
   '/admin/services': typeof AdminServicesRoute
+  '/admin/support': typeof AdminSupportRoute
   '/partner/address': typeof PartnerAddressRoute
   '/partner/bank-account': typeof PartnerBankAccountRoute
   '/partner/bookings': typeof PartnerBookingsRoute
   '/partner/kyc': typeof PartnerKycRoute
   '/partner/profile': typeof PartnerProfileRoute
   '/partner/services': typeof PartnerServicesRoute
+  '/partner/support': typeof PartnerSupportRoute
   '/partner/time-schedule': typeof PartnerTimeScheduleRoute
   '/_user/': typeof UserIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -333,18 +369,22 @@ export interface FileRouteTypes {
     | '/contact-us'
     | '/profile'
     | '/service'
+    | '/support'
+    | '/admin/audit-logs'
     | '/admin/bookings'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/providers'
     | '/admin/services'
+    | '/admin/support'
     | '/partner/address'
     | '/partner/bank-account'
     | '/partner/bookings'
     | '/partner/kyc'
     | '/partner/profile'
     | '/partner/services'
+    | '/partner/support'
     | '/partner/time-schedule'
     | '/admin/'
     | '/partner/'
@@ -365,18 +405,22 @@ export interface FileRouteTypes {
     | '/contact-us'
     | '/profile'
     | '/service'
+    | '/support'
+    | '/admin/audit-logs'
     | '/admin/bookings'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/providers'
     | '/admin/services'
+    | '/admin/support'
     | '/partner/address'
     | '/partner/bank-account'
     | '/partner/bookings'
     | '/partner/kyc'
     | '/partner/profile'
     | '/partner/services'
+    | '/partner/support'
     | '/partner/time-schedule'
     | '/admin'
     | '/partner'
@@ -400,18 +444,22 @@ export interface FileRouteTypes {
     | '/_user/contact-us'
     | '/_user/profile'
     | '/_user/service'
+    | '/_user/support'
+    | '/admin/audit-logs'
     | '/admin/bookings'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/providers'
     | '/admin/services'
+    | '/admin/support'
     | '/partner/address'
     | '/partner/bank-account'
     | '/partner/bookings'
     | '/partner/kyc'
     | '/partner/profile'
     | '/partner/services'
+    | '/partner/support'
     | '/partner/time-schedule'
     | '/_user/'
     | '/admin/'
@@ -542,11 +590,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserServiceRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/_user/support': {
+      id: '/_user/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof UserSupportRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/bookings': {
@@ -589,6 +651,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/admin/services'
       preLoaderRoute: typeof AdminServicesRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/partner/': {
@@ -638,6 +707,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/partner/services'
       preLoaderRoute: typeof PartnerServicesRouteImport
+      parentRoute: typeof PartnerRouteRoute
+    }
+    '/partner/support': {
+      id: '/partner/support'
+      path: '/support'
+      fullPath: '/partner/support'
+      preLoaderRoute: typeof PartnerSupportRouteImport
       parentRoute: typeof PartnerRouteRoute
     }
     '/partner/time-schedule': {
@@ -697,6 +773,7 @@ interface UserRouteRouteChildren {
   UserContactUsRoute: typeof UserContactUsRoute
   UserProfileRoute: typeof UserProfileRoute
   UserServiceRoute: typeof UserServiceRoute
+  UserSupportRoute: typeof UserSupportRoute
   UserIndexRoute: typeof UserIndexRoute
 }
 
@@ -708,6 +785,7 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserContactUsRoute: UserContactUsRoute,
   UserProfileRoute: UserProfileRoute,
   UserServiceRoute: UserServiceRoute,
+  UserSupportRoute: UserSupportRoute,
   UserIndexRoute: UserIndexRoute,
 }
 
@@ -716,12 +794,14 @@ const UserRouteRouteWithChildren = UserRouteRoute._addFileChildren(
 )
 
 interface AdminRouteRouteChildren {
+  AdminAuditLogsRoute: typeof AdminAuditLogsRoute
   AdminBookingsRoute: typeof AdminBookingsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminProvidersRoute: typeof AdminProvidersRoute
   AdminServicesRoute: typeof AdminServicesRoute
+  AdminSupportRoute: typeof AdminSupportRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminCategoryIdRoute: typeof AdminCategoryIdRoute
   AdminServiceIdRoute: typeof AdminServiceIdRoute
@@ -729,12 +809,14 @@ interface AdminRouteRouteChildren {
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminAuditLogsRoute: AdminAuditLogsRoute,
   AdminBookingsRoute: AdminBookingsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminProvidersRoute: AdminProvidersRoute,
   AdminServicesRoute: AdminServicesRoute,
+  AdminSupportRoute: AdminSupportRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminCategoryIdRoute: AdminCategoryIdRoute,
   AdminServiceIdRoute: AdminServiceIdRoute,
@@ -752,6 +834,7 @@ interface PartnerRouteRouteChildren {
   PartnerKycRoute: typeof PartnerKycRoute
   PartnerProfileRoute: typeof PartnerProfileRoute
   PartnerServicesRoute: typeof PartnerServicesRoute
+  PartnerSupportRoute: typeof PartnerSupportRoute
   PartnerTimeScheduleRoute: typeof PartnerTimeScheduleRoute
   PartnerIndexRoute: typeof PartnerIndexRoute
 }
@@ -763,6 +846,7 @@ const PartnerRouteRouteChildren: PartnerRouteRouteChildren = {
   PartnerKycRoute: PartnerKycRoute,
   PartnerProfileRoute: PartnerProfileRoute,
   PartnerServicesRoute: PartnerServicesRoute,
+  PartnerSupportRoute: PartnerSupportRoute,
   PartnerTimeScheduleRoute: PartnerTimeScheduleRoute,
   PartnerIndexRoute: PartnerIndexRoute,
 }

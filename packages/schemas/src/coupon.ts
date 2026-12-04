@@ -1,5 +1,5 @@
 import { DiscountType } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 import { nonNegativeDecimalSchema } from "./decimal";
 

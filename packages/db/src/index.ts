@@ -9,7 +9,11 @@ type DBRelations = typeof relations;
 type DbClient = PostgresJsDatabase<DBRelations>;
 
 function createDB(): DbClient {
-  const client = postgres(env.DATABASE_URL);
+  // Columns are `timestamp without time zone` and Drizzle reads them as UTC,
+  // so the session must be UTC or defaultNow() stores server-local wall time.
+  const client = postgres(env.DATABASE_URL, {
+    connection: { timezone: "UTC" },
+  });
 
   return drizzle({ client, relations });
 }

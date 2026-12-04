@@ -4,6 +4,7 @@ import { rpc } from "@/lib/rpc";
 import { Eye, Search, Loader2, X, Star, Briefcase } from "lucide-react";
 import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
 import Pagination from "@/components/admin/shared/Pagination";
+import { KycStatusBadge } from "@/components/kyc-badge";
 
 import PartnerActions from "@/components/admin/users/partner-actions";
 import PartnerDocumentsDialog from "@/components/admin/users/partner-documents-dialog";
@@ -183,6 +184,9 @@ const AdminPartnersTable = () => {
                 Approval
               </th>
               <th className="py-4 px-6 font-medium text-sm text-gray-500">
+                KYC
+              </th>
+              <th className="py-4 px-6 font-medium text-sm text-gray-500">
                 Status
               </th>
               <th className="py-4 px-6 font-medium text-sm text-gray-500 text-right">
@@ -194,7 +198,7 @@ const AdminPartnersTable = () => {
             {isLoading && (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={8}
                   className="py-10 text-center text-sm text-gray-400"
                 >
                   <div className="flex flex-col items-center justify-center gap-2">
@@ -242,6 +246,9 @@ const AdminPartnersTable = () => {
                     </span>
                   </td>
                   <td className="py-4 px-6 text-sm">
+                    <KycStatusBadge status={partner.kycStatus} />
+                  </td>
+                  <td className="py-4 px-6 text-sm">
                     <span
                       className={`px-2.5 py-1 rounded-full text-xs font-medium ${
                         statusBadgeClass[partner.status] ??
@@ -271,7 +278,7 @@ const AdminPartnersTable = () => {
             {!isLoading && visiblePartners.length === 0 && (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={8}
                   className="py-8 text-center text-gray-500 text-sm"
                 >
                   No partners found matching your criteria.

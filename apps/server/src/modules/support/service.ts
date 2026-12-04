@@ -158,9 +158,11 @@ export const SupportService = {
           userName: users.name,
           userEmail: users.email,
           userRole: users.role,
+          bookingNumber: bookings.bookingNumber,
         })
         .from(supportTickets)
         .innerJoin(users, eq(users.id, supportTickets.userId))
+        .leftJoin(bookings, eq(bookings.id, supportTickets.bookingId))
         .where(where)
         .orderBy(desc(supportTickets.updatedAt)),
       countQuery: db.select({ value: count() }).from(supportTickets).where(where),
@@ -187,7 +189,17 @@ export const SupportService = {
       .where(eq(supportMessages.ticketId, ticketId))
       .orderBy(asc(supportMessages.createdAt));
 
-    return { ...ticket, messages };
+    let bookingNumber: string | null = null;
+    if (ticket.bookingId !== null) {
+      const [b] = await db
+        .select({ n: bookings.bookingNumber })
+        .from(bookings)
+        .where(eq(bookings.id, ticket.bookingId))
+        .limit(1);
+      bookingNumber = b?.n ?? null;
+    }
+
+    return { ...ticket, bookingNumber, messages };
   },
 
   reply: async (

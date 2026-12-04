@@ -3,6 +3,7 @@ import type { ContractRouterClient } from "@orpc/contract";
 import { healthCheckOutputSchema } from "@repo/schemas/health-check";
 
 import { addressesContract } from "./addresses";
+import { auditContract } from "./audit";
 import { bookingsContract } from "./bookings";
 import { cartContract } from "./cart";
 import { couponsContract } from "./coupons";
@@ -43,6 +44,7 @@ export const rpcContract = {
   dashboard: dashboardContract,
   notifications: notificationsContract,
   support: supportContract,
+  audit: auditContract,
 };
 
 export type RpcContract = typeof rpcContract;

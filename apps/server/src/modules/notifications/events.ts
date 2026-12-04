@@ -249,7 +249,7 @@ export const NotificationEvents = {
 
   documentVerified: safe(
     "documentVerified",
-    async (documentId: string, verified: boolean) => {
+    async (documentId: string, verified: boolean, reason?: string) => {
       const [row] = await db
         .select({ userId: partnerProfiles.userId })
         .from(partnerDocuments)
@@ -268,7 +268,7 @@ export const NotificationEvents = {
         title: verified ? "Document verified" : "Document rejected",
         message: verified
           ? "One of your KYC documents was verified."
-          : "One of your KYC documents was rejected. Please upload it again.",
+          : `One of your KYC documents was rejected${reason === undefined ? "" : `: ${reason}`}. Please upload it again.`,
       });
     }
   ),

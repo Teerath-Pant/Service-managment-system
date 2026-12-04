@@ -1,13 +1,17 @@
 import { authClient } from "@/lib/auth-client";
 import { rpc } from "@/lib/rpc";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
-import { Briefcase, User, Phone, FileText, AlertCircle } from "lucide-react";
+import { Briefcase, User, Phone, FileText, AlertCircle, Mail, Lock } from "lucide-react";
 
-const partnerSchema = z.object({
+const partnerSchema = z
+  .object({
+  email: z.email("Enter a valid email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  confirmPassword: z.string(),
   fullName: z
     .string()
     .min(3, "Full name must be at least 3 characters long")
@@ -29,22 +33,22 @@ const partnerSchema = z.object({
     .optional()
     .or(z.literal("")),
   experienceYears: z.number().min(1, "Experience must be at least 1 year"),
-});
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
 
 /* oxlint-disable typescript/only-throw-error */
 export const Route = createFileRoute("/_user/become-partner")({
-  beforeLoad: async ({ location }) => {
+  // Partner accounts are separate from customer accounts: this page is a
+  // fresh registration, never an upgrade of a signed-in customer.
+  beforeLoad: async () => {
     const session = await authClient.getSession();
-    if (!session.data) {
-      throw redirect({
-        to: "/login",
-        search: { redirect: location.href },
-      });
-    }
-    if (session.data.user.role === "partner") {
+    if (session.data?.user.role === "partner") {
       throw redirect({ to: "/partner" });
     }
-    if (session.data.user.role === "admin") {
+    if (session.data?.user.role === "admin") {
       throw redirect({ to: "/admin" });
     }
     return { session: session.data };
@@ -54,7 +58,10 @@ export const Route = createFileRoute("/_user/become-partner")({
 });
 
 function CreatePartnerProfile() {
-  const queryClient = useQueryClient();
+  const { session } = Route.useRouteContext();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [alternatePhone, setAlternatePhone] = useState("");
@@ -65,17 +72,12 @@ function CreatePartnerProfile() {
   const navigate = useNavigate();
 
   const createPartnerMutation = useMutation(
-    rpc.partners.profile.create.mutationOptions({
+    rpc.partners.profile.register.mutationOptions({
       meta: {
-        successMessage: "Partner profile created successfully!",
+        successMessage: "Partner account created. Please sign in.",
       },
-
       onSuccess: async () => {
-        await queryClient.invalidateQueries({ queryKey: ["session"] });
-        await queryClient.invalidateQueries({
-          queryKey: rpc.partners.profile.getMy.queryKey(),
-        });
-        await navigate({ to: "/partner" });
+        await navigate({ to: "/login" });
       },
     }),
   );
@@ -86,6 +88,9 @@ function CreatePartnerProfile() {
     setFormErrors({});
 
     const formData = {
+      email,
+      password,
+      confirmPassword,
       fullName,
       phone,
       alternatePhone,
@@ -105,6 +110,8 @@ function CreatePartnerProfile() {
       return;
     }
     createPartnerMutation.mutate({
+      email: result.data.email,
+      password: result.data.password,
       fullName: result.data.fullName,
       phone: result.data.phone,
       alternatePhone: result.data.alternatePhone ?? null,
@@ -112,6 +119,29 @@ function CreatePartnerProfile() {
       experienceYears: result.data.experienceYears,
     });
   };
+
+  if (session?.user.role === "customer") {
+    return (
+      <div className="min-h-screen bg-slate-50/50 py-12 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white border border-slate-100 rounded-2xl p-8 shadow-sm text-center space-y-3">
+          <Briefcase className="mx-auto text-[#ff8f00]" size={30} />
+          <h1 className="text-xl font-bold text-slate-900">
+            You are signed in as a customer
+          </h1>
+          <p className="text-sm text-slate-500">
+            Partner accounts are separate from customer accounts. Sign out and
+            register with a different email to become a partner.
+          </p>
+          <Link
+            to="/"
+            className="inline-block text-sm font-semibold text-[#b85f00] underline"
+          >
+            Back to home
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50/50 py-12 px-4 sm:px-6 lg:px-8 font-sans flex items-center justify-center">
@@ -126,12 +156,49 @@ function CreatePartnerProfile() {
             Become a Partner
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Fill in your professional details to set up your partner workspace
+            Create your partner account and add your professional details
           </p>
         </div>
 
         {/* Form Container */}
         <form onSubmit={handleSubmit} className="space-y-5">
+          {(
+            [
+              ["email", "Email *", "email", email, setEmail, Mail, "you@example.com", "email"],
+              ["password", "Password *", "password", password, setPassword, Lock, "At least 8 characters", "new-password"],
+              ["confirmPassword", "Confirm Password *", "password", confirmPassword, setConfirmPassword, Lock, "Repeat password", "new-password"],
+            ] as const
+          ).map(([id, label, type, value, setValue, Icon, placeholder, autoComplete]) => (
+            <div key={id} className="space-y-1.5">
+              <label
+                htmlFor={id}
+                className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5"
+              >
+                <Icon size={14} className="text-slate-400" /> {label}
+              </label>
+              <input
+                id={id}
+                type={type}
+                autoComplete={autoComplete}
+                value={value}
+                onChange={(e) => {
+                  setValue(e.target.value);
+                }}
+                className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
+                  formErrors[id]
+                    ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                    : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                }`}
+                placeholder={placeholder}
+              />
+              {formErrors[id] && (
+                <p className="text-red-500 text-xs font-medium flex items-center gap-1 mt-1">
+                  <AlertCircle size={12} /> {formErrors[id]}
+                </p>
+              )}
+            </div>
+          ))}
+
           {/* Full Name */}
           <div className="space-y-1.5">
             <label
@@ -298,9 +365,15 @@ function CreatePartnerProfile() {
             className="w-full bg-[#ff8f00] hover:bg-[#e68000] text-white font-semibold py-3 rounded-xl transition-all duration-200 shadow-md shadow-orange-500/10 hover:shadow-orange-500/20 active:scale-[0.98] text-sm disabled:opacity-50 disabled:pointer-events-none mt-2 flex items-center justify-center"
           >
             {createPartnerMutation.isPending
-              ? "Setting up profile..."
-              : "Become a Partner"}
+              ? "Creating account..."
+              : "Register as Partner"}
           </button>
+          <p className="text-center text-sm text-slate-500">
+            Already registered?{" "}
+            <Link to="/login" className="font-semibold text-[#b85f00] underline">
+              Sign in
+            </Link>
+          </p>
         </form>
       </div>
     </div>

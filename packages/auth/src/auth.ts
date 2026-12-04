@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import { createDB } from "@repo/db";
 import * as schema from "@repo/db/schema";
 import { customerProfiles } from "@repo/db/schema";
@@ -7,6 +9,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { escapeHtml, sendEmail } from "./mailer";
+
+// Partner registration runs signUpEmail inside this context so the user-create
+// hook knows not to give the account a customer profile / customer welcome.
+export const signupContext = new AsyncLocalStorage<{ kind: "partner" }>();
 
 export function createAuth() {
   const db = createDB();
@@ -42,6 +48,17 @@ export function createAuth() {
       user: {
         create: {
           after: async (user) => {
+            // A partner account never gets a customer profile: the two
+            // identities stay separate.
+            if (signupContext.getStore()?.kind === "partner") {
+              void sendEmail({
+                to: user.email,
+                subject: "Welcome to Field Service — partner account",
+                html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your partner account is created. Upload your KYC documents and set your service area from your profile so we can approve you.</p></div>`,
+              });
+              return;
+            }
+
             await db.insert(customerProfiles).values({ userId: user.id });
 
             // Not awaited: signup must not wait on, or fail because of, email.

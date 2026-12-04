@@ -8,7 +8,7 @@ import {
   offsetPaginationInputSchema,
   offsetPaginationOutputSchema,
 } from "@repo/schemas/pagination";
-import z from "zod";
+import { z } from "zod";
 
 export const notificationsContract = {
   list: oc

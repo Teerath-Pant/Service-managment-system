@@ -17,6 +17,7 @@ import {
   coupons,
   couponUsages,
   partnerEarnings,
+  partnerLocations,
   partnerProfiles,
   partnerServices,
   reviews,
@@ -25,6 +26,7 @@ import {
 } from "@repo/db/schema";
 import { Decimal } from "@repo/decimal";
 import type {
+  AssignedPartnerLocationOutput,
   AvailablePartnerOutput,
   BookingAssignmentOutput,
   AssignPartnerInput,
@@ -65,8 +67,9 @@ import {
   PartnerStatus,
   Role,
 } from "@repo/shared/enums";
-import { and, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 
+import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 import { imageUploader } from "@/utils/image-uploader";
 
 function generateBookingNumber(): string {
@@ -776,6 +779,79 @@ export const BookingService = {
       return assignment;
     }),
 
+  // Exact partner base point, shown to the customer only after the partner
+  // accepted (before that they only get the blurred pin from the list).
+  getAssignedPartnerLocation: async (
+    bookingId: string,
+    customerId: string
+  ): Promise<AssignedPartnerLocationOutput> => {
+    const booking = await db.query.bookings.findFirst({
+      where: { id: bookingId, customerId },
+    });
+
+    if (!booking) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    const visible: BookingStatus[] = [
+      BookingStatus.accepted,
+      BookingStatus.partner_arrived,
+      BookingStatus.in_progress,
+    ];
+
+    if (!visible.includes(booking.status)) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Partner location is available once the partner accepts",
+      });
+    }
+
+    const [row] = await db
+      .select({
+        partnerId: bookingAssignments.partnerId,
+        partnerName: partnerProfiles.fullName,
+        kycVerified: sql<boolean>`exists (select 1 from partner_documents pd where pd.partner_id = ${partnerProfiles.id} and pd.verified)`,
+        latitude: partnerLocations.latitude,
+        longitude: partnerLocations.longitude,
+      })
+      .from(bookingAssignments)
+      .innerJoin(
+        partnerProfiles,
+        eq(partnerProfiles.id, bookingAssignments.partnerId)
+      )
+      .innerJoin(
+        partnerLocations,
+        eq(partnerLocations.partnerId, bookingAssignments.partnerId)
+      )
+      .where(
+        and(
+          eq(bookingAssignments.bookingId, bookingId),
+          eq(bookingAssignments.status, BookingAssignmentStatus.accepted)
+        )
+      )
+      .limit(1);
+
+    if (!row) {
+      throw new DatabaseError(
+        "Partner location not found",
+        "NOT_FOUND",
+        "partnerLocations"
+      );
+    }
+
+    const distanceKm =
+      (
+        await partnerDistanceToAddresses(row.partnerId, [booking.addressId])
+      ).get(booking.addressId)?.distanceKm ?? null;
+
+    return {
+      partnerName: row.partnerName,
+      kycVerified: row.kycVerified,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      distanceKm,
+    };
+  },
+
   // Partners a customer can pick for their pending booking: approved, active,
   // offering every package in it, minus ones that already declined/expired.
   listAvailablePartners: async (
@@ -804,6 +880,19 @@ export const BookingService = {
     if (packageIds.length === 0) {
       return [];
     }
+
+    const address = await db.query.addresses.findFirst({
+      where: { id: booking.addressId },
+    });
+
+    if (!address) {
+      throw new DatabaseError("Address not found", "NOT_FOUND", "addresses");
+    }
+
+    // Where the customer is. Partners are measured against this point.
+    const customerPoint = sql`ST_SetSRID(ST_MakePoint(${address.longitude}::float8, ${address.latitude}::float8), 4326)::geography`;
+    const partnerPoint = sql`"partner_locations"."location"`;
+    const distanceM = sql`ST_Distance(${partnerPoint}, ${customerPoint})`;
 
     const offering = db
       .select({ partnerId: partnerServices.partnerId })
@@ -839,18 +928,32 @@ export const BookingService = {
         totalReviews: partnerProfiles.totalReviews,
         completedJobs: partnerProfiles.completedJobs,
         onlineStatus: partnerProfiles.onlineStatus,
+        kycVerified: sql<boolean>`exists (select 1 from partner_documents pd where pd.partner_id = ${partnerProfiles.id} and pd.verified)`,
+        serviceRadiusKm: partnerLocations.serviceRadiusKm,
+        distanceKm: sql<number>`round((${distanceM} / 1000)::numeric, 1)::float8`,
+        // ~550 m grid: the exact point never leaves the server before accept.
+        approxLatitude: sql<string>`ST_Y(ST_SnapToGrid(${partnerPoint}::geometry, 0.005))::text`,
+        approxLongitude: sql<string>`ST_X(ST_SnapToGrid(${partnerPoint}::geometry, 0.005))::text`,
       })
       .from(partnerProfiles)
+      // No location set -> partner is not listed.
+      .innerJoin(
+        partnerLocations,
+        eq(partnerLocations.partnerId, partnerProfiles.id)
+      )
       .where(
         and(
           eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.approved),
           eq(partnerProfiles.status, PartnerStatus.active),
           inArray(partnerProfiles.id, offering),
-          notInArray(partnerProfiles.id, declined)
+          notInArray(partnerProfiles.id, declined),
+          // Customer must be inside the radius the partner chose.
+          sql`ST_DWithin(${partnerPoint}, ${customerPoint}, ${partnerLocations.serviceRadiusKm} * 1000)`
         )
       )
       .orderBy(
         desc(partnerProfiles.onlineStatus),
+        asc(distanceM),
         desc(partnerProfiles.averageRating)
       );
   },
@@ -1328,9 +1431,15 @@ export const BookingService = {
       itemCountMap.set(ic.bookingId, ic.itemCount);
     }
 
+    const distances = await partnerDistanceToAddresses(
+      partner.id,
+      rows.map((r) => r.address.id)
+    );
+
     const items: PartnerAssignmentItemOutput[] = rows.map((r) => {
       const isAccepted =
         r.assignment.status !== BookingAssignmentStatus.assigned;
+      const dist = distances.get(r.address.id);
       return {
         ...r.assignment,
         booking: {
@@ -1344,6 +1453,8 @@ export const BookingService = {
             ? `${r.address.addressLine1}, ${r.address.city}`
             : `${r.address.city}, ${r.address.state}`,
           totalItems: itemCountMap.get(r.booking.id) ?? 0,
+          distanceKm: dist?.distanceKm ?? null,
+          withinServiceRadius: dist?.within ?? null,
         },
       };
     });
@@ -1433,9 +1544,15 @@ export const BookingService = {
       columns: { id: true },
     });
 
+    const dist = (
+      await partnerDistanceToAddresses(partner.id, [row.address.id])
+    ).get(row.address.id);
+
     return {
       ...row.booking,
       hasReview: Boolean(reviewRow),
+      distanceKm: dist?.distanceKm ?? null,
+      withinServiceRadius: dist?.within ?? null,
       customer: {
         id: row.customer.id,
         name: row.customer.name,

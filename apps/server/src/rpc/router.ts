@@ -1,4 +1,5 @@
 import { addressesRouter } from "@/modules/addresses/router";
+import { auditRouter } from "@/modules/audit/router";
 import { bookingsRouter } from "@/modules/bookings/router";
 import { cartRouter } from "@/modules/cart/router";
 import { couponsRouter } from "@/modules/coupons/router";
@@ -26,6 +27,7 @@ export const rpcRouter = o.router({
   dashboard: dashboardRouter,
   notifications: notificationsRouter,
   support: supportRouter,
+  audit: auditRouter,
   services: o.services.router({
     categories: serviceCategoriesRouter,
     subCategories: serviceSubCategoriesRouter,

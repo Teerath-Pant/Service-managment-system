@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 import { Link,useLocation } from "@tanstack/react-router";
-import { CalendarCheck,ShoppingCart, User } from "lucide-react";
+import { CalendarCheck, LifeBuoy, ShoppingCart, User } from "lucide-react";
 import { useState } from "react";
 import ProfileMenu from "../profile-menu";
 import { useCart } from "@/hooks/use-cart";
@@ -126,6 +126,14 @@ export const Navbar = () => {
                   </span> */}
                 </div>
               </div>
+            </Link>
+            <Link
+              to="/support"
+              aria-label="Help & support"
+              className="text-[#1f2937] hover:text-[#ff8c00] transition-colors"
+              activeProps={{ className: "text-[#ff8c00]" }}
+            >
+              <LifeBuoy className="h-5 w-5 sm:h-6 sm:w-6" />
             </Link>
           </div>
         </div>

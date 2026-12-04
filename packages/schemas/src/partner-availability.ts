@@ -1,5 +1,5 @@
 import { DayOfWeek } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 const timeSchema = z
   .string()

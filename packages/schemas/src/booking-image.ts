@@ -1,5 +1,5 @@
 import { BookingImageType } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 export const uploadBookingImageSchema = z.object({
   bookingId: z.uuid(),

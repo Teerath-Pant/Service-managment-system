@@ -1,5 +1,5 @@
 import { NotificationType } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 export const notificationOutputSchema = z.object({
   id: z.uuid(),
