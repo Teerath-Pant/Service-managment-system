@@ -1,0 +1,132 @@
+/**
+ * Every colour in the app lives in this file.
+ * Components read the light or dark set through `useTheme()` (hooks/use-theme.ts).
+ * `common`, `tiles` and `promos` look the same in both modes.
+ */
+
+const light = {
+  isDark: false,
+
+  // Surfaces
+  bg: '#FFFFFF',
+  surface: '#FFFFFF',
+  field: '#F5F2EF',
+  thumb: '#FFFFFF',
+  line: '#ECE7E3',
+  /** Empty part of switches and progress rings. */
+  track: '#D9D2CD',
+  scrim: 'rgba(28,22,20,0.42)',
+
+  // Text
+  fg: '#1C1614',
+  muted: '#786E68',
+  faint: '#B4ABA5',
+
+  // Accent fills, and the text and icons drawn on them
+  accent: '#111111',
+  onAccent: '#FFFFFF',
+  onAccentMuted: 'rgba(255,255,255,0.86)',
+  onAccentFaint: 'rgba(255,255,255,0.22)',
+  accentSoft: '#E6E6E6',
+  accentInk: '#000000',
+  accentShadow: '#0D0D0D',
+
+  // Main action buttons, focused fields and checkboxes: always high contrast against `bg`
+  primary: '#111111',
+  onPrimary: '#FFFFFF',
+
+  // Status
+  good: '#15803D',
+  warn: '#D97706',
+  danger: '#DC2626',
+  /** Soft halo behind danger icons. */
+  dangerSoft: '#FEECEC',
+  verified: '#2563EB',
+  heartOff: '#1C1614',
+
+  // Raised thumb of the booking switch
+  thumbShadow: '#3A1D10',
+  thumbShadowOpacity: 0.14,
+};
+
+export type Theme = typeof light;
+
+const dark: Theme = {
+  isDark: true,
+
+  bg: '#0F0D0C',
+  surface: '#1B1816',
+  field: '#1E1B19',
+  thumb: '#3A3430',
+  line: '#2A2623',
+  track: '#3A3430',
+  scrim: 'rgba(0,0,0,0.6)',
+
+  fg: '#FAF6F3',
+  muted: '#A69D97',
+  faint: '#5E5651',
+
+  // Inverted on dark: a near-black accent would vanish into the background.
+  accent: '#FAF6F3',
+  onAccent: '#0F0D0C',
+  onAccentMuted: 'rgba(15,13,12,0.72)',
+  onAccentFaint: 'rgba(15,13,12,0.14)',
+  accentSoft: '#313131',
+  accentInk: '#F2EEEB',
+  accentShadow: '#000000',
+
+  primary: '#FAF6F3',
+  onPrimary: '#0F0D0C',
+
+  good: '#4ADE80',
+  warn: '#F5B13D',
+  danger: '#F87171',
+  dangerSoft: 'rgba(248,113,113,0.14)',
+  verified: '#60A5FA',
+  heartOff: '#FAF6F3',
+
+  thumbShadow: '#000000',
+  thumbShadowOpacity: 0.4,
+};
+
+export const themes = { light, dark };
+
+/** Same in both modes. */
+export const common = {
+  star: '#F5A623',
+  /** A liked heart; reads on white buttons and dark cards alike. */
+  heart: '#F43F5E',
+  white: '#FFFFFF',
+  /** Icons and badges on the white round buttons that float over photos. */
+  ink: '#111111',
+  shadow: '#000000',
+  plateRing: 'rgba(255,255,255,0.9)',
+};
+
+/** Logo colours (also baked into assets/images icon PNGs; keep both in step). */
+export const brand = {
+  tile: '#17120F',
+  roof: '#FFFFFF',
+  smileFrom: '#FFB547',
+  smileTo: '#FF6A3D',
+};
+
+/** Soft tile behind each service icon: `bg` fill, `ink` icon colour. */
+export const tiles = {
+  cleaning: { bg: '#D7EEF2', ink: '#525A5C' },
+  salon: { bg: '#F8DDE6', ink: '#5E5457' },
+  grooming: { bg: '#E3E1F7', ink: '#56565E' },
+  ac: { bg: '#DCEBFA', ink: '#54595F' },
+  plumbing: { bg: '#D9EFE4', ink: '#525B57' },
+  electrician: { bg: '#FBEFC8', ink: '#5F5B4C' },
+  carpenter: { bg: '#EFE2D3', ink: '#5B5650' },
+  painting: { bg: '#F6E0D3', ink: '#5D5550' },
+  pest: { bg: '#E4ECD5', ink: '#575A51' },
+};
+
+/** Offer cards: gradient, text colour, and the button pill. */
+export const promos = {
+  welcome: { gradient: ['#171717', '#000000'] as const, ink: '#FFFFFF', pill: '#FFFFFF', pillInk: '#000000' },
+  plus: { gradient: ['#1F7A5C', '#0E4433'] as const, ink: '#FFFFFF', pill: '#FFFFFF', pillInk: '#0E4433' },
+  summer: { gradient: ['#FFCB52', '#FF9F1C'] as const, ink: '#2A1803', pill: '#2A1803', pillInk: '#FFD877' },
+};
