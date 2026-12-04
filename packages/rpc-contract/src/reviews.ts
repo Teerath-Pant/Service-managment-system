@@ -8,7 +8,7 @@ import {
   partnerReviewOutputSchema,
   reviewOutputSchema,
 } from "@repo/schemas/review";
-import z from "zod";
+import { z } from "zod";
 
 export const reviewsContract = {
   create: oc.input(createReviewSchema).output(reviewOutputSchema),

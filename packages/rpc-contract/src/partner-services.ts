@@ -5,7 +5,7 @@ import {
   offsetPaginationOutputSchema,
 } from "@repo/schemas/pagination";
 import { partnerServiceSchemas } from "@repo/schemas/partner-service";
-import z from "zod";
+import { z } from "zod";
 
 export const partnerServicesContract = {
   add: oc

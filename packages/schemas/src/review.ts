@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 
 export const createReviewSchema = z.object({
   bookingId: z.uuid(),

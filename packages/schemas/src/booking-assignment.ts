@@ -1,5 +1,5 @@
 import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 export const assignPartnerSchema = z.object({
   bookingId: z.uuid(),
@@ -17,6 +17,20 @@ export const availablePartnerOutputSchema = z.object({
   totalReviews: z.number().int(),
   completedJobs: z.number().int(),
   onlineStatus: z.boolean(),
+  kycVerified: z.boolean(),
+  serviceRadiusKm: z.number().int(),
+  distanceKm: z.number(),
+  // Blurred (~500 m grid), never the partner's exact point. Exact only after accept.
+  approxLatitude: z.string(),
+  approxLongitude: z.string(),
+});
+
+export const assignedPartnerLocationOutputSchema = z.object({
+  partnerName: z.string(),
+  kycVerified: z.boolean(),
+  latitude: z.string(),
+  longitude: z.string(),
+  distanceKm: z.number().nullable(),
 });
 
 export const respondToAssignmentSchema = z.object({
@@ -47,6 +61,8 @@ export const partnerAssignmentItemOutputSchema =
       customerPhone: z.string().nullable(),
       addressLine: z.string(),
       totalItems: z.number().int(),
+      distanceKm: z.number().nullable(),
+      withinServiceRadius: z.boolean().nullable(),
     }),
   });
 
@@ -61,3 +77,6 @@ export type PartnerAssignmentItemOutput = z.output<
   typeof partnerAssignmentItemOutputSchema
 >;
 export type AvailablePartnerOutput = z.output<typeof availablePartnerOutputSchema>;
+export type AssignedPartnerLocationOutput = z.output<
+  typeof assignedPartnerLocationOutputSchema
+>;

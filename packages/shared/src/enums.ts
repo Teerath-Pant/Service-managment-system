@@ -123,3 +123,12 @@ export const NotificationDeliveryStatus = defineEnum([
 ]);
 export type NotificationDeliveryStatus =
   typeof NotificationDeliveryStatus.$type;
+
+// Derived from a partner's documents, never stored.
+export const KycStatus = defineEnum([
+  "not_submitted",
+  "pending",
+  "verified",
+  "rejected",
+]);
+export type KycStatus = typeof KycStatus.$type;

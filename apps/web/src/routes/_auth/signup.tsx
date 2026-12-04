@@ -2,7 +2,7 @@ import { createFileRoute, Link,useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { ShieldCheck, Sparkles, Briefcase, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
-import z from "zod";
+import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/signup")({

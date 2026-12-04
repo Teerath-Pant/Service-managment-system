@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
-import { Check, Loader2, Wrench, X } from "lucide-react";
-import type { BookingAssignmentOutput } from "@repo/schemas/booking-assignment";
+import { Check, Loader2, MapPin, TriangleAlert, Wrench, X } from "lucide-react";
+import type { PartnerAssignmentItemOutput } from "@repo/schemas/booking-assignment";
 import AssignmentStatusBadge from "./assignment-status-badge";
 import { formatDateTime, truncateId } from "./booking-format";
 
 type AssignmentCardProps = {
-  assignment: BookingAssignmentOutput;
+  assignment: PartnerAssignmentItemOutput;
   onManage: () => void;
 };
 
@@ -44,6 +44,18 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
       <p className="text-xs font-semibold text-slate-500">
         Assigned: {formatDateTime(assignment.assignedAt)}
       </p>
+
+      {assignment.booking.distanceKm !== null && (
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+          <MapPin size={13} className="text-[#ff8f00]" />
+          {assignment.booking.distanceKm.toFixed(1)} km from your base
+          {assignment.booking.withinServiceRadius === false && (
+            <span className="flex items-center gap-1 text-amber-700">
+              <TriangleAlert size={12} /> outside your radius
+            </span>
+          )}
+        </p>
+      )}
 
       {isPending && (
         <div className="flex items-center gap-2 pt-2 border-t border-slate-100">

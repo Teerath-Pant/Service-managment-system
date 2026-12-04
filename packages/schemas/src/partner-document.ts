@@ -1,5 +1,5 @@
-import { DocumentType } from "@repo/shared/enums";
-import z from "zod";
+import { DocumentType, KycStatus } from "@repo/shared/enums";
+import { z } from "zod";
 
 import { createCrudSchemas } from "./utils/factory";
 
@@ -12,6 +12,7 @@ const fields = {
   verified: z.boolean(),
   verifiedBy: z.uuid().nullable(),
   verifiedAt: z.date().nullable(),
+  rejectionReason: z.string().nullable(),
 };
 
 export const partnerDocumentSchemas = createCrudSchemas(fields, [
@@ -19,6 +20,7 @@ export const partnerDocumentSchemas = createCrudSchemas(fields, [
   "verified",
   "verifiedBy",
   "verifiedAt",
+  "rejectionReason",
 ]);
 
 export type CreatePartnerDocumentInput = z.input<
@@ -36,9 +38,25 @@ export type PartnerDocumentOutput = z.output<
   typeof partnerDocumentSchemas.outputSchema
 >;
 
-export const verifyPartnerDocumentSchema = z.object({
-  documentId: z.uuid(),
-  verified: z.boolean(),
+export const verifyPartnerDocumentSchema = z
+  .object({
+    documentId: z.uuid(),
+    verified: z.boolean(),
+    // Required when rejecting, so the partner knows what to fix.
+    reason: z.string().trim().min(3).max(300).optional(),
+  })
+  .refine((v) => v.verified || v.reason !== undefined, {
+    path: ["reason"],
+    message: "Reason is required when rejecting a document",
+  });
+
+export const kycStatusOutputSchema = z.object({
+  status: z.enum(KycStatus.values),
+});
+
+export const partnerDocumentImageUrlsSchema = z.object({
+  front: z.string(),
+  back: z.string().nullable(),
 });
 
 export type VerifyPartnerDocumentInput = z.input<

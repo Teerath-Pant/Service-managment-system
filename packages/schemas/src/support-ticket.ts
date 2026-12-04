@@ -1,5 +1,5 @@
 import { Role, TicketPriority, TicketStatus } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 import { offsetPaginationInputSchema } from "./pagination";
 
@@ -48,6 +48,7 @@ export const adminTicketOutputSchema = ticketOutputSchema.extend({
   userName: z.string(),
   userEmail: z.string(),
   userRole: z.enum(Role.values),
+  bookingNumber: z.string().nullable(),
 });
 
 export const ticketMessageOutputSchema = z.object({
@@ -61,6 +62,7 @@ export const ticketMessageOutputSchema = z.object({
 });
 
 export const ticketDetailOutputSchema = ticketOutputSchema.extend({
+  bookingNumber: z.string().nullable(),
   messages: z.array(ticketMessageOutputSchema),
 });
 

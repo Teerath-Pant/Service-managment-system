@@ -164,17 +164,23 @@ function AboutUsPage() {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-panel]"));
+    const els = [...document.querySelectorAll<HTMLElement>("[data-panel]")];
     const io = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(Number(e.target.getAttribute("data-panel")));
-        });
+        for (const e of entries) {
+          if (e.isIntersecting && e.target instanceof HTMLElement) {
+            setActive(Number(e.target.dataset.panel));
+          }
+        }
       },
       { rootMargin: "-40% 0px -50% 0px" },
     );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    for (const el of els) {
+      io.observe(el);
+    }
+    return () => {
+      io.disconnect();
+    };
   }, []);
 
   return (
@@ -263,7 +269,9 @@ function AboutUsPage() {
                   src={p.img}
                   alt={p.alt}
                   loading={i === 0 ? "eager" : "lazy"}
-                  onError={(e) => (e.currentTarget.style.display = "none")}
+                  onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
                   className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
                     active === i ? "opacity-100" : "opacity-0"
                   }`}
@@ -300,7 +308,9 @@ function AboutUsPage() {
               alt="Service crew planning a job on site"
               className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
               loading="lazy"
-              onError={(e) => (e.currentTarget.style.display = "none")}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               We started because the office and the field never agreed
@@ -336,7 +346,9 @@ function AboutUsPage() {
               alt="Technician checking equipment on site"
               className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
               loading="lazy"
-              onError={(e) => (e.currentTarget.style.display = "none")}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               Everything a service business runs on, in one app
@@ -372,14 +384,16 @@ function AboutUsPage() {
               alt="Technician preparing tools for a service call"
               className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
               loading="lazy"
-              onError={(e) => (e.currentTarget.style.display = "none")}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">One job, from first call to final payment</h2>
             <ol className="mt-10 space-y-0">
               {steps.map((s, i) => (
                 <li key={s.title} className="relative flex gap-5 pb-9 last:pb-0">
                   {i < steps.length - 1 && (
-                    <span className="absolute left-[17px] top-10 h-[calc(100%-2.5rem)] w-px bg-[#c5d2e0]" aria-hidden="true" />
+                    <span className="absolute left-4.25 top-10 h-[calc(100%-2.5rem)] w-px bg-[#c5d2e0]" aria-hidden="true" />
                   )}
                   <span className="ps-head z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e2238] font-extrabold text-white">
                     {i + 1}
@@ -404,7 +418,9 @@ function AboutUsPage() {
               alt="Crew finishing a job and signing off"
               className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
               loading="lazy"
-              onError={(e) => (e.currentTarget.style.display = "none")}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               Looking for a ServiceTitan, Jobber or Housecall Pro alternative?

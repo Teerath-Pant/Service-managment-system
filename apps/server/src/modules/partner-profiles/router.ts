@@ -2,7 +2,7 @@ import { o } from "@/rpc";
 import {
   adminProcedure,
   partnerProcedure,
-  protectedProcedure,
+  publicProcedure,
 } from "@/rpc/procedures";
 
 import { NotificationEvents } from "@/modules/notifications/events";
@@ -11,9 +11,8 @@ import { PartnerProfileService } from "./service";
 
 export const partnerProfilesRouter = o.partners.profile.router({
   // Profile
-  create: protectedProcedure.partners.profile.create.handler(
-    async ({ input, context }) =>
-      await PartnerProfileService.create(input, context.user.id)
+  register: publicProcedure.partners.profile.register.handler(
+    async ({ input }) => await PartnerProfileService.register(input)
   ),
 
   getMy: partnerProcedure.partners.profile.getMy.handler(
@@ -38,6 +37,15 @@ export const partnerProfilesRouter = o.partners.profile.router({
   addDocument: partnerProcedure.partners.profile.addDocument.handler(
     async ({ input, context }) =>
       await PartnerProfileService.addDocument(input, context.user.id)
+  ),
+
+  deleteDocument: partnerProcedure.partners.profile.deleteDocument.handler(
+    async ({ input, context }) =>
+      await PartnerProfileService.deleteDocument(input.id, context.user.id)
+  ),
+
+  getKycStatus: partnerProcedure.partners.profile.getKycStatus.handler(
+    async ({ context }) => await PartnerProfileService.getKycStatus(context.user.id)
   ),
 
   listDocuments: partnerProcedure.partners.profile.listDocuments.handler(
@@ -93,6 +101,10 @@ export const partnerProfilesRouter = o.partners.profile.router({
   ),
 
   // Location
+  getLocation: partnerProcedure.partners.profile.getLocation.handler(
+    async ({ context }) => await PartnerProfileService.getLocation(context.user.id)
+  ),
+
   updateLocation: partnerProcedure.partners.profile.updateLocation.handler(
     async ({ input, context }) =>
       await PartnerProfileService.updateLocation(input, context.user.id)
@@ -133,16 +145,24 @@ export const partnerProfilesRouter = o.partners.profile.router({
       await PartnerProfileService.updateStatus(input.partnerId, input.status)
   ),
 
+  getDocumentImageUrls:
+    adminProcedure.partners.profile.getDocumentImageUrls.handler(
+      async ({ input }) =>
+        await PartnerProfileService.getDocumentImageUrls(input.id)
+    ),
+
   verifyDocument: adminProcedure.partners.profile.verifyDocument.handler(
     async ({ input, context }) => {
       const result = await PartnerProfileService.verifyDocument(
         input.documentId,
         input.verified,
-        context.user.id
+        context.user.id,
+        input.reason
       );
       void NotificationEvents.documentVerified(
         input.documentId,
-        input.verified
+        input.verified,
+        input.reason
       );
       return result;
     }

@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { authClient } from "@/lib/auth-client";
 
 /* ---------- Small icon helper (outline icons, 24x24) ---------- */
 function Icon({ d, className = "w-6 h-6" }: { d: string; className?: string }) {
@@ -73,7 +74,14 @@ function JobBoardIllustration() {
 export default function HomeAboutSection() {
   const navigate = useNavigate();
 
+  const { data: session } = authClient.useSession();
+
+  // Signed-out visitors go to customer registration; signed-in ones to services.
   const handleBookClick = () => {
+    if (session === null) {
+      void navigate({ to: "/signup" });
+      return;
+    }
     document.querySelector("#our-services")?.scrollIntoView({
       behavior: "smooth",
       block: "start",

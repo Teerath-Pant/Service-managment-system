@@ -1,5 +1,5 @@
 import { Gender } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 import { createCrudSchemas } from "./utils/factory";
 

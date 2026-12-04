@@ -1,5 +1,9 @@
-import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
-import z from "zod";
+import {
+  KycStatus,
+  PartnerApprovalStatus,
+  PartnerStatus,
+} from "@repo/shared/enums";
+import { z } from "zod";
 
 import { createCrudSchemas } from "./utils/factory";
 
@@ -30,10 +34,19 @@ export const partnerProfileSchemas = createCrudSchemas(fields, [
   "onlineStatus",
 ]);
 
+// Public partner sign-up: account + professional details in one step.
+export const partnerRegisterSchema = partnerProfileSchemas.createSchema.extend({
+  email: z.email(),
+  password: z.string().min(8).max(128),
+});
+
+export type PartnerRegisterInput = z.input<typeof partnerRegisterSchema>;
+
 export const partnerProfileListOutputSchema =
   partnerProfileSchemas.outputSchema.extend({
     name: z.string(),
     email: z.email(),
+    kycStatus: z.enum(KycStatus.values),
   });
 
 export type CreatePartnerProfileInput = z.input<

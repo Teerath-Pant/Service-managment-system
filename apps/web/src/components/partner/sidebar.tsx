@@ -8,6 +8,7 @@ import {
   Clock3,
   Map,
   CalendarDays,
+  LifeBuoy,
 } from "lucide-react";
 
 type Props = {
@@ -94,6 +95,20 @@ export default function ProviderSidebar({
           >
             <CalendarDays className="w-5 h-5 mr-3" />
             Bookings
+          </Link>
+
+          <Link
+            to="/partner/support"
+            className="flex items-center px-4 py-3 rounded-lg transition-colors"
+            inactiveProps={{
+              className:
+                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
+            }}
+            activeProps={{
+              className: "bg-orange-50 text-[#ff8c00] font-medium",
+            }}
+          >
+            <LifeBuoy className="w-5 h-5 mr-3" /> Support
           </Link>
 
           <Link

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import BookingStatusBadge from "./booking-status-badge";
 import { formatCurrency, formatDateTime } from "./booking-format";
+import AssignedPartnerMap from "./assigned-partner-map";
 
 type BookingDetailsModalProps = {
   bookingId: string;
@@ -77,6 +78,10 @@ const BookingDetailsModal = ({
                 emphasize
               />
             </div>
+
+            {["accepted", "partner_arrived", "in_progress"].includes(
+              booking.status,
+            ) && <AssignedPartnerMap bookingId={booking.id} />}
 
             {booking.notes !== null && (
               <InfoBlock label="Your Notes" value={booking.notes} />

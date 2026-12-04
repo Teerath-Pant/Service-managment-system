@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
-import { AlertCircle, ChevronDown, ChevronUp, MapPin } from "lucide-react";
+import { AlertCircle, MapPin } from "lucide-react";
 import { z } from "zod";
 import LocationPicker from "@/components/location-picker";
 
@@ -21,21 +21,15 @@ const addressFormSchema = z.object({
   latitude: z
     .string()
     .refine(
-      (v) =>
-        v === "" ||
-        (!Number.isNaN(Number(v)) && Number(v) >= -90 && Number(v) <= 90),
-      "Invalid latitude (-90 to 90)",
-    )
-    .optional(),
+      (v) => v.trim() !== "" && Number(v) >= -90 && Number(v) <= 90,
+      "Pin the address on the map",
+    ),
   longitude: z
     .string()
     .refine(
-      (v) =>
-        v === "" ||
-        (!Number.isNaN(Number(v)) && Number(v) >= -180 && Number(v) <= 180),
-      "Invalid longitude (-180 to 180)",
-    )
-    .optional(),
+      (v) => v.trim() !== "" && Number(v) >= -180 && Number(v) <= 180,
+      "Pin the address on the map",
+    ),
   isDefault: z.boolean(),
 });
 
@@ -106,14 +100,6 @@ const AddressForm = ({
       : emptyState,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
-  // toggle — hidden by default, shows LocationPicker when opened
-  // const [showLocationPicker, setShowLocationPicker] = useState(
-  //   !!(initialData?.latitude && initialData?.longitude),
-  // );
-  const [showLocationPicker, setShowLocationPicker] = useState(
-    initialData?.latitude !== null && initialData?.longitude !== null,
-  );
-
   const invalidateAll = async () => {
     await queryClient.invalidateQueries({
       queryKey: rpc.addresses.list.queryKey({ input: {} }),
@@ -180,8 +166,8 @@ const AddressForm = ({
       state: result.data.state.trim(),
       country: result.data.country.trim(),
       postalCode: result.data.postalCode.trim(),
-      latitude: result.data.latitude?.trim() ?? null,
-      longitude: result.data.longitude?.trim() ?? null,
+      latitude: result.data.latitude.trim(),
+      longitude: result.data.longitude.trim(),
       isDefault: result.data.isDefault,
     };
 
@@ -309,40 +295,23 @@ const AddressForm = ({
         </Field>
       </div>
 
-      {/* Location toggle — hidden by default */}
-      <div className="border border-slate-100 rounded-xl overflow-hidden">
-        <button
-          type="button"
-          onClick={() => {
-            setShowLocationPicker((s) => !s);
+      <div>
+        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+          <MapPin size={13} className="text-orange-500" /> Pin location on map
+        </p>
+        <LocationPicker
+          value={{ latitude: form.latitude, longitude: form.longitude }}
+          onChange={({ latitude, longitude }) => {
+            setField("latitude", latitude);
+            setField("longitude", longitude);
           }}
-          className="w-full flex items-center justify-between px-3 py-2.5 bg-slate-50/60 hover:bg-slate-100/60 transition"
-        >
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <MapPin size={13} className="text-orange-500" /> Pin exact location
-            (optional)
-          </span>
-          {showLocationPicker ? (
-            <ChevronUp size={14} className="text-slate-400" />
-          ) : (
-            <ChevronDown size={14} className="text-slate-400" />
-          )}
-        </button>
-
-        {showLocationPicker && (
-          <div className="p-3">
-            <LocationPicker
-              value={{ latitude: form.latitude, longitude: form.longitude }}
-              onChange={({ latitude, longitude }) => {
-                setField("latitude", latitude);
-                setField("longitude", longitude);
-              }}
-            />
-            {(errors.latitude || errors.longitude) && (
-              <ErrorText>{errors.latitude || errors.longitude}</ErrorText>
-            )}
-          </div>
+        />
+        {(errors.latitude || errors.longitude) && (
+          <ErrorText>{errors.latitude || errors.longitude}</ErrorText>
         )}
+        <p className="mt-1 text-[11px] text-slate-400">
+          Needed to show you partners near this address.
+        </p>
       </div>
 
       <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">

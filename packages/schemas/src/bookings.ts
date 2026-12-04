@@ -1,5 +1,5 @@
 import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
-import z from "zod";
+import { z } from "zod";
 
 import { addressSchemas } from "./address";
 import { bookingImageOutputSchema } from "./booking-image";
@@ -87,6 +87,8 @@ export const partnerBookingOutputSchema = bookingOutputSchema.extend({
     latitude: z.string().nullable(),
     longitude: z.string().nullable(),
   }),
+  distanceKm: z.number().nullable(),
+  withinServiceRadius: z.boolean().nullable(),
   items: z.array(bookingItemSummarySchema),
   images: z.array(bookingImageOutputSchema),
   assignment: z.object({

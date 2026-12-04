@@ -12,6 +12,8 @@ import {
   ChevronDown,
   ChevronRight,
   Users,
+  LifeBuoy,
+  ScrollText,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 
@@ -239,6 +241,34 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
             }}
           >
             <MessageCircle className="w-5 h-5 mr-3" /> Coupons
+          </Link>
+
+          <Link
+            to="/admin/audit-logs"
+            className="flex items-center px-4 py-3 rounded-lg transition-colors"
+            inactiveProps={{
+              className:
+                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
+            }}
+            activeProps={{
+              className: "bg-orange-50 text-[#ff8c00] font-medium",
+            }}
+          >
+            <ScrollText className="w-5 h-5 mr-3" /> Audit logs
+          </Link>
+
+          <Link
+            to="/admin/support"
+            className="flex items-center px-4 py-3 rounded-lg transition-colors"
+            inactiveProps={{
+              className:
+                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
+            }}
+            activeProps={{
+              className: "bg-orange-50 text-[#ff8c00] font-medium",
+            }}
+          >
+            <LifeBuoy className="w-5 h-5 mr-3" /> Support
           </Link>
 
           {/* <Link

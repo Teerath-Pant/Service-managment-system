@@ -61,7 +61,7 @@ export default function HeroBanner() {
 
   return (
     <section
-      className="relative isolate w-full overflow-hidden bg-gradient-to-br from-orange-50 via-white to-slate-50 text-[#1f2937]"
+      className="relative isolate w-full overflow-hidden bg-linear-to-br from-orange-50 via-white to-slate-50 text-[#1f2937]"
       style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
       <style>{`
@@ -78,7 +78,7 @@ export default function HeroBanner() {
 
       {/* Decorative background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="hbm-dots absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+        <div className="hbm-dots absolute inset-0 mask-[radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
         <div className="hbm-float absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#ff8c00]/20 blur-3xl" />
         <div className="hbm-float absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#ff8c00]/10 blur-3xl [animation-delay:-3s]" />
       </div>
@@ -88,11 +88,11 @@ export default function HeroBanner() {
         <div className="hbm-rise">
           <h1 className="ps-head text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.75rem]">
             Home services at your{" "}
-            <span className="relative inline-block bg-gradient-to-r from-[#ff8c00] to-[#e67300] bg-clip-text text-transparent">
+            <span className="relative inline-block bg-linear-to-r from-[#ff8c00] to-[#e67300] bg-clip-text text-transparent">
               doorstep
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 left-0 h-1.5 w-full rounded-full bg-gradient-to-r from-[#ff8c00]/70 to-transparent"
+                className="absolute -bottom-1 left-0 h-1.5 w-full rounded-full bg-linear-to-r from-[#ff8c00]/70 to-transparent"
               />
             </span>
           </h1>
@@ -104,7 +104,7 @@ export default function HeroBanner() {
           <div className="relative mt-8 rounded-3xl border border-white/70 bg-white/80 p-5 shadow-xl shadow-orange-900/5 ring-1 ring-slate-200/70 backdrop-blur sm:p-6">
             <span
               aria-hidden="true"
-              className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-gradient-to-r from-[#ff8c00] via-[#ffb347] to-[#ff8c00]"
+              className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-linear-to-r from-[#ff8c00] via-[#ffb347] to-[#ff8c00]"
             />
             <h2 className="text-lg font-bold">What are you looking for?</h2>
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -112,7 +112,7 @@ export default function HeroBanner() {
                 <li key={label}>
                   <button
                     onClick={handleClick}
-                    className="group flex h-full w-full flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-4 text-center transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:bg-gradient-to-b hover:from-orange-50 hover:to-white hover:shadow-lg hover:shadow-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
+                    className="group flex h-full w-full flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-4 text-center transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:bg-linear-to-b hover:from-orange-50 hover:to-white hover:shadow-lg hover:shadow-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
                   >
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#e67300] shadow-sm ring-1 ring-slate-200 transition duration-300 group-hover:scale-110 group-hover:bg-[#ff8c00] group-hover:text-white group-hover:ring-[#ff8c00]">
                       <Icon className="h-6 w-6" aria-hidden="true" />
@@ -127,7 +127,7 @@ export default function HeroBanner() {
           <dl className="mt-8 flex flex-wrap items-start gap-y-5 divide-slate-200 sm:divide-x">
             {stats.map((s) => (
               <div key={s.v} className="pr-8 sm:px-8 sm:first:pl-0">
-                <dt className="bg-gradient-to-b from-[#1f2937] to-slate-600 bg-clip-text text-3xl font-extrabold text-transparent">
+                <dt className="bg-linear-to-b from-[#1f2937] to-slate-600 bg-clip-text text-3xl font-extrabold text-transparent">
                   {s.k}
                 </dt>
                 <dd className="mt-0.5 text-sm text-slate-500">{s.v}</dd>
@@ -152,7 +152,7 @@ export default function HeroBanner() {
         <div className="relative">
           <div
             aria-hidden="true"
-            className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-gradient-to-br from-[#ff8c00]/25 via-orange-100/40 to-transparent"
+            className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-linear-to-br from-[#ff8c00]/25 via-orange-100/40 to-transparent"
           />
           <div className="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Our service professionals at work">
             {collage.map((c, i) => (
@@ -166,11 +166,13 @@ export default function HeroBanner() {
                   alt={c.alt}
                   className="h-44 w-full object-cover transition duration-700 group-hover:scale-110 sm:h-60 lg:h-64"
                   loading={i < 2 ? "eager" : "lazy"}
-                  onError={(e) => (e.currentTarget.style.display = "none")}
+                  onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f2937]/30 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1f2937]/30 via-transparent to-transparent"
                 />
               </div>
             ))}
