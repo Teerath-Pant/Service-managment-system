@@ -1,0 +1,34 @@
+import { addressesRouter } from "@/modules/addresses/router";
+import { bookingsRouter } from "@/modules/bookings/router";
+import { cartRouter } from "@/modules/cart/router";
+import { couponsRouter } from "@/modules/coupons/router";
+import { customerProfilesRouter } from "@/modules/customer-profiles/router";
+import { dashboardRouter } from "@/modules/dashboard/router";
+import { partnerProfilesRouter } from "@/modules/partner-profiles/router";
+import { partnerServicesRouter } from "@/modules/partner-services/router";
+import { reviewsRouter } from "@/modules/reviews/router";
+import { serviceCategoriesRouter } from "@/modules/service-categories/router";
+import { servicePackagesRouter } from "@/modules/service-packages/router";
+import { serviceSubCategoriesRouter } from "@/modules/service-sub-categories/router";
+
+import { o } from ".";
+
+export const rpcRouter = o.router({
+  healthCheck: o.healthCheck.handler(() => ({ status: "ok" })),
+  customerProfiles: customerProfilesRouter,
+  addresses: addressesRouter,
+  bookings: bookingsRouter,
+  reviews: reviewsRouter,
+  coupons: couponsRouter,
+  cart: cartRouter,
+  dashboard: dashboardRouter,
+  services: o.services.router({
+    categories: serviceCategoriesRouter,
+    subCategories: serviceSubCategoriesRouter,
+    packages: servicePackagesRouter,
+  }),
+  partners: o.partners.router({
+    profile: partnerProfilesRouter,
+    services: partnerServicesRouter,
+  }),
+});

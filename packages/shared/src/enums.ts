@@ -1,0 +1,125 @@
+import { defineEnum } from "./utils/enum";
+
+export const Role = defineEnum(["customer", "partner", "admin"]);
+export type Role = typeof Role.$type;
+
+export const Gender = defineEnum([
+  "male",
+  "female",
+  "non_binary",
+  "prefer_not_to_say",
+]);
+export type Gender = typeof Gender.$type;
+
+export const DocumentType = defineEnum([
+  "aadhaar",
+  "pan",
+  "passport",
+  "driving_license",
+]);
+export type DocumentType = typeof DocumentType.$type;
+
+export const PartnerStatus = defineEnum(["active", "inactive", "blocked"]);
+export type PartnerStatus = typeof PartnerStatus.$type;
+
+export const PartnerApprovalStatus = defineEnum([
+  "pending",
+  "approved",
+  "rejected",
+  "suspended",
+]);
+export type PartnerApprovalStatus = typeof PartnerApprovalStatus.$type;
+
+export const BookingStatus = defineEnum([
+  "pending",
+  "assigned",
+  "accepted",
+  "partner_arrived",
+  "in_progress",
+  "completed",
+  "cancelled",
+  "refunded",
+]);
+export type BookingStatus = typeof BookingStatus.$type;
+
+export const BookingAssignmentStatus = defineEnum([
+  "assigned",
+  "accepted",
+  "rejected",
+  "expired",
+]);
+export type BookingAssignmentStatus = typeof BookingAssignmentStatus.$type;
+
+export const PaymentStatus = defineEnum([
+  "pending",
+  "success",
+  "failed",
+  "refunded",
+]);
+export type PaymentStatus = typeof PaymentStatus.$type;
+
+export const DiscountType = defineEnum(["fixed", "percentage"]);
+export type DiscountType = typeof DiscountType.$type;
+
+export const RefundStatus = defineEnum(["pending", "processed", "failed"]);
+export type RefundStatus = typeof RefundStatus.$type;
+
+export const NotificationType = defineEnum([
+  "booking",
+  "payment",
+  "promotion",
+  "system",
+]);
+export type NotificationType = typeof NotificationType.$type;
+
+export const DeviceType = defineEnum(["ios", "android", "web"]);
+export type DeviceType = typeof DeviceType.$type;
+
+export const TicketStatus = defineEnum([
+  "open",
+  "in_progress",
+  "resolved",
+  "closed",
+]);
+export type TicketStatus = typeof TicketStatus.$type;
+
+export const TicketPriority = defineEnum(["low", "medium", "high", "urgent"]);
+export type TicketPriority = typeof TicketPriority.$type;
+
+export const PayoutStatus = defineEnum([
+  "pending",
+  "processing",
+  "paid",
+  "failed",
+]);
+export type PayoutStatus = typeof PayoutStatus.$type;
+
+export const EarningsStatus = defineEnum(["pending", "settled"]);
+export type EarningsStatus = typeof EarningsStatus.$type;
+
+export const DayOfWeek = defineEnum([
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+]);
+export type DayOfWeek = typeof DayOfWeek.$type;
+
+export const BookingImageType = defineEnum([
+  "before",
+  "after",
+  "issue",
+  "completion",
+]);
+export type BookingImageType = typeof BookingImageType.$type;
+
+export const NotificationDeliveryStatus = defineEnum([
+  "sent",
+  "failed",
+  "delivered",
+]);
+export type NotificationDeliveryStatus =
+  typeof NotificationDeliveryStatus.$type;

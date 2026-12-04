@@ -1,0 +1,2 @@
+ALTER TABLE "service_categories" ADD COLUMN "is_featured" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "service_packages" ADD COLUMN "is_featured" boolean DEFAULT false NOT NULL;

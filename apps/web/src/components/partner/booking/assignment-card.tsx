@@ -1,0 +1,98 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { rpc } from "@/lib/rpc";
+import { Check, Loader2, Wrench, X } from "lucide-react";
+import type { BookingAssignmentOutput } from "@repo/schemas/booking-assignment";
+import AssignmentStatusBadge from "./assignment-status-badge";
+import { formatDateTime, truncateId } from "./booking-format";
+
+type AssignmentCardProps = {
+  assignment: BookingAssignmentOutput;
+  onManage: () => void;
+};
+
+const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
+  const queryClient = useQueryClient();
+
+  const respondMutation = useMutation(
+    rpc.bookings.respondToAssignment.mutationOptions({
+      meta: { successMessage: "Response submitted" },
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: rpc.bookings.getMyAssignments.key(),
+        });
+      },
+    }),
+  );
+
+  const isPending = assignment.status === "assigned";
+  const isAccepted = assignment.status === "accepted";
+
+  return (
+    <div className="bg-white border border-slate-200/80 rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.01)] p-4 sm:p-5 space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Booking
+          </p>
+          <p className="text-sm font-mono font-bold text-slate-800">
+            {truncateId(assignment.bookingId)}
+          </p>
+        </div>
+        <AssignmentStatusBadge status={assignment.status} />
+      </div>
+
+      <p className="text-xs font-semibold text-slate-500">
+        Assigned: {formatDateTime(assignment.assignedAt)}
+      </p>
+
+      {isPending && (
+        <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+          <button
+            disabled={respondMutation.isPending}
+            onClick={() =>{
+              respondMutation.mutate({ assignmentId: assignment.id, accept: true })}
+            }
+            className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-3 py-2 rounded-lg transition-all"
+          >
+            {respondMutation.isPending ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <Check size={13} />
+            )}
+            Accept
+          </button>
+          <button
+            disabled={respondMutation.isPending}
+            onClick={() =>{
+              respondMutation.mutate({ assignmentId: assignment.id, accept: false })}
+            }
+            className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 disabled:opacity-50 px-3 py-2 rounded-lg transition-all"
+          >
+            <X size={13} />
+            Reject
+          </button>
+        </div>
+      )}
+
+      {isAccepted && (
+        <div className="pt-2 border-t border-slate-100">
+          <button
+            onClick={onManage}
+            className="w-full flex items-center justify-center gap-1.5 text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] px-3 py-2 rounded-lg transition-all"
+          >
+            <Wrench size={13} />
+            Manage Job
+          </button>
+        </div>
+      )}
+
+      {respondMutation.isError && (
+        <p className="text-xs font-semibold text-red-600">
+          {respondMutation.error.message}
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default AssignmentCard;

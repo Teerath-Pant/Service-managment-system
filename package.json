@@ -1,0 +1,45 @@
+{
+  "name": "field-service-management",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter server --filter web dev",
+    "dev:turbo": "turbo dev",
+    "build": "turbo build",
+    "check-types": "turbo check-types",
+    "dev:web": "turbo -F web dev",
+    "dev:server": "turbo -F server dev",
+    "db:studio": "turbo -F @repo/db db:studio",
+    "db:generate": "turbo -F @repo/db db:generate",
+    "db:migrate": "turbo -F @repo/db db:migrate",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:down:clean": "docker compose down --volumes --remove-orphans",
+    "docker:logs": "docker compose logs -f",
+    "docker:up:full": "docker compose --profile full up -d --build",
+    "docker:down:full": "docker compose --profile full down",
+    "docker:logs:full": "docker compose --profile full logs -f",
+    "sort-catalog": "tsx ./scripts/sort-catalog.ts",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "check": "pnpm run check-types && pnpm run lint && pnpm run fmt:check"
+  },
+  "devDependencies": {
+    "@repo/config": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "latest",
+    "oxlint": "latest",
+    "oxlint-tsgolint": "latest",
+    "tsx": "catalog:",
+    "turbo": "^2.9.16",
+    "typescript": "catalog:",
+    "yaml": "^2.9.0"
+  },
+  "packageManager": "pnpm@10.8.0"
+}

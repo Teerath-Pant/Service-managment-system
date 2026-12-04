@@ -1,0 +1,19 @@
+{
+  "name": "@repo/rpc-contract",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@orpc/contract": "catalog:",
+    "@repo/schemas": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,1514 @@
+import { ORPCError } from "@orpc/server";
+import { db } from "@repo/db";
+import type { DbClient } from "@repo/db";
+import { DatabaseError } from "@repo/db/errors/database-error";
+import type { packageAddons } from "@repo/db/schema";
+import {
+  addresses,
+  bookingAddons,
+  bookingAssignments,
+  bookingCancellations,
+  bookingImages,
+  bookingItems,
+  bookingReschedules,
+  bookings,
+  bookingStatusHistory,
+  cartItems,
+  coupons,
+  couponUsages,
+  partnerEarnings,
+  partnerProfiles,
+  reviews,
+  servicePackages,
+  users,
+} from "@repo/db/schema";
+import { Decimal } from "@repo/decimal";
+import type {
+  BookingAssignmentOutput,
+  AssignPartnerInput,
+  RespondToAssignmentInput,
+  PartnerAssignmentItemOutput,
+} from "@repo/schemas/booking-assignment";
+import type {
+  BookingCancellationOutput,
+  CancelBookingInput,
+} from "@repo/schemas/booking-cancellation";
+import type {
+  UploadBookingImageInput,
+  BookingImageOutput,
+} from "@repo/schemas/booking-image";
+import type {
+  RescheduleBookingParsed,
+  BookingRescheduleOutput,
+} from "@repo/schemas/booking-reschedule";
+import type { BookingStatusHistoryOutput } from "@repo/schemas/booking-status-history";
+import type {
+  AdminBookingOutput,
+  BookingOutput,
+  CreateBookingParsed,
+  UpdateBookingStatusParsed,
+  BookByCartParsed,
+  PartnerBookingOutput,
+  CustomerBookingDetailOutput,
+} from "@repo/schemas/bookings";
+import type {
+  OffsetPaginationParsed,
+  OffsetPaginationResult,
+} from "@repo/schemas/pagination";
+import {
+  BookingAssignmentStatus,
+  BookingStatus,
+  EarningsStatus,
+  PartnerApprovalStatus,
+  PartnerStatus,
+  Role,
+} from "@repo/shared/enums";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+
+import { imageUploader } from "@/utils/image-uploader";
+
+function generateBookingNumber(): string {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `BK-${ts}-${rnd}`;
+}
+
+async function createBookingInternal(
+  tx: DbClient,
+  input: CreateBookingParsed,
+  userId: string
+): Promise<BookingOutput> {
+  const address = await tx.query.addresses.findFirst({
+    where: { id: input.addressId, userId },
+  });
+
+  if (!address) {
+    throw new DatabaseError(
+      "Address not found or does not belong to you",
+      "NOT_FOUND",
+      "addresses"
+    );
+  }
+
+  const packageIds = input.items.map((item) => item.packageId);
+
+  const packages = await tx.query.servicePackages.findMany({
+    where: {
+      id: { in: packageIds },
+      isActive: true,
+    },
+  });
+
+  if (packages.length !== packageIds.length) {
+    throw new DatabaseError(
+      "One or more packages are invalid or inactive",
+      "NOT_FOUND",
+      "servicePackages"
+    );
+  }
+
+  const packageMap = new Map(packages.map((p) => [p.id, p]));
+
+  const allAddonIds = input.items.flatMap((item) => item.addonIds ?? []);
+  const addonMap = new Map<string, typeof packageAddons.$inferSelect>();
+
+  if (allAddonIds.length > 0) {
+    const fetchedAddons = await tx.query.packageAddons.findMany({
+      where: {
+        id: { in: allAddonIds },
+        isActive: true,
+      },
+    });
+
+    for (const addon of fetchedAddons) {
+      addonMap.set(addon.id, addon);
+    }
+
+    if (fetchedAddons.length !== allAddonIds.length) {
+      throw new DatabaseError(
+        "One or more addons are invalid or inactive",
+        "NOT_FOUND",
+        "packageAddons"
+      );
+    }
+  }
+
+  // Each item's line total = (effectiveUnitPrice × quantity) + sum(addon prices)
+  // We also collect per-item breakdown for later inserts.
+  type ItemCalc = {
+    packageId: string;
+    quantity: number;
+    unitPrice: Decimal;
+    itemTotal: Decimal;
+    addonIds: string[];
+  };
+
+  let subtotal = new Decimal(0);
+  // Weighted average tax rate across all items (weighted by item total)
+  let weightedTaxNumerator = new Decimal(0);
+
+  const itemCalcs: ItemCalc[] = [];
+
+  for (const item of input.items) {
+    const pkg = packageMap.get(item.packageId);
+
+    if (!pkg) {
+      // Already checked above, but keeps TS happy
+      throw new DatabaseError(
+        "Package not found",
+        "NOT_FOUND",
+        "servicePackages"
+      );
+    }
+
+    // Use discountPrice if available, otherwise basePrice
+    const unitPrice = new Decimal(pkg.discountPrice ?? pkg.basePrice);
+
+    let itemTotal = unitPrice.times(item.quantity);
+
+    // Add addon prices
+    for (const addonId of item.addonIds ?? []) {
+      const addon = addonMap.get(addonId);
+      if (addon) {
+        itemTotal = itemTotal.plus(new Decimal(addon.price));
+      }
+    }
+
+    // Accumulate weighted tax: we apply the package's tax rate to its line total
+    const taxRate = new Decimal(pkg.taxPercentage).dividedBy(100);
+    weightedTaxNumerator = weightedTaxNumerator.plus(itemTotal.times(taxRate));
+
+    subtotal = subtotal.plus(itemTotal);
+
+    itemCalcs.push({
+      packageId: item.packageId,
+      quantity: item.quantity,
+      unitPrice,
+      itemTotal,
+      addonIds: item.addonIds ?? [],
+    });
+  }
+
+  let discountAmount = new Decimal(0);
+  let resolvedCouponId: string | null = null;
+
+  if (input.couponCode !== undefined) {
+    const now = new Date();
+
+    const coupon = await tx.query.coupons.findFirst({
+      where: {
+        code: input.couponCode,
+        isActive: true,
+      },
+    });
+
+    if (!coupon) {
+      throw new DatabaseError(
+        "Coupon code is invalid or inactive",
+        "NOT_FOUND",
+        "coupons"
+      );
+    }
+
+    if (coupon.startsAt > now || coupon.expiresAt < now) {
+      throw new DatabaseError(
+        "Coupon is not currently valid",
+        "NOT_FOUND",
+        "coupons"
+      );
+    }
+
+    if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
+      throw new DatabaseError(
+        "Coupon usage limit has been reached",
+        "NOT_FOUND",
+        "coupons"
+      );
+    }
+
+    const minOrder = new Decimal(coupon.minimumOrder);
+    if (subtotal.lessThan(minOrder)) {
+      throw new DatabaseError(
+        `Minimum order amount for this coupon is ${minOrder.toFixed(2)}`,
+        "NOT_FOUND",
+        "coupons"
+      );
+    }
+
+    if (coupon.discountType === "fixed") {
+      discountAmount = Decimal.min(new Decimal(coupon.discountValue), subtotal);
+    } else {
+      // percentage
+      const raw = subtotal.times(
+        new Decimal(coupon.discountValue).dividedBy(100)
+      );
+
+      discountAmount =
+        coupon.maxDiscount === null
+          ? raw
+          : Decimal.min(raw, new Decimal(coupon.maxDiscount));
+    }
+
+    resolvedCouponId = coupon.id;
+  }
+
+  const taxAmount = weightedTaxNumerator;
+  const totalAmount = subtotal.minus(discountAmount).plus(taxAmount);
+
+  const bookingNumber = generateBookingNumber();
+
+  const [booking] = await tx
+    .insert(bookings)
+    .values({
+      bookingNumber,
+      customerId: userId,
+      addressId: input.addressId,
+      scheduledAt: input.scheduledAt,
+      notes: input.notes ?? null,
+      couponId: resolvedCouponId,
+      subtotal: subtotal.toFixed(2),
+      discountAmount: discountAmount.toFixed(2),
+      taxAmount: taxAmount.toFixed(2),
+      totalAmount: totalAmount.toFixed(2),
+    })
+    .returning();
+
+  if (!booking) {
+    throw new DatabaseError(
+      "Failed to create booking",
+      "INSERT_FAILED",
+      "bookings"
+    );
+  }
+
+  for (const calc of itemCalcs) {
+    // oxlint-disable-next-line no-await-in-loop
+    const [bookingItem] = await tx
+      .insert(bookingItems)
+      .values({
+        bookingId: booking.id,
+        packageId: calc.packageId,
+        quantity: calc.quantity,
+        unitPrice: calc.unitPrice.toFixed(2),
+        totalPrice: calc.itemTotal.toFixed(2),
+      })
+      .returning();
+
+    if (!bookingItem) {
+      throw new DatabaseError(
+        "Failed to create booking item",
+        "INSERT_FAILED",
+        "bookingItems"
+      );
+    }
+
+    if (calc.addonIds.length > 0) {
+      // oxlint-disable-next-line no-await-in-loop
+      await tx.insert(bookingAddons).values(
+        calc.addonIds.map((addonId) => {
+          const addon = addonMap.get(addonId);
+          return {
+            bookingItemId: bookingItem.id,
+            addonId,
+            price: new Decimal(addon?.price ?? "0").toFixed(2),
+          };
+        })
+      );
+    }
+  }
+
+  await tx.insert(bookingStatusHistory).values({
+    bookingId: booking.id,
+    oldStatus: null,
+    newStatus: "pending",
+    changedBy: userId,
+  });
+
+  if (resolvedCouponId !== null) {
+    await tx.insert(couponUsages).values({
+      couponId: resolvedCouponId,
+      customerId: userId,
+      bookingId: booking.id,
+      usedAt: new Date(),
+    });
+
+    await tx
+      .update(coupons)
+      .set({ usedCount: sql`${coupons.usedCount} + 1` })
+      .where(eq(coupons.id, resolvedCouponId));
+  }
+
+  return {
+    ...booking,
+    hasReview: false,
+  };
+}
+
+export const BookingService = {
+  create: async (
+    input: CreateBookingParsed,
+    userId: string
+  ): Promise<BookingOutput> =>
+    await db.transaction(
+      async (tx) => await createBookingInternal(tx, input, userId)
+    ),
+
+  bookByCart: async (
+    input: BookByCartParsed,
+    userId: string
+  ): Promise<BookingOutput> =>
+    await db.transaction(async (tx) => {
+      const cart = await tx.query.carts.findFirst({
+        where: {
+          id: input.cartId,
+          userId,
+        },
+        with: {
+          items: {
+            with: {
+              addons: true,
+            },
+          },
+        },
+      });
+
+      if (!cart) {
+        throw new DatabaseError(
+          "Cart not found or does not belong to you",
+          "NOT_FOUND",
+          "carts"
+        );
+      }
+
+      if (cart.items.length === 0) {
+        throw new DatabaseError(
+          "Cannot book with an empty cart",
+          "NOT_FOUND",
+          "carts"
+        );
+      }
+
+      const bookingItemsInput = cart.items.map((item) => ({
+        packageId: item.packageId,
+        quantity: item.quantity,
+        addonIds: item.addons.map((a) => a.addonId),
+      }));
+
+      const booking = await createBookingInternal(
+        tx,
+        {
+          addressId: input.addressId,
+          scheduledAt: input.scheduledAt,
+          notes: input.notes ?? undefined,
+          couponCode: input.couponCode ?? undefined,
+          items: bookingItemsInput,
+        },
+        userId
+      );
+
+      // Clear the cart items (addons will cascade delete)
+      await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
+
+      return booking;
+    }),
+
+  cancel: async (
+    input: CancelBookingInput,
+    userId: string
+  ): Promise<BookingCancellationOutput> =>
+    await db.transaction(async (tx) => {
+      const booking = await tx.query.bookings.findFirst({
+        where: { id: input.bookingId, customerId: userId },
+      });
+
+      if (!booking) {
+        throw new DatabaseError(
+          "Booking not found or does not belong to you",
+          "NOT_FOUND",
+          "bookings"
+        );
+      }
+
+      const cancellableByCustomer = [
+        BookingStatus.pending,
+        BookingStatus.assigned,
+        BookingStatus.accepted,
+      ] as const;
+      if (
+        !cancellableByCustomer.includes(
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          booking.status as (typeof cancellableByCustomer)[number]
+        )
+      ) {
+        throw new DatabaseError(
+          `Booking cannot be cancelled in its current status: ${booking.status}`,
+          "NOT_FOUND",
+          "bookings"
+        );
+      }
+
+      await tx
+        .update(bookings)
+        .set({ status: BookingStatus.cancelled, cancelReason: input.reason })
+        .where(eq(bookings.id, booking.id));
+
+      await tx.insert(bookingStatusHistory).values({
+        bookingId: booking.id,
+        oldStatus: booking.status,
+        newStatus: BookingStatus.cancelled,
+        changedBy: userId,
+      });
+
+      const [cancellation] = await tx
+        .insert(bookingCancellations)
+        .values({
+          bookingId: booking.id,
+          cancelledBy: userId,
+          reason: input.reason,
+          refundAmount: null,
+          cancelledAt: new Date(),
+        })
+        .returning();
+
+      if (!cancellation) {
+        throw new DatabaseError(
+          "Failed to record cancellation",
+          "INSERT_FAILED",
+          "bookingCancellations"
+        );
+      }
+
+      if (booking.couponId !== null) {
+        await tx
+          .update(coupons)
+          .set({ usedCount: sql`${coupons.usedCount} - 1` })
+          .where(
+            and(eq(coupons.id, booking.couponId), sql`${coupons.usedCount} > 0`)
+          );
+      }
+
+      return cancellation;
+    }),
+
+  adminCancel: async (
+    input: CancelBookingInput,
+    adminUserId: string
+  ): Promise<BookingCancellationOutput> =>
+    await db.transaction(async (tx) => {
+      const booking = await tx.query.bookings.findFirst({
+        where: { id: input.bookingId },
+      });
+
+      if (!booking) {
+        throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+      }
+
+      const terminalStatuses = [
+        BookingStatus.cancelled,
+        BookingStatus.refunded,
+      ] as const;
+      if (
+        terminalStatuses.includes(
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          booking.status as (typeof terminalStatuses)[number]
+        )
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Booking is already in a terminal status: ${booking.status}`,
+        });
+      }
+
+      // Validate refundAmount does not exceed what the customer actually paid
+      if (input.refundAmount !== undefined) {
+        const refund = new Decimal(input.refundAmount);
+        const total = new Decimal(booking.totalAmount);
+
+        if (refund.greaterThan(total)) {
+          throw new ORPCError("BAD_REQUEST", {
+            message: "Refund amount cannot exceed the booking total",
+          });
+        }
+      }
+
+      // Update booking status → cancelled
+      await tx
+        .update(bookings)
+        .set({ status: BookingStatus.cancelled, cancelReason: input.reason })
+        .where(eq(bookings.id, booking.id));
+
+      // Record status history
+      await tx.insert(bookingStatusHistory).values({
+        bookingId: booking.id,
+        oldStatus: booking.status,
+        newStatus: BookingStatus.cancelled,
+        changedBy: adminUserId,
+      });
+
+      // Insert cancellation record (admin can set a refund amount)
+      const [cancellation] = await tx
+        .insert(bookingCancellations)
+        .values({
+          bookingId: booking.id,
+          cancelledBy: adminUserId,
+          reason: input.reason,
+          refundAmount: input.refundAmount?.toString() ?? null,
+          cancelledAt: new Date(),
+        })
+        .returning();
+
+      if (!cancellation) {
+        throw new DatabaseError(
+          "Failed to record cancellation",
+          "INSERT_FAILED",
+          "bookingCancellations"
+        );
+      }
+
+      // Roll back coupon usage if one was applied
+      if (booking.couponId !== null) {
+        await tx
+          .update(coupons)
+          .set({ usedCount: sql`${coupons.usedCount} - 1` })
+          .where(
+            and(eq(coupons.id, booking.couponId), sql`${coupons.usedCount} > 0`)
+          );
+      }
+
+      return cancellation;
+    }),
+
+  reschedule: async (
+    input: RescheduleBookingParsed,
+    userId: string
+  ): Promise<BookingRescheduleOutput> =>
+    await db.transaction(async (tx) => {
+      const booking = await tx.query.bookings.findFirst({
+        where: { id: input.bookingId, customerId: userId },
+      });
+
+      if (!booking) {
+        throw new DatabaseError(
+          "Booking not found or does not belong to you",
+          "NOT_FOUND",
+          "bookings"
+        );
+      }
+
+      const reschedulableStatuses = [
+        BookingStatus.pending,
+        BookingStatus.assigned,
+      ] as const;
+      if (
+        !reschedulableStatuses.includes(
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          booking.status as (typeof reschedulableStatuses)[number]
+        )
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Booking cannot be rescheduled in its current status: ${booking.status}`,
+        });
+      }
+
+      if (booking.scheduledAt.getTime() === input.newSlot.getTime()) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "New slot must be different from the current scheduled time",
+        });
+      }
+
+      const [reschedule] = await tx
+        .insert(bookingReschedules)
+        .values({
+          bookingId: booking.id,
+          oldSlot: booking.scheduledAt,
+          newSlot: input.newSlot,
+          rescheduledBy: userId,
+          reason: input.reason ?? null,
+        })
+        .returning();
+
+      if (!reschedule) {
+        throw new DatabaseError(
+          "Failed to record reschedule",
+          "INSERT_FAILED",
+          "bookingReschedules"
+        );
+      }
+
+      await tx
+        .update(bookings)
+        .set({ scheduledAt: input.newSlot })
+        .where(eq(bookings.id, booking.id));
+
+      return reschedule;
+    }),
+
+  assign: async (
+    input: AssignPartnerInput,
+    adminUserId: string
+  ): Promise<BookingAssignmentOutput> =>
+    await db.transaction(async (tx) => {
+      const booking = await tx.query.bookings.findFirst({
+        where: { id: input.bookingId },
+      });
+
+      if (!booking) {
+        throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+      }
+
+      if (booking.status !== BookingStatus.pending) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Booking must be in 'pending' status to assign a partner, current status: ${booking.status}`,
+        });
+      }
+
+      const partner = await tx.query.partnerProfiles.findFirst({
+        where: { id: input.partnerId },
+      });
+
+      if (!partner) {
+        throw new DatabaseError(
+          "Partner not found",
+          "NOT_FOUND",
+          "partnerProfiles"
+        );
+      }
+
+      if (partner.approvalStatus !== PartnerApprovalStatus.approved) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Partner is not approved and cannot be assigned to bookings",
+        });
+      }
+
+      if (partner.status !== PartnerStatus.active) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Partner is not active and cannot be assigned to bookings",
+        });
+      }
+
+      // Verify the partner offers every package in this booking.
+      // We fetch the booking's items and the partner's active services in two
+      // queries, then diff the sets in memory — no N+1.
+      const items = await tx.query.bookingItems.findMany({
+        where: { bookingId: booking.id },
+      });
+
+      const requiredPackageIds = new Set(items.map((item) => item.packageId));
+
+      const offeredServices = await tx.query.partnerServices.findMany({
+        where: {
+          partnerId: partner.id,
+          isActive: true,
+        },
+      });
+
+      const offeredPackageIds = new Set(
+        offeredServices.map((s) => s.packageId)
+      );
+
+      const missingPackageIds = [...requiredPackageIds].filter(
+        (id) => !offeredPackageIds.has(id)
+      );
+
+      if (missingPackageIds.length > 0) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Partner does not offer all packages in this booking. Missing package IDs: ${missingPackageIds.join(", ")}`,
+        });
+      }
+
+      const now = new Date();
+
+      const [assignment] = await tx
+        .insert(bookingAssignments)
+        .values({
+          bookingId: booking.id,
+          partnerId: partner.id,
+          status: "assigned",
+          assignedAt: now,
+          acceptedAt: null,
+          rejectedAt: null,
+        })
+        .returning();
+
+      if (!assignment) {
+        throw new DatabaseError(
+          "Failed to create assignment",
+          "INSERT_FAILED",
+          "bookingAssignments"
+        );
+      }
+
+      await tx
+        .update(bookings)
+        .set({ status: BookingStatus.assigned })
+        .where(eq(bookings.id, booking.id));
+
+      await tx.insert(bookingStatusHistory).values({
+        bookingId: booking.id,
+        oldStatus: BookingStatus.pending,
+        newStatus: BookingStatus.assigned,
+        changedBy: adminUserId,
+      });
+
+      return assignment;
+    }),
+
+  respondToAssignment: async (
+    input: RespondToAssignmentInput,
+    userId: string
+  ): Promise<BookingAssignmentOutput> =>
+    await db.transaction(async (tx) => {
+      const assignment = await tx.query.bookingAssignments.findFirst({
+        where: { id: input.assignmentId },
+        with: { booking: true },
+      });
+
+      if (!assignment) {
+        throw new DatabaseError(
+          "Assignment not found",
+          "NOT_FOUND",
+          "bookingAssignments"
+        );
+      }
+
+      const partner = await tx.query.partnerProfiles.findFirst({
+        where: { userId },
+      });
+
+      if (!partner || assignment.partnerId !== partner.id) {
+        throw new ORPCError("FORBIDDEN", {
+          message: "You are not the assigned partner for this booking",
+        });
+      }
+
+      if (assignment.status !== BookingAssignmentStatus.assigned) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Assignment cannot be responded to in its current status: ${assignment.status}`,
+        });
+      }
+
+      const now = new Date();
+
+      if (input.accept) {
+        const [updated] = await tx
+          .update(bookingAssignments)
+          .set({
+            status: BookingAssignmentStatus.accepted,
+            acceptedAt: now,
+          })
+          .where(eq(bookingAssignments.id, assignment.id))
+          .returning();
+
+        if (!updated) {
+          throw new DatabaseError(
+            "Failed to update assignment",
+            "UPDATE_FAILED",
+            "bookingAssignments"
+          );
+        }
+
+        await tx
+          .update(bookings)
+          .set({ status: BookingStatus.accepted })
+          .where(eq(bookings.id, assignment.bookingId));
+
+        await tx.insert(bookingStatusHistory).values({
+          bookingId: assignment.bookingId,
+          oldStatus: BookingStatus.assigned,
+          newStatus: BookingStatus.accepted,
+          changedBy: userId,
+        });
+
+        return updated;
+      }
+
+      const [updated] = await tx
+        .update(bookingAssignments)
+        .set({
+          status: BookingAssignmentStatus.rejected,
+          rejectedAt: now,
+        })
+        .where(eq(bookingAssignments.id, assignment.id))
+        .returning();
+
+      if (!updated) {
+        throw new DatabaseError(
+          "Failed to update assignment",
+          "UPDATE_FAILED",
+          "bookingAssignments"
+        );
+      }
+
+      await tx
+        .update(bookings)
+        .set({ status: BookingStatus.pending })
+        .where(eq(bookings.id, assignment.bookingId));
+
+      await tx.insert(bookingStatusHistory).values({
+        bookingId: assignment.bookingId,
+        oldStatus: BookingStatus.assigned,
+        newStatus: BookingStatus.pending,
+        changedBy: userId,
+      });
+
+      return updated;
+    }),
+
+  updateStatus: async (
+    input: UpdateBookingStatusParsed,
+    userId: string
+  ): Promise<BookingOutput> =>
+    await db.transaction(async (tx) => {
+      const partner = await tx.query.partnerProfiles.findFirst({
+        where: { userId },
+      });
+
+      if (!partner) {
+        throw new DatabaseError(
+          "Partner profile not found",
+          "NOT_FOUND",
+          "partnerProfiles"
+        );
+      }
+
+      const booking = await tx.query.bookings.findFirst({
+        where: { id: input.bookingId },
+      });
+
+      if (!booking) {
+        throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+      }
+
+      const assignment = await tx.query.bookingAssignments.findFirst({
+        where: {
+          bookingId: booking.id,
+          partnerId: partner.id,
+          status: BookingAssignmentStatus.accepted,
+        },
+      });
+
+      if (!assignment) {
+        throw new ORPCError("FORBIDDEN", {
+          message: "You do not have an accepted assignment for this booking",
+        });
+      }
+
+      const allowedTransitions: Record<string, BookingStatus> = {
+        [BookingStatus.accepted]: BookingStatus.partner_arrived,
+        [BookingStatus.partner_arrived]: BookingStatus.in_progress,
+        [BookingStatus.in_progress]: BookingStatus.completed,
+      };
+
+      const expectedCurrent = Object.keys(allowedTransitions).find(
+        (from) => allowedTransitions[from] === input.status
+      );
+
+      if (booking.status !== expectedCurrent) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Cannot transition to '${input.status}' from current status '${booking.status}'`,
+        });
+      }
+
+      const [updated] = await tx
+        .update(bookings)
+        .set({ status: input.status })
+        .where(eq(bookings.id, booking.id))
+        .returning();
+
+      if (!updated) {
+        throw new DatabaseError(
+          "Failed to update booking status",
+          "UPDATE_FAILED",
+          "bookings"
+        );
+      }
+
+      await tx.insert(bookingStatusHistory).values({
+        bookingId: booking.id,
+        oldStatus: booking.status,
+        newStatus: input.status,
+        changedBy: userId,
+      });
+
+      if (input.status === BookingStatus.completed) {
+        const grossAmount = new Decimal(booking.totalAmount);
+        const commissionRate = new Decimal(
+          partner.commissionPercentage
+        ).dividedBy(100);
+        const platformFee = grossAmount.times(commissionRate);
+        const netAmount = grossAmount.minus(platformFee);
+
+        await tx.insert(partnerEarnings).values({
+          partnerId: partner.id,
+          bookingId: booking.id,
+          grossAmount: grossAmount.toFixed(2),
+          platformFee: platformFee.toFixed(2),
+          netAmount: netAmount.toFixed(2),
+          status: EarningsStatus.pending,
+        });
+      }
+
+      return {
+        ...updated,
+        hasReview: false,
+      };
+    }),
+
+  uploadImage: async (
+    input: UploadBookingImageInput,
+    userId: string,
+    role: "partner" | "admin"
+  ): Promise<BookingImageOutput> => {
+    const booking = await db.query.bookings.findFirst({
+      where: { id: input.bookingId },
+    });
+
+    if (!booking) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    if (role === Role.partner) {
+      const partner = await db.query.partnerProfiles.findFirst({
+        where: { userId },
+      });
+
+      if (!partner) {
+        throw new DatabaseError(
+          "Partner profile not found",
+          "NOT_FOUND",
+          "partnerProfiles"
+        );
+      }
+
+      const assignment = await db.query.bookingAssignments.findFirst({
+        where: {
+          bookingId: booking.id,
+          partnerId: partner.id,
+          status: BookingAssignmentStatus.accepted,
+        },
+      });
+
+      if (!assignment) {
+        throw new ORPCError("FORBIDDEN", {
+          message: "You do not have an accepted assignment for this booking",
+        });
+      }
+    }
+
+    const { url } = await imageUploader.public(input.image, "booking-images");
+
+    const [image] = await db
+      .insert(bookingImages)
+      .values({
+        bookingId: booking.id,
+        uploadedBy: userId,
+        imageUrl: url,
+        type: input.type,
+      })
+      .returning();
+
+    if (!image) {
+      throw new DatabaseError(
+        "Failed to save booking image",
+        "INSERT_FAILED",
+        "bookingImages"
+      );
+    }
+
+    return image;
+  },
+
+  getMyBookings: async (
+    input: OffsetPaginationParsed & { status?: BookingStatus },
+    userId: string
+  ): Promise<OffsetPaginationResult<BookingOutput>> => {
+    const { page, pageSize, status } = input;
+
+    const filters = [eq(bookings.customerId, userId)];
+    if (status !== undefined) {
+      filters.push(eq(bookings.status, status));
+    }
+    const where = and(...filters);
+
+    const rows = await db
+      .select()
+      .from(bookings)
+      .where(where)
+      .orderBy(desc(bookings.scheduledAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+
+    const [countRow] = await db
+      .select({ value: count() })
+      .from(bookings)
+      .where(where);
+
+    const total = countRow?.value ?? 0;
+
+    const bookingIds = rows.map((r) => r.id);
+    const reviewedBookings =
+      bookingIds.length > 0
+        ? await db
+            .select({ bookingId: reviews.bookingId })
+            .from(reviews)
+            .where(inArray(reviews.bookingId, bookingIds))
+        : [];
+
+    const reviewedBookingIdSet = new Set(
+      reviewedBookings.map((r) => r.bookingId)
+    );
+
+    const items: BookingOutput[] = rows.map((r) => ({
+      ...r,
+      hasReview: reviewedBookingIdSet.has(r.id),
+    }));
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+    };
+  },
+
+  getMyBookingById: async (
+    bookingId: string,
+    userId: string
+  ): Promise<CustomerBookingDetailOutput> => {
+    const [row] = await db
+      .select({
+        booking: bookings,
+        address: addresses,
+      })
+      .from(bookings)
+      .innerJoin(addresses, eq(bookings.addressId, addresses.id))
+      .where(and(eq(bookings.id, bookingId), eq(bookings.customerId, userId)))
+      .limit(1);
+
+    if (!row) {
+      throw new DatabaseError(
+        "Booking not found or does not belong to you",
+        "NOT_FOUND",
+        "bookings"
+      );
+    }
+
+    const items = await db
+      .select({
+        id: bookingItems.id,
+        packageId: bookingItems.packageId,
+        packageName: servicePackages.name,
+        quantity: bookingItems.quantity,
+        unitPrice: bookingItems.unitPrice,
+        totalPrice: bookingItems.totalPrice,
+      })
+      .from(bookingItems)
+      .innerJoin(
+        servicePackages,
+        eq(bookingItems.packageId, servicePackages.id)
+      )
+      .where(eq(bookingItems.bookingId, bookingId));
+
+    const assignment = await db
+      .select({
+        id: partnerProfiles.id,
+        name: partnerProfiles.fullName,
+        averageRating: partnerProfiles.averageRating,
+        totalReviews: partnerProfiles.totalReviews,
+      })
+      .from(bookingAssignments)
+      .innerJoin(
+        partnerProfiles,
+        eq(bookingAssignments.partnerId, partnerProfiles.id)
+      )
+      .where(
+        and(
+          eq(bookingAssignments.bookingId, bookingId),
+          inArray(bookingAssignments.status, [
+            BookingAssignmentStatus.assigned,
+            BookingAssignmentStatus.accepted,
+          ])
+        )
+      )
+      .limit(1);
+
+    const partnerInfo = assignment[0] ?? null;
+
+    const review = await db.query.reviews.findFirst({
+      where: { bookingId: row.booking.id },
+      columns: { id: true },
+    });
+
+    return {
+      ...row.booking,
+      address: row.address,
+      items,
+      partner: partnerInfo,
+      hasReview: Boolean(review),
+    };
+  },
+
+  getMyAssignments: async (
+    input: OffsetPaginationParsed & {
+      status?: BookingAssignmentStatus;
+    },
+    userId: string
+  ): Promise<OffsetPaginationResult<PartnerAssignmentItemOutput>> => {
+    const { page, pageSize, status } = input;
+
+    const partner = await db.query.partnerProfiles.findFirst({
+      where: { userId },
+    });
+
+    if (!partner) {
+      throw new DatabaseError(
+        "Partner profile not found",
+        "NOT_FOUND",
+        "partnerProfiles"
+      );
+    }
+
+    const filters = [eq(bookingAssignments.partnerId, partner.id)];
+    if (status !== undefined) {
+      filters.push(eq(bookingAssignments.status, status));
+    }
+    const where = and(...filters);
+
+    const rows = await db
+      .select({
+        assignment: bookingAssignments,
+        booking: bookings,
+        customer: users,
+        address: addresses,
+      })
+      .from(bookingAssignments)
+      .innerJoin(bookings, eq(bookingAssignments.bookingId, bookings.id))
+      .innerJoin(users, eq(bookings.customerId, users.id))
+      .innerJoin(addresses, eq(bookings.addressId, addresses.id))
+      .where(where)
+      .orderBy(desc(bookingAssignments.assignedAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+
+    const [countRow] = await db
+      .select({ value: count() })
+      .from(bookingAssignments)
+      .where(where);
+
+    const total = countRow?.value ?? 0;
+
+    const bookingIds = rows.map((r) => r.booking.id);
+    const itemCounts =
+      bookingIds.length > 0
+        ? await db
+            .select({
+              bookingId: bookingItems.bookingId,
+              itemCount: count(),
+            })
+            .from(bookingItems)
+            .where(inArray(bookingItems.bookingId, bookingIds))
+            .groupBy(bookingItems.bookingId)
+        : [];
+
+    const itemCountMap = new Map<string, number>();
+    for (const ic of itemCounts) {
+      itemCountMap.set(ic.bookingId, ic.itemCount);
+    }
+
+    const items: PartnerAssignmentItemOutput[] = rows.map((r) => {
+      const isAccepted =
+        r.assignment.status !== BookingAssignmentStatus.assigned;
+      return {
+        ...r.assignment,
+        booking: {
+          bookingNumber: r.booking.bookingNumber,
+          status: r.booking.status,
+          scheduledAt: r.booking.scheduledAt,
+          totalAmount: r.booking.totalAmount,
+          customerName: r.customer.name,
+          customerPhone: isAccepted ? r.customer.phone : null,
+          addressLine: isAccepted
+            ? `${r.address.addressLine1}, ${r.address.city}`
+            : `${r.address.city}, ${r.address.state}`,
+          totalItems: itemCountMap.get(r.booking.id) ?? 0,
+        },
+      };
+    });
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+    };
+  },
+
+  getPartnerBookingById: async (
+    bookingId: string,
+    userId: string
+  ): Promise<PartnerBookingOutput> => {
+    const partner = await db.query.partnerProfiles.findFirst({
+      where: { userId },
+    });
+
+    if (!partner) {
+      throw new DatabaseError(
+        "Partner profile not found",
+        "NOT_FOUND",
+        "partnerProfiles"
+      );
+    }
+
+    const assignment = await db.query.bookingAssignments.findFirst({
+      where: {
+        bookingId,
+        partnerId: partner.id,
+      },
+    });
+
+    if (!assignment) {
+      throw new DatabaseError(
+        "Booking assignment not found for this partner",
+        "NOT_FOUND",
+        "bookingAssignments"
+      );
+    }
+
+    const [row] = await db
+      .select({
+        booking: bookings,
+        customer: users,
+        address: addresses,
+      })
+      .from(bookings)
+      .innerJoin(users, eq(bookings.customerId, users.id))
+      .innerJoin(addresses, eq(bookings.addressId, addresses.id))
+      .where(eq(bookings.id, bookingId))
+      .limit(1);
+
+    if (!row) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    const items = await db
+      .select({
+        id: bookingItems.id,
+        bookingId: bookingItems.bookingId,
+        packageId: bookingItems.packageId,
+        packageName: servicePackages.name,
+        quantity: bookingItems.quantity,
+        unitPrice: bookingItems.unitPrice,
+        totalPrice: bookingItems.totalPrice,
+      })
+      .from(bookingItems)
+      .innerJoin(
+        servicePackages,
+        eq(bookingItems.packageId, servicePackages.id)
+      )
+      .where(eq(bookingItems.bookingId, bookingId));
+
+    const images = await db
+      .select()
+      .from(bookingImages)
+      .where(eq(bookingImages.bookingId, bookingId));
+
+    const isAccepted = assignment.status !== BookingAssignmentStatus.assigned;
+
+    const reviewRow = await db.query.reviews.findFirst({
+      where: { bookingId },
+      columns: { id: true },
+    });
+
+    return {
+      ...row.booking,
+      hasReview: Boolean(reviewRow),
+      customer: {
+        id: row.customer.id,
+        name: row.customer.name,
+        email: row.customer.email,
+        phone: isAccepted ? row.customer.phone : null,
+      },
+      address: {
+        id: row.address.id,
+        userId: row.address.userId,
+        label: row.address.label,
+        fullName: isAccepted ? row.address.fullName : null,
+        phone: isAccepted ? row.address.phone : null,
+        addressLine1: isAccepted ? row.address.addressLine1 : null,
+        addressLine2: isAccepted ? row.address.addressLine2 : null,
+        landmark: isAccepted ? row.address.landmark : null,
+        city: row.address.city,
+        state: row.address.state,
+        country: row.address.country,
+        postalCode: row.address.postalCode,
+        latitude: isAccepted ? row.address.latitude : null,
+        longitude: isAccepted ? row.address.longitude : null,
+        isDefault: row.address.isDefault,
+        createdAt: row.address.createdAt,
+        updatedAt: row.address.updatedAt,
+      },
+      items,
+      images,
+      assignment: {
+        id: assignment.id,
+        status: assignment.status,
+        assignedAt: assignment.assignedAt,
+        acceptedAt: assignment.acceptedAt,
+        rejectedAt: assignment.rejectedAt,
+      },
+    };
+  },
+
+  listAll: async (
+    input: OffsetPaginationParsed & {
+      status?: BookingStatus;
+      customerId?: string;
+    }
+  ): Promise<OffsetPaginationResult<AdminBookingOutput>> => {
+    const { page, pageSize, status, customerId } = input;
+
+    const filters = [];
+    if (status !== undefined) {
+      filters.push(eq(bookings.status, status));
+    }
+    if (customerId !== undefined) {
+      filters.push(eq(bookings.customerId, customerId));
+    }
+    const where = filters.length > 0 ? and(...filters) : undefined;
+
+    const rows = await db
+      .select()
+      .from(bookings)
+      .innerJoin(users, eq(bookings.customerId, users.id))
+      .where(where)
+      .orderBy(desc(bookings.createdAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+
+    const [countRow] = await db
+      .select({ value: count() })
+      .from(bookings)
+      .where(where);
+
+    const total = countRow?.value ?? 0;
+
+    // Fetch items with package names for all bookings in this page
+    const bookingIds = rows.map((r) => r.bookings.id);
+    const allItems =
+      bookingIds.length > 0
+        ? await db
+            .select({
+              id: bookingItems.id,
+              bookingId: bookingItems.bookingId,
+              packageId: bookingItems.packageId,
+              packageName: servicePackages.name,
+              quantity: bookingItems.quantity,
+              unitPrice: bookingItems.unitPrice,
+              totalPrice: bookingItems.totalPrice,
+            })
+            .from(bookingItems)
+            .innerJoin(
+              servicePackages,
+              eq(bookingItems.packageId, servicePackages.id)
+            )
+            .where(inArray(bookingItems.bookingId, bookingIds))
+        : [];
+
+    const itemsByBookingId = new Map<string, typeof allItems>();
+    for (const item of allItems) {
+      const list = itemsByBookingId.get(item.bookingId) ?? [];
+      list.push(item);
+      itemsByBookingId.set(item.bookingId, list);
+    }
+
+    const reviewedBookings =
+      bookingIds.length > 0
+        ? await db
+            .select({ bookingId: reviews.bookingId })
+            .from(reviews)
+            .where(inArray(reviews.bookingId, bookingIds))
+        : [];
+
+    const reviewedBookingIdSet = new Set(
+      reviewedBookings.map((r) => r.bookingId)
+    );
+
+    const items: AdminBookingOutput[] = rows.map((r) => ({
+      ...r.bookings,
+      hasReview: reviewedBookingIdSet.has(r.bookings.id),
+      customerName: r.users.name,
+      customerEmail: r.users.email,
+      items: itemsByBookingId.get(r.bookings.id) ?? [],
+    }));
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+    };
+  },
+
+  getById: async (bookingId: string): Promise<AdminBookingOutput> => {
+    const [row] = await db
+      .select()
+      .from(bookings)
+      .innerJoin(users, eq(bookings.customerId, users.id))
+      .where(eq(bookings.id, bookingId))
+      .limit(1);
+
+    if (!row) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    const bookingItemRows = await db
+      .select({
+        id: bookingItems.id,
+        bookingId: bookingItems.bookingId,
+        packageId: bookingItems.packageId,
+        packageName: servicePackages.name,
+        quantity: bookingItems.quantity,
+        unitPrice: bookingItems.unitPrice,
+        totalPrice: bookingItems.totalPrice,
+      })
+      .from(bookingItems)
+      .innerJoin(
+        servicePackages,
+        eq(bookingItems.packageId, servicePackages.id)
+      )
+      .where(eq(bookingItems.bookingId, bookingId));
+
+    const reviewRow = await db.query.reviews.findFirst({
+      where: { bookingId },
+      columns: { id: true },
+    });
+
+    return {
+      ...row.bookings,
+      hasReview: Boolean(reviewRow),
+      customerName: row.users.name,
+      customerEmail: row.users.email,
+      items: bookingItemRows,
+    };
+  },
+
+  getStatusHistory: async (
+    bookingId: string
+  ): Promise<BookingStatusHistoryOutput[]> => {
+    const booking = await db.query.bookings.findFirst({
+      where: { id: bookingId },
+    });
+
+    if (!booking) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    return await db
+      .select()
+      .from(bookingStatusHistory)
+      .where(eq(bookingStatusHistory.bookingId, bookingId))
+      .orderBy(desc(bookingStatusHistory.createdAt));
+  },
+};

@@ -1,0 +1,10 @@
+import Decimal from "decimal.js";
+
+Decimal.set({
+  precision: 28,
+  rounding: Decimal.ROUND_HALF_UP,
+  toExpNeg: -9,
+  toExpPos: 21,
+});
+
+export { Decimal };
