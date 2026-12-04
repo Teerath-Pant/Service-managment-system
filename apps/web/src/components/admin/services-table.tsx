@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { rpc } from "@/lib/rpc";
 import { ChevronRight, Loader2 } from "lucide-react";
-import Pagination from "./shared/pagination";
+import Pagination from "./shared/Pagination";
 
 const PAGE_SIZE = 10;
 

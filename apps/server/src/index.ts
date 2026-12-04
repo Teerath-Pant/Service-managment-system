@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 
 import app from "./app";
+import { startAssignmentExpiryJob } from "./jobs/assignment-expiry";
 
 serve(
   {
@@ -11,3 +12,5 @@ serve(
     console.log(`Server is running on http://localhost:${info.port}`);
   }
 );
+
+startAssignmentExpiryJob();

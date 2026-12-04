@@ -1,5 +1,6 @@
 // import { authClient } from "@/lib/auth-client";
 import { useNavigate } from "@tanstack/react-router";
+import { Bug, Paintbrush, Sparkles, Wind, Wrench, Zap } from "lucide-react";
 
 const handleClick = () => {
   document.querySelector("#our-services")?.scrollIntoView({
@@ -7,6 +8,44 @@ const handleClick = () => {
     block: "start",
   });
 };
+
+const categories = [
+  { label: "AC repair and service", icon: Wind },
+  { label: "Plumber", icon: Wrench },
+  { label: "Electrician", icon: Zap },
+  { label: "Home deep cleaning", icon: Sparkles },
+  { label: "Painting", icon: Paintbrush },
+  { label: "Pest control", icon: Bug },
+];
+
+const stats = [
+  { k: "4.8", v: "Average service rating" },
+  { k: "10K+", v: "Happy customers" },
+  { k: "500+", v: "Verified professionals" },
+];
+
+const collage = [
+  {
+    src: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=700&q=80",
+    alt: "Verified AC repair technician servicing an air conditioner",
+    cls: "mt-0",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=700&q=80",
+    alt: "Electrician and plumber team at work in a home",
+    cls: "mt-10",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=700&q=80",
+    alt: "Home service professional with tools ready for a repair",
+    cls: "-mt-10",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=700&q=80",
+    alt: "Verified home service professional",
+    cls: "mt-0",
+  },
+];
 
 export default function HeroBanner() {
   const navigate = useNavigate();
@@ -21,189 +60,121 @@ export default function HeroBanner() {
   };
 
   return (
-    <section className="relative w-full max-w-7xl mx-auto min-h-[75vh] flex flex-col items-center justify-center overflow-hidden bg-slate-50 py-20 px-4 sm:px-6 lg:px-8">
-      {/* 1. Background Dot Grid Pattern */}
-      <div
-        className="absolute inset-0 z-0 opacity-60 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
+    <section
+      className="relative isolate w-full overflow-hidden bg-gradient-to-br from-orange-50 via-white to-slate-50 text-[#1f2937]"
+      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+    >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @keyframes hbm-pop { from { opacity: 0; transform: translateY(20px) scale(.97) } to { opacity: 1; transform: translateY(0) scale(1) } }
+        @keyframes hbm-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: translateY(0) } }
+        @keyframes hbm-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+        .hbm-pop { animation: hbm-pop .7s cubic-bezier(.2,.8,.2,1) both }
+        .hbm-rise { animation: hbm-rise .7s cubic-bezier(.2,.8,.2,1) both }
+        .hbm-float { animation: hbm-float 7s ease-in-out infinite }
+        .hbm-dots { background-image: radial-gradient(#1f293714 1.2px, transparent 1.2px); background-size: 22px 22px }
+        @media (prefers-reduced-motion: reduce) { .hbm-pop, .hbm-rise, .hbm-float { animation: none } }
+      `}</style>
 
-      <div className="absolute inset-0 w-full h-full max-w-9xl mx-auto pointer-events-none z-10">
-        <div className="absolute top-[6%] sm:top-[10%] md:top-[4%] left-[25%] hidden sm:block sm:left-[22%] md:left-[38%] -translate-x-1/2 bg-white p-4 rounded-2xl shadow-xl shadow-slate-100 border border-slate-100 w-64 pointer-events-auto animate-float">
-          {/* Service Name */}
-          <div className="flex items-center justify-between mb-2">
-            <h4 className="text-xs font-bold text-slate-800">
-              AC Repair & Service
-            </h4>
-          </div>
-
-          <div className="flex items-center gap-2 mb-3">
-            <img
-              src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=100&q=80"
-              alt="Electrician"
-              className="w-5 h-5 rounded-full object-cover"
-            />
-            <span className="text-[11px] text-slate-600 font-medium">
-              Rahul Kumar (Expert)
-            </span>
-          </div>
-
-          {/* Service Badges */}
-          <div className="flex gap-1.5 mb-3">
-            <span className="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
-              Today, 4 PM ⏰
-            </span>
-            <span className="text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-medium">
-              Confirmed{" "}
-            </span>
-          </div>
-
-          {/* Job Progress Tracker */}
-          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-            <div className="bg-blue-500 h-full w-[60%]" />{" "}
-            {/* Professional on the way */}
-          </div>
-        </div>
-        <div className="absolute top-[3%] sm:top-[10%] md:top-[8%] left-[25%] block sm:hidden sm:left-[22%] md:left-[30%] -translate-x-1/2 bg-white p-4 rounded-2xl shadow-xl shadow-slate-100 border border-slate-100  pointer-events-auto animate-float">
-          {/* Service Name */}
-          <img
-            src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=100&q=80"
-            alt="Isabella"
-            className="w-10 h-10 rounded-full object-cover"
-          />
-          <div>
-            <h4 className="text-[11px] font-bold text-slate-800">
-              Rahul Kumar (Expert)
-            </h4>
-            <p className="text-[10px] text-slate-400">AC Repair & Service</p>
-          </div>
-        </div>
-
-        <div className="absolute top-[5%] right-[2%] sm:top-[10%] sm:right-[20%] flex items-center gap-3 bg-white p-3 rounded-2xl shadow-xl shadow-slate-100 border border-slate-100 animate-float pointer-events-auto">
-          <img
-            src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80"
-            alt="Isabella"
-            className="w-10 h-10 rounded-full object-cover"
-          />
-          <div>
-            <h4 className="text-xs font-bold text-slate-800">Isabella Cruz</h4>
-            <p className="text-[10px] text-slate-400">Setisfied Customer</p>
-          </div>
-        </div>
-
-        <div className="absolute top-[75%] md:top-[22%] left-[4%] md:left-[4%] lg:top-[25%] lg:left-[9%] hidden sm:block bg-white p-5 z-10 rounded-2xl shadow-xl shadow-slate-100 border border-slate-100 w-42 pointer-events-auto animate-float-x">
-          <div className="w-8 h-8 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center mb-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              className="w-4 h-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"
-              />
-            </svg>
-          </div>
-          <p className="text-xs text-slate-400 font-medium">Total Users</p>
-          <div className="flex items-center justify-between mt-1">
-            <span className="text-2xl font-bold text-slate-800">356</span>
-            <div className="flex -space-x-2">
-              <img
-                className="w-6 h-6 rounded-full border-2 border-white object-cover"
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=50&q=80"
-                alt="user"
-              />
-              <img
-                className="w-6 h-6 rounded-full border-2 border-white object-cover"
-                src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=50&q=80"
-                alt="user"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute top-[74%] right-[3%] lg:top-[60%] lg:right-[3%] 2xl:top-[40%] 2xl:right-[3%] hidden md:block bg-white p-5 rounded-2xl shadow-xl shadow-slate-100 border border-slate-100 w-72 pointer-events-auto animate-float-x z-10">
-          <div className="flex justify-between items-start mb-4">
-            {/* AC / Appliance Icon */}
-            <div className="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center border border-amber-100">
-              <svg
-                className="w-6 h-6 text-amber-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                {/* Bolt/Appliance Icon */}
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13 10V3L4 14h7v7l9-11h-7z"
-                />
-              </svg>
-            </div>
-            <span className="text-[11px] bg-blue-50 text-blue-600 px-2 py-1 rounded-md border border-blue-100 font-medium flex items-center gap-1">
-              🎉 Booked
-            </span>
-          </div>
-
-          {/* Service Detail */}
-          <h4 className="text-sm font-bold text-slate-800 mb-1">
-            AC Complete Piping & Repair
-          </h4>
-          <p className="text-xs hidden lg:block text-slate-500 leading-relaxed mb-2">
-            Your slot for **Tomorrow (10:00 AM - 12:00 PM)** has been
-            successfully reserved.
-          </p>
-
-          {/* Interactive Button */}
-          <button className="w-full mt-2 py-2 border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition-colors">
-            View Booking Details
-          </button>
-        </div>
-
-        {/* Bottom Left Blurred Widget */}
-        <div className="absolute bottom-[30%] left-[65%] md:bottom-[10%] md:left-[15%]  bg-purple-600/10 backdrop-blur-md p-6 animate-float rounded-2xl w-40 h-32 border border-purple-200/20 opacity-40" />
-
-        {/* Bottom Center Blurred Widget */}
-        <div className="absolute animate-float bottom-[-5%] left-1/2 -translate-x-1/2 bg-linear-to-tr from-orange-400 to-amber-300 w-80 md:w-120 xl:w-180 h-36 rounded-2xl opacity-25 blur-xl" />
+      {/* Decorative background */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="hbm-dots absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+        <div className="hbm-float absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#ff8c00]/20 blur-3xl" />
+        <div className="hbm-float absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#ff8c00]/10 blur-3xl [animation-delay:-3s]" />
       </div>
 
-      {/* 3. Main Center Content */}
-      <div className="relative z-20 max-w-4xl text-center flex flex-col items-center justify-center px-4">
-        <h1 className="text-5xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.15] max-w-3xl">
-          Do more with <br />
-          <span className="bg-linear-to-r from-slate-900 via-slate-800 to-slate-900 bg-clip-text text-transparent">
-            Premium Serve
-          </span>
-        </h1>
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
+        {/* ---------------- Left ---------------- */}
+        <div className="hbm-rise">
+          <h1 className="ps-head text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.75rem]">
+            Home services at your{" "}
+            <span className="relative inline-block bg-gradient-to-r from-[#ff8c00] to-[#e67300] bg-clip-text text-transparent">
+              doorstep
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 left-0 h-1.5 w-full rounded-full bg-gradient-to-r from-[#ff8c00]/70 to-transparent"
+              />
+            </span>
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+            Book verified AC repair, plumbing, electrical and cleaning professionals. See the price before you
+            confirm and know exactly who is coming and when.
+          </p>
 
-        <p className="mt-6 text-base sm:text-lg text-slate-500 max-w-xl leading-relaxed">
-          You can use Premium Serve for much more than just Web App. Premium
-          Home Services, Expert AC Repair & Deep Cleaning on demand.
-        </p>
+          <div className="relative mt-8 rounded-3xl border border-white/70 bg-white/80 p-5 shadow-xl shadow-orange-900/5 ring-1 ring-slate-200/70 backdrop-blur sm:p-6">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-gradient-to-r from-[#ff8c00] via-[#ffb347] to-[#ff8c00]"
+            />
+            <h2 className="text-lg font-bold">What are you looking for?</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {categories.map(({ label, icon: Icon }) => (
+                <li key={label}>
+                  <button
+                    onClick={handleClick}
+                    className="group flex h-full w-full flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-4 text-center transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:bg-gradient-to-b hover:from-orange-50 hover:to-white hover:shadow-lg hover:shadow-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#e67300] shadow-sm ring-1 ring-slate-200 transition duration-300 group-hover:scale-110 group-hover:bg-[#ff8c00] group-hover:text-white group-hover:ring-[#ff8c00]">
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <span className="text-[13px] font-semibold leading-tight text-slate-800">{label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center w-full">
-          <button
-            onClick={handleClick}
-            className="w-full sm:w-auto bg-[#ff8c00] text-white font-semibold py-3.5 px-8 rounded-xl text-sm hover:bg-orange-600 transition-all duration-200 shadow-lg shadow-orange-500/20 active:scale-95"
-          >
-            Book a Service
-          </button>
+          <dl className="mt-8 flex flex-wrap items-start gap-y-5 divide-slate-200 sm:divide-x">
+            {stats.map((s) => (
+              <div key={s.v} className="pr-8 sm:px-8 sm:first:pl-0">
+                <dt className="bg-gradient-to-b from-[#1f2937] to-slate-600 bg-clip-text text-3xl font-extrabold text-transparent">
+                  {s.k}
+                </dt>
+                <dd className="mt-0.5 text-sm text-slate-500">{s.v}</dd>
+              </div>
+            ))}
+          </dl>
+
           {
-            <button
-              onClick={handleBecomePartnerClick}
-              className="w-full sm:w-auto bg-white border border-slate-200 text-slate-700 font-semibold py-3.5 px-8 rounded-xl text-sm hover:bg-slate-50 transition-all duration-200 active:scale-95"
-            >
-              Become a Partner
-            </button>
+            <p className="mt-6 text-sm text-slate-600">
+              Are you a professional?{" "}
+              <button
+                onClick={handleBecomePartnerClick}
+                className="font-bold text-[#b85f00] underline decoration-[#ff8c00]/60 decoration-2 underline-offset-4 transition hover:text-[#8f4800] hover:decoration-[#ff8c00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
+              >
+                Become a Partner
+              </button>
+            </p>
           }
+        </div>
+
+        {/* ---------------- Right: photo collage ---------------- */}
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-gradient-to-br from-[#ff8c00]/25 via-orange-100/40 to-transparent"
+          />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Our service professionals at work">
+            {collage.map((c, i) => (
+              <div
+                key={c.src}
+                className={`hbm-pop group relative overflow-hidden rounded-3xl bg-slate-100 shadow-xl shadow-slate-900/10 ring-4 ring-white ${c.cls}`}
+                style={{ animationDelay: `${0.1 + i * 0.12}s` }}
+              >
+                <img
+                  src={c.src}
+                  alt={c.alt}
+                  className="h-44 w-full object-cover transition duration-700 group-hover:scale-110 sm:h-60 lg:h-64"
+                  loading={i < 2 ? "eager" : "lazy"}
+                  onError={(e) => (e.currentTarget.style.display = "none")}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f2937]/30 via-transparent to-transparent"
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

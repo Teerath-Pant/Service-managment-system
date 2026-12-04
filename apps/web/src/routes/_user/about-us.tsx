@@ -1,212 +1,526 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, Clock, ShieldCheck, Users, Wrench } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  BarChart3,
+  CalendarCheck,
+  CheckCircle2,
+  FileText,
+  Receipt,
+  Route as RouteIcon,
+  Smartphone,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_user/about-us")({
+  head: () => ({
+    meta: [
+      {
+        title:
+          "About PremiumServe | Field Service Management Software for Service Businesses",
+      },
+      {
+        name: "description",
+        content:
+          "PremiumServe is field service management software for HVAC, plumbing, electrical and cleaning teams. Scheduling, dispatching, quoting, invoicing and payments in one place.",
+      },
+    ],
+  }),
   component: AboutUsPage,
 });
 
-const aboutFaqs = [
-  {
-    question: "What is PremiumServe?",
-    answer: "PremiumServe is a leading platform connecting homeowners with trusted, verified professionals for various home maintenance and repair services."
-  },
-  {
-    question: "How do I book a service?",
-    answer: "You can easily book a service through our website. Just select the service you need, choose a convenient time slot, and confirm your booking."
-  },
-  {
-    question: "Are the service professionals verified?",
-    answer: "Absolutely. All our professionals undergo a rigorous multi-step background check and skill verification process to ensure top-notch quality and safety."
-  },
-  {
-    question: "What if I am not satisfied with the service?",
-    answer: "Your satisfaction is our priority. If you're not completely satisfied with the work, please reach out to our support team, and we will make it right."
-  },
-  {
-    question: "Do you offer emergency services?",
-    answer: "Yes, we provide emergency booking slots for urgent needs like electrical breakdowns or plumbing leaks, subject to professional availability."
-  },
-  {
-    question: "How are the prices determined?",
-    answer: "Our pricing is transparent and standardized. You will see the estimated cost before confirming the booking, ensuring no hidden charges."
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer: "We accept all major credit/debit cards, UPI, net banking, and digital wallets. You can also choose to pay after the service completion."
-  }
+/* ------------------------------------------------------------------ */
+/* Content                                                             */
+/* ------------------------------------------------------------------ */
+const IMG = {
+  hero: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80",
+  story:
+    "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80",
+  team: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=1200&q=80",
+};
+
+// The sticky panel follows one work order through four stages as you scroll.
+const panels = [
+  { id: "story", img: IMG.story, alt: "Service crew planning a job on site", status: "Requested" },
+  { id: "features", img: IMG.hero, alt: "Technician checking equipment on site", status: "Scheduled" },
+  { id: "how-it-works", img: IMG.team, alt: "Technician preparing tools for a service call", status: "On site" },
+  { id: "switching", img: IMG.story, alt: "Crew finishing a job and signing off", status: "Paid" },
 ];
 
+const aboutFaqs = [
+  {
+    question: "What is field service management software?",
+    answer:
+      "Field service management software helps companies that send technicians to customer sites operate their daily activities. It does job scheduling and dispatching, quotes, invoices, payments and customer records all in one system. So office staff and field crews are working off the same current information.",
+  },
+  {
+    question: "What does PremiumServe do?",
+    answer:
+      "PremiumServe is field service management software designed for HVAC, plumbing, electrical, cleaning and other on-site service businesses. It helps you schedule jobs, assign technicians, track field operations, create estimates, manage payment and monitor business performance via a central dashboard and mobile app.",
+  },
+  {
+    question: "Who is PremiumServe built for?",
+    answer:"PremiumServe is designed for independent professionals, small businesses and growing service companies managing approximately 1 to 100 technicians. It supports HVAC, plumbing, electrical, appliance repair, pest control, landscaping and cleaning businesses looking to replace spreadsheets, paperwork and scattered communication with a more organised system.",
+  },
+  {
+    question: "How is PremiumServe different from ServiceTitan, Jobber or Housecall Pro?",
+    answer:
+      "PremiumServe is dedicated to making field service management simple, effective and accessible. It’s easy to onboard and transparent pricing with a user-friendly dispatch board allows businesses to run their day-to-day operations without cumbersome workflows. Book a demo to experience its features and compare the options available.",
+  },
+  {
+    question: "Can I move from another field service app without losing data?",
+    answer:
+      "Yeah PremiumServe can import data from existing systems such as customer information, job history, price lists and recurring service agreements by CSV exports. We can help you organize your information and move it to a new platform with minimal disruption.",
+  },
+  {
+    question: "Does PremiumServe integrate with QuickBooks?",
+    answer:
+      "PremiumServe is designed to make financial management easy, keeping customer records, invoices and payment information organized. Accounting integrations and supported payment methods can reduce manual data entry and make financial tracking easier.",
+  },
+  {
+    question: "Do my technicians require a different app?",
+    answer:
+      "Using the PremiumServe mobile app on Android and iOS devices, technicians can access their assigned jobs, view customer information, manage their schedules and upload job photos, add notes, prepare estimates and collect customer signatures and payments. Mobile access lets technicians stay connected to the office while at the customer site.",
+  },
+  {
+    question: "What is the PremiumServe cost?",
+    answer:
+      "PremiumServe pricing is determined by your business requirements and team size. Price: It is determined by the plan and the number of users. Get in touch with our team for a personalized quote and more information on the features included in each plan.",
+  },
+];
+
+const features = [
+  {
+    icon: CalendarCheck,
+    title: "Scheduling and dispatching",
+    body: "Drag a job onto a technician's day, see who's free, and send it. Recurring jobs and service agreements fill in on their own.",
+  },
+  {
+    icon: RouteIcon,
+    title: "GPS tracking and route optimization",
+    body: "See where every van is. Route suggestions cut drive time, and customers get an arrival window instead of a vague 'sometime today'.",
+  },
+  {
+    icon: Smartphone,
+    title: "Mobile app for technicians",
+    body: "Job details, customer history, photos, checklists and signatures in the technician's pocket. No more calling the office for an address.",
+  },
+  {
+    icon: FileText,
+    title: "Estimates and work orders",
+    body: "Build good-better-best quotes on site from your price book. When the customer says yes, the quote turns into a work order.",
+  },
+  {
+    icon: Receipt,
+    title: "Invoicing and payments",
+    body: "Invoice from the driveway and take a card or UPI payment before the van leaves. Late payments get reminders without anyone chasing.",
+  },
+  {
+    icon: BarChart3,
+    title: "Reporting",
+    body: "Revenue per technician, first-time fix rate, job costing and repeat customers. The numbers you'd otherwise dig out of five spreadsheets.",
+  },
+];
+
+const steps = [
+  {
+    title: "A customer calls or books online",
+    body: "The request lands in one inbox with the customer's history already attached.",
+  },
+  {
+    title: "You assign the best technician",
+    body: "Skills, location and availability are on screen. One drag, and the job is on their phone.",
+  },
+  {
+    title: "They do the work and quote on site",
+    body: "Photos, notes, parts used and the customer's signature get saved to the job.",
+  },
+  {
+    title: "Invoice goes out, payment comes in",
+    body: "The invoice is sent before the van pulls away, and the books stay in sync.",
+  },
+];
+
+const industries =
+  "HVAC, plumbing, electrical, appliance repair, cleaning, pest control, landscaping, solar installation, pool service and garage doors";
+
+// Replace with real figures before publishing.
+const numbers = [
+  { k: "10,000+", v: "jobs completed every month" },
+  { k: "500+", v: "verified technicians" },
+  { k: "4.8 / 5", v: "average customer rating" },
+  { k: "50+", v: "service types supported" },
+];
+
+/* ------------------------------------------------------------------ */
+/* Small shared pieces                                                 */
+/* ------------------------------------------------------------------ */
+const inlineLink =
+  "font-semibold text-[#b85f00] underline decoration-2 underline-offset-4 hover:text-[#8f4800] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]";
+
+const primaryBtn =
+  "inline-flex items-center gap-2 rounded-lg bg-[#ff8c00] px-6 py-3.5 font-bold text-[#0e2238] shadow-[0_3px_0_#b85f00] transition active:translate-y-[2px] active:shadow-[0_1px_0_#b85f00] hover:bg-[#ff9d26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e2238]";
+
 function AboutUsPage() {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-panel]"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(Number(e.target.getAttribute("data-panel")));
+        });
+      },
+      { rootMargin: "-40% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans antialiased">
-      {/* Hero Section */}
-      <section className="relative bg-[#1f2937] text-white py-20 lg:py-28 overflow-hidden">
-        {/* Background gradient overlay for depth */}
-        <div className="absolute inset-0 bg-linear-to-r from-gray-900 to-gray-800 opacity-90"></div>
-        
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6">
-            Simplifying <span className="text-[#ff8c00]">Home Services</span> For You
-          </h1>
-          <p className="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-8">
-            PremiumServe is your trusted partner for all home maintenance and repair needs. We connect you with top-rated, verified professionals to ensure hassle-free and high-quality service.
-          </p>
+    <div
+      className="min-h-screen bg-[#f3f6f9] text-[#0e2238] antialiased"
+      style={{ fontFamily: "'Figtree', system-ui, sans-serif" }}
+    >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap');
+        .ps-head { font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; letter-spacing: -0.02em; }
+        @keyframes ps-stamp {
+          0% { opacity: 0; transform: scale(2.4) rotate(-14deg) }
+          60% { opacity: 1; transform: scale(.94) rotate(-8deg) }
+          100% { opacity: 1; transform: scale(1) rotate(-8deg) }
+        }
+        @keyframes ps-line { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+        .ps-stamp { opacity: 0; animation: ps-stamp .5s 1.6s cubic-bezier(.2,.9,.3,1.2) forwards }
+        .ps-line { transform-origin: left; animation: ps-line 1.2s .3s ease-out both }
+        .ps-grid {
+          background-image:
+            linear-gradient(to right, rgba(14,34,56,.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(14,34,56,.06) 1px, transparent 1px);
+          background-size: 32px 32px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .ps-stamp { animation: none; opacity: 1; transform: rotate(-8deg) }
+          .ps-line { animation: none }
+        }
+      `}</style>
+
+      {/* ---------------------------------------------------------- */}
+      {/* HERO                                                        */}
+      {/* ---------------------------------------------------------- */}
+      <section className="ps-grid border-b border-[#d5dee8]">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
+          <div>
+            <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
+              Field service management software that keeps the office and the van on the same page
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
+              PremiumServe gives HVAC, plumbing, electrical and cleaning teams one place to schedule jobs,
+              dispatch technicians, send quotes and get paid. No whiteboards, no sticky notes, no 9 p.m. texts
+              asking who's going where.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Link to="/" className={primaryBtn}>
+                Book a free demo
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a href="#how-it-works" className={inlineLink}>
+                See how one job flows
+              </a>
+            </div>
+            <p className="mt-5 text-sm text-[#5b7089]">
+              No setup fee. No long contract. Most teams are booking jobs within a day.
+            </p>
+          </div>
+
+          {/* Job ticket with a stamp that lands once */}
+          <div className="relative mx-auto w-full max-w-full">
+            <img src="/about_us.png" alt="Technician checking equipment on site" className="rounded-2xl " />
+          </div>
         </div>
+
+        <dl className="mx-auto grid max-w-7xl grid-cols-2 border-t border-[#d5dee8] px-4 sm:px-6 md:grid-cols-4 lg:px-8">
+          {numbers.map((n, i) => (
+            <div key={n.v} className={`py-6 ${i > 0 ? "md:border-l md:pl-8" : ""} border-[#d5dee8]`}>
+              <dt className="ps-head text-3xl font-extrabold">{n.k}</dt>
+              <dd className="mt-1 text-sm text-[#5b7089]">{n.v}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Our Mission & Stats */}
-      <section className="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          
-          {/* Text Content */}
-          <div className="space-y-6">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#1f2937] tracking-tight">
-              Our Mission
+      {/* ---------------------------------------------------------- */}
+      {/* SPLIT: sticky image on the left, story on the right         */}
+      {/* ---------------------------------------------------------- */}
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[5fr_6fr] lg:px-8">
+        {/* Sticky panel (desktop) */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-6 h-[calc(100vh-10rem)] py-25">
+            <div className="relative h-full overflow-hidden rounded-2xl bg-[#0e2238] shadow-xl">
+              {panels.map((p, i) => (
+                <img
+                  key={p.id}
+                  src={p.img}
+                  alt={p.alt}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  onError={(e) => (e.currentTarget.style.display = "none")}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                    active === i ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              ))}
+              <div className="absolute inset-x-5 bottom-5 rounded-xl bg-white/95 p-4 shadow-xl backdrop-blur">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="ps-head font-extrabold">Work order #1042</span>
+                  <span className="rounded-full bg-[#0e2238] px-3 py-1 text-xs font-bold text-white" aria-live="polite">
+                    {panels[active].status}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-4 gap-1.5" aria-hidden="true">
+                  {panels.map((p, i) => (
+                    <span
+                      key={p.id}
+                      className={`h-1.5 rounded-full transition-colors duration-500 ${
+                        i <= active ? "bg-[#ff8c00]" : "bg-[#d5dee8]"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Scrolling content */}
+        <div>
+          {/* Story */}
+          <section data-panel="0" id="story" className="py-16 lg:py-28">
+            <img
+              src={IMG.story}
+              alt="Service crew planning a job on site"
+              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
+              loading="lazy"
+              onError={(e) => (e.currentTarget.style.display = "none")}
+            />
+            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
+              We started because the office and the field never agreed
             </h2>
-            <p className="text-lg text-slate-600 leading-relaxed">
-              We believe that finding reliable help for your home shouldn't be a chore. Our mission is to empower homeowners by providing a seamless, transparent, and secure platform to book home services. 
+            <div className="mt-6 max-w-xl space-y-5 text-lg leading-relaxed text-[#3d5168]">
+              <p>
+                Service businesses lose hours every week to the same small problems. The address was wrong. The
+                technician didn't know about the gate code. The quote was on a notepad and the invoice went out
+                nine days later. None of it is hard to fix, but it's hard to fix with five different tools.
+              </p>
+              <p>
+                PremiumServe is a single <strong className="text-[#0e2238]">field service management platform</strong>{" "}
+                that handles <strong className="text-[#0e2238]">job scheduling and dispatching</strong>,{" "}
+                <strong className="text-[#0e2238]">work order management</strong>,{" "}
+                <strong className="text-[#0e2238]">estimates and invoicing</strong> and{" "}
+                <strong className="text-[#0e2238]">online payments</strong>. Your dispatcher, your technicians and
+                your customers all see the same thing, at the same time.
+              </p>
+              <p>
+                Run a small crew and want to see it with your own jobs?{" "}
+                <Link to="/" className={inlineLink}>
+                  Book a 20-minute demo
+                </Link>{" "}
+                and we'll set up a sample day using your services and prices.
+              </p>
+            </div>
+          </section>
+
+          {/* Features */}
+          <section data-panel="1" id="features" className="border-t border-[#d5dee8] py-16 lg:py-28">
+            <img
+              src={IMG.hero}
+              alt="Technician checking equipment on site"
+              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
+              loading="lazy"
+              onError={(e) => (e.currentTarget.style.display = "none")}
+            />
+            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
+              Everything a service business runs on, in one app
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d5168]">
+              If you've looked at ServiceTitan, Jobber, Housecall Pro, Workiz or FieldPulse, this list will look
+              familiar. The difference is in how little effort it takes to use.
             </p>
-            <p className="text-lg text-slate-600 leading-relaxed">
-              From plumbing and electrical repairs to deep cleaning and appliance maintenance, we are committed to delivering excellence right to your doorstep.
+            <ul className="mt-10 divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
+              {features.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex gap-4 py-5">
+                  <Icon className="mt-1 h-6 w-6 shrink-0 text-[#b85f00]" aria-hidden="true" />
+                  <div>
+                    <h3 className="ps-head text-lg font-extrabold">{title}</h3>
+                    <p className="mt-1 max-w-lg leading-relaxed text-[#3d5168]">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 text-lg">
+              Want to see the dispatch board and mobile app working together?{" "}
+              <Link to="/" className={inlineLink}>
+                Start your free trial
+              </Link>
+              .
             </p>
-          </div>
+          </section>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 gap-6">
-            <div className="bg-orange-50 p-6 rounded-2xl text-center space-y-3">
-              <div className="w-12 h-12 bg-[#ff8c00] text-white rounded-full flex items-center justify-center mx-auto shadow-md">
-                <Users className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-xl text-[#1f2937]">10k+</h3>
-              <p className="text-sm font-medium text-slate-500">Happy Customers</p>
-            </div>
-            
-            {/* Offset grid item for staggered look */}
-            <div className="bg-slate-50 p-6 rounded-2xl text-center space-y-3 mt-8">
-              <div className="w-12 h-12 bg-slate-800 text-white rounded-full flex items-center justify-center mx-auto shadow-md">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-xl text-[#1f2937]">500+</h3>
-              <p className="text-sm font-medium text-slate-500">Verified Pros</p>
-            </div>
+          {/* How it works (a real sequence) */}
+          <section data-panel="2" id="how-it-works" className="scroll-mt-4 border-t border-[#d5dee8] py-16 lg:py-28">
+            <img
+              src={IMG.team}
+              alt="Technician preparing tools for a service call"
+              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
+              loading="lazy"
+              onError={(e) => (e.currentTarget.style.display = "none")}
+            />
+            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">One job, from first call to final payment</h2>
+            <ol className="mt-10 space-y-0">
+              {steps.map((s, i) => (
+                <li key={s.title} className="relative flex gap-5 pb-9 last:pb-0">
+                  {i < steps.length - 1 && (
+                    <span className="absolute left-[17px] top-10 h-[calc(100%-2.5rem)] w-px bg-[#c5d2e0]" aria-hidden="true" />
+                  )}
+                  <span className="ps-head z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e2238] font-extrabold text-white">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="ps-head text-lg font-extrabold">{s.title}</h3>
+                    <p className="mt-1 max-w-md leading-relaxed text-[#3d5168]">{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-10 max-w-xl text-[#3d5168]">
+              Built for {industries}. Not on the list? <Link to="/" className={inlineLink}>Tell us your trade</Link> and
+              we'll show you how a job looks in your world.
+            </p>
+          </section>
 
-            <div className="bg-slate-50 p-6 rounded-2xl text-center space-y-3">
-              <div className="w-12 h-12 bg-slate-800 text-white rounded-full flex items-center justify-center mx-auto shadow-md">
-                <Award className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-xl text-[#1f2937]">4.8/5</h3>
-              <p className="text-sm font-medium text-slate-500">Average Rating</p>
+          {/* Switching */}
+          <section data-panel="3" id="switching" className="border-t border-[#d5dee8] py-16 lg:py-28">
+            <img
+              src={IMG.story}
+              alt="Crew finishing a job and signing off"
+              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
+              loading="lazy"
+              onError={(e) => (e.currentTarget.style.display = "none")}
+            />
+            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
+              Looking for a ServiceTitan, Jobber or Housecall Pro alternative?
+            </h2>
+            <div className="mt-6 max-w-xl space-y-5 text-lg leading-relaxed text-[#3d5168]">
+              <p>
+                Plenty of our customers came to us after trying one of the big names. The usual reasons are the
+                same: it was more software than they needed, pricing crept up, or the crew never really used the
+                mobile app.
+              </p>
+              <p>
+                We'd rather you pick the right tool than ours, so here's what we'll do. Tell us what you use today.
+                We'll import your customers, price book and job history, and show you your own work running in
+                PremiumServe before you pay anything.
+              </p>
             </div>
-
-            {/* Offset grid item for staggered look */}
-            <div className="bg-orange-50 p-6 rounded-2xl text-center space-y-3 mt-8">
-              <div className="w-12 h-12 bg-[#ff8c00] text-white rounded-full flex items-center justify-center mx-auto shadow-md">
-                <Wrench className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-xl text-[#1f2937]">50+</h3>
-              <p className="text-sm font-medium text-slate-500">Services Offered</p>
-            </div>
-          </div>
-
+            <ul className="mt-6 space-y-2">
+              {[
+                "Customer, job and price book import from CSV",
+                "Run both systems side by side while you switch",
+                "Onboarding by a person, not a help article",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#137a3a]" aria-hidden="true" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8">
+              <Link to="/" className={primaryBtn}>
+                Talk to us about switching
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </p>
+          </section>
         </div>
-      </section>
+      </div>
 
-      {/* Why Choose Us */}
-      <section className="py-16 lg:py-24 bg-slate-50 border-y border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#1f2937] tracking-tight mb-4">
-              Why Choose PremiumServe?
+      {/* ---------------------------------------------------------- */}
+      {/* FAQ (AEO)                                                   */}
+      {/* ---------------------------------------------------------- */}
+      <section id="faq" className="border-y border-[#d5dee8] bg-white py-16 lg:py-24">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: aboutFaqs.map((f) => ({
+                "@type": "Question",
+                name: f.question,
+                acceptedAnswer: { "@type": "Answer", text: f.answer },
+              })),
+            }),
+          }}
+        />
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[5fr_7fr] lg:px-8">
+          <div>
+            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
+              Field service management questions, answered
             </h2>
-            <p className="text-lg text-slate-600">
-              We stand by our commitment to quality, transparency, and your ultimate satisfaction.
+            <p className="mt-4 max-w-sm text-lg leading-relaxed text-[#3d5168]">
+              Short answers first. If you want to see any of it live, we're one{" "}
+              <Link to="/" className={inlineLink}>
+                demo booking
+              </Link>{" "}
+              away.
             </p>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-              <ShieldCheck className="w-10 h-10 text-[#ff8c00] mb-5" />
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Verified Professionals</h3>
-              <p className="text-slate-600 leading-relaxed">
-                Every service provider undergoes a strict background check and skills verification process to ensure your safety and peace of mind.
-              </p>
-            </div>
-            
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-              <Clock className="w-10 h-10 text-[#ff8c00] mb-5" />
-              <h3 className="text-xl font-bold text-slate-900 mb-3">On-Time Service</h3>
-              <p className="text-slate-600 leading-relaxed">
-                We value your time. Our professionals arrive promptly and complete the work efficiently without compromising on quality.
-              </p>
-            </div>
-            
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-              <Award className="w-10 h-10 text-[#ff8c00] mb-5" />
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Satisfaction Guaranteed</h3>
-              <p className="text-slate-600 leading-relaxed">
-                Our job isn't done until you are completely satisfied. We offer warranty schemes on our repairs and services.
-              </p>
-            </div>
-          </div>
 
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section id="faq" className="py-16 lg:py-24 bg-white border-b border-slate-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#1f2937] tracking-tight mb-4">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-lg text-slate-600">
-              Find answers to the most common questions about our services.
-            </p>
-          </div>
-          
-          <div className="space-y-4">
-            {aboutFaqs.map((faq, index) => (
-              <details
-                key={index}
-                className="group bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-slate-200 transition-colors [&_summary::-webkit-details-marker]:hidden"
-              >
-                <summary className="flex cursor-pointer items-center justify-between gap-1.5 text-slate-900">
-                  <h3 className="text-lg font-semibold">{faq.question}</h3>
-                  <span className="relative h-5 w-5 shrink-0 text-[#ff8c00]">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="absolute inset-0 h-5 w-5 opacity-100 group-open:opacity-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="absolute inset-0 h-5 w-5 opacity-0 group-open:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+          <div className="divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
+            {aboutFaqs.map((faq) => (
+              <details key={faq.question} className="group py-5 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff8c00]">
+                  <h3 className="ps-head text-lg font-extrabold">{faq.question}</h3>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#eef2f6] text-xl leading-none text-[#b85f00] transition-transform duration-300 group-open:rotate-45"
+                  >
+                    +
                   </span>
                 </summary>
-                <p className="mt-4 leading-relaxed text-slate-600">
-                  {faq.answer}
-                </p>
+                <p className="mt-3 max-w-2xl leading-relaxed text-[#3d5168]">{faq.answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 text-center px-4">
-        <h2 className="text-3xl md:text-4xl font-bold text-[#1f2937] tracking-tight mb-6">
-          Ready to experience the difference?
-        </h2>
-        <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-8">
-          Book your first service today and let our experts handle the rest.
-        </p>
-        <Link 
-          to="/" 
-          className="inline-flex items-center justify-center px-8 py-4 bg-[#ff8c00] text-white font-bold rounded-xl shadow-md hover:bg-orange-600 transition-all hover:-translate-y-0.5 active:translate-y-0"
-        >
-          Explore Services
-        </Link>
+      {/* ---------------------------------------------------------- */}
+      {/* CLOSING CTA                                                 */}
+      {/* ---------------------------------------------------------- */}
+      <section className="bg-[#0e2238] px-4 py-20 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div>
+            <h2 className="ps-head max-w-xl text-3xl font-extrabold md:text-4xl">
+              Give your dispatcher their evenings back
+            </h2>
+            <p className="mt-3 max-w-lg text-lg text-[#b9c8d8]">
+              Setup takes about a day. If it isn't a better way to run your jobs, you've lost nothing.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link to="/" className={primaryBtn}>
+              Book a free demo
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#faq"
+              className="font-semibold text-white underline decoration-2 underline-offset-4 hover:text-[#ffb455] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Read the FAQ
+            </a>
+          </div>
+        </div>
       </section>
-
     </div>
   );
 }

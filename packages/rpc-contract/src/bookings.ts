@@ -1,6 +1,8 @@
 import { oc } from "@orpc/contract";
 import {
   assignPartnerSchema,
+  availablePartnerOutputSchema,
+  listAvailablePartnersSchema,
   bookingAssignmentOutputSchema,
   partnerAssignmentItemOutputSchema,
   respondToAssignmentSchema,
@@ -48,6 +50,12 @@ export const bookingsContract = {
   getMyBookingById: oc
     .input(idInputSchema)
     .output(customerBookingDetailOutputSchema),
+  listAvailablePartners: oc
+    .input(listAvailablePartnersSchema)
+    .output(z.array(availablePartnerOutputSchema)),
+  choosePartner: oc
+    .input(assignPartnerSchema)
+    .output(bookingAssignmentOutputSchema),
   cancel: oc.input(cancelBookingSchema).output(bookingCancellationOutputSchema),
   reschedule: oc
     .input(rescheduleBookingSchema)

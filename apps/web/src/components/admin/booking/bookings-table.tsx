@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { Eye, Loader2, ClipboardList, ChevronDown } from "lucide-react";
 import { BookingStatus } from "@repo/shared/enums";
-import Pagination from "../shared/pagination";
+import Pagination from "../shared/Pagination";
 import BookingStatusBadge from "./booking-status-badge";
 import BookingDetailsModal from "./booking-details-modal";
 import { formatCurrency, formatDateTime, truncateId } from "./booking-format";

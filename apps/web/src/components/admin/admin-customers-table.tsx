@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { Eye, Search, Loader2, X, MapPin, Calendar } from "lucide-react";
-import Pagination from "@/components/admin/shared/pagination";
+import Pagination from "@/components/admin/shared/Pagination";
 
 const PAGE_SIZE = 10;
 

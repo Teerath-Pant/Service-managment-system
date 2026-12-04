@@ -1,0 +1,151 @@
+import { escapeHtml, sendEmail } from "@repo/auth";
+import { db } from "@repo/db";
+import {
+  notificationLogs,
+  notifications,
+  users,
+} from "@repo/db/schema";
+import type { NotificationOutput } from "@repo/schemas/notification";
+import type {
+  OffsetPaginationParsed,
+  OffsetPaginationResult,
+} from "@repo/schemas/pagination";
+import { NotificationType, Role } from "@repo/shared/enums";
+import { and, count, desc, eq } from "drizzle-orm";
+
+import { logger } from "@/lib/logger";
+import { paginate } from "@/utils/pagination";
+
+type NotifyArgs = {
+  userId: string;
+  title: string;
+  message: string;
+  type?: NotificationType;
+  /** true: in-app + email. Default: in-app only. */
+  email?: boolean;
+};
+
+const emailHtml = (title: string, message: string) =>
+  `<div style="font-family:sans-serif;max-width:520px"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p></div>`;
+
+/**
+ * Saves an in-app notification and optionally emails the user.
+ * Never throws: callers fire it after their own work has succeeded.
+ */
+async function notify({
+  userId,
+  title,
+  message,
+  type = NotificationType.booking,
+  email = false,
+}: NotifyArgs) {
+  try {
+    const [row] = await db
+      .insert(notifications)
+      .values({ userId, title, message, type })
+      .returning({ id: notifications.id });
+
+    if (!email || !row) {
+      return;
+    }
+
+    const user = await db.query.users.findFirst({
+      where: { id: userId },
+      columns: { email: true },
+    });
+
+    if (!user) {
+      return;
+    }
+
+    const result = await sendEmail({
+      to: user.email,
+      subject: title,
+      html: emailHtml(title, message),
+    });
+
+    // result === null: email not configured, nothing to log.
+    if (result !== null) {
+      await db.insert(notificationLogs).values({
+        notificationId: row.id,
+        provider: "brevo",
+        status: result.ok ? "sent" : "failed",
+        response: result.body,
+      });
+    }
+  } catch (error) {
+    logger.error("[notify] failed", error);
+  }
+}
+
+async function notifyAdmins(args: Omit<NotifyArgs, "userId">) {
+  try {
+    const admins = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.role, Role.admin), eq(users.isActive, true)));
+
+    await Promise.all(admins.map((a) => notify({ ...args, userId: a.id })));
+  } catch (error) {
+    logger.error("[notifyAdmins] failed", error);
+  }
+}
+
+export const NotificationService = {
+  notify,
+  notifyAdmins,
+
+  list: async (
+    input: OffsetPaginationParsed,
+    userId: string
+  ): Promise<OffsetPaginationResult<NotificationOutput>> => {
+    const where = eq(notifications.userId, userId);
+
+    return await paginate({
+      query: db
+        .select({
+          id: notifications.id,
+          title: notifications.title,
+          message: notifications.message,
+          type: notifications.type,
+          isRead: notifications.isRead,
+          readAt: notifications.readAt,
+          createdAt: notifications.createdAt,
+        })
+        .from(notifications)
+        .where(where)
+        .orderBy(desc(notifications.createdAt)),
+      countQuery: db.select({ value: count() }).from(notifications).where(where),
+      page: input.page,
+      pageSize: input.pageSize,
+    });
+  },
+
+  unreadCount: async (userId: string) => {
+    const [row] = await db
+      .select({ value: count() })
+      .from(notifications)
+      .where(
+        and(eq(notifications.userId, userId), eq(notifications.isRead, false))
+      );
+    return { count: row?.value ?? 0 };
+  },
+
+  markRead: async (id: string, userId: string) => {
+    await db
+      .update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)));
+    return { ok: true as const };
+  },
+
+  markAllRead: async (userId: string) => {
+    await db
+      .update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(
+        and(eq(notifications.userId, userId), eq(notifications.isRead, false))
+      );
+    return { ok: true as const };
+  },
+};

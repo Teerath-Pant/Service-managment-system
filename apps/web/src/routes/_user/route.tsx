@@ -1,5 +1,5 @@
-import Footer from "@/components/user/footer";
-import Navbar from "@/components/user/navbar";
+import Footer from "@/components/user/Footer";
+import Navbar from "@/components/user/Navbar";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";

@@ -4,12 +4,14 @@ import { cartRouter } from "@/modules/cart/router";
 import { couponsRouter } from "@/modules/coupons/router";
 import { customerProfilesRouter } from "@/modules/customer-profiles/router";
 import { dashboardRouter } from "@/modules/dashboard/router";
+import { notificationsRouter } from "@/modules/notifications/router";
 import { partnerProfilesRouter } from "@/modules/partner-profiles/router";
 import { partnerServicesRouter } from "@/modules/partner-services/router";
 import { reviewsRouter } from "@/modules/reviews/router";
 import { serviceCategoriesRouter } from "@/modules/service-categories/router";
 import { servicePackagesRouter } from "@/modules/service-packages/router";
 import { serviceSubCategoriesRouter } from "@/modules/service-sub-categories/router";
+import { supportRouter } from "@/modules/support/router";
 
 import { o } from ".";
 
@@ -22,6 +24,8 @@ export const rpcRouter = o.router({
   coupons: couponsRouter,
   cart: cartRouter,
   dashboard: dashboardRouter,
+  notifications: notificationsRouter,
+  support: supportRouter,
   services: o.services.router({
     categories: serviceCategoriesRouter,
     subCategories: serviceSubCategoriesRouter,

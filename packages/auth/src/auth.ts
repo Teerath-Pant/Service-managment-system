@@ -6,6 +6,8 @@ import { Role } from "@repo/shared/enums";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
+import { escapeHtml, sendEmail } from "./mailer";
+
 export function createAuth() {
   const db = createDB();
 
@@ -41,6 +43,13 @@ export function createAuth() {
         create: {
           after: async (user) => {
             await db.insert(customerProfiles).values({ userId: user.id });
+
+            // Not awaited: signup must not wait on, or fail because of, email.
+            void sendEmail({
+              to: user.email,
+              subject: "Welcome to Field Service",
+              html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your account is ready. You can now book trusted home services in a few clicks.</p></div>`,
+            });
           },
         },
       },
@@ -48,6 +57,18 @@ export function createAuth() {
     trustedOrigins: [env.CORS_ORIGIN],
     emailAndPassword: {
       enabled: true,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
+      // Not awaited (better-auth's advice): response time must not reveal
+      // whether the email exists.
+      sendResetPassword: ({ user, url }) => {
+        void sendEmail({
+          to: user.email,
+          subject: "Reset your password",
+          html: `<div style="font-family:sans-serif;max-width:520px"><h2>Reset your password</h2><p>Click the button below to choose a new password. This link expires in 1 hour.</p><p><a href="${escapeHtml(url)}" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Reset password</a></p><p>If you did not request this, you can ignore this email.</p></div>`,
+        });
+        return Promise.resolve();
+      },
     },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,

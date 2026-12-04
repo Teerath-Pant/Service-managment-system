@@ -17,6 +17,12 @@ export const env = createEnv({
     GARAGE_PUBLIC_BUCKET: z.string(),
     GARAGE_PRIVATE_BUCKET: z.string(),
     GARAGE_CDN_URL: z.url(),
+    // Email (Brevo). Khaali ho to email skip hota hai, in-app notification chalti rehti hai.
+    BREVO_API_KEY: z.string().optional(),
+    MAIL_FROM_EMAIL: z.email().optional(),
+    MAIL_FROM_NAME: z.string().default("Field Service"),
+    // Partner ko itne minute mein assignment accept/reject karna hai, warna expire.
+    ASSIGNMENT_EXPIRY_MINUTES: z.coerce.number().int().min(1).default(30),
   },
   runtimeEnv: process.env,
   skipValidation: Boolean(process.env.SKIP_ENV_VALIDATION),

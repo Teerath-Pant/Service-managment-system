@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { Trash2, Loader2 } from "lucide-react";
-import Pagination from "@/components/admin/shared/pagination";
+import Pagination from "@/components/admin/shared/Pagination";
 import ConfirmDialog from "@/components/confirm-dialog";
 
 const PAGE_SIZE = 10;

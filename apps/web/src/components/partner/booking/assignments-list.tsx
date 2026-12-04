@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { ClipboardList, Loader2 } from "lucide-react";
 import { BookingAssignmentStatus } from "@repo/shared/enums";
-import Pagination from "@/components/admin/shared/pagination";
+import Pagination from "@/components/admin/shared/Pagination";
 import AssignmentCard from "./assignment-card";
 import BookingWorkflowModal from "./booking-workflow-modal";
 

@@ -18,12 +18,14 @@ import {
   couponUsages,
   partnerEarnings,
   partnerProfiles,
+  partnerServices,
   reviews,
   servicePackages,
   users,
 } from "@repo/db/schema";
 import { Decimal } from "@repo/decimal";
 import type {
+  AvailablePartnerOutput,
   BookingAssignmentOutput,
   AssignPartnerInput,
   RespondToAssignmentInput,
@@ -63,7 +65,7 @@ import {
   PartnerStatus,
   Role,
 } from "@repo/shared/enums";
-import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 import { imageUploader } from "@/utils/image-uploader";
 
@@ -642,17 +644,39 @@ export const BookingService = {
       return reschedule;
     }),
 
+  // actorUserId: admin (any booking) or, with ownerOnly, the customer who owns it.
   assign: async (
     input: AssignPartnerInput,
-    adminUserId: string
+    actorUserId: string,
+    ownerOnly = false
   ): Promise<BookingAssignmentOutput> =>
     await db.transaction(async (tx) => {
       const booking = await tx.query.bookings.findFirst({
         where: { id: input.bookingId },
       });
 
-      if (!booking) {
+      if (!booking || (ownerOnly && booking.customerId !== actorUserId)) {
         throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+      }
+
+      if (ownerOnly) {
+        const [declined] = await tx
+          .select({ id: bookingAssignments.id })
+          .from(bookingAssignments)
+          .where(
+            and(
+              eq(bookingAssignments.bookingId, booking.id),
+              eq(bookingAssignments.partnerId, input.partnerId),
+              inArray(bookingAssignments.status, ["rejected", "expired"])
+            )
+          )
+          .limit(1);
+
+        if (declined) {
+          throw new ORPCError("BAD_REQUEST", {
+            message: "This partner already declined or did not respond",
+          });
+        }
       }
 
       if (booking.status !== BookingStatus.pending) {
@@ -746,11 +770,90 @@ export const BookingService = {
         bookingId: booking.id,
         oldStatus: BookingStatus.pending,
         newStatus: BookingStatus.assigned,
-        changedBy: adminUserId,
+        changedBy: actorUserId,
       });
 
       return assignment;
     }),
+
+  // Partners a customer can pick for their pending booking: approved, active,
+  // offering every package in it, minus ones that already declined/expired.
+  listAvailablePartners: async (
+    bookingId: string,
+    customerId: string
+  ): Promise<AvailablePartnerOutput[]> => {
+    const booking = await db.query.bookings.findFirst({
+      where: { id: bookingId, customerId },
+    });
+
+    if (!booking) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    if (booking.status !== BookingStatus.pending) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "A partner can only be chosen for a pending booking",
+      });
+    }
+
+    const items = await db.query.bookingItems.findMany({
+      where: { bookingId },
+    });
+    const packageIds = [...new Set(items.map((i) => i.packageId))];
+
+    if (packageIds.length === 0) {
+      return [];
+    }
+
+    const offering = db
+      .select({ partnerId: partnerServices.partnerId })
+      .from(partnerServices)
+      .where(
+        and(
+          eq(partnerServices.isActive, true),
+          inArray(partnerServices.packageId, packageIds)
+        )
+      )
+      .groupBy(partnerServices.partnerId)
+      .having(
+        sql`count(distinct ${partnerServices.packageId}) = ${packageIds.length}`
+      );
+
+    const declined = db
+      .select({ partnerId: bookingAssignments.partnerId })
+      .from(bookingAssignments)
+      .where(
+        and(
+          eq(bookingAssignments.bookingId, bookingId),
+          inArray(bookingAssignments.status, ["rejected", "expired"])
+        )
+      );
+
+    return await db
+      .select({
+        partnerId: partnerProfiles.id,
+        fullName: partnerProfiles.fullName,
+        bio: partnerProfiles.bio,
+        experienceYears: partnerProfiles.experienceYears,
+        averageRating: partnerProfiles.averageRating,
+        totalReviews: partnerProfiles.totalReviews,
+        completedJobs: partnerProfiles.completedJobs,
+        onlineStatus: partnerProfiles.onlineStatus,
+      })
+      .from(partnerProfiles)
+      .where(
+        and(
+          eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.approved),
+          eq(partnerProfiles.status, PartnerStatus.active),
+          inArray(partnerProfiles.id, offering),
+          notInArray(partnerProfiles.id, declined)
+        )
+      )
+      .orderBy(
+        desc(partnerProfiles.onlineStatus),
+        desc(partnerProfiles.averageRating)
+      );
+  },
 
   respondToAssignment: async (
     input: RespondToAssignmentInput,
@@ -795,7 +898,12 @@ export const BookingService = {
             status: BookingAssignmentStatus.accepted,
             acceptedAt: now,
           })
-          .where(eq(bookingAssignments.id, assignment.id))
+          .where(
+            and(
+              eq(bookingAssignments.id, assignment.id),
+              eq(bookingAssignments.status, BookingAssignmentStatus.assigned)
+            )
+          )
           .returning();
 
         if (!updated) {
@@ -827,7 +935,12 @@ export const BookingService = {
           status: BookingAssignmentStatus.rejected,
           rejectedAt: now,
         })
-        .where(eq(bookingAssignments.id, assignment.id))
+        .where(
+          and(
+            eq(bookingAssignments.id, assignment.id),
+            eq(bookingAssignments.status, BookingAssignmentStatus.assigned)
+          )
+        )
         .returning();
 
       if (!updated) {

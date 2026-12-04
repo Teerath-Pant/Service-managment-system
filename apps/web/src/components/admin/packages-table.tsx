@@ -5,7 +5,7 @@ import { rpc } from "@/lib/rpc";
 import { Edit2, ChevronRight, Plus, Loader2 } from "lucide-react";
 import PackageFormModal from "./package-form-modal";
 import type { PackageFormData } from "./package-form-modal";
-import Pagination from "./shared/pagination";
+import Pagination from "./shared/Pagination";
 
 const PAGE_SIZE = 10;
 

@@ -6,6 +6,19 @@ export const assignPartnerSchema = z.object({
   partnerId: z.uuid(),
 });
 
+export const listAvailablePartnersSchema = z.object({ bookingId: z.uuid() });
+
+export const availablePartnerOutputSchema = z.object({
+  partnerId: z.uuid(),
+  fullName: z.string(),
+  bio: z.string().nullable(),
+  experienceYears: z.number().int(),
+  averageRating: z.string(),
+  totalReviews: z.number().int(),
+  completedJobs: z.number().int(),
+  onlineStatus: z.boolean(),
+});
+
 export const respondToAssignmentSchema = z.object({
   assignmentId: z.uuid(),
   accept: z.boolean(),
@@ -47,3 +60,4 @@ export type BookingAssignmentOutput = z.output<
 export type PartnerAssignmentItemOutput = z.output<
   typeof partnerAssignmentItemOutputSchema
 >;
+export type AvailablePartnerOutput = z.output<typeof availablePartnerOutputSchema>;
