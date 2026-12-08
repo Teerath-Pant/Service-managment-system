@@ -52,6 +52,8 @@ export const bookingOutputSchema = z.object({
   notes: z.string().nullable(),
   cancelReason: z.string().nullable(),
   hasReview: z.boolean().default(false),
+  serviceSubCategoryId: z.uuid().nullable(),
+  serviceName: z.string().nullable().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -68,6 +70,8 @@ export const bookingItemSummarySchema = z.object({
 export const adminBookingOutputSchema = bookingOutputSchema.extend({
   customerName: z.string(),
   customerEmail: z.email(),
+  customerPhone: z.string().nullable().optional(),
+  addressLine: z.string().optional(),
   items: z.array(bookingItemSummarySchema),
 });
 

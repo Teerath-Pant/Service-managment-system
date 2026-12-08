@@ -4,8 +4,8 @@ import {
   assignedPartnerLocationOutputSchema,
   availablePartnerOutputSchema,
   listAvailablePartnersSchema,
-  listNearbyPartnersSchema,
-  nearbyPartnerOutputSchema,
+  createServiceRequestSchema,
+  requestPartnerOutputSchema,
   bookingAssignmentOutputSchema,
   partnerAssignmentItemOutputSchema,
   respondToAssignmentSchema,
@@ -41,12 +41,10 @@ import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
 import { z } from "zod";
 
 export const bookingsContract = {
-  // Public: nearby partners before any booking exists.
-  listNearbyPartners: oc
-    .input(listNearbyPartnersSchema)
-    .output(z.array(nearbyPartnerOutputSchema)),
-
   // Customer
+  createRequest: oc
+    .input(createServiceRequestSchema)
+    .output(bookingOutputSchema),
   create: oc.input(createBookingSchema).output(bookingOutputSchema),
   getMyBookings: oc
     .input(
@@ -97,13 +95,16 @@ export const bookingsContract = {
   listAll: oc
     .input(
       offsetPaginationInputSchema.extend({
-        status: z.enum(BookingStatus.values),
+        status: z.enum(BookingStatus.values).optional(),
         customerId: z.uuid().optional(),
         partnerId: z.uuid().optional(),
       })
     )
     .output(offsetPaginationOutputSchema(adminBookingOutputSchema)),
   getById: oc.input(idInputSchema).output(adminBookingOutputSchema),
+  listPartnersForRequest: oc
+    .input(idInputSchema)
+    .output(z.array(requestPartnerOutputSchema)),
   assign: oc.input(assignPartnerSchema).output(bookingAssignmentOutputSchema),
   adminCancel: oc
     .input(cancelBookingSchema)

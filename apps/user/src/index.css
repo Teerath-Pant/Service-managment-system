@@ -1,0 +1,4 @@
+@import "../../../packages/web-shared/src/styles.css";
+
+/* Tailwind must also scan the shared components. */
+@source "../../../packages/web-shared/src";

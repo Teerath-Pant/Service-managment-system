@@ -1,17 +1,46 @@
 name: ${COMPOSE_PROJECT_NAME}
 
 services:
-  web:
+  user:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
+      dockerfile: apps/user/Dockerfile
       args:
         VITE_SERVER_URL: ${VITE_SERVER_URL}
+        VITE_PARTNER_URL: ${VITE_PARTNER_URL}
     init: true
     ports:
-      - "${PORT_WEB}:80"
+      - "${PORT_USER}:80"
     env_file:
-      - path: apps/web/.env
+      - path: apps/user/.env
+        required: false
+    depends_on:
+      partner:
+    build:
+      context: .
+      dockerfile: apps/partner/Dockerfile
+      args:
+        VITE_SERVER_URL: ${VITE_SERVER_URL}
+        VITE_PARTNER_URL: ${VITE_PARTNER_URL}
+    init: true
+    ports:
+      - "${PORT_PARTNER}:80"
+    env_file:
+      - path: apps/partner/.env
+        required: false
+    depends_on:
+      admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        VITE_SERVER_URL: ${VITE_SERVER_URL}
+        VITE_PARTNER_URL: ${VITE_PARTNER_URL}
+    init: true
+    ports:
+      - "${PORT_ADMIN}:80"
+    env_file:
+      - path: apps/admin/.env
         required: false
     depends_on:
       server:
@@ -32,6 +61,8 @@ services:
         required: false
     environment:
       CORS_ORIGIN: ${CORS_ORIGIN}
+      CORS_ORIGIN_PARTNER: ${CORS_ORIGIN_PARTNER}
+      CORS_ORIGIN_ADMIN: ${CORS_ORIGIN_ADMIN}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
     healthcheck:

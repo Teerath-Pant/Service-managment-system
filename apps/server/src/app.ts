@@ -1,6 +1,6 @@
 import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { auth } from "@repo/auth";
+import { authForOrigin, webOrigins } from "@repo/auth";
 import { parseCheckError } from "@repo/db/errors/check-constraint-error";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import { parseForeignKeyError } from "@repo/db/errors/foreign-key-constraint-error";
@@ -9,7 +9,6 @@ import {
   humanizeField,
 } from "@repo/db/errors/message-formaters";
 import { parseUniqueError } from "@repo/db/errors/unique-constraint-error";
-import { env } from "@repo/env/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger as honoLogger } from "hono/logger";
@@ -26,7 +25,7 @@ app.use(honoLogger());
 app.use(
   "/*",
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: webOrigins,
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -36,7 +35,8 @@ app.use(
 app.on(
   ["POST", "GET"],
   "/api/auth/*",
-  async (c) => await auth.handler(c.req.raw)
+  async (c) =>
+    await authForOrigin(c.req.header("origin")).handler(c.req.raw)
 );
 
 export const rpcHandler = new RPCHandler(rpcRouter, {

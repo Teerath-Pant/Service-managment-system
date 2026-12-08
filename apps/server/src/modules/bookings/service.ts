@@ -30,8 +30,6 @@ import type {
   AvailablePartnerOutput,
   BookingAssignmentOutput,
   AssignPartnerInput,
-  ListNearbyPartnersInput,
-  NearbyPartnerOutput,
   RespondToAssignmentInput,
   PartnerAssignmentItemOutput,
 } from "@repo/schemas/booking-assignment";
@@ -73,6 +71,8 @@ import { and, asc, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm
 
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 import { imageUploader } from "@/utils/image-uploader";
+
+import { bookingContext } from "./requests";
 
 function generateBookingNumber(): string {
   const ts = Date.now().toString(36).toUpperCase();
@@ -746,14 +746,23 @@ export const BookingService = {
 
       const now = new Date();
 
+      // A request is decided by the admin, so no partner accept/reject step.
+      const isRequest = booking.serviceSubCategoryId !== null;
+      if (isRequest && ownerOnly) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Our team will choose the partner for this request",
+        });
+      }
+      const newStatus = isRequest ? BookingStatus.accepted : BookingStatus.assigned;
+
       const [assignment] = await tx
         .insert(bookingAssignments)
         .values({
           bookingId: booking.id,
           partnerId: partner.id,
-          status: "assigned",
+          status: isRequest ? "accepted" : "assigned",
           assignedAt: now,
-          acceptedAt: null,
+          acceptedAt: isRequest ? now : null,
           rejectedAt: null,
         })
         .returning();
@@ -768,13 +777,13 @@ export const BookingService = {
 
       await tx
         .update(bookings)
-        .set({ status: BookingStatus.assigned })
+        .set({ status: newStatus })
         .where(eq(bookings.id, booking.id));
 
       await tx.insert(bookingStatusHistory).values({
         bookingId: booking.id,
         oldStatus: BookingStatus.pending,
-        newStatus: BookingStatus.assigned,
+        newStatus,
         changedBy: actorUserId,
       });
 
@@ -958,78 +967,6 @@ export const BookingService = {
         asc(distanceM),
         desc(partnerProfiles.averageRating)
       );
-  },
-
-  // Approved, active partners whose service radius covers the point and who
-  // offer at least one active package of the sub-category. Public, so distance
-  // is measured to the blurred (~550 m grid) point: repeated searches from
-  // different spots cannot pin down a partner's exact base.
-  listNearbyPartners: async ({
-    subCategoryId,
-    latitude,
-    longitude,
-  }: ListNearbyPartnersInput): Promise<NearbyPartnerOutput[]> => {
-    const customerPoint = sql`ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)::geography`;
-    const partnerPoint = sql`"partner_locations"."location"`;
-    const distanceM = sql`ST_Distance(ST_SnapToGrid(${partnerPoint}::geometry, 0.005)::geography, ${customerPoint})`;
-
-    const rows = await db
-      .select({
-        partnerId: partnerProfiles.id,
-        fullName: partnerProfiles.fullName,
-        experienceYears: partnerProfiles.experienceYears,
-        averageRating: partnerProfiles.averageRating,
-        totalReviews: partnerProfiles.totalReviews,
-        completedJobs: partnerProfiles.completedJobs,
-        onlineStatus: partnerProfiles.onlineStatus,
-        kycVerified: sql<boolean>`exists (select 1 from partner_documents pd where pd.partner_id = ${partnerProfiles.id} and pd.verified)`,
-        serviceRadiusKm: partnerLocations.serviceRadiusKm,
-        distanceKm: sql<number>`round((${distanceM} / 1000)::numeric, 1)::float8`,
-        packageId: servicePackages.id,
-        packageName: servicePackages.name,
-        price: sql<string>`coalesce(${partnerServices.customPrice}, ${servicePackages.discountPrice}, ${servicePackages.basePrice})::text`,
-      })
-      .from(partnerProfiles)
-      .innerJoin(
-        partnerLocations,
-        eq(partnerLocations.partnerId, partnerProfiles.id)
-      )
-      .innerJoin(
-        partnerServices,
-        eq(partnerServices.partnerId, partnerProfiles.id)
-      )
-      .innerJoin(
-        servicePackages,
-        eq(servicePackages.id, partnerServices.packageId)
-      )
-      .where(
-        and(
-          eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.approved),
-          eq(partnerProfiles.status, PartnerStatus.active),
-          eq(partnerServices.isActive, true),
-          eq(servicePackages.isActive, true),
-          eq(servicePackages.subcategoryId, subCategoryId),
-          sql`ST_DWithin(${partnerPoint}, ${customerPoint}, ${partnerLocations.serviceRadiusKm} * 1000)`
-        )
-      )
-      .orderBy(
-        desc(partnerProfiles.onlineStatus),
-        asc(distanceM),
-        desc(partnerProfiles.averageRating),
-        asc(servicePackages.name)
-      );
-
-    // One row per partner + package; group them, keeping the sort order.
-    const partners = new Map<string, NearbyPartnerOutput>();
-    for (const { packageId, packageName, price, ...partner } of rows) {
-      const entry = partners.get(partner.partnerId) ?? {
-        ...partner,
-        services: [],
-      };
-      entry.services.push({ packageId, packageName, price });
-      partners.set(partner.partnerId, entry);
-    }
-    return [...partners.values()];
   },
 
   respondToAssignment: async (
@@ -1354,9 +1291,12 @@ export const BookingService = {
       reviewedBookings.map((r) => r.bookingId)
     );
 
+    const details = await bookingContext(bookingIds);
+
     const items: BookingOutput[] = rows.map((r) => ({
       ...r,
       hasReview: reviewedBookingIdSet.has(r.id),
+      serviceName: details.get(r.id)?.serviceName ?? null,
     }));
 
     return {
@@ -1517,6 +1457,8 @@ export const BookingService = {
       rows.map((r) => r.address.id)
     );
 
+    const details = await bookingContext(bookingIds);
+
     const items: PartnerAssignmentItemOutput[] = rows.map((r) => {
       // Rejected/expired requests must not reveal contact details.
       const isAccepted =
@@ -1531,11 +1473,15 @@ export const BookingService = {
           scheduledAt: r.booking.scheduledAt,
           totalAmount: r.booking.totalAmount,
           customerName: r.customer.name,
-          customerPhone: isAccepted ? r.customer.phone : null,
+          customerPhone: isAccepted
+            ? (details.get(r.booking.id)?.customerPhone ?? null)
+            : null,
           addressLine: isAccepted
             ? `${r.address.addressLine1}, ${r.address.city}`
             : `${r.address.city}, ${r.address.state}`,
           totalItems: itemCountMap.get(r.booking.id) ?? 0,
+          serviceName: details.get(r.booking.id)?.serviceName ?? null,
+          problem: r.booking.notes,
           distanceKm: dist?.distanceKm ?? null,
           withinServiceRadius: dist?.within ?? null,
         },
@@ -1749,8 +1695,11 @@ export const BookingService = {
       reviewedBookings.map((r) => r.bookingId)
     );
 
+    const details = await bookingContext(bookingIds);
+
     const items: AdminBookingOutput[] = rows.map((r) => ({
       ...r.bookings,
+      ...details.get(r.bookings.id),
       hasReview: reviewedBookingIdSet.has(r.bookings.id),
       customerName: r.users.name,
       customerEmail: r.users.email,
@@ -1802,6 +1751,7 @@ export const BookingService = {
 
     return {
       ...row.bookings,
+      ...(await bookingContext([bookingId])).get(bookingId),
       hasReview: Boolean(reviewRow),
       customerName: row.users.name,
       customerEmail: row.users.email,

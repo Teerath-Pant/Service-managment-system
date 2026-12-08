@@ -7,7 +7,10 @@ export const env = createEnv({
     DATABASE_URL: z.string(),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
+    // Customer app, partner app, admin app (exact origins, no trailing slash).
     CORS_ORIGIN: z.url(),
+    CORS_ORIGIN_PARTNER: z.url().optional(),
+    CORS_ORIGIN_ADMIN: z.url().optional(),
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),

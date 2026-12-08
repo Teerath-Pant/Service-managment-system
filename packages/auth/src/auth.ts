@@ -7,6 +7,7 @@ import { env } from "@repo/env/server";
 import { Role } from "@repo/shared/enums";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 
 import { escapeHtml, sendEmail } from "./mailer";
 
@@ -14,9 +15,25 @@ import { escapeHtml, sendEmail } from "./mailer";
 // hook knows not to give the account a customer profile / customer welcome.
 export const signupContext = new AsyncLocalStorage<{ kind: "partner" }>();
 
-export function createAuth() {
-  const db = createDB();
+const db = createDB();
 
+// Origins of the three web apps. Partner/admin are optional so a deployment
+// without them still starts.
+export const webOrigins = [
+  env.CORS_ORIGIN,
+  env.CORS_ORIGIN_PARTNER,
+  env.CORS_ORIGIN_ADMIN,
+].filter((origin) => origin !== undefined);
+
+type AppScope = {
+  // Each web app keeps its own session cookie, so signing in or out of one
+  // does not touch the others (cookies are shared by host, not by port).
+  cookiePrefix: string;
+  // Only this role may create a session through this app.
+  role: Role;
+};
+
+export function createAuth(scope?: AppScope) {
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -45,6 +62,24 @@ export function createAuth() {
       },
     },
     databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => {
+            if (scope === undefined) {
+              return;
+            }
+            const account = await db.query.users.findFirst({
+              where: { id: session.userId },
+              columns: { role: true },
+            });
+            if (account?.role !== scope.role) {
+              throw new APIError("FORBIDDEN", {
+                message: `This account cannot sign in here. Please use the ${account?.role ?? "correct"} app.`,
+              });
+            }
+          },
+        },
+      },
       user: {
         create: {
           after: async (user) => {
@@ -71,7 +106,7 @@ export function createAuth() {
         },
       },
     },
-    trustedOrigins: [env.CORS_ORIGIN],
+    trustedOrigins: webOrigins,
     emailAndPassword: {
       enabled: true,
       resetPasswordTokenExpiresIn: 60 * 60,
@@ -90,6 +125,7 @@ export function createAuth() {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     advanced: {
+      ...(scope && { cookiePrefix: scope.cookiePrefix }),
       defaultCookieAttributes: {
         sameSite: "none",
         secure: true,
@@ -103,4 +139,24 @@ export function createAuth() {
   });
 }
 
+// Unscoped: server-side calls, scripts and clients that send no web origin
+// (the mobile app).
 export const auth = createAuth();
+
+const scopedAuth = new Map(
+  (
+    [
+      [env.CORS_ORIGIN, "ps-user", Role.customer],
+      [env.CORS_ORIGIN_PARTNER, "ps-partner", Role.partner],
+      [env.CORS_ORIGIN_ADMIN, "ps-admin", Role.admin],
+    ] as const
+  ).flatMap(([origin, cookiePrefix, role]) =>
+    origin === undefined
+      ? []
+      : [[origin, createAuth({ cookiePrefix, role })] as const]
+  )
+);
+
+/** The auth instance (and therefore cookie) for the app that sent a request. */
+export const authForOrigin = (origin: string | null | undefined) =>
+  scopedAuth.get(origin ?? "") ?? auth;

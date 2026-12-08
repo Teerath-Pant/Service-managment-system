@@ -8,6 +8,7 @@ import {
 } from "@repo/db/schema";
 import { NotificationType } from "@repo/shared/enums";
 import type { BookingStatus } from "@repo/shared/enums";
+import { VISITING_CHARGE } from "@repo/shared/service-area";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { logger } from "@/lib/logger";
@@ -30,6 +31,7 @@ async function loadBooking(bookingId: string) {
       number: bookings.bookingNumber,
       customerId: bookings.customerId,
       scheduledAt: bookings.scheduledAt,
+      serviceSubCategoryId: bookings.serviceSubCategoryId,
     })
     .from(bookings)
     .where(eq(bookings.id, bookingId))
@@ -106,10 +108,43 @@ export const NotificationEvents = {
     });
   }),
 
+  requestCreated: safe("requestCreated", async (bookingId: string) => {
+    const b = await loadBooking(bookingId);
+    if (!b) {
+      return;
+    }
+    await notify({
+      userId: b.customerId,
+      title: `Request ${b.number} received`,
+      message: `Visit requested for ${when(b.scheduledAt)}. Our team will assign a service partner shortly.`,
+    });
+    await notifyAdmins({
+      title: "New service request",
+      message: `Request ${b.number} for ${when(b.scheduledAt)} is waiting for a partner.`,
+    });
+  }),
+
   partnerAssigned: safe("partnerAssigned", async (bookingId: string) => {
     const b = await loadBooking(bookingId);
     const partnerUserId = await activePartnerUserId(bookingId);
     if (!b) {
+      return;
+    }
+    if (b.serviceSubCategoryId !== null) {
+      await notify({
+        userId: b.customerId,
+        title: "Your order is approved",
+        message: `Order ${b.number} is approved. A service partner will visit on ${when(b.scheduledAt)}. Visiting charge: ₹${VISITING_CHARGE} only.`,
+        email: true,
+      });
+      if (partnerUserId !== null) {
+        await notify({
+          userId: partnerUserId,
+          title: "New job assigned",
+          message: `Order ${b.number} on ${when(b.scheduledAt)} is assigned to you. Open My Jobs for the address and problem.`,
+          email: true,
+        });
+      }
       return;
     }
     if (partnerUserId !== null) {
