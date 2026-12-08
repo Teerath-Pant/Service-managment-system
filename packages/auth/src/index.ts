@@ -1,4 +1,4 @@
-export { auth, signupContext } from "./auth";
+export { auth, authForOrigin, signupContext, webOrigins } from "./auth";
 export { escapeHtml, sendEmail } from "./mailer";
 
 // oxlint-disable-next-line oxc/no-barrel-file

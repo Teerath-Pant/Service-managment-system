@@ -1,0 +1,2 @@
+ALTER TABLE "bookings" ADD COLUMN "service_sub_category_id" uuid;--> statement-breakpoint
+ALTER TABLE "bookings" ADD CONSTRAINT "bookings_service_sub_category_id_service_sub_categories_id_fkey" FOREIGN KEY ("service_sub_category_id") REFERENCES "service_sub_categories"("id") ON DELETE RESTRICT;

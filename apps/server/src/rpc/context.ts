@@ -1,4 +1,4 @@
-import { auth } from "@repo/auth";
+import { authForOrigin } from "@repo/auth";
 import type { Context as HonoContext } from "hono";
 
 export type CreateContextOptions = {
@@ -6,6 +6,7 @@ export type CreateContextOptions = {
 };
 
 export async function createContext({ context }: CreateContextOptions) {
+  const auth = authForOrigin(context.req.header("origin"));
   const session = await auth.api.getSession({
     headers: context.req.raw.headers,
   });

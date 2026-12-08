@@ -4,6 +4,8 @@ import {
   assignedPartnerLocationOutputSchema,
   availablePartnerOutputSchema,
   listAvailablePartnersSchema,
+  createServiceRequestSchema,
+  requestPartnerOutputSchema,
   bookingAssignmentOutputSchema,
   partnerAssignmentItemOutputSchema,
   respondToAssignmentSchema,
@@ -40,6 +42,9 @@ import { z } from "zod";
 
 export const bookingsContract = {
   // Customer
+  createRequest: oc
+    .input(createServiceRequestSchema)
+    .output(bookingOutputSchema),
   create: oc.input(createBookingSchema).output(bookingOutputSchema),
   getMyBookings: oc
     .input(
@@ -90,13 +95,16 @@ export const bookingsContract = {
   listAll: oc
     .input(
       offsetPaginationInputSchema.extend({
-        status: z.enum(BookingStatus.values),
+        status: z.enum(BookingStatus.values).optional(),
         customerId: z.uuid().optional(),
         partnerId: z.uuid().optional(),
       })
     )
     .output(offsetPaginationOutputSchema(adminBookingOutputSchema)),
   getById: oc.input(idInputSchema).output(adminBookingOutputSchema),
+  listPartnersForRequest: oc
+    .input(idInputSchema)
+    .output(z.array(requestPartnerOutputSchema)),
   assign: oc.input(assignPartnerSchema).output(bookingAssignmentOutputSchema),
   adminCancel: oc
     .input(cancelBookingSchema)

@@ -44,7 +44,7 @@ Example: partner panel apni profile load karta hai.
 
 ```
 Browser (web)
-  rpc.partners.profile.getMy.queryOptions()          apps/web/src/lib/rpc.ts
+  rpc.partners.profile.getMy.queryOptions()          packages/web-shared/src/lib/rpc.ts
         |  POST http://localhost:3000/rpc/partners/profile/getMy  (cookie ke saath)
         v
 Hono server                                          apps/server/src/app.ts
@@ -139,41 +139,41 @@ Main tables:
 
 Schema badalne ke baad `pnpm db:generate` chalao (migration banegi), phir `pnpm db:migrate`.
 
-## 5. Web (`apps/web`)
+## 5. Web apps
+
+Teen alag React apps hain. Jo code ek se zyada app use karti hai wo `packages/web-shared` me hai.
+
+| App | Port | Role | Pages |
+|---|---|---|---|
+| `apps/user` | 3001 | guest + `customer` | `/`, `/service`, `/cart`, `/booking`, `/profile`, `/become-partner`, `/signup` |
+| `apps/partner` | 3002 | `partner` | `/`, `/bookings`, `/services`, `/kyc`, `/profile`, `/address`, `/bank-account`, `/time-schedule` |
+| `apps/admin` | 3003 | `admin` | `/`, `/bookings`, `/categories`, `/services`, `/providers`, `/customers`, `/coupons` |
 
 ### Stack
 React 19, Vite, TanStack Router (file-based routing), TanStack Query, Tailwind, sonner (toasts).
 
-### Entry
+### Har app me
 - `src/main.tsx`: router banata hai aur `rpc` + `queryClient` ko router context me daalta hai.
-- `src/routeTree.gen.ts`: **auto-generated** file hai, ise haath se edit mat karo. `routes/` folder me file add karne par Vite ise khud update karta hai.
+- `src/routeTree.gen.ts`: **auto-generated** file hai, ise haath se edit mat karo.
+- `src/routes/_auth/`: login, forgot/reset password (customer app me signup bhi).
+- `src/routes/_panel/` (partner, admin): layout ka `beforeLoad` role check karta hai, warna `/login`.
+- `src/routes/_user/` (user app): customer site.
+- Import: `@/...` = apni app, `@shared/...` = `packages/web-shared/src`.
 
-### Important libs (`src/lib`)
-| File | Kaam |
+### Shared code (`packages/web-shared/src`)
+| Jagah | Kaam |
 |---|---|
-| `rpc.ts` | oRPC client. `VITE_SERVER_URL/rpc` par cookie ke saath call karta hai. Use: `rpc.x.y.queryOptions()` / `mutationOptions()` |
-| `auth-client.ts` | better-auth client: `signIn`, `signUp`, `getSession`, `signOut` |
-| `tanstack-query.ts` | Global QueryClient. Error aane par toast dikhata hai. Mutation ke `meta.invalidateQueryKeys` ke through cache refresh hota hai |
-| `guest-cart.ts` | Bina login wala cart, `localStorage` me save hota hai |
+| `lib/rpc.ts` | oRPC client, cookie ke saath call karta hai |
+| `lib/auth-client.ts` | better-auth client |
+| `lib/tanstack-query.ts` | Global QueryClient, error par toast |
+| `components/ui/` | basic UI pieces |
+| `components/auth/` | login, forgot aur reset password pages |
+| `components/` | map, location picker, KYC badge, support, reviews, address, pagination |
+| `styles.css` | Tailwind theme, teeno apps import karti hain |
 
-### Routes (`src/routes`)
-Har area ka ek layout `route.tsx` hai. Uska `beforeLoad` session aur role check karta hai.
-
-| Folder | URL | Kaun dekh sakta hai | Redirect |
-|---|---|---|---|
-| `_user/` | `/`, `/service`, `/cart`, `/booking`, `/profile`, `/become-partner`, `/about-us`, `/contact-us` | Guest + customer | Admin ko `/admin`, partner ko `/partner` bhejta hai |
-| `_auth/` | `/login`, `/sign-up` | Sirf logged-out user | Logged-in user apne panel par jaata hai |
-| `admin/` | `/admin`, `/admin/bookings`, `/admin/categories`, `/admin/services`, `/admin/providers`, `/admin/customers`, `/admin/coupons` | Sirf `admin` | Baaki sab `/` par |
-| `partner/` | `/partner`, `/partner/bookings`, `/partner/services`, `/partner/kyc`, `/partner/profile`, `/partner/address`, `/partner/bank-account`, `/partner/time-schedule` | Sirf `partner` | Baaki sab `/` par |
-
-`_` se shuru hone wale folder (`_user`, `_auth`) URL me nahi aate, wo sirf layout group hain.
-
-### Components (`src/components`)
-- `ui/`: basic UI pieces (button, dialog, input, ...)
-- `user/`: customer site (navbar, sliders, service cards, ...)
-- `admin/`: admin tables, modals, booking dialogs, dashboard
-- `partner/`: partner profile sections, assignment list, booking workflow
-- `address/`, `review/`: shared features
+### Alag login
+Server har app (request ke `Origin`) ke liye alag cookie rakhta hai: `ps-user`, `ps-partner`, `ps-admin`.
+Galat role us app me sign in nahi kar sakta (`packages/auth/src/auth.ts`).
 
 ### Web me API call ka pattern
 ```tsx
@@ -189,10 +189,10 @@ const create = useMutation(
 
 ## 6. Business flow
 
-1. **Catalog**: admin categories, sub-categories aur packages banata hai (`/admin/categories`, `/admin/services`).
+1. **Catalog**: admin categories, sub-categories aur packages banata hai (admin app: `/categories`, `/services`).
 2. **Customer**: package cart me daalta hai, address chunta hai, aur booking karta hai (`bookings.bookByCart`).
-3. **Partner onboarding**: user `/become-partner` form bharta hai. Role `partner` ho jaata hai aur `approvalStatus = pending` rehta hai. Partner KYC documents, bank account aur availability daalta hai. Admin `/admin/providers` se documents verify karke partner ko approve karta hai.
-4. **Assignment**: admin booking ko partner assign karta hai (`bookings.assign`). Partner `/partner/bookings` me accept ya reject karta hai.
+3. **Partner onboarding**: user `/become-partner` form bharta hai. Role `partner` ho jaata hai aur `approvalStatus = pending` rehta hai. Partner KYC documents, bank account aur availability daalta hai. Admin app ke `/providers` se documents verify karke partner ko approve karta hai.
+4. **Assignment**: admin booking ko partner assign karta hai (`bookings.assign`). Partner app ke `/bookings` me accept ya reject karta hai.
 5. **Booking status**:
    ```
    pending -> assigned -> accepted -> partner_arrived -> in_progress -> completed

@@ -9,10 +9,19 @@ import {
 
 import { NotificationEvents } from "@/modules/notifications/events";
 
+import { RequestService } from "./requests";
 import { BookingService } from "./service";
 
 export const bookingsRouter = o.bookings.router({
   // Customer
+  createRequest: protectedProcedure.bookings.createRequest.handler(
+    async ({ input, context }) => {
+      const booking = await RequestService.create(input, context.user.id);
+      void NotificationEvents.requestCreated(booking.id);
+      return booking;
+    }
+  ),
+
   create: protectedProcedure.bookings.create.handler(
     async ({ input, context }) => {
       const booking = await BookingService.create(input, context.user.id);
@@ -123,6 +132,11 @@ export const bookingsRouter = o.bookings.router({
   listAll: adminProcedure.bookings.listAll.handler(
     async ({ input }) => await BookingService.listAll(input)
   ),
+
+  listPartnersForRequest:
+    adminProcedure.bookings.listPartnersForRequest.handler(
+      async ({ input }) => await RequestService.listPartners(input.id)
+    ),
 
   getById: adminProcedure.bookings.getById.handler(
     async ({ input }) => await BookingService.getById(input.id)

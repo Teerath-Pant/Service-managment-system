@@ -72,6 +72,8 @@ import { and, asc, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 import { imageUploader } from "@/utils/image-uploader";
 
+import { bookingContext } from "./requests";
+
 function generateBookingNumber(): string {
   const ts = Date.now().toString(36).toUpperCase();
   const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -744,14 +746,23 @@ export const BookingService = {
 
       const now = new Date();
 
+      // A request is decided by the admin, so no partner accept/reject step.
+      const isRequest = booking.serviceSubCategoryId !== null;
+      if (isRequest && ownerOnly) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Our team will choose the partner for this request",
+        });
+      }
+      const newStatus = isRequest ? BookingStatus.accepted : BookingStatus.assigned;
+
       const [assignment] = await tx
         .insert(bookingAssignments)
         .values({
           bookingId: booking.id,
           partnerId: partner.id,
-          status: "assigned",
+          status: isRequest ? "accepted" : "assigned",
           assignedAt: now,
-          acceptedAt: null,
+          acceptedAt: isRequest ? now : null,
           rejectedAt: null,
         })
         .returning();
@@ -766,13 +777,13 @@ export const BookingService = {
 
       await tx
         .update(bookings)
-        .set({ status: BookingStatus.assigned })
+        .set({ status: newStatus })
         .where(eq(bookings.id, booking.id));
 
       await tx.insert(bookingStatusHistory).values({
         bookingId: booking.id,
         oldStatus: BookingStatus.pending,
-        newStatus: BookingStatus.assigned,
+        newStatus,
         changedBy: actorUserId,
       });
 
@@ -989,6 +1000,13 @@ export const BookingService = {
       if (assignment.status !== BookingAssignmentStatus.assigned) {
         throw new ORPCError("BAD_REQUEST", {
           message: `Assignment cannot be responded to in its current status: ${assignment.status}`,
+        });
+      }
+
+      // e.g. the customer cancelled while the request was open.
+      if (assignment.booking?.status !== BookingStatus.assigned) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "This booking is no longer waiting for a response",
         });
       }
 
@@ -1273,9 +1291,12 @@ export const BookingService = {
       reviewedBookings.map((r) => r.bookingId)
     );
 
+    const details = await bookingContext(bookingIds);
+
     const items: BookingOutput[] = rows.map((r) => ({
       ...r,
       hasReview: reviewedBookingIdSet.has(r.id),
+      serviceName: details.get(r.id)?.serviceName ?? null,
     }));
 
     return {
@@ -1436,9 +1457,13 @@ export const BookingService = {
       rows.map((r) => r.address.id)
     );
 
+    const details = await bookingContext(bookingIds);
+
     const items: PartnerAssignmentItemOutput[] = rows.map((r) => {
+      // Rejected/expired requests must not reveal contact details.
       const isAccepted =
-        r.assignment.status !== BookingAssignmentStatus.assigned;
+        r.assignment.status === BookingAssignmentStatus.accepted &&
+        r.booking.status !== BookingStatus.cancelled;
       const dist = distances.get(r.address.id);
       return {
         ...r.assignment,
@@ -1448,11 +1473,15 @@ export const BookingService = {
           scheduledAt: r.booking.scheduledAt,
           totalAmount: r.booking.totalAmount,
           customerName: r.customer.name,
-          customerPhone: isAccepted ? r.customer.phone : null,
+          customerPhone: isAccepted
+            ? (details.get(r.booking.id)?.customerPhone ?? null)
+            : null,
           addressLine: isAccepted
             ? `${r.address.addressLine1}, ${r.address.city}`
             : `${r.address.city}, ${r.address.state}`,
           totalItems: itemCountMap.get(r.booking.id) ?? 0,
+          serviceName: details.get(r.booking.id)?.serviceName ?? null,
+          problem: r.booking.notes,
           distanceKm: dist?.distanceKm ?? null,
           withinServiceRadius: dist?.within ?? null,
         },
@@ -1537,7 +1566,9 @@ export const BookingService = {
       .from(bookingImages)
       .where(eq(bookingImages.bookingId, bookingId));
 
-    const isAccepted = assignment.status !== BookingAssignmentStatus.assigned;
+    const isAccepted =
+      assignment.status === BookingAssignmentStatus.accepted &&
+      row.booking.status !== BookingStatus.cancelled;
 
     const reviewRow = await db.query.reviews.findFirst({
       where: { bookingId },
@@ -1664,8 +1695,11 @@ export const BookingService = {
       reviewedBookings.map((r) => r.bookingId)
     );
 
+    const details = await bookingContext(bookingIds);
+
     const items: AdminBookingOutput[] = rows.map((r) => ({
       ...r.bookings,
+      ...details.get(r.bookings.id),
       hasReview: reviewedBookingIdSet.has(r.bookings.id),
       customerName: r.users.name,
       customerEmail: r.users.email,
@@ -1717,6 +1751,7 @@ export const BookingService = {
 
     return {
       ...row.bookings,
+      ...(await bookingContext([bookingId])).get(bookingId),
       hasReview: Boolean(reviewRow),
       customerName: row.users.name,
       customerEmail: row.users.email,

@@ -650,6 +650,10 @@ export const bookings = d.snakeCase.table(
     totalAmount: d.numeric({ precision: 12, scale: 2 }).notNull(),
     notes: d.text(),
     cancelReason: d.text(),
+    // Set for "describe your problem" requests (no packages; notes = problem).
+    serviceSubCategoryId: d
+      .uuid()
+      .references(() => serviceSubCategories.id, { onDelete: "restrict" }),
   },
   (t) => [
     d.unique("uq_bookings_booking_number").on(t.bookingNumber),

@@ -25,6 +25,30 @@ export const availablePartnerOutputSchema = z.object({
   approxLongitude: z.string(),
 });
 
+// Customer describes the problem; the admin picks the partner.
+export const createServiceRequestSchema = z.object({
+  subCategoryId: z.uuid(),
+  addressId: z.uuid(),
+  // When the customer wants the visit.
+  scheduledAt: z.date(),
+  problem: z
+    .string()
+    .trim()
+    .min(5, "Please describe the problem")
+    .max(1000),
+});
+
+export const requestPartnerOutputSchema = z.object({
+  partnerId: z.uuid(),
+  fullName: z.string(),
+  phone: z.string(),
+  onlineStatus: z.boolean(),
+  averageRating: z.string(),
+  completedJobs: z.number().int(),
+  offersService: z.boolean(),
+  distanceKm: z.number().nullable(),
+});
+
 export const assignedPartnerLocationOutputSchema = z.object({
   partnerName: z.string(),
   kycVerified: z.boolean(),
@@ -61,6 +85,8 @@ export const partnerAssignmentItemOutputSchema =
       customerPhone: z.string().nullable(),
       addressLine: z.string(),
       totalItems: z.number().int(),
+      serviceName: z.string().nullable(),
+      problem: z.string().nullable(),
       distanceKm: z.number().nullable(),
       withinServiceRadius: z.boolean().nullable(),
     }),
@@ -77,6 +103,10 @@ export type PartnerAssignmentItemOutput = z.output<
   typeof partnerAssignmentItemOutputSchema
 >;
 export type AvailablePartnerOutput = z.output<typeof availablePartnerOutputSchema>;
+export type CreateServiceRequestInput = z.output<
+  typeof createServiceRequestSchema
+>;
+export type RequestPartnerOutput = z.output<typeof requestPartnerOutputSchema>;
 export type AssignedPartnerLocationOutput = z.output<
   typeof assignedPartnerLocationOutputSchema
 >;
