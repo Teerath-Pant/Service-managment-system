@@ -10,7 +10,7 @@ import type { Service } from '../types';
 import { minutes, money } from '@/utils/format';
 
 /** Popular service with a one-tap Add that turns into a quantity. */
-export function ServiceCard({ service, qty, onAdd }: { service: Service; qty: number; onAdd: () => void }) {
+export function ServiceCard({ service, qty, onAdd, onOpen }: { service: Service; qty: number; onAdd: () => void; onOpen?: () => void }) {
   const theme = useTheme();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -18,13 +18,16 @@ export function ServiceCard({ service, qty, onAdd }: { service: Service; qty: nu
 
   return (
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-      <Cover art={service.art} alt={service.name} width={166} height={112} />
+      <Pressable role="link" aria-label={`Open ${service.name}`} onPress={onOpen} disabled={!onOpen}>
+        <Cover art={service.art} alt={service.name} width={166} height={112} />
+      </Pressable>
       <View style={styles.body}>
         <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
           {service.name}
         </Text>
         <Text numberOfLines={1} style={[styles.from, { color: theme.muted }]}>
-          {service.from} · {minutes(service.duration)}
+          {service.from ? `${service.from} · ` : ''}
+          {minutes(service.duration)}
         </Text>
         <View style={styles.row}>
           <Text style={[styles.price, { color: theme.fg }]}>{money(service.price)}</Text>

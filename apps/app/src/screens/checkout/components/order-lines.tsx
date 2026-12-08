@@ -22,7 +22,7 @@ export function OrderLines({ items }: { items: CartItem[] }) {
               </Text>
             ) : null}
           </View>
-          <Text style={[styles.price, { color: theme.fg }]}>{money(item.price * item.qty)}</Text>
+          <Text style={[styles.price, { color: theme.fg }]}>{money(item.lineTotal ?? item.price * item.qty)}</Text>
         </View>
       ))}
     </View>

@@ -35,7 +35,7 @@ export function CartItemCard({ item, onQty }: { item: CartItem; onQty: (qty: num
           <View>
             {item.qty > 1 ? <Text style={[styles.each, { color: theme.muted }]}>{money(item.price)} each</Text> : null}
             <Animated.Text key={item.qty} entering={FadeInDown.duration(160)} style={[styles.price, { color: theme.fg }]}>
-              {money(item.price * item.qty)}
+              {money(item.lineTotal ?? item.price * item.qty)}
             </Animated.Text>
           </View>
 

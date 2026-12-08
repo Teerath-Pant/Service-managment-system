@@ -1,8 +1,8 @@
 import { LinearTransition } from 'react-native-reanimated';
 
-/** Address row + booking switch: the part of the header that scrolls away. */
-export const TOP_H = 104;
-export const HEADER_H = 170;
+/** Address row: the part of the header that scrolls away. */
+export const TOP_H = 56;
+export const HEADER_H = 122;
 export const CART_H = 56;
 export const PROMO_H = 148;
 

@@ -1,42 +1,53 @@
 import { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import { CalendarClock, MapPin, Wallet } from 'lucide-react-native';
 
-import { OrderInfoCard } from '@/components/order-info-card';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/use-theme';
-import { OrderLines } from '@/screens/checkout/components/order-lines';
+import { useMyBooking } from '@/lib/bookings';
+import { InfoCard } from '@/screens/product-detail/components/info-card';
 import { SuccessMark } from '@/screens/checkout/components/success-mark';
-import { useAppStore } from '@/store/app-store';
+import { dayLabel, money, timeLabel } from '@/utils/format';
 
 // Original two-note chime made for this app.
 const CHIME = require('@/assets/sounds/payment-success.wav');
 
+/** Shown right after checkout; the next step is choosing a professional. */
 export default function BookingConfirmedScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { orderId } = useLocalSearchParams<{ orderId: string }>();
-  const order = useAppStore().orders.find((o) => o.id === orderId);
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const booking = useMyBooking(id);
   const chime = useAudioPlayer(CHIME);
   const { isLoaded } = useAudioPlayerStatus(chime);
   const celebrated = useRef(false);
+  const b = booking.data;
 
   // Chime and a success buzz once, as the tick draws in. The chime respects the iOS silent switch.
   useEffect(() => {
-    if (!order || !isLoaded || celebrated.current) return;
+    if (!b || !isLoaded || celebrated.current) return;
     celebrated.current = true;
     setAudioModeAsync({ playsInSilentMode: false })
       .catch(() => {})
       .finally(() => chime.play());
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  }, [order, isLoaded, chime]);
+  }, [b, isLoaded, chime]);
 
-  if (!order) return <Redirect href="/home" />;
+  if (booking.isError) return <Redirect href="/bookings" />;
+  if (!b) {
+    return (
+      <View style={[styles.screen, styles.center, { backgroundColor: theme.bg }]}>
+        <ActivityIndicator color={theme.muted} />
+      </View>
+    );
+  }
 
+  const when = new Date(b.scheduledAt);
   const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
 
   return (
@@ -45,25 +56,38 @@ export default function BookingConfirmedScreen() {
         <View style={styles.hero}>
           <SuccessMark />
           <Animated.Text entering={FadeInDown.delay(250).duration(400)} role="heading" style={[styles.title, { color: theme.fg }]}>
-            Booking confirmed
+            Booking placed
           </Animated.Text>
           <Animated.Text entering={FadeInDown.delay(320).duration(400)} style={[styles.subtitle, { color: theme.muted }]}>
-            Booking ID {order.id}
+            Booking ID {b.bookingNumber}
           </Animated.Text>
         </View>
 
         <Animated.View entering={FadeInDown.delay(400).duration(400)} style={styles.cards}>
           <View style={card}>
-            <OrderLines items={order.items} />
+            {b.items.map((i) => (
+              <View key={i.id} style={styles.line}>
+                <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
+                  {i.packageName}
+                  {i.quantity > 1 ? <Text style={{ color: theme.muted }}> × {i.quantity}</Text> : null}
+                </Text>
+                <Text style={[styles.price, { color: theme.fg }]}>{money(Number(i.totalPrice))}</Text>
+              </View>
+            ))}
           </View>
-
-          <OrderInfoCard order={order} />
+          <InfoCard
+            rows={[
+              { icon: CalendarClock, title: `${dayLabel(when)}, ${timeLabel(when)}`, note: 'Visit time' },
+              { icon: MapPin, title: `${b.address.label ?? 'Address'} · ${b.address.addressLine1}`, note: `${b.address.city} ${b.address.postalCode}` },
+              { icon: Wallet, title: `Pay ${money(Number(b.totalAmount))} after the service`, note: 'Cash or UPI to the professional' },
+            ]}
+          />
         </Animated.View>
       </ScrollView>
 
       <View style={[styles.bar, { paddingBottom: insets.bottom + 10 }]}>
-        <Button label="View booking" onPress={() => router.replace({ pathname: '/booking/[id]', params: { id: order.id } })} />
-        <Button label="Back to home" variant="outline" onPress={() => router.back()} />
+        <Button label="Choose a professional" onPress={() => router.replace({ pathname: '/choose-partner/[id]', params: { id: b.id } })} />
+        <Button label="Later" variant="outline" onPress={() => router.replace('/bookings')} />
       </View>
     </View>
   );
@@ -71,11 +95,15 @@ export default function BookingConfirmedScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  center: { alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: 16, paddingBottom: 24 },
   hero: { alignItems: 'center', paddingTop: 24, paddingBottom: 20 },
   title: { fontSize: 27, fontWeight: '800', letterSpacing: -0.9, marginTop: 4 },
   subtitle: { fontSize: 14, marginTop: 6, fontVariant: ['tabular-nums'] },
   cards: { gap: 10 },
-  card: { padding: 14, borderRadius: 18, borderWidth: 1 },
+  card: { padding: 14, borderRadius: 18, borderWidth: 1, gap: 12 },
+  line: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  name: { flex: 1, fontSize: 14, fontWeight: '700' },
+  price: { fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   bar: { paddingHorizontal: 16, paddingTop: 12, gap: 10 },
 });

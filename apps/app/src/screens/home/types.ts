@@ -1,7 +1,7 @@
 import type { Art } from '@/components/ui/cover';
-import type { Category } from '@/data/pros';
 
-export type Service = { id: string; name: string; from: Category; price: number; duration: number; art: Art };
+/** A package as a card shows it. `from` is the line under the name. */
+export type Service = { id: string; name: string; from: string; price: number; mrp?: number; duration: number; art: Art };
 
 export type Promo = {
   id: string;
@@ -14,5 +14,3 @@ export type Promo = {
   pillInk: string;
   art: Art;
 };
-
-export type PillKey = 'today' | 'top' | 'budget' | 'offers';

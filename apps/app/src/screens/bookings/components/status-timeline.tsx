@@ -4,9 +4,18 @@ import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDe
 import { Check, X } from 'lucide-react-native';
 
 import { useTheme } from '@/hooks/use-theme';
-import type { Order } from '@/store/app-store';
+import type { BookingStatus } from '@/lib/bookings';
 
 type Step = { title: string; note?: string; state: 'done' | 'current' | 'todo' | 'failed' };
+type Props = {
+  status: BookingStatus;
+  /** "Placed 8 Dec" */
+  placed: string;
+  /** Visit time, e.g. "Tomorrow, 11 AM". */
+  slot: string;
+  partner?: string;
+  cancelReason?: string | null;
+};
 
 const START = 150;
 /** Time per step: the line fills, then the next dot pops in. */
@@ -14,28 +23,31 @@ const STEP_MS = 550;
 const FILL_MS = 420;
 const at = (i: number) => START + i * STEP_MS;
 
-// ponytail: steps derive from the booking state only; drive them from live job status once the backend sends it.
-function stepsFor(order: Order, placed: string, assigned?: string): Step[] {
-  if (order.state === 'cancelled') {
+/** Which step each status is on; steps before it are done. */
+const RANK: Record<BookingStatus, number> = { pending: 1, assigned: 1, accepted: 2, partner_arrived: 3, in_progress: 3, completed: 4, cancelled: 0, refunded: 0 };
+
+function stepsFor({ status, placed, slot, partner, cancelReason }: Props): Step[] {
+  if (status === 'cancelled' || status === 'refunded') {
     return [
       { title: 'Booked', note: placed, state: 'done' },
-      { title: 'Cancelled', note: 'This booking was cancelled', state: 'failed' },
+      { title: status === 'refunded' ? 'Refunded' : 'Cancelled', note: cancelReason ?? 'This booking was cancelled', state: 'failed' },
     ];
   }
-  const done = order.state === 'completed';
-  const slot = order.items[0]?.slot;
+  const rank = RANK[status];
+  const at = (i: number): Step['state'] => (i < rank ? 'done' : i === rank ? 'current' : 'todo');
+  const partnerNote = status === 'pending' ? 'Choose a professional' : status === 'assigned' ? `Waiting for ${partner ?? 'the professional'} to accept` : partner;
   return [
     { title: 'Booked', note: placed, state: 'done' },
-    { title: 'Professional assigned', note: done ? undefined : assigned, state: 'done' },
-    { title: 'On the way', note: done || !slot ? undefined : `Starts the trip before ${slot}`, state: done ? 'done' : 'current' },
-    { title: 'Service done', state: done ? 'done' : 'todo' },
+    { title: 'Professional confirmed', note: partnerNote, state: at(1) },
+    { title: 'Arrived', note: status === 'accepted' ? `Arrives ${slot}` : undefined, state: at(2) },
+    { title: 'Service done', note: status === 'in_progress' ? 'Work in progress' : undefined, state: at(3) },
   ];
 }
 
-/** Order-tracking timeline: each line fills down to the next step in turn, and the current step pulses. */
-export function StatusTimeline({ order, placed, assigned }: { order: Order; placed: string; /** Who is coming, e.g. "Ravi Kumar". */ assigned?: string }) {
+/** Booking-tracking timeline: each line fills down to the next step in turn, and the current step pulses. */
+export function StatusTimeline(props: Props) {
   const theme = useTheme();
-  const steps = stepsFor(order, placed, assigned);
+  const steps = stepsFor(props);
 
   return (
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>

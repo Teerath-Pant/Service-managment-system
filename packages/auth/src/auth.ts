@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import { expo } from "@better-auth/expo";
 import { createDB } from "@repo/db";
 import * as schema from "@repo/db/schema";
 import { customerProfiles } from "@repo/db/schema";
@@ -71,7 +72,8 @@ export function createAuth() {
         },
       },
     },
-    trustedOrigins: [env.CORS_ORIGIN],
+    // "homeease://" is the mobile app's scheme (apps/app/app.json).
+    trustedOrigins: [env.CORS_ORIGIN, "homeease://"],
     emailAndPassword: {
       enabled: true,
       resetPasswordTokenExpiresIn: 60 * 60,
@@ -99,7 +101,8 @@ export function createAuth() {
         generateId: false,
       },
     },
-    plugins: [],
+    // Lets the Expo app keep its session cookie in SecureStore.
+    plugins: [expo()],
   });
 }
 

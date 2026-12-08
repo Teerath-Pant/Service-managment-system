@@ -3,6 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
+import { toast } from 'sonner-native';
+
+import { authClient } from '@/lib/auth-client';
 
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
@@ -11,7 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { AuthShell } from '@/screens/auth/components/auth-shell';
 import { HeroTiles } from '@/screens/auth/components/hero-tiles';
-import { cleanPhone, isValidEmail, isValidPhone } from '@/screens/auth/validation';
+import { cleanPhone, isValidEmail, isValidPhone, MIN_PASSWORD } from '@/screens/auth/validation';
 
 // Placeholder CC0 photos (see assets/images/photos/SOURCES.md).
 const HERO = [
@@ -25,13 +28,24 @@ export default function SignupScreen() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const trimmedEmail = email.trim();
-  const emailOk = trimmedEmail === '' || isValidEmail(trimmedEmail);
-  const canSubmit = name.trim().length >= 2 && isValidPhone(phone) && emailOk && agreed;
-  const submit = () => router.push({ pathname: '/verify', params: { phone, name: name.trim() } });
+  const emailOk = isValidEmail(trimmedEmail);
+  const canSubmit = name.trim().length >= 2 && isValidPhone(phone) && emailOk && password.length >= MIN_PASSWORD && agreed;
+
+  // New accounts are customers; the server also makes their customer profile.
+  const submit = async () => {
+    setLoading(true);
+    const { error } = await authClient.signUp.email({ name: name.trim(), email: trimmedEmail, password, phone });
+    setLoading(false);
+    if (error) return toast.error(error.message ?? 'Could not create your account');
+    router.dismissAll();
+    router.replace('/home');
+  };
 
   return (
     <AuthShell
@@ -41,7 +55,7 @@ export default function SignupScreen() {
       hero={<HeroTiles arts={HERO} />}
       footer={
         <>
-          <Button label="Continue" onPress={submit} disabled={!canSubmit} />
+          <Button label="Create account" onPress={submit} disabled={!canSubmit} loading={loading} />
           <Text style={[styles.switch, { color: theme.muted }]}>
             Already have an account?{' '}
             <Text role="link" onPress={() => router.dismissTo('/login')} style={[styles.link, { color: theme.fg }]}>
@@ -74,7 +88,7 @@ export default function SignupScreen() {
         error={phone.length === 10 && !isValidPhone(phone) ? 'Enter a valid 10-digit mobile number' : undefined}
       />
       <TextField
-        label="Email (optional)"
+        label="Email"
         placeholder="you@example.com"
         value={email}
         onChangeText={setEmail}
@@ -85,6 +99,15 @@ export default function SignupScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         error={emailTouched && !emailOk ? 'Enter a valid email address' : undefined}
+      />
+      <TextField
+        label="Password"
+        placeholder={`At least ${MIN_PASSWORD} characters`}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        textContentType="newPassword"
+        autoComplete="new-password"
       />
 
       <Pressable role="checkbox" aria-checked={agreed} onPress={() => setAgreed((v) => !v)} hitSlop={6} style={styles.agree}>
