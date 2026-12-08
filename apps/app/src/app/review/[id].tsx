@@ -13,28 +13,29 @@ import { Tap } from '@/components/ui/tap';
 import { TextField } from '@/components/ui/text-field';
 import { tiles } from '@/constants/colors';
 import { useTheme } from '@/hooks/use-theme';
+import { useCreateReview, useMyBooking } from '@/lib/bookings';
 import { StarRating } from '@/screens/review/components/star-rating';
-import { itemLine, useAppStore } from '@/store/app-store';
 
 const WORDS = ['', 'Terrible', 'Not great', 'Okay', 'Good', 'Excellent'];
 const PRAISE = ['On time', 'Polite', 'Neat and clean', 'Skilled', 'Great value', 'Brought all tools'];
 const ISSUES = ['Late', 'Rushed the job', 'Left a mess', 'Rude', 'Overcharged', 'Work not finished'];
-const FALLBACK_ART = { icon: Sparkles, ...tiles.cleaning };
+const ART = { icon: Sparkles, ...tiles.cleaning };
 
-// ponytail: the review stays on the phone; send it with POST /orders/:id/review once the API exists.
-/** Rate a completed booking: stars, quick tags and a comment. */
+/** Rate a completed booking once: stars, quick tags and a comment. */
 export default function ReviewScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { orders, reviewOrder } = useAppStore();
-  const order = orders.find((o) => o.id === id);
-  const [rating, setRating] = useState(order?.review?.rating ?? 0);
-  const [tags, setTags] = useState<string[]>(order?.review?.tags ?? []);
-  const [text, setText] = useState(order?.review?.text ?? '');
+  const booking = useMyBooking(id);
+  const create = useCreateReview();
+  const [rating, setRating] = useState(0);
+  const [tags, setTags] = useState<string[]>([]);
+  const [text, setText] = useState('');
+  const b = booking.data;
 
-  if (!order || order.state !== 'completed') return <Redirect href="/bookings" />;
+  if (booking.isError || (b && (b.status !== 'completed' || b.hasReview))) return <Redirect href="/bookings" />;
+  if (!b) return <View style={[styles.screen, { backgroundColor: theme.bg }]} />;
 
-  const [first] = order.items;
+  const [first, ...rest] = b.items;
   const options = rating >= 4 ? PRAISE : ISSUES;
   const rate = (n: number) => {
     // Praise and issues are different lists, so keep only tags that still apply.
@@ -43,9 +44,17 @@ export default function ReviewScreen() {
   };
   const toggle = (t: string) => setTags((list) => (list.includes(t) ? list.filter((x) => x !== t) : [...list, t]));
   const submit = () => {
-    reviewOrder(order.id, { rating, tags, text: text.trim() });
-    toast.success('Thanks for your review', { description: rating >= 4 ? 'We’ll pass the kind words on.' : 'We’ll look into it and get back to you.' });
-    router.back();
+    // The server keeps one free-text review, so the tags lead it.
+    const review = [tags.join(', '), text.trim()].filter(Boolean).join('. ');
+    create.mutate(
+      { bookingId: b.id, rating, review: review || undefined },
+      {
+        onSuccess: () => {
+          toast.success('Thanks for your review', { description: rating >= 4 ? 'We’ll pass the kind words on.' : 'We’ll look into it and get back to you.' });
+          router.back();
+        },
+      },
+    );
   };
 
   return (
@@ -53,13 +62,14 @@ export default function ReviewScreen() {
       <ScreenHeader title="Rate service" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.card, styles.service, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-          <Cover art={first.art ?? FALLBACK_ART} alt="" width={52} height={52} iconSize={22} style={styles.tile} />
+          <Cover art={ART} alt="" width={52} height={52} iconSize={22} style={styles.tile} />
           <View style={styles.flex}>
             <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
-              {first.name}
+              {first?.packageName}
+              {rest.length ? ` + ${rest.length} more` : ''}
             </Text>
             <Text numberOfLines={1} style={[styles.line, { color: theme.muted }]}>
-              {itemLine(first)}
+              {b.partner?.name ?? `#${b.bookingNumber}`}
             </Text>
           </View>
         </View>
@@ -99,7 +109,7 @@ export default function ReviewScreen() {
 
       <BottomBar>
         <View style={styles.flex}>
-          <Button label={order.review ? 'Update review' : 'Submit review'} onPress={submit} disabled={!rating} />
+          <Button label="Submit review" onPress={submit} disabled={!rating || create.isPending} />
         </View>
       </BottomBar>
     </KeyboardAvoidingView>

@@ -35,18 +35,13 @@ export default function VerifyScreen() {
     setSeconds(RESEND_SECONDS);
   };
 
-  const { signIn, updateUser } = useAppStore();
+  const { updateUser } = useAppStore();
 
+  // Only used to confirm a new number from Edit profile; login is email + password.
+  // ponytail: any complete code passes; the backend has no SMS OTP yet.
   const verify = () => {
-    // ponytail: any complete code passes; check it with the backend before letting the user in.
-    if (change) {
-      updateUser({ phone });
-      router.back();
-      return;
-    }
-    signIn({ name: name ?? '', phone });
-    router.dismissAll();
-    router.replace('/home');
+    if (change) updateUser({ phone });
+    router.back();
   };
 
   return (

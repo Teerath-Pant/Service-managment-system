@@ -1,17 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
-import type { Order } from '@/store/app-store';
+import { STATUS_LABEL, UPCOMING, type BookingStatus } from '@/lib/bookings';
 
-const LABEL: Record<Order['state'], string> = { upcoming: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled' };
-
-/** Coloured label for a booking's state. */
-export function StatusPill({ state }: { state: Order['state'] }) {
+/** Coloured label for a booking's status. */
+export function StatusPill({ status }: { status: BookingStatus }) {
   const theme = useTheme();
-  const color = state === 'upcoming' ? theme.good : state === 'cancelled' ? theme.danger : theme.muted;
+  const color = UPCOMING.includes(status) ? theme.good : status === 'cancelled' || status === 'refunded' ? theme.danger : theme.muted;
   return (
     <View style={[styles.pill, { backgroundColor: theme.field }]}>
-      <Text style={[styles.label, { color }]}>{LABEL[state]}</Text>
+      <Text style={[styles.label, { color }]}>{STATUS_LABEL[status]}</Text>
     </View>
   );
 }

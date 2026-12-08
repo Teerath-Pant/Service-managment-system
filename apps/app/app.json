@@ -49,7 +49,14 @@
         }
       ],
       "expo-audio",
-      "expo-asset"
+      "expo-asset",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location so professionals can find your address."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

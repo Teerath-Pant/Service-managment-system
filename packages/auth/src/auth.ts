@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import { expo } from "@better-auth/expo";
 import { createDB } from "@repo/db";
 import * as schema from "@repo/db/schema";
 import { customerProfiles } from "@repo/db/schema";
@@ -135,7 +136,8 @@ export function createAuth(scope?: AppScope) {
         generateId: false,
       },
     },
-    plugins: [],
+    // Lets the Expo app keep its session cookie in SecureStore.
+    plugins: [expo()],
   });
 }
 

@@ -15,15 +15,9 @@ import { common } from '@/constants/colors';
 import { TOP_H } from '../constants';
 import type { Address } from '@/data/addresses';
 
-import type { Mode } from '@/data/pros';
-import { ModeSwitch } from './mode-switch';
-
-
 type Props = {
   scrollY: SharedValue<number>;
-  mode: Mode;
-  onModeChange: (m: Mode) => void;
-  address: Address;
+  address: Address | null;
   sheetOpen: boolean;
   onOpenAddresses: () => void;
   cartCount: number;
@@ -33,7 +27,7 @@ type Props = {
 };
 
 /** Opaque header. The address row and switch scroll away; the search field sticks under the status bar. */
-export function HomeHeader({ scrollY, mode, onModeChange, address, sheetOpen, onOpenAddresses, cartCount, query, onQueryChange, inputRef }: Props) {
+export function HomeHeader({ scrollY, address, sheetOpen, onOpenAddresses, cartCount, query, onQueryChange, inputRef }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -48,7 +42,7 @@ export function HomeHeader({ scrollY, mode, onModeChange, address, sheetOpen, on
           <View style={styles.addressRow}>
             <Pressable
               role="button"
-              aria-label={`Service at ${address.label}, ${address.street}. Change address`}
+              aria-label={address ? `Service at ${address.label}, ${address.street}. Change address` : 'Add your address'}
               aria-expanded={sheetOpen}
               onPress={onOpenAddresses}
               style={({ pressed }) => [styles.addressButton, { opacity: pressed ? 0.6 : 1 }]}
@@ -57,10 +51,10 @@ export function HomeHeader({ scrollY, mode, onModeChange, address, sheetOpen, on
                 <MapPin size={18} color={theme.accentInk} strokeWidth={2.4} />
               </View>
               <View style={styles.addressLines}>
-                <Text style={[styles.caption, { color: theme.muted }]}>{mode === 'scheduled' ? 'Service at' : 'Instant service at'}</Text>
+                <Text style={[styles.caption, { color: theme.muted }]}>Service at</Text>
                 <View style={styles.addressValue}>
-                  <Animated.Text key={address.id} entering={FadeIn.duration(220)} numberOfLines={1} style={[styles.addressName, { color: theme.fg }]}>
-                    {address.label}, {address.street}
+                  <Animated.Text key={address?.id ?? 'none'} entering={FadeIn.duration(220)} numberOfLines={1} style={[styles.addressName, { color: theme.fg }]}>
+                    {address ? `${address.label}, ${address.street}` : 'Add your address'}
                   </Animated.Text>
                   <ChevronDown size={17} color={theme.fg} strokeWidth={2.6} />
                 </View>
@@ -74,7 +68,6 @@ export function HomeHeader({ scrollY, mode, onModeChange, address, sheetOpen, on
               </View>
             </Tap>
           </View>
-          <ModeSwitch mode={mode} onChange={onModeChange} />
         </Animated.View>
         <SearchField value={query} onChange={onQueryChange} inputRef={inputRef} />
         <Animated.View style={[styles.hairline, { backgroundColor: theme.line }, hairline]} />

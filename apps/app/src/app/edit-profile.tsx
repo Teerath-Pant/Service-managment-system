@@ -133,9 +133,11 @@ function EditProfile({ user }: { user: User }) {
         text: 'Delete',
         style: 'destructive',
         onPress: () => {
-          signOut();
-          router.dismissAll();
-          router.replace('/login');
+          // ponytail: the backend has no delete-account API yet, so this only logs out.
+          void signOut().then(() => {
+            router.dismissAll();
+            router.replace('/login');
+          });
         },
       },
     ]);

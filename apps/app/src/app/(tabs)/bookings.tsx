@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -8,6 +8,7 @@ import { CalendarDays } from 'lucide-react-native';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { useTheme } from '@/hooks/use-theme';
+import { UPCOMING, useMyBookings } from '@/lib/bookings';
 import { BookingCard } from '@/screens/bookings/components/booking-card';
 import { useAppStore } from '@/store/app-store';
 
@@ -20,10 +21,14 @@ const TABS = [
 export default function BookingsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { orders } = useAppStore();
+  const { user } = useAppStore();
+  const bookings = useMyBookings(!!user);
   const [tab, setTab] = useState<Tab>('upcoming');
 
-  const shown = orders.filter((o) => (tab === 'upcoming') === (o.state === 'upcoming')).sort((a, b) => b.placedAt - a.placedAt);
+  // Upcoming: soonest visit first. Past: latest visit first.
+  const shown = (bookings.data?.items ?? [])
+    .filter((b) => (tab === 'upcoming') === UPCOMING.includes(b.status))
+    .sort((a, b) => (tab === 'upcoming' ? 1 : -1) * (new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()));
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
@@ -34,11 +39,19 @@ export default function BookingsScreen() {
         <Segmented options={TABS} value={tab} onChange={setTab} label="Booking list" />
       </View>
 
-      {shown.length ? (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
-          {shown.map((order, i) => (
-            <Animated.View key={order.id} entering={FadeInDown.delay(i * 60).duration(350)}>
-              <BookingCard order={order} />
+      {user && bookings.isPending ? (
+        <View style={styles.empty}>
+          <ActivityIndicator color={theme.muted} />
+        </View>
+      ) : shown.length ? (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.list}
+          refreshControl={<RefreshControl refreshing={bookings.isRefetching} onRefresh={() => void bookings.refetch()} />}
+        >
+          {shown.map((booking, i) => (
+            <Animated.View key={booking.id} entering={FadeInDown.delay(i * 60).duration(350)}>
+              <BookingCard booking={booking} />
             </Animated.View>
           ))}
         </ScrollView>
@@ -50,7 +63,7 @@ export default function BookingsScreen() {
           <Text style={[styles.emptyTitle, { color: theme.fg }]}>{tab === 'upcoming' ? 'No upcoming bookings' : 'No past bookings yet'}</Text>
           <Text style={[styles.emptyNote, { color: theme.muted }]}>Book a trusted professional and it shows up here.</Text>
           <View style={styles.emptyAction}>
-            <Button label="Book a service" onPress={() => router.navigate('/home')} />
+            {user ? <Button label="Book a service" onPress={() => router.navigate('/home')} /> : <Button label="Log in" onPress={() => router.push('/login')} />}
           </View>
         </View>
       )}

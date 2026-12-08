@@ -10,7 +10,7 @@ import { WHEEL_H, WheelPicker, type WheelColumn } from '@/components/ui/wheel-pi
 import { useTheme } from '@/hooks/use-theme';
 import { dayLabel, timeLabel } from '@/utils/format';
 
-type Props = { open: boolean; onClose: () => void; onConfirm: (slot: string) => void };
+type Props = { open: boolean; onClose: () => void; onConfirm: (when: Date) => void; busy?: boolean };
 type Field = 'date' | 'time';
 
 const OPEN_HOUR = 8;
@@ -44,9 +44,9 @@ function problem(when: Date) {
   return null;
 }
 
-// ponytail: any time in working hours is accepted; ask the backend for the professional's real availability.
+// ponytail: any time in working hours is accepted; the backend has no partner availability check yet.
 /** Pick a new day and time on month/day/year and hour/minute/AM-PM wheels. */
-export function RescheduleSheet({ open, onClose, onConfirm }: Props) {
+export function RescheduleSheet({ open, onClose, onConfirm, busy }: Props) {
   const theme = useTheme();
   const [when, setWhen] = useState(defaultWhen);
   const [editing, setEditing] = useState<Field | null>('date');
@@ -124,7 +124,7 @@ export function RescheduleSheet({ open, onClose, onConfirm }: Props) {
       </View>
 
       <Text style={[styles.note, { color: error ? theme.danger : theme.muted }]}>{error ?? `New slot: ${slot}`}</Text>
-      <Button label="Confirm new slot" disabled={!!error} onPress={() => onConfirm(slot)} />
+      <Button label="Confirm new slot" disabled={!!error || busy} onPress={() => onConfirm(when)} />
     </BottomSheet>
   );
 }

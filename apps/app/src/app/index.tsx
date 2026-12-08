@@ -1,6 +1,11 @@
 import { Redirect } from 'expo-router';
 
-// ponytail: always starts at onboarding; once sessions are stored (e.g. expo-secure-store), send signed-in users to /home.
+import { useSessionUser } from '@/lib/auth-client';
+
+/** Sends a stored session straight to its home: customers to /home, partners to /partner. */
 export default function Index() {
-  return <Redirect href="/onboarding" />;
+  const { user, role, isPending } = useSessionUser();
+  if (isPending) return null; // the splash overlay covers this frame
+  if (!user) return <Redirect href="/onboarding" />;
+  return <Redirect href={role === 'partner' ? '/partner' : '/home'} />;
 }

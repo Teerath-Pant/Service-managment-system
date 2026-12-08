@@ -1,33 +1,51 @@
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
+import { toast } from 'sonner-native';
 
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { APP_NAME } from '@/constants/app';
 import { ART } from '@/data/pros';
 import { useTheme } from '@/hooks/use-theme';
+import { authClient } from '@/lib/auth-client';
 
 import { AuthShell } from '@/screens/auth/components/auth-shell';
 import { HeroTiles } from '@/screens/auth/components/hero-tiles';
-import { cleanPhone, isValidPhone, OTP_LENGTH } from '@/screens/auth/validation';
+import { isValidEmail, MIN_PASSWORD } from '@/screens/auth/validation';
 
 const HERO = [ART.Cleaning, ART['Salon for women'], ART.Plumbing, ART['AC repair']];
 
 export default function LoginScreen() {
   const theme = useTheme();
-  const [phone, setPhone] = useState('');
-  const valid = isValidPhone(phone);
-  const submit = () => router.push({ pathname: '/verify', params: { phone } });
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const valid = isValidEmail(email.trim()) && password.length >= MIN_PASSWORD;
+
+  const submit = async () => {
+    setLoading(true);
+    const { data, error } = await authClient.signIn.email({ email: email.trim(), password });
+    setLoading(false);
+    if (error) return toast.error(error.message ?? 'Could not log in');
+
+    const role = data.user.role;
+    if (role === 'admin') {
+      await authClient.signOut();
+      return toast.error('Admins use the web panel', { description: 'This app is for customers and partners.' });
+    }
+    router.dismissAll();
+    router.replace(role === 'partner' ? '/partner' : '/home');
+  };
 
   return (
     <AuthShell
       title="Welcome back"
-      subtitle={`Enter your mobile number and we will text you a ${OTP_LENGTH}-digit code.`}
+      subtitle="Log in with your email and password."
       hero={<HeroTiles arts={HERO} />}
       footer={
         <>
-          <Button label="Get code" onPress={submit} disabled={!valid} />
+          <Button label="Log in" onPress={submit} disabled={!valid} loading={loading} />
           <Text style={[styles.switch, { color: theme.muted }]}>
             New to {APP_NAME}?{' '}
             <Text role="link" onPress={() => router.push('/signup')} style={[styles.link, { color: theme.fg }]}>
@@ -38,18 +56,28 @@ export default function LoginScreen() {
       }
     >
       <TextField
-        label="Mobile number"
-        prefix="+91"
-        placeholder="98765 43210"
-        value={phone}
-        onChangeText={(v) => setPhone(cleanPhone(v))}
-        keyboardType="phone-pad"
-        textContentType="telephoneNumber"
-        autoComplete="tel"
+        label="Email"
+        placeholder="you@example.com"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect={false}
         autoFocus
+        returnKeyType="next"
+      />
+      <TextField
+        label="Password"
+        placeholder="Your password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        textContentType="password"
+        autoComplete="current-password"
         returnKeyType="done"
         onSubmitEditing={() => valid && submit()}
-        error={phone.length === 10 && !valid ? 'Enter a valid 10-digit mobile number' : undefined}
       />
       <Text style={[styles.terms, { color: theme.muted }]}>By continuing you agree to our Terms of Service and Privacy Policy.</Text>
     </AuthShell>

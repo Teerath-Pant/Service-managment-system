@@ -8,6 +8,8 @@ import { SplashOverlay } from '@/components/splash-overlay';
 import { AppToaster } from '@/components/app-toaster';
 import { useTheme } from '@/hooks/use-theme';
 import { AppStoreProvider } from '@/store/app-store';
+import { queryClient } from '@/lib/rpc';
+import { QueryClientProvider } from '@tanstack/react-query';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,15 +27,18 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <AppStoreProvider>
-        <ThemeProvider value={navTheme}>
-          <SplashOverlay />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
-            <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
-          </Stack>
-          <AppToaster />
-        </ThemeProvider>
-      </AppStoreProvider>
+      <QueryClientProvider client={queryClient}>
+        <AppStoreProvider>
+          <ThemeProvider value={navTheme}>
+            <SplashOverlay />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
+              <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="partner" options={{ gestureEnabled: false }} />
+            </Stack>
+            <AppToaster />
+          </ThemeProvider>
+        </AppStoreProvider>
+      </QueryClientProvider>
     </GestureHandlerRootView>
   );
 }
