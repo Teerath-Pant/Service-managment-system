@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 import { PackageSearch, Loader2 } from "lucide-react";
 import ModalWrapper from "./Modal";
+import NearbyPartners from "./nearby-partners";
 import { useNavigate } from "@tanstack/react-router";
 
 interface Category {
@@ -181,16 +182,19 @@ export default function HomeServicePage() {
     (sub) => sub.isActive,
   );
 
+  const [selectedSub, setSelectedSub] = useState<SubCategory | null>(null);
+
   const handleCategoryClick = (category: {
     id: string;
     name: string;
     slug: string;
   }) => {
     setSelectedCategory(category);
+    setSelectedSub(null);
     setOpen(true);
   };
 
-  const handleSubCategoryClick = (sub: SubCategory) => {
+  const showPackages = (sub: SubCategory) => {
     void navigate({
       to: "/service",
       search: { city: "default", slug: sub.slug } as {
@@ -234,14 +238,27 @@ export default function HomeServicePage() {
           setOpen(false);
         }}
       >
-        {selectedCategory && (
+        {selectedCategory && selectedSub && (
+          <NearbyPartners
+            subCategoryId={selectedSub.id}
+            subCategoryName={selectedSub.name}
+            onBack={() => {
+              setSelectedSub(null);
+            }}
+            onViewPackages={() => {
+              showPackages(selectedSub);
+            }}
+          />
+        )}
+
+        {selectedCategory && !selectedSub && (
           <div className="space-y-6">
             <h1 className="text-3xl font-bold">{selectedCategory.name}</h1>
 
             <SubCategoriesGrid
               isLoading={subCategoriesLoading}
               subCategories={activeSubCategories}
-              onSelect={handleSubCategoryClick}
+              onSelect={setSelectedSub}
             />
           </div>
         )}

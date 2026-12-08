@@ -30,6 +30,8 @@ import type {
   AvailablePartnerOutput,
   BookingAssignmentOutput,
   AssignPartnerInput,
+  ListNearbyPartnersInput,
+  NearbyPartnerOutput,
   RespondToAssignmentInput,
   PartnerAssignmentItemOutput,
 } from "@repo/schemas/booking-assignment";
@@ -958,6 +960,78 @@ export const BookingService = {
       );
   },
 
+  // Approved, active partners whose service radius covers the point and who
+  // offer at least one active package of the sub-category. Public, so distance
+  // is measured to the blurred (~550 m grid) point: repeated searches from
+  // different spots cannot pin down a partner's exact base.
+  listNearbyPartners: async ({
+    subCategoryId,
+    latitude,
+    longitude,
+  }: ListNearbyPartnersInput): Promise<NearbyPartnerOutput[]> => {
+    const customerPoint = sql`ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)::geography`;
+    const partnerPoint = sql`"partner_locations"."location"`;
+    const distanceM = sql`ST_Distance(ST_SnapToGrid(${partnerPoint}::geometry, 0.005)::geography, ${customerPoint})`;
+
+    const rows = await db
+      .select({
+        partnerId: partnerProfiles.id,
+        fullName: partnerProfiles.fullName,
+        experienceYears: partnerProfiles.experienceYears,
+        averageRating: partnerProfiles.averageRating,
+        totalReviews: partnerProfiles.totalReviews,
+        completedJobs: partnerProfiles.completedJobs,
+        onlineStatus: partnerProfiles.onlineStatus,
+        kycVerified: sql<boolean>`exists (select 1 from partner_documents pd where pd.partner_id = ${partnerProfiles.id} and pd.verified)`,
+        serviceRadiusKm: partnerLocations.serviceRadiusKm,
+        distanceKm: sql<number>`round((${distanceM} / 1000)::numeric, 1)::float8`,
+        packageId: servicePackages.id,
+        packageName: servicePackages.name,
+        price: sql<string>`coalesce(${partnerServices.customPrice}, ${servicePackages.discountPrice}, ${servicePackages.basePrice})::text`,
+      })
+      .from(partnerProfiles)
+      .innerJoin(
+        partnerLocations,
+        eq(partnerLocations.partnerId, partnerProfiles.id)
+      )
+      .innerJoin(
+        partnerServices,
+        eq(partnerServices.partnerId, partnerProfiles.id)
+      )
+      .innerJoin(
+        servicePackages,
+        eq(servicePackages.id, partnerServices.packageId)
+      )
+      .where(
+        and(
+          eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.approved),
+          eq(partnerProfiles.status, PartnerStatus.active),
+          eq(partnerServices.isActive, true),
+          eq(servicePackages.isActive, true),
+          eq(servicePackages.subcategoryId, subCategoryId),
+          sql`ST_DWithin(${partnerPoint}, ${customerPoint}, ${partnerLocations.serviceRadiusKm} * 1000)`
+        )
+      )
+      .orderBy(
+        desc(partnerProfiles.onlineStatus),
+        asc(distanceM),
+        desc(partnerProfiles.averageRating),
+        asc(servicePackages.name)
+      );
+
+    // One row per partner + package; group them, keeping the sort order.
+    const partners = new Map<string, NearbyPartnerOutput>();
+    for (const { packageId, packageName, price, ...partner } of rows) {
+      const entry = partners.get(partner.partnerId) ?? {
+        ...partner,
+        services: [],
+      };
+      entry.services.push({ packageId, packageName, price });
+      partners.set(partner.partnerId, entry);
+    }
+    return [...partners.values()];
+  },
+
   respondToAssignment: async (
     input: RespondToAssignmentInput,
     userId: string
@@ -989,6 +1063,13 @@ export const BookingService = {
       if (assignment.status !== BookingAssignmentStatus.assigned) {
         throw new ORPCError("BAD_REQUEST", {
           message: `Assignment cannot be responded to in its current status: ${assignment.status}`,
+        });
+      }
+
+      // e.g. the customer cancelled while the request was open.
+      if (assignment.booking?.status !== BookingStatus.assigned) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "This booking is no longer waiting for a response",
         });
       }
 
@@ -1437,8 +1518,10 @@ export const BookingService = {
     );
 
     const items: PartnerAssignmentItemOutput[] = rows.map((r) => {
+      // Rejected/expired requests must not reveal contact details.
       const isAccepted =
-        r.assignment.status !== BookingAssignmentStatus.assigned;
+        r.assignment.status === BookingAssignmentStatus.accepted &&
+        r.booking.status !== BookingStatus.cancelled;
       const dist = distances.get(r.address.id);
       return {
         ...r.assignment,
@@ -1537,7 +1620,9 @@ export const BookingService = {
       .from(bookingImages)
       .where(eq(bookingImages.bookingId, bookingId));
 
-    const isAccepted = assignment.status !== BookingAssignmentStatus.assigned;
+    const isAccepted =
+      assignment.status === BookingAssignmentStatus.accepted &&
+      row.booking.status !== BookingStatus.cancelled;
 
     const reviewRow = await db.query.reviews.findFirst({
       where: { bookingId },

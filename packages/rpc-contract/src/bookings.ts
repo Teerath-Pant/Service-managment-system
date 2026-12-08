@@ -4,6 +4,8 @@ import {
   assignedPartnerLocationOutputSchema,
   availablePartnerOutputSchema,
   listAvailablePartnersSchema,
+  listNearbyPartnersSchema,
+  nearbyPartnerOutputSchema,
   bookingAssignmentOutputSchema,
   partnerAssignmentItemOutputSchema,
   respondToAssignmentSchema,
@@ -39,6 +41,11 @@ import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
 import { z } from "zod";
 
 export const bookingsContract = {
+  // Public: nearby partners before any booking exists.
+  listNearbyPartners: oc
+    .input(listNearbyPartnersSchema)
+    .output(z.array(nearbyPartnerOutputSchema)),
+
   // Customer
   create: oc.input(createBookingSchema).output(bookingOutputSchema),
   getMyBookings: oc

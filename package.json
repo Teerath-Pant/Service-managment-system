@@ -36,6 +36,7 @@
     "db:studio": "turbo -F @repo/db db:studio",
     "db:generate": "turbo -F @repo/db db:generate",
     "db:migrate": "turbo -F @repo/db db:migrate",
+    "db:seed": "pnpm -F @repo/db db:seed",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "docker:down:clean": "docker compose down --volumes --remove-orphans",

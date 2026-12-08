@@ -25,6 +25,25 @@ export const availablePartnerOutputSchema = z.object({
   approxLongitude: z.string(),
 });
 
+// Pre-booking search: who near this point offers something in the sub-category.
+export const listNearbyPartnersSchema = z.object({
+  subCategoryId: z.uuid(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+export const nearbyPartnerOutputSchema = availablePartnerOutputSchema
+  .omit({ approxLatitude: true, approxLongitude: true, bio: true })
+  .extend({
+    services: z.array(
+      z.object({
+        packageId: z.uuid(),
+        packageName: z.string(),
+        price: z.string(),
+      })
+    ),
+  });
+
 export const assignedPartnerLocationOutputSchema = z.object({
   partnerName: z.string(),
   kycVerified: z.boolean(),
@@ -77,6 +96,8 @@ export type PartnerAssignmentItemOutput = z.output<
   typeof partnerAssignmentItemOutputSchema
 >;
 export type AvailablePartnerOutput = z.output<typeof availablePartnerOutputSchema>;
+export type ListNearbyPartnersInput = z.output<typeof listNearbyPartnersSchema>;
+export type NearbyPartnerOutput = z.output<typeof nearbyPartnerOutputSchema>;
 export type AssignedPartnerLocationOutput = z.output<
   typeof assignedPartnerLocationOutputSchema
 >;

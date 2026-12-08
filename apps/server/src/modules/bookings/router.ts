@@ -5,6 +5,7 @@ import {
   adminProcedure,
   partnerProcedure,
   protectedProcedure,
+  publicProcedure,
 } from "@/rpc/procedures";
 
 import { NotificationEvents } from "@/modules/notifications/events";
@@ -12,6 +13,11 @@ import { NotificationEvents } from "@/modules/notifications/events";
 import { BookingService } from "./service";
 
 export const bookingsRouter = o.bookings.router({
+  // Public
+  listNearbyPartners: publicProcedure.bookings.listNearbyPartners.handler(
+    async ({ input }) => await BookingService.listNearbyPartners(input)
+  ),
+
   // Customer
   create: protectedProcedure.bookings.create.handler(
     async ({ input, context }) => {
