@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Check, PencilLine, Plus } from 'lucide-react-native';
@@ -7,18 +7,23 @@ import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/app-store';
 
-type Props = { open: boolean; selected: string; onSelect: (id: string) => void; onClose: () => void };
+type Props = { open: boolean; selected: string | null; onSelect: (id: string) => void; onClose: () => void };
 
 /** "Service at" bottom sheet for picking a saved address, with links to add or edit one. */
 export function AddressSheet({ open, selected, onSelect, onClose }: Props) {
   const theme = useTheme();
-  const { addresses } = useAppStore();
+  const { addresses, addressesLoading, user } = useAppStore();
   const openForm = (id?: string) => {
     onClose();
+    if (!user) return router.push('/login');
     router.push(id ? { pathname: '/address-form', params: { id } } : '/address-form');
   };
   return (
     <BottomSheet open={open} onClose={onClose} title="Service at">
+      {addressesLoading ? <ActivityIndicator color={theme.muted} /> : null}
+      {!addressesLoading && addresses.length === 0 ? (
+        <Text style={[styles.empty, { color: theme.muted }]}>No saved addresses yet. Add one so professionals know where to come.</Text>
+      ) : null}
       {addresses.map(({ id, label, street, detail, icon: Icon }) => {
         const on = id === selected;
         return (
@@ -73,4 +78,5 @@ const styles = StyleSheet.create({
   edit: { padding: 4 },
   add: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   addLabel: { fontSize: 15, fontWeight: '700' },
+  empty: { fontSize: 14, lineHeight: 20, textAlign: 'center', paddingHorizontal: 12 },
 });

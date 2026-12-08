@@ -5,7 +5,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { toast } from 'sonner-native';
 import { BadgePercent, Check, Clock, Crown, RotateCcw, Truck, type LucideIcon } from 'lucide-react-native';
 
-import { VISIT_FEE } from '@/api/pricing';
 import { BottomBar } from '@/components/ui/bottom-bar';
 import { Button } from '@/components/ui/button';
 import { ScreenHeader } from '@/components/ui/screen-header';
@@ -15,6 +14,8 @@ import { promos } from '@/constants/colors';
 import { useTheme } from '@/hooks/use-theme';
 import { money } from '@/utils/format';
 
+// ponytail: Plus is not in the backend yet; this page is marketing only.
+const VISIT_FEE = 49;
 const PLUS = promos.plus;
 const OFF = 0.15;
 const EXAMPLE = 1200;
@@ -109,7 +110,7 @@ export default function PlusScreen() {
         <View style={styles.flex}>
           <Button
             label={`Join for ${money(plan.price)}`}
-            onPress={() => toast.info('Plus payments open soon', { description: `We’ll let you know when the ${plan.months}-month plan is ready.` })}
+            onPress={() => toast.info('Plus payments open soon', { description: `Weâ€™ll let you know when the ${plan.months}-month plan is ready.` })}
           />
         </View>
       </BottomBar>

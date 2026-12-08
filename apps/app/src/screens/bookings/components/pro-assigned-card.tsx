@@ -7,10 +7,16 @@ import { BadgeCheck, MessageCircle, Phone, Star } from 'lucide-react-native';
 import { Tap } from '@/components/ui/tap';
 import { SUPPORT_PHONE } from '@/constants/app';
 import { common } from '@/constants/colors';
-import type { Expert } from '@/data/reviews';
 import { useTheme } from '@/hooks/use-theme';
 
-type Props = { expert: Expert; provider: string; tint: { bg: string; ink: string }; slot?: string };
+type Props = {
+  partner: { name: string; averageRating: string; totalReviews: number };
+  /** Shown under the name, e.g. "Waiting for them to accept". */
+  note: string;
+  tint: { bg: string; ink: string };
+  /** Shown with the live dot once the professional has accepted. */
+  slot?: string;
+};
 
 const initials = (name: string) =>
   name
@@ -20,8 +26,9 @@ const initials = (name: string) =>
     .join('');
 
 /** Who is coming: photo, name, rating, and buttons to call or chat; a live dot shows when they arrive. */
-export function ProAssignedCard({ expert, provider, tint, slot }: Props) {
+export function ProAssignedCard({ partner: expert, note, tint, slot }: Props) {
   const theme = useTheme();
+  const rating = Number(expert.averageRating);
 
   // ponytail: calls go to the support line; the backend should give a masked number that rings the professional.
   const call = () => Linking.openURL(`tel:${SUPPORT_PHONE}`);
@@ -40,15 +47,15 @@ export function ProAssignedCard({ expert, provider, tint, slot }: Props) {
         <View style={styles.flex}>
           <Text style={[styles.name, { color: theme.fg }]}>{expert.name}</Text>
           <Text numberOfLines={1} style={[styles.provider, { color: theme.muted }]}>
-            {provider}
+            {note}
           </Text>
-          <View style={styles.meta}>
-            <Star size={12} color={common.star} fill={common.star} />
-            <Text style={[styles.metaText, { color: theme.fg }]}>{expert.rating.toFixed(1)}</Text>
-            <Text style={[styles.metaText, { color: theme.muted }]}>
-              · {expert.jobs} jobs · {expert.years} yrs
-            </Text>
-          </View>
+          {expert.totalReviews ? (
+            <View style={styles.meta}>
+              <Star size={12} color={common.star} fill={common.star} />
+              <Text style={[styles.metaText, { color: theme.fg }]}>{rating.toFixed(1)}</Text>
+              <Text style={[styles.metaText, { color: theme.muted }]}>· {expert.totalReviews} reviews</Text>
+            </View>
+          ) : null}
         </View>
         <Tap label={`Call ${expert.name}`} onPress={call} to={0.9}>
           <View style={[styles.action, { backgroundColor: theme.field }]}>

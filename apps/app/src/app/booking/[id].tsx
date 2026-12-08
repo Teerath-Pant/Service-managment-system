@@ -1,99 +1,123 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { CalendarX2, Star } from 'lucide-react-native';
+import { toast } from 'sonner-native';
+import { CalendarClock, CalendarX2, MapPin, StickyNote } from 'lucide-react-native';
 
 import { BillCard } from '@/components/bill-card';
-import { OrderInfoCard } from '@/components/order-info-card';
 import { BottomBar } from '@/components/ui/bottom-bar';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Cover } from '@/components/ui/cover';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { common, tiles } from '@/constants/colors';
-import { ART, PROS } from '@/data/pros';
-import { expertFor } from '@/data/reviews';
+import { tiles } from '@/constants/colors';
 import { useTheme } from '@/hooks/use-theme';
+import { CANCELLABLE, RESCHEDULABLE, UPCOMING, useCancelBooking, useMyBooking, useRescheduleBooking } from '@/lib/bookings';
 import { ProAssignedCard } from '@/screens/bookings/components/pro-assigned-card';
 import { RescheduleSheet } from '@/screens/bookings/components/reschedule-sheet';
 import { StatusPill } from '@/screens/bookings/components/status-pill';
 import { StatusTimeline } from '@/screens/bookings/components/status-timeline';
 import { OrderLines } from '@/screens/checkout/components/order-lines';
-import { useAppStore } from '@/store/app-store';
-import { shortDate } from '@/utils/format';
+import { InfoCard } from '@/screens/product-detail/components/info-card';
+import { dayLabel, shortDate, timeLabel } from '@/utils/format';
 
 export default function BookingScreen() {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { orders, cancelOrder, rescheduleOrder } = useAppStore();
+  const booking = useMyBooking(id);
+  const cancel = useCancelBooking();
+  const reschedule = useRescheduleBooking();
   const [picking, setPicking] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const order = orders.find((o) => o.id === id);
+  const b = booking.data;
 
-  if (!order) return <Redirect href="/bookings" />;
+  if (booking.isError) return <Redirect href="/bookings" />;
+  if (!b) {
+    return (
+      <View style={[styles.screen, { backgroundColor: theme.bg }]}>
+        <ScreenHeader title="Booking" />
+        <ActivityIndicator style={styles.loading} color={theme.muted} />
+      </View>
+    );
+  }
 
-  const upcoming = order.state === 'upcoming';
-  const review = order.review;
-  // Item ids start with the provider id: "sparkle:bathroom:11 AM".
-  const pro = PROS.find((p) => p.id === order.items[0]?.id.split(':')[0]);
-  const expert = expertFor(pro?.id);
-  const count = order.items.reduce((n, item) => n + item.qty, 0);
+  const when = new Date(b.scheduledAt);
+  const slot = `${dayLabel(when)}, ${timeLabel(when)}`;
+  const upcoming = UPCOMING.includes(b.status);
+  const canCancel = CANCELLABLE.includes(b.status);
+  const canReschedule = RESCHEDULABLE.includes(b.status);
+  const needsPartner = b.status === 'pending' && !b.partner;
+  const items = b.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
+  const bill = { subtotal: Number(b.subtotal), discount: Number(b.discountAmount), taxes: Number(b.taxAmount), total: Number(b.totalAmount) };
+  const count = b.items.reduce((n, i) => n + i.quantity, 0);
   const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
-
-  // ponytail: cancel and reschedule only change local state; call the API once it has these endpoints.
+  const a = b.address;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Booking" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <Cover art={order.items[0]?.art ?? pro?.art ?? ART.Cleaning} alt={order.items[0]?.name ?? ''} width={width - 32} height={160} iconSize={56} style={styles.banner} />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={booking.isRefetching} onRefresh={() => void booking.refetch()} />}
+      >
         <View style={styles.head}>
           <View style={styles.headText}>
-            <Text style={[styles.id, { color: theme.fg }]}>#{order.id}</Text>
-            <Text style={[styles.placed, { color: theme.muted }]}>Placed {shortDate(order.placedAt)}</Text>
+            <Text style={[styles.id, { color: theme.fg }]}>#{b.bookingNumber}</Text>
+            <Text style={[styles.placed, { color: theme.muted }]}>Placed {shortDate(new Date(b.createdAt).getTime())}</Text>
           </View>
-          <StatusPill state={order.state} />
+          <StatusPill status={b.status} />
         </View>
 
-        {upcoming ? <ProAssignedCard expert={expert} provider={order.items[0].detail ?? pro?.name ?? ''} tint={pro?.art ?? tiles.cleaning} slot={order.items[0].slot} /> : null}
-        <StatusTimeline order={order} placed={shortDate(order.placedAt)} assigned={`${expert.name} is coming`} />
-        <View style={card}>
-          <OrderLines items={order.items} />
-        </View>
-        <OrderInfoCard order={order} />
-        <BillCard bill={order.bill} count={count} />
-        {review ? (
+        {upcoming && b.partner ? (
+          <ProAssignedCard
+            partner={b.partner}
+            note={b.status === 'assigned' ? 'Waiting for them to accept' : 'Your professional'}
+            tint={tiles.cleaning}
+            slot={b.status === 'assigned' ? undefined : slot}
+          />
+        ) : null}
+        {needsPartner ? (
           <View style={card}>
-            <Text style={[styles.reviewTitle, { color: theme.fg }]}>Your review</Text>
-            <View style={styles.stars}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Star key={n} size={18} color={n <= review.rating ? common.star : theme.track} fill={n <= review.rating ? common.star : 'transparent'} strokeWidth={1.6} />
-              ))}
+            <Text style={[styles.cardTitle, { color: theme.fg }]}>No professional yet</Text>
+            <Text style={[styles.cardNote, { color: theme.muted }]}>Pick one near you, or our team will assign one.</Text>
+            <View style={styles.cardAction}>
+              <Button label="Choose a professional" onPress={() => router.push({ pathname: '/choose-partner/[id]', params: { id: b.id } })} />
             </View>
-            {review.tags.length ? <Text style={[styles.reviewNote, { color: theme.muted }]}>{review.tags.join(' · ')}</Text> : null}
-            {review.text ? <Text style={[styles.reviewText, { color: theme.fg }]}>“{review.text}”</Text> : null}
           </View>
         ) : null}
+
+        <StatusTimeline status={b.status} placed={shortDate(new Date(b.createdAt).getTime())} slot={slot} partner={b.partner?.name} cancelReason={b.cancelReason} />
+        <View style={card}>
+          <OrderLines items={items} />
+        </View>
+        <InfoCard
+          rows={[
+            { icon: CalendarClock, title: slot, note: 'Visit time' },
+            { icon: MapPin, title: `${a.label ?? 'Address'} · ${a.addressLine1}`, note: [a.addressLine2, a.city, a.postalCode].filter(Boolean).join(', ') },
+            ...(b.notes ? [{ icon: StickyNote, title: b.notes, note: 'Note for the professional' }] : []),
+          ]}
+        />
+        <BillCard bill={bill} count={count} />
+        {b.status === 'completed' && b.hasReview ? <Text style={[styles.reviewed, { color: theme.muted }]}>Thanks, you rated this service.</Text> : null}
       </ScrollView>
 
-      {upcoming ? (
+      {canCancel || canReschedule ? (
         <BottomBar>
-          <View style={styles.half}>
-            <Button label="Cancel" variant="outline" danger onPress={() => setCancelling(true)} />
-          </View>
-          <View style={styles.half}>
-            <Button label="Reschedule" onPress={() => setPicking(true)} />
-          </View>
+          {canCancel ? (
+            <View style={styles.half}>
+              <Button label="Cancel" variant="outline" danger onPress={() => setCancelling(true)} />
+            </View>
+          ) : null}
+          {canReschedule ? (
+            <View style={styles.half}>
+              <Button label="Reschedule" onPress={() => setPicking(true)} />
+            </View>
+          ) : null}
         </BottomBar>
-      ) : order.state === 'completed' ? (
+      ) : b.status === 'completed' && !b.hasReview ? (
         <BottomBar>
           <View style={styles.half}>
-            <Button
-              label={review ? 'Edit review' : 'Rate this service'}
-              variant={review ? 'outline' : 'primary'}
-              onPress={() => router.push({ pathname: '/review/[id]', params: { id: order.id } })}
-            />
+            <Button label="Rate this service" onPress={() => router.push({ pathname: '/review/[id]', params: { id: b.id } })} />
           </View>
         </BottomBar>
       ) : null}
@@ -101,21 +125,30 @@ export default function BookingScreen() {
       <ConfirmDialog
         open={cancelling}
         onClose={() => setCancelling(false)}
-        onConfirm={() => cancelOrder(order.id)}
+        // ponytail: fixed reason; add a reason picker if ops needs to see why customers cancel.
+        onConfirm={() => cancel.mutate({ bookingId: b.id, reason: 'Cancelled by customer' }, { onSuccess: () => toast.success('Booking cancelled') })}
         icon={CalendarX2}
         title="Cancel this booking?"
-        message="Your professional will be told right away."
+        message={b.partner ? 'Your professional will be told right away.' : 'You can book again any time.'}
         confirmLabel="Cancel booking"
         cancelLabel="Keep booking"
         danger
       />
       <RescheduleSheet
         open={picking}
+        busy={reschedule.isPending}
         onClose={() => setPicking(false)}
-        onConfirm={(slot) => {
-          rescheduleOrder(order.id, slot);
-          setPicking(false);
-        }}
+        onConfirm={(newSlot) =>
+          reschedule.mutate(
+            { bookingId: b.id, newSlot },
+            {
+              onSuccess: () => {
+                setPicking(false);
+                toast.success('Booking rescheduled', { description: `${dayLabel(newSlot)}, ${timeLabel(newSlot)}` });
+              },
+            },
+          )
+        }
       />
     </View>
   );
@@ -123,16 +156,16 @@ export default function BookingScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  loading: { marginTop: 40 },
   content: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
-  banner: { borderRadius: 18, marginTop: 4 },
-  head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
+  head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
   headText: { flex: 1 },
   id: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   placed: { fontSize: 13, marginTop: 3 },
   card: { padding: 14, borderRadius: 18, borderWidth: 1 },
+  cardTitle: { fontSize: 15, fontWeight: '700' },
+  cardNote: { fontSize: 13, marginTop: 4 },
+  cardAction: { marginTop: 12 },
   half: { flex: 1 },
-  reviewTitle: { fontSize: 15, fontWeight: '700' },
-  stars: { flexDirection: 'row', gap: 4, marginTop: 8 },
-  reviewNote: { fontSize: 13, marginTop: 8 },
-  reviewText: { fontSize: 14, lineHeight: 20, marginTop: 6 },
+  reviewed: { fontSize: 13, textAlign: 'center', marginTop: 4 },
 });

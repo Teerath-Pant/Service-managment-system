@@ -7,28 +7,29 @@ import { Tap } from '@/components/ui/tap';
 import { useTheme } from '@/hooks/use-theme';
 import { SPRING } from '@/constants/motion';
 
-import { ART, CATEGORIES, type Category } from '@/data/pros';
+import { artFor, type Category } from '@/lib/catalog';
 
-type Props = { selected: Category | null; onSelect: (c: Category | null) => void };
+type Props = { categories: Category[]; selected: string | null; onSelect: (id: string | null) => void };
 
 /** Round category chips. Tapping the selected one clears it. */
-export function CategoryChips({ selected, onSelect }: Props) {
+export function CategoryChips({ categories, selected, onSelect }: Props) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} role="tablist" aria-label="Service categories" contentContainerStyle={styles.row}>
-      {CATEGORIES.map((name) => (
+      {categories.map((c) => (
         <Chip
-          key={name}
-          name={name}
-          selected={name === selected}
-          dimmed={selected !== null && name !== selected}
-          onPress={() => onSelect(name === selected ? null : name)}
+          key={c.id}
+          category={c}
+          selected={c.id === selected}
+          dimmed={selected !== null && c.id !== selected}
+          onPress={() => onSelect(c.id === selected ? null : c.id)}
         />
       ))}
     </ScrollView>
   );
 }
 
-function Chip({ name, selected, dimmed, onPress }: { name: Category; selected: boolean; dimmed: boolean; onPress: () => void }) {
+function Chip({ category, selected, dimmed, onPress }: { category: Category; selected: boolean; dimmed: boolean; onPress: () => void }) {
+  const name = category.name;
   const theme = useTheme();
   const on = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
@@ -43,7 +44,7 @@ function Chip({ name, selected, dimmed, onPress }: { name: Category; selected: b
         <View style={styles.slot}>
           <Animated.View style={[styles.ring, { borderColor: theme.accent }, ring]} />
           <Animated.View style={plate}>
-            <Cover art={ART[name]} alt="" width={58} height={58} iconSize={26} style={styles.photo} />
+            <Cover art={artFor(name, category.image)} alt="" width={58} height={58} iconSize={26} style={styles.photo} />
           </Animated.View>
         </View>
         <Text numberOfLines={2} style={[styles.label, { color: selected ? theme.accentInk : theme.fg, fontWeight: selected ? '700' : '500' }]}>

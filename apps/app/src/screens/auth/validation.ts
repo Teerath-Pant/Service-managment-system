@@ -9,5 +9,8 @@ export const isValidPhone = (phone: string) => /^[6-9]\d{9}$/.test(phone);
 
 export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+/** better-auth's default minimum. */
+export const MIN_PASSWORD = 8;
+
 export const OTP_LENGTH = 4;
 export const RESEND_SECONDS = 30;

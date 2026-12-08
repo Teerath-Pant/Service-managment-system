@@ -22,7 +22,7 @@ const MOVE = LinearTransition.duration(220);
 /** Inbox: unread on top, tap to open the booking it's about. */
 export default function NotificationsScreen() {
   const theme = useTheme();
-  const { notices, orders, readNotice, readAllNotices } = useAppStore();
+  const { notices, readNotice, readAllNotices } = useAppStore();
   // Sections are fixed when the screen opens, so reading a notice restyles it in place instead of moving it.
   const [openedUnread] = useState(() => new Set(notices.filter((n) => !n.read).map((n) => n.id)));
   const isNew = (n: Notice) => !n.read || openedUnread.has(n.id);
@@ -32,7 +32,7 @@ export default function NotificationsScreen() {
 
   const open = (n: Notice) => {
     readNotice(n.id);
-    if (n.orderId && orders.some((o) => o.id === n.orderId)) router.push({ pathname: '/booking/[id]', params: { id: n.orderId } });
+    if (n.orderId) router.push({ pathname: '/booking/[id]', params: { id: n.orderId } });
   };
 
   const readAll = unread ? (

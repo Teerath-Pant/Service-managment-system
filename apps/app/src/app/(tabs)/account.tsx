@@ -12,6 +12,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Tap } from '@/components/ui/tap';
 import { APP_NAME } from '@/constants/app';
 import { useTheme } from '@/hooks/use-theme';
+import { UPCOMING, useMyBookings } from '@/lib/bookings';
 import { MenuGroup } from '@/screens/account/components/menu-group';
 import { PlusCard } from '@/screens/account/components/plus-card';
 import { useAppStore } from '@/store/app-store';
@@ -23,17 +24,17 @@ const soon = (what: string) => toast.info('Coming soon', { description: what });
 export default function AccountScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { user, signOut, orders, saved, address, addresses, setAddressId } = useAppStore();
+  const { user, signOut, saved, address, addresses, setAddressId } = useAppStore();
+  const bookings = useMyBookings(!!user).data?.items ?? [];
   const [addressSheet, setAddressSheet] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const name = user?.name.trim();
   const initials = name ? name.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join('') : '?';
-  const count = (state: string) => orders.filter((o) => o.state === state).length;
   const stats = [
-    { label: 'Bookings', value: orders.length },
-    { label: 'Upcoming', value: count('upcoming') },
-    { label: 'Completed', value: count('completed') },
+    { label: 'Bookings', value: bookings.length },
+    { label: 'Upcoming', value: bookings.filter((b) => UPCOMING.includes(b.status)).length },
+    { label: 'Completed', value: bookings.filter((b) => b.status === 'completed').length },
   ];
   const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
 
@@ -79,7 +80,7 @@ export default function AccountScreen() {
         <MenuGroup
           title="Your account"
           items={[
-            { icon: MapPin, title: 'Saved addresses', note: `Default: ${address.label} · ${address.street}`, value: addresses.length, onPress: () => setAddressSheet(true) },
+            { icon: MapPin, title: 'Saved addresses', note: address ? `Default: ${address.label} · ${address.street}` : 'Add where you want services', value: addresses.length, onPress: () => setAddressSheet(true) },
             { icon: Heart, title: 'Saved professionals', value: saved.length, onPress: () => router.push('/saved') },
             { icon: CreditCard, title: 'Payment methods', note: 'UPI IDs and cards', onPress: () => router.push('/payment-methods') },
           ]}
@@ -105,7 +106,7 @@ export default function AccountScreen() {
 
       <AddressSheet
         open={addressSheet}
-        selected={address.id}
+        selected={address?.id ?? null}
         onClose={() => setAddressSheet(false)}
         onSelect={(id) => {
           setAddressId(id);
@@ -116,8 +117,7 @@ export default function AccountScreen() {
         open={loggingOut}
         onClose={() => setLoggingOut(false)}
         onConfirm={() => {
-          signOut();
-          router.replace('/login');
+          void signOut().then(() => router.replace('/login'));
         }}
         icon={LogOut}
         title="Log out?"

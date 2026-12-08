@@ -1,36 +1,34 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ChevronRight, Sparkles } from 'lucide-react-native';
+import { CalendarClock, ChevronRight } from 'lucide-react-native';
 
-import { Cover } from '@/components/ui/cover';
 import { Tap } from '@/components/ui/tap';
-import { tiles } from '@/constants/colors';
 import { useTheme } from '@/hooks/use-theme';
-import { itemLine, type Order } from '@/store/app-store';
-import { money } from '@/utils/format';
+import { STATUS_LABEL, UPCOMING, type BookingSummary } from '@/lib/bookings';
+import { dayLabel, money, timeLabel } from '@/utils/format';
 
 import { StatusPill } from './status-pill';
 
-const FALLBACK_ART = { icon: Sparkles, ...tiles.cleaning };
-
-/** One booking in the list: tile, services, provider and slot, state and amount. Opens the booking. */
-export function BookingCard({ order }: { order: Order }) {
+/** One booking in the list: number, visit time, status and amount. Opens the booking. */
+export function BookingCard({ booking: b }: { booking: BookingSummary }) {
   const theme = useTheme();
-  const [first, ...rest] = order.items;
-  const title = rest.length ? `${first.name} + ${rest.length} more` : first.name;
-  const payLater = order.state === 'upcoming' && order.status === 'pay_after_service';
+  const when = new Date(b.scheduledAt);
+  const slot = `${dayLabel(when)}, ${timeLabel(when)}`;
+  const cancelled = b.status === 'cancelled' || b.status === 'refunded';
 
   return (
-    <Tap label={`${title}, ${itemLine(first)}, ${order.state}`} role="link" onPress={() => router.push({ pathname: '/booking/[id]', params: { id: order.id } })} to={0.98}>
+    <Tap label={`Booking ${b.bookingNumber}, ${slot}, ${STATUS_LABEL[b.status]}`} role="link" onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id } })} to={0.98}>
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
         <View style={styles.top}>
-          <Cover art={first.art ?? FALLBACK_ART} alt="" width={56} height={56} iconSize={24} style={styles.tile} />
+          <View style={[styles.tile, { backgroundColor: theme.field }]}>
+            <CalendarClock size={24} color={theme.fg} strokeWidth={2} />
+          </View>
           <View style={styles.text}>
             <Text numberOfLines={1} style={[styles.title, { color: theme.fg }]}>
-              {title}
+              {slot}
             </Text>
             <Text numberOfLines={1} style={[styles.line, { color: theme.muted }]}>
-              {itemLine(first)}
+              #{b.bookingNumber}
             </Text>
           </View>
           <ChevronRight size={18} color={theme.faint} strokeWidth={2.4} />
@@ -38,12 +36,10 @@ export function BookingCard({ order }: { order: Order }) {
         <View style={[styles.divider, { backgroundColor: theme.line }]} />
         <View style={styles.bottom}>
           <View style={styles.status}>
-            <StatusPill state={order.state} />
-            {payLater ? <Text style={[styles.note, { color: theme.muted }]}>Pay after service</Text> : null}
+            <StatusPill status={b.status} />
+            {UPCOMING.includes(b.status) ? <Text style={[styles.note, { color: theme.muted }]}>Pay after service</Text> : null}
           </View>
-          <Text style={[styles.amount, { color: order.state === 'cancelled' ? theme.muted : theme.fg }, order.state === 'cancelled' && styles.struck]}>
-            {money(order.bill.total)}
-          </Text>
+          <Text style={[styles.amount, { color: cancelled ? theme.muted : theme.fg }, cancelled && styles.struck]}>{money(Number(b.totalAmount))}</Text>
         </View>
       </View>
     </Tap>
@@ -53,13 +49,13 @@ export function BookingCard({ order }: { order: Order }) {
 const styles = StyleSheet.create({
   card: { borderRadius: 18, borderWidth: 1, padding: 12 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tile: { borderRadius: 14 },
+  tile: { width: 56, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1 },
   title: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
-  line: { fontSize: 12.5, marginTop: 3 },
+  line: { fontSize: 12.5, marginTop: 3, fontVariant: ['tabular-nums'] },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: 12 },
   bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   note: { fontSize: 12, fontWeight: '600' },
   amount: { fontSize: 15.5, fontWeight: '800', fontVariant: ['tabular-nums'] },
   struck: { textDecorationLine: 'line-through' },
