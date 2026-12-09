@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
 import { CalendarClock, CalendarX2, MapPin, StickyNote } from 'lucide-react-native';
@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { tiles } from '@/constants/colors';
 import { useTheme } from '@/hooks/use-theme';
+import { imageUri } from '@/lib/catalog';
 import { CANCELLABLE, PARTNER_ON_JOB, RESCHEDULABLE, UPCOMING, useCancelBooking, useMyBooking, useRescheduleBooking } from '@/lib/bookings';
 import { BookAgainSheet } from '@/screens/bookings/components/book-again-sheet';
 import { PartnerLocationCard } from '@/screens/bookings/components/partner-location-card';
@@ -105,6 +106,16 @@ export default function BookingScreen() {
             ...(b.notes ? [{ icon: StickyNote, title: b.notes, note: isRequest ? 'Your problem' : 'Note for the professional' }] : []),
           ]}
         />
+        {b.images.length ? (
+          <View style={card}>
+            <Text style={[styles.cardTitle, { color: theme.fg }]}>Your photos</Text>
+            <View style={styles.photos}>
+              {b.images.map((img) => (
+                <Image key={img.id} source={{ uri: imageUri(img.imageUrl) }} alt="Photo of the problem" style={[styles.photo, { backgroundColor: theme.field }]} />
+              ))}
+            </View>
+          </View>
+        ) : null}
         <BillCard bill={bill} count={count} />
         {b.status === 'completed' && b.hasReview ? <Text style={[styles.reviewed, { color: theme.muted }]}>Thanks, you rated this service.</Text> : null}
         <Text
@@ -191,4 +202,6 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   reviewed: { fontSize: 13, textAlign: 'center', marginTop: 4 },
   help: { fontWeight: '700', paddingVertical: 8 },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
+  photo: { width: 76, height: 76, borderRadius: 12 },
 });

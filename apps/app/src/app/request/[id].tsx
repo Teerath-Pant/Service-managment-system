@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
-import { Info, Plus } from 'lucide-react-native';
+import { ImagePlus, Info, Plus, X } from 'lucide-react-native';
 import { isInServiceArea, MIN_NOTICE_HOURS, SERVICE_AREA, VISITING_CHARGE } from '@repo/shared/service-area';
 
 import { DayPicker } from '@/components/day-picker';
@@ -10,8 +10,10 @@ import { SlotPicker } from '@/components/slot-picker';
 import { BottomBar } from '@/components/ui/bottom-bar';
 import { Button } from '@/components/ui/button';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { Tap } from '@/components/ui/tap';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
+import { pickImage } from '@/lib/image';
 import { slotLabel, slotTime, useCreateRequest } from '@/lib/bookings';
 import { useSubCategory } from '@/lib/catalog';
 import { ChoiceCard } from '@/screens/checkout/components/choice-card';
@@ -22,6 +24,8 @@ import { money } from '@/utils/format';
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 const LABELS = HOURS.map(slotLabel);
 const DAY_COUNT = 6;
+/** Server limit (createServiceRequestSchema.images). */
+const MAX_PHOTOS = 5;
 const isOpen = (slot: Date) => slot.getTime() >= Date.now() + MIN_NOTICE_HOURS * 60 * 60 * 1000;
 
 function requestDays() {
@@ -41,6 +45,12 @@ export default function RequestScreen() {
   const send = useCreateRequest();
 
   const [problem, setProblem] = useState('');
+  // Data URLs, sent with the request and uploaded by the server.
+  const [photos, setPhotos] = useState<string[]>([]);
+  const addPhoto = async () => {
+    const image = await pickImage();
+    if (image) setPhotos((list) => [...list, image].slice(0, MAX_PHOTOS));
+  };
   const days = requestDays();
   const [day, setDay] = useState(days[0]);
   const [slot, setSlot] = useState<string | null>(null);
@@ -56,7 +66,7 @@ export default function RequestScreen() {
   const submit = () => {
     if (!addressId || !pickedSlot) return;
     send.mutate(
-      { subCategoryId: id, addressId, problem: problem.trim(), scheduledAt: slotTime(day, HOURS[LABELS.indexOf(pickedSlot)]) },
+      { subCategoryId: id, addressId, problem: problem.trim(), images: photos, scheduledAt: slotTime(day, HOURS[LABELS.indexOf(pickedSlot)]) },
       {
         onSuccess: (b) => {
           toast.success('Request sent', { description: 'We’ll assign a professional and let you know.' });
@@ -89,6 +99,28 @@ export default function RequestScreen() {
             maxLength={1000}
             error={problem.length > 0 && problem.trim().length < 5 ? 'Tell us a little more' : undefined}
           />
+
+          <View style={styles.section}>
+            <Text style={[styles.title, { color: theme.fg }]}>Photos (optional)</Text>
+            <Text style={[styles.note, { color: theme.muted }]}>Up to {MAX_PHOTOS} photos of the problem help the professional come prepared.</Text>
+            <View style={styles.photos}>
+              {photos.map((uri, i) => (
+                <View key={uri.slice(-32) + i}>
+                  <Image source={{ uri }} alt={`Photo ${i + 1}`} style={[styles.photo, { backgroundColor: theme.field }]} />
+                  <Tap label={`Remove photo ${i + 1}`} onPress={() => setPhotos((list) => list.filter((_, j) => j !== i))} style={[styles.remove, { backgroundColor: theme.scrim }]}>
+                    <X size={14} color="#fff" strokeWidth={2.6} />
+                  </Tap>
+                </View>
+              ))}
+              {photos.length < MAX_PHOTOS ? (
+                <Tap label="Add a photo" onPress={() => void addPhoto()}>
+                  <View style={[styles.photo, styles.addPhoto, { backgroundColor: theme.field }]}>
+                    <ImagePlus size={22} color={theme.fg} strokeWidth={2} />
+                  </View>
+                </Tap>
+              ) : null}
+            </View>
+          </View>
 
           <View style={styles.section}>
             <Text style={[styles.title, { color: theme.fg }]}>When should the professional come?</Text>
@@ -145,6 +177,10 @@ const styles = StyleSheet.create({
   section: { gap: 10 },
   title: { fontSize: 15, fontWeight: '800', letterSpacing: -0.2 },
   note: { fontSize: 13, lineHeight: 18 },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  photo: { width: 76, height: 76, borderRadius: 12 },
+  addPhoto: { alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   add: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   addLabel: { fontSize: 14.5, fontWeight: '700' },
 });

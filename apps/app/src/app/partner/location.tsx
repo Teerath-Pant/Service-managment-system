@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Chips } from '@/components/ui/chips';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { useTheme } from '@/hooks/use-theme';
+import { currentPosition } from '@/lib/location';
 import { RADII, usePartnerLocation, useSaveLocation } from '@/lib/partner';
 
 /** Base point and travel radius. Customers outside it never see this partner (server: ST_DWithin). */
@@ -46,8 +47,10 @@ function Form({ initial }: { initial: { latitude: string; longitude: string; ser
     setLocating(true);
     try {
       if (!(await Location.requestForegroundPermissionsAsync()).granted) return toast.error('Location access is off', { description: 'Allow it in Settings to set your base.' });
-      const { coords: c } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      const { coords: c } = await currentPosition();
       setCoords({ latitude: c.latitude.toFixed(6), longitude: c.longitude.toFixed(6) });
+    } catch {
+      toast.error('Could not get your location', { description: 'Turn on location and try again, or drag the map.' });
     } finally {
       setLocating(false);
     }

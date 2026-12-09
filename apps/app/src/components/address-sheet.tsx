@@ -1,10 +1,12 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
-import { Check, PencilLine, Plus } from 'lucide-react-native';
+import { toast } from 'sonner-native';
+import { Check, PencilLine, Plus, Trash2 } from 'lucide-react-native';
 
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { useTheme } from '@/hooks/use-theme';
+import { useDeleteAddress } from '@/lib/addresses';
 import { useAppStore } from '@/store/app-store';
 
 type Props = { open: boolean; selected: string | null; onSelect: (id: string) => void; onClose: () => void };
@@ -13,11 +15,19 @@ type Props = { open: boolean; selected: string | null; onSelect: (id: string) =>
 export function AddressSheet({ open, selected, onSelect, onClose }: Props) {
   const theme = useTheme();
   const { addresses, addressesLoading, user } = useAppStore();
+  const remove = useDeleteAddress();
   const openForm = (id?: string) => {
     onClose();
     if (!user) return router.push('/login');
     router.push(id ? { pathname: '/address-form', params: { id } } : '/address-form');
   };
+  // Native alert: a second Modal over this sheet is unreliable on Android.
+  // If the deleted one was picked, the store falls back to the default address.
+  const confirmDelete = (id: string, label: string) =>
+    Alert.alert(`Delete ${label}?`, 'It is removed from your saved addresses. Past bookings keep it.', [
+      { text: 'Keep', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id }, { onSuccess: () => toast.success('Address deleted') }) },
+    ]);
   return (
     <BottomSheet open={open} onClose={onClose} title="Service at">
       {addressesLoading ? <ActivityIndicator color={theme.muted} /> : null}
@@ -56,6 +66,16 @@ export function AddressSheet({ open, selected, onSelect, onClose }: Props) {
             ) : null}
             <Pressable role="button" aria-label={`Edit ${label}`} hitSlop={10} onPress={() => openForm(id)} style={({ pressed }) => [styles.edit, { opacity: pressed ? 0.5 : 1 }]}>
               <PencilLine size={17} color={theme.muted} strokeWidth={2.2} />
+            </Pressable>
+            <Pressable
+              role="button"
+              aria-label={`Delete ${label}`}
+              hitSlop={10}
+              disabled={remove.isPending}
+              onPress={() => confirmDelete(id, label)}
+              style={({ pressed }) => [styles.edit, { opacity: pressed || remove.isPending ? 0.5 : 1 }]}
+            >
+              <Trash2 size={17} color={theme.danger} strokeWidth={2.2} />
             </Pressable>
           </Pressable>
         );

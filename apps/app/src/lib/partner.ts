@@ -34,6 +34,18 @@ const refreshJobs = invalidate(rpc.bookings.key());
 export const useRespond = () => useMutation(rpc.bookings.respondToAssignment.mutationOptions({ onSuccess: refreshJobs }));
 export const useUpdateJobStatus = () => useMutation(rpc.bookings.updateStatus.mutationOptions({ onSuccess: refreshJobs }));
 export const useUploadJobImage = () => useMutation(rpc.bookings.updateImage.mutationOptions({ onSuccess: refreshJobs }));
+/** Before photos + problem description to the admin; the server won't start the job without it. */
+export const useSubmitReport = () => useMutation(rpc.bookings.submitReport.mutationOptions({ onSuccess: refreshJobs }));
+/** Server limit on before photos (bookings service: MAX_BEFORE_PHOTOS). */
+export const MAX_BEFORE_PHOTOS = 10;
+
+// ---- Wallet ----
+const W = rpc.partnerWallet;
+const page = { input: { page: 1, pageSize: 50 } };
+export const usePartnerWallet = () => useQuery(W.summary.queryOptions());
+export const useEarnings = () => useQuery(W.earnings.queryOptions(page));
+export const usePayouts = () => useQuery(W.payouts.queryOptions(page));
+export const useWithdraw = () => useMutation(W.withdraw.mutationOptions({ onSuccess: invalidate(W.key()) }));
 
 /** The one step a partner takes next on an accepted job (server: allowedTransitions). */
 export const NEXT_STEP = {
