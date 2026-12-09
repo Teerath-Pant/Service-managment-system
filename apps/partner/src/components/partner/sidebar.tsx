@@ -9,6 +9,7 @@ import {
   Map,
   CalendarDays,
   LifeBuoy,
+  Wallet,
 } from "lucide-react";
 
 type Props = {
@@ -155,6 +156,21 @@ export default function ProviderSidebar({
             <BadgeCheck className="w-5 h-5 mr-3" />
             KYC
           </Link> */}
+
+          <Link
+            to="/wallet"
+            className="flex items-center px-4 py-3 rounded-lg transition-colors"
+            inactiveProps={{
+              className:
+                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
+            }}
+            activeProps={{
+              className: "bg-orange-50 text-[#ff8c00] font-medium",
+            }}
+          >
+            <Wallet className="w-5 h-5 mr-3" />
+            My Wallet
+          </Link>
 
           <Link
             to="/bank-account"

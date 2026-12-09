@@ -27,6 +27,10 @@ import {
   updatePartnerApprovalStatusSchema,
   updatePartnerStatusSchema,
 } from "@repo/schemas/partner-profile";
+import {
+  commissionOutputSchema,
+  setCommissionSchema,
+} from "@repo/schemas/partner-profile";
 import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
 import { z } from "zod";
 
@@ -117,6 +121,11 @@ export const partnerProfilesContract = {
   updateStatus: oc
     .input(updatePartnerStatusSchema)
     .output(partnerProfileSchemas.outputSchema),
+
+  // One commission for every partner (existing and new), set by the admin.
+  getCommission: oc.output(commissionOutputSchema),
+
+  setCommission: oc.input(setCommissionSchema).output(commissionOutputSchema),
 
   // Short-lived signed links; documents live in the private bucket.
   getDocumentImageUrls: oc

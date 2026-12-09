@@ -24,6 +24,7 @@ import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
 import { Route as UserProfileRouteImport } from './routes/_user/profile'
 import { Route as UserServiceRouteImport } from './routes/_user/service'
 import { Route as UserSupportRouteImport } from './routes/_user/support'
+import { Route as UserWalletRouteImport } from './routes/_user/wallet'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -98,6 +99,11 @@ const UserSupportRoute = UserSupportRouteImport.update({
   path: '/support',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserWalletRoute = UserWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof UserIndexRoute
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof UserProfileRoute
   '/service': typeof UserServiceRoute
   '/support': typeof UserSupportRoute
+  '/wallet': typeof UserWalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof UserIndexRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/profile': typeof UserProfileRoute
   '/service': typeof UserServiceRoute
   '/support': typeof UserSupportRoute
+  '/wallet': typeof UserWalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/_user/profile': typeof UserProfileRoute
   '/_user/service': typeof UserServiceRoute
   '/_user/support': typeof UserSupportRoute
+  '/_user/wallet': typeof UserWalletRoute
   '/_user/': typeof UserIndexRoute
 }
 export interface FileRouteTypes {
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/service'
     | '/support'
+    | '/wallet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/service'
     | '/support'
+    | '/wallet'
   id:
     | '__root__'
     | '/_auth'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/_user/profile'
     | '/_user/service'
     | '/_user/support'
+    | '/_user/wallet'
     | '/_user/'
   fileRoutesById: FileRoutesById
 }
@@ -309,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserSupportRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/_user/wallet': {
+      id: '/_user/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof UserWalletRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
   }
 }
 
@@ -339,6 +358,7 @@ interface UserRouteRouteChildren {
   UserProfileRoute: typeof UserProfileRoute
   UserServiceRoute: typeof UserServiceRoute
   UserSupportRoute: typeof UserSupportRoute
+  UserWalletRoute: typeof UserWalletRoute
   UserIndexRoute: typeof UserIndexRoute
 }
 
@@ -351,6 +371,7 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserProfileRoute: UserProfileRoute,
   UserServiceRoute: UserServiceRoute,
   UserSupportRoute: UserSupportRoute,
+  UserWalletRoute: UserWalletRoute,
   UserIndexRoute: UserIndexRoute,
 }
 

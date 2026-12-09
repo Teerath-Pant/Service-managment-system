@@ -58,6 +58,17 @@ export const PaymentStatus = defineEnum([
 ]);
 export type PaymentStatus = typeof PaymentStatus.$type;
 
+export const WalletTransactionType = defineEnum(["credit", "debit"]);
+export type WalletTransactionType = typeof WalletTransactionType.$type;
+
+// Where wallet money came from or went to.
+export const WalletTransactionSource = defineEnum([
+  "refund",
+  "booking_payment",
+  "admin_adjustment",
+]);
+export type WalletTransactionSource = typeof WalletTransactionSource.$type;
+
 export const DiscountType = defineEnum(["fixed", "percentage"]);
 export type DiscountType = typeof DiscountType.$type;
 

@@ -2,15 +2,26 @@ import "dotenv/config";
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
+const origins = z
+  .string()
+  .transform((value) =>
+    value
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter((origin) => origin !== "")
+  )
+  .pipe(z.array(z.url()).min(1));
+
 export const env = createEnv({
   server: {
     DATABASE_URL: z.string(),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
     // Customer app, partner app, admin app (exact origins, no trailing slash).
-    CORS_ORIGIN: z.url(),
-    CORS_ORIGIN_PARTNER: z.url().optional(),
-    CORS_ORIGIN_ADMIN: z.url().optional(),
+    // Each takes a comma-separated list, e.g. "http://localhost:3001,http://192.168.1.12:3001".
+    CORS_ORIGIN: origins,
+    CORS_ORIGIN_PARTNER: origins.optional(),
+    CORS_ORIGIN_ADMIN: origins.optional(),
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),

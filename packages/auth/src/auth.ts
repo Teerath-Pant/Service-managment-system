@@ -21,10 +21,10 @@ const db = createDB();
 // Origins of the three web apps. Partner/admin are optional so a deployment
 // without them still starts.
 export const webOrigins = [
-  env.CORS_ORIGIN,
-  env.CORS_ORIGIN_PARTNER,
-  env.CORS_ORIGIN_ADMIN,
-].filter((origin) => origin !== undefined);
+  ...env.CORS_ORIGIN,
+  ...(env.CORS_ORIGIN_PARTNER ?? []),
+  ...(env.CORS_ORIGIN_ADMIN ?? []),
+];
 
 type AppScope = {
   // Each web app keeps its own session cookie, so signing in or out of one
@@ -128,9 +128,11 @@ export function createAuth(scope?: AppScope) {
     baseURL: env.BETTER_AUTH_URL,
     advanced: {
       ...(scope && { cookiePrefix: scope.cookiePrefix }),
+      // A Secure cookie is dropped by browsers over plain http on a LAN
+      // address. Over http the apps and the server share a host, so Lax works.
       defaultCookieAttributes: {
-        sameSite: "none",
-        secure: true,
+        sameSite: env.BETTER_AUTH_URL.startsWith("https://") ? "none" : "lax",
+        secure: env.BETTER_AUTH_URL.startsWith("https://"),
         httpOnly: true,
       },
       database: {
@@ -153,11 +155,10 @@ const scopedAuth = new Map(
       [env.CORS_ORIGIN_PARTNER, "ps-partner", Role.partner],
       [env.CORS_ORIGIN_ADMIN, "ps-admin", Role.admin],
     ] as const
-  ).flatMap(([origin, cookiePrefix, role]) =>
-    origin === undefined
-      ? []
-      : [[origin, createAuth({ cookiePrefix, role })] as const]
-  )
+  ).flatMap(([origins, cookiePrefix, role]) => {
+    const scoped = createAuth({ cookiePrefix, role });
+    return (origins ?? []).map((origin) => [origin, scoped] as const);
+  })
 );
 
 /** The auth instance (and therefore cookie) for the app that sent a request. */

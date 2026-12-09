@@ -20,9 +20,11 @@ import { Route as PanelBookingsRouteImport } from './routes/_panel/bookings'
 import { Route as PanelCategoriesRouteImport } from './routes/_panel/categories'
 import { Route as PanelCouponsRouteImport } from './routes/_panel/coupons'
 import { Route as PanelCustomersRouteImport } from './routes/_panel/customers'
+import { Route as PanelPayoutsRouteImport } from './routes/_panel/payouts'
 import { Route as PanelProvidersRouteImport } from './routes/_panel/providers'
 import { Route as PanelServicesRouteImport } from './routes/_panel/services'
 import { Route as PanelSupportRouteImport } from './routes/_panel/support'
+import { Route as PanelWalletRouteImport } from './routes/_panel/wallet'
 import { Route as PanelCategoryIdRouteImport } from './routes/_panel/category.$id'
 import { Route as PanelServiceIdRouteImport } from './routes/_panel/service.$id'
 import { Route as PanelSubcategoryIdRouteImport } from './routes/_panel/subcategory.$id'
@@ -80,6 +82,11 @@ const PanelCustomersRoute = PanelCustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelPayoutsRoute = PanelPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 const PanelProvidersRoute = PanelProvidersRouteImport.update({
   id: '/providers',
   path: '/providers',
@@ -93,6 +100,11 @@ const PanelServicesRoute = PanelServicesRouteImport.update({
 const PanelSupportRoute = PanelSupportRouteImport.update({
   id: '/support',
   path: '/support',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
+const PanelWalletRoute = PanelWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
   getParentRoute: () => PanelRouteRoute,
 } as any)
 const PanelCategoryIdRoute = PanelCategoryIdRouteImport.update({
@@ -121,9 +133,11 @@ export interface FileRoutesByFullPath {
   '/categories': typeof PanelCategoriesRoute
   '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
+  '/payouts': typeof PanelPayoutsRoute
   '/providers': typeof PanelProvidersRoute
   '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
+  '/wallet': typeof PanelWalletRoute
   '/category/$id': typeof PanelCategoryIdRoute
   '/service/$id': typeof PanelServiceIdRoute
   '/subcategory/$id': typeof PanelSubcategoryIdRoute
@@ -138,9 +152,11 @@ export interface FileRoutesByTo {
   '/categories': typeof PanelCategoriesRoute
   '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
+  '/payouts': typeof PanelPayoutsRoute
   '/providers': typeof PanelProvidersRoute
   '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
+  '/wallet': typeof PanelWalletRoute
   '/category/$id': typeof PanelCategoryIdRoute
   '/service/$id': typeof PanelServiceIdRoute
   '/subcategory/$id': typeof PanelSubcategoryIdRoute
@@ -157,9 +173,11 @@ export interface FileRoutesById {
   '/_panel/categories': typeof PanelCategoriesRoute
   '/_panel/coupons': typeof PanelCouponsRoute
   '/_panel/customers': typeof PanelCustomersRoute
+  '/_panel/payouts': typeof PanelPayoutsRoute
   '/_panel/providers': typeof PanelProvidersRoute
   '/_panel/services': typeof PanelServicesRoute
   '/_panel/support': typeof PanelSupportRoute
+  '/_panel/wallet': typeof PanelWalletRoute
   '/_panel/': typeof PanelIndexRoute
   '/_panel/category/$id': typeof PanelCategoryIdRoute
   '/_panel/service/$id': typeof PanelServiceIdRoute
@@ -177,9 +195,11 @@ export interface FileRouteTypes {
     | '/categories'
     | '/coupons'
     | '/customers'
+    | '/payouts'
     | '/providers'
     | '/services'
     | '/support'
+    | '/wallet'
     | '/category/$id'
     | '/service/$id'
     | '/subcategory/$id'
@@ -194,9 +214,11 @@ export interface FileRouteTypes {
     | '/categories'
     | '/coupons'
     | '/customers'
+    | '/payouts'
     | '/providers'
     | '/services'
     | '/support'
+    | '/wallet'
     | '/category/$id'
     | '/service/$id'
     | '/subcategory/$id'
@@ -212,9 +234,11 @@ export interface FileRouteTypes {
     | '/_panel/categories'
     | '/_panel/coupons'
     | '/_panel/customers'
+    | '/_panel/payouts'
     | '/_panel/providers'
     | '/_panel/services'
     | '/_panel/support'
+    | '/_panel/wallet'
     | '/_panel/'
     | '/_panel/category/$id'
     | '/_panel/service/$id'
@@ -305,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelCustomersRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/payouts': {
+      id: '/_panel/payouts'
+      path: '/payouts'
+      fullPath: '/payouts'
+      preLoaderRoute: typeof PanelPayoutsRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
     '/_panel/providers': {
       id: '/_panel/providers'
       path: '/providers'
@@ -324,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/support'
       fullPath: '/support'
       preLoaderRoute: typeof PanelSupportRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
+    '/_panel/wallet': {
+      id: '/_panel/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof PanelWalletRouteImport
       parentRoute: typeof PanelRouteRoute
     }
     '/_panel/category/$id': {
@@ -372,9 +410,11 @@ interface PanelRouteRouteChildren {
   PanelCategoriesRoute: typeof PanelCategoriesRoute
   PanelCouponsRoute: typeof PanelCouponsRoute
   PanelCustomersRoute: typeof PanelCustomersRoute
+  PanelPayoutsRoute: typeof PanelPayoutsRoute
   PanelProvidersRoute: typeof PanelProvidersRoute
   PanelServicesRoute: typeof PanelServicesRoute
   PanelSupportRoute: typeof PanelSupportRoute
+  PanelWalletRoute: typeof PanelWalletRoute
   PanelIndexRoute: typeof PanelIndexRoute
   PanelCategoryIdRoute: typeof PanelCategoryIdRoute
   PanelServiceIdRoute: typeof PanelServiceIdRoute
@@ -387,9 +427,11 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelCategoriesRoute: PanelCategoriesRoute,
   PanelCouponsRoute: PanelCouponsRoute,
   PanelCustomersRoute: PanelCustomersRoute,
+  PanelPayoutsRoute: PanelPayoutsRoute,
   PanelProvidersRoute: PanelProvidersRoute,
   PanelServicesRoute: PanelServicesRoute,
   PanelSupportRoute: PanelSupportRoute,
+  PanelWalletRoute: PanelWalletRoute,
   PanelIndexRoute: PanelIndexRoute,
   PanelCategoryIdRoute: PanelCategoryIdRoute,
   PanelServiceIdRoute: PanelServiceIdRoute,

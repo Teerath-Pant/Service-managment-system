@@ -18,6 +18,8 @@ import {
   PayoutStatus,
   BookingImageType,
   NotificationDeliveryStatus,
+  WalletTransactionType,
+  WalletTransactionSource,
 } from "@repo/shared/enums";
 import { sql } from "drizzle-orm";
 import * as d from "drizzle-orm/pg-core";
@@ -55,6 +57,16 @@ export const paymentStatusEnum = d.pgEnum(
 );
 
 export const refundStatusEnum = d.pgEnum("refund_status", RefundStatus.values);
+
+export const walletTransactionTypeEnum = d.pgEnum(
+  "wallet_transaction_type",
+  WalletTransactionType.values
+);
+
+export const walletTransactionSourceEnum = d.pgEnum(
+  "wallet_transaction_source",
+  WalletTransactionSource.values
+);
 
 export const notificationTypeEnum = d.pgEnum(
   "notification_type",
@@ -893,6 +905,70 @@ export const refunds = d.snakeCase.table(
     d.index("idx_refunds_payment_id").on(t.paymentId),
     //
     d.check("ck_refunds_amount_non_negative", sql`${t.amount} >= 0`),
+  ]
+);
+
+// Store credit. Refunds land here; it can only be spent on bookings.
+export const wallets = d.snakeCase.table(
+  "wallets",
+  {
+    ...baseColumns,
+    userId: d
+      .uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    balance: d.decimal({ precision: 12, scale: 2 }).notNull().default("0"),
+  },
+  (t) => [
+    d.unique("uq_wallets_user_id").on(t.userId),
+    d.check("ck_wallets_balance_non_negative", sql`${t.balance} >= 0`),
+  ]
+);
+
+// One row per change to a wallet: where it came from and why.
+export const walletTransactions = d.snakeCase.table(
+  "wallet_transactions",
+  {
+    ...baseColumns,
+    walletId: d
+      .uuid()
+      .notNull()
+      .references(() => wallets.id, { onDelete: "restrict" }),
+    userId: d
+      .uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    type: walletTransactionTypeEnum().notNull(),
+    source: walletTransactionSourceEnum().notNull(),
+    amount: d.decimal({ precision: 12, scale: 2 }).notNull(),
+    balanceAfter: d.decimal({ precision: 12, scale: 2 }).notNull(),
+    bookingId: d.uuid().references(() => bookings.id, { onDelete: "restrict" }),
+    reason: d.text().notNull(),
+    createdBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    d.index("idx_wallet_transactions_user_id").on(t.userId, t.createdAt),
+    d.index("idx_wallet_transactions_booking_id").on(t.bookingId),
+    d.check("ck_wallet_transactions_amount_positive", sql`${t.amount} > 0`),
+  ]
+);
+
+// Platform-wide settings. A single row, created the first time it is set.
+export const platformSettings = d.snakeCase.table(
+  "platform_settings",
+  {
+    ...baseColumns,
+    // Percent we keep from every completed job, for all partners.
+    commissionPercentage: d
+      .numeric({ precision: 5, scale: 2 })
+      .notNull()
+      .default("10"),
+  },
+  (t) => [
+    d.check(
+      "ck_platform_settings_commission_0_to_100",
+      sql`${t.commissionPercentage} BETWEEN 0 AND 100`
+    ),
   ]
 );
 

@@ -2,6 +2,7 @@ import { db } from "@repo/db";
 import {
   bookingAssignments,
   bookings,
+  walletTransactions,
   partnerDocuments,
   partnerProfiles,
   supportTickets,
@@ -9,7 +10,7 @@ import {
 import { NotificationType } from "@repo/shared/enums";
 import type { BookingStatus } from "@repo/shared/enums";
 import { VISITING_CHARGE } from "@repo/shared/service-area";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { logger } from "@/lib/logger";
 
@@ -217,6 +218,23 @@ export const NotificationEvents = {
         return;
       }
       const partnerUserId = await activePartnerUserId(bookingId);
+      const [refund] = await db
+        .select({ total: sql<string>`coalesce(sum(${walletTransactions.amount}), 0)` })
+        .from(walletTransactions)
+        .where(
+          and(
+            eq(walletTransactions.bookingId, bookingId),
+            eq(walletTransactions.source, "refund")
+          )
+        );
+      if (Number(refund?.total ?? 0) > 0) {
+        await notify({
+          userId: b.customerId,
+          title: "Refund added to your wallet",
+          message: `₹${Number(refund?.total).toFixed(2)} for booking ${b.number} is in your wallet. Use it on your next booking.`,
+          type: NotificationType.payment,
+        });
+      }
       await notify({
         userId: b.customerId,
         title: `Booking ${b.number} cancelled`,

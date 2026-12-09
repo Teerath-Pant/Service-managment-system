@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, CalendarClock, Loader2 } from "lucide-react";
 import {
   isInServiceArea,
   MIN_NOTICE_HOURS,
@@ -32,12 +32,29 @@ const upcomingDays = () =>
     return day;
   }).filter((day) => HOURS.some((hour) => isOpen(slotAt(day, hour))));
 
-const chip = (active: boolean) =>
-  `text-xs font-bold py-2 rounded-lg border ${
-    active
-      ? "bg-[#ff8c00] border-[#ff8c00] text-white"
-      : "bg-white border-slate-200 text-slate-600"
-  }`;
+const PARTS = [
+  { label: "Morning", hours: [9, 10, 11] },
+  { label: "Afternoon", hours: [12, 13, 14, 15] },
+  { label: "Evening", hours: [16, 17, 18, 19] },
+];
+
+const dayLabel = (day: Date) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((day.getTime() - today.getTime()) / 86_400_000);
+  if (diff === 0) {
+    return "Today";
+  }
+  if (diff === 1) {
+    return "Tomorrow";
+  }
+  return day.toLocaleDateString("en-IN", { weekday: "short" });
+};
+
+const timeLabel = (slot: Date) =>
+  slot
+    .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+    .toUpperCase();
 
 type Props = {
   subCategoryId: string;
@@ -79,6 +96,7 @@ const ServiceRequest = ({
         await queryClient.invalidateQueries({
           queryKey: rpc.bookings.getMyBookings.key(),
         });
+        await queryClient.invalidateQueries({ queryKey: rpc.wallet.key() });
         await navigate({ to: "/booking" });
       },
     }),
@@ -120,51 +138,102 @@ const ServiceRequest = ({
         />
       </label>
 
-      <div className="space-y-1.5">
-        <p className="text-xs font-bold text-slate-600">
-          When should the service man come?
-        </p>
-        <p className="text-[11px] text-slate-400">
-          Earliest visit is {MIN_NOTICE_HOURS} hours from now.
-        </p>
-        <div className="grid grid-cols-3 gap-2">
-          {days.map((d) => (
-            <button
-              key={d.getTime()}
-              type="button"
-              onClick={() => {
-                setPickedDay(d.getTime());
-                setSlot(null);
-              }}
-              className={chip(d.getTime() === day.getTime())}
-            >
-              {d.toLocaleDateString("en-IN", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}
-            </button>
-          ))}
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-[#ff8c00]">
+            <CalendarClock size={18} />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-slate-800">
+              When should the service man come?
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Earliest visit is {MIN_NOTICE_HOURS} hours from now.
+            </p>
+          </div>
         </div>
-        <div className="grid grid-cols-4 gap-2 pt-1">
-          {HOURS.map((hour) => slotAt(day, hour))
-            .filter((s) => isOpen(s))
-            .map((s) => (
+
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {days.map((d) => {
+            const active = d.getTime() === day.getTime();
+            return (
               <button
-                key={s.getTime()}
+                key={d.getTime()}
                 type="button"
                 onClick={() => {
-                  setSlot(s);
+                  setPickedDay(d.getTime());
+                  setSlot(null);
                 }}
-                className={chip(slot?.getTime() === s.getTime())}
+                className={`flex w-16 shrink-0 flex-col items-center rounded-xl border py-2 transition ${
+                  active
+                    ? "border-[#ff8c00] bg-[#ff8c00] text-white shadow-md shadow-orange-200"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-[#ff8c00]/50"
+                }`}
               >
-                {s.toLocaleTimeString("en-IN", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
+                <span className="text-[10px] font-semibold uppercase tracking-wide opacity-80">
+                  {dayLabel(d)}
+                </span>
+                <span className="text-xl font-extrabold leading-tight">
+                  {d.getDate()}
+                </span>
+                <span className="text-[10px] font-semibold opacity-80">
+                  {d.toLocaleDateString("en-IN", { month: "short" })}
+                </span>
               </button>
-            ))}
+            );
+          })}
         </div>
+
+        <div className="space-y-3">
+          {PARTS.map((part) => {
+            const slots = part.hours
+              .map((hour) => slotAt(day, hour))
+              .filter((s) => isOpen(s));
+            if (slots.length === 0) {
+              return null;
+            }
+            return (
+              <div key={part.label} className="space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                  {part.label}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {slots.map((s) => {
+                    const active = slot?.getTime() === s.getTime();
+                    return (
+                      <button
+                        key={s.getTime()}
+                        type="button"
+                        onClick={() => {
+                          setSlot(s);
+                        }}
+                        className={`rounded-full border py-2 text-xs font-bold transition ${
+                          active
+                            ? "border-[#ff8c00] bg-orange-50 text-[#e67e00] ring-2 ring-[#ff8c00]/30"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-[#ff8c00]/50"
+                        }`}
+                      >
+                        {timeLabel(s)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {slot !== null && (
+          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+            Visit on{" "}
+            {slot.toLocaleDateString("en-IN", {
+              weekday: "long",
+              day: "numeric",
+              month: "short",
+            })}{" "}
+            at {timeLabel(slot)}
+          </p>
+        )}
       </div>
 
       {!sessionLoading && !session && (

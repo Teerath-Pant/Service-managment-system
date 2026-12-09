@@ -8,6 +8,8 @@ import { defineConfig } from "vite";
 export default defineConfig({
   server: {
     port: 3003,
+    // Reachable from other computers on the same network.
+    host: true,
     // The server only trusts this exact origin, so never move to another port.
     strictPort: true,
   },

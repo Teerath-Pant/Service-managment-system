@@ -145,6 +145,15 @@ export const partnerProfilesRouter = o.partners.profile.router({
       await PartnerProfileService.updateStatus(input.partnerId, input.status)
   ),
 
+  getCommission: adminProcedure.partners.profile.getCommission.handler(
+    async () => await PartnerProfileService.getCommission()
+  ),
+
+  setCommission: adminProcedure.partners.profile.setCommission.handler(
+    async ({ input }) =>
+      await PartnerProfileService.setCommission(input.commissionPercentage)
+  ),
+
   getDocumentImageUrls:
     adminProcedure.partners.profile.getDocumentImageUrls.handler(
       async ({ input }) =>

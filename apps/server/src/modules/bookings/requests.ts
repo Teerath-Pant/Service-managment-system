@@ -23,6 +23,7 @@ import {
   BookingStatus,
   PartnerApprovalStatus,
   PartnerStatus,
+  WalletTransactionSource,
 } from "@repo/shared/enums";
 import {
   isInServiceArea,
@@ -33,6 +34,7 @@ import {
 import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
+import { WalletService } from "@/modules/wallet/service";
 
 const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -149,12 +151,21 @@ export const RequestService = {
         changedBy: userId,
       });
 
+      // Paid from the wallet when it holds enough. (Card/UPI payment comes
+      // with the payment gateway.)
+      await WalletService.debit(tx, {
+        userId,
+        amount: charge,
+        source: WalletTransactionSource.booking_payment,
+        reason: `Visiting charge for request ${booking.bookingNumber}`,
+        bookingId: booking.id,
+      });
+
       return { ...booking, hasReview: false, serviceName: subCategory.name };
     });
   },
 
-  // Every approved, active partner for the admin to choose from. Those who
-  // offer the requested service come first, then the nearest.
+  // Approved, active partners who listed the requested service, nearest first.
   listPartners: async (bookingId: string): Promise<RequestPartnerOutput[]> => {
     const booking = await db.query.bookings.findFirst({
       where: { id: bookingId },
@@ -205,7 +216,9 @@ export const RequestService = {
     const offers = new Set(offering.map((o) => o.partnerId));
 
     const list = await Promise.all(
-      partners.map(async ({ hasLocation, ...partner }) => ({
+      partners
+        .filter((partner) => offers.has(partner.partnerId))
+        .map(async ({ hasLocation, ...partner }) => ({
         ...partner,
         offersService: offers.has(partner.partnerId),
         distanceKm: hasLocation

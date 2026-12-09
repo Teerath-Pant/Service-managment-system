@@ -70,6 +70,7 @@ import {
 import { and, asc, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
+import { WalletService } from "@/modules/wallet/service";
 import { imageUploader } from "@/utils/image-uploader";
 
 import { bookingContext } from "./requests";
@@ -494,6 +495,17 @@ export const BookingService = {
           );
       }
 
+      // Money paid from the wallet comes back, but only while no partner has
+      // been sent yet.
+      if (booking.status === BookingStatus.pending) {
+        await WalletService.refundBooking(
+          tx,
+          booking,
+          `Booking ${booking.bookingNumber} cancelled by you before a partner was assigned`,
+          userId
+        );
+      }
+
       return cancellation;
     }),
 
@@ -580,6 +592,14 @@ export const BookingService = {
             and(eq(coupons.id, booking.couponId), sql`${coupons.usedCount} > 0`)
           );
       }
+
+      // Cancelled by our team: whatever was paid from the wallet goes back.
+      await WalletService.refundBooking(
+        tx,
+        booking,
+        `Booking ${booking.bookingNumber} cancelled by our team: ${input.reason}`,
+        adminUserId
+      );
 
       return cancellation;
     }),
@@ -752,6 +772,29 @@ export const BookingService = {
         throw new ORPCError("BAD_REQUEST", {
           message: "Our team will choose the partner for this request",
         });
+      }
+      if (isRequest && booking.serviceSubCategoryId !== null) {
+        // Only partners who listed this service can be sent.
+        const [offers] = await tx
+          .select({ id: partnerServices.id })
+          .from(partnerServices)
+          .innerJoin(
+            servicePackages,
+            eq(servicePackages.id, partnerServices.packageId)
+          )
+          .where(
+            and(
+              eq(partnerServices.partnerId, partner.id),
+              eq(partnerServices.isActive, true),
+              eq(servicePackages.subcategoryId, booking.serviceSubCategoryId)
+            )
+          )
+          .limit(1);
+        if (!offers) {
+          throw new ORPCError("BAD_REQUEST", {
+            message: "This partner has not listed this service",
+          });
+        }
       }
       const newStatus = isRequest ? BookingStatus.accepted : BookingStatus.assigned;
 

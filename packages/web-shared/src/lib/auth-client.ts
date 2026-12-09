@@ -1,9 +1,10 @@
 import type { auth } from "@repo/auth";
-import { env } from "@repo/env/web";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
+import { serverUrl } from "./urls";
+
 export const authClient = createAuthClient({
-  baseURL: env.VITE_SERVER_URL,
+  baseURL: serverUrl,
   plugins: [inferAdditionalFields<typeof auth>()],
 });

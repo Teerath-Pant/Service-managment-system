@@ -23,6 +23,7 @@ import { Route as PanelProfileRouteImport } from './routes/_panel/profile'
 import { Route as PanelServicesRouteImport } from './routes/_panel/services'
 import { Route as PanelSupportRouteImport } from './routes/_panel/support'
 import { Route as PanelTimeScheduleRouteImport } from './routes/_panel/time-schedule'
+import { Route as PanelWalletRouteImport } from './routes/_panel/wallet'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -92,6 +93,11 @@ const PanelTimeScheduleRoute = PanelTimeScheduleRouteImport.update({
   path: '/time-schedule',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelWalletRoute = PanelWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
   '/time-schedule': typeof PanelTimeScheduleRoute
+  '/wallet': typeof PanelWalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
   '/time-schedule': typeof PanelTimeScheduleRoute
+  '/wallet': typeof PanelWalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/_panel/services': typeof PanelServicesRoute
   '/_panel/support': typeof PanelSupportRoute
   '/_panel/time-schedule': typeof PanelTimeScheduleRoute
+  '/_panel/wallet': typeof PanelWalletRoute
   '/_panel/': typeof PanelIndexRoute
 }
 export interface FileRouteTypes {
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/support'
     | '/time-schedule'
+    | '/wallet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/support'
     | '/time-schedule'
+    | '/wallet'
   id:
     | '__root__'
     | '/_auth'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/_panel/services'
     | '/_panel/support'
     | '/_panel/time-schedule'
+    | '/_panel/wallet'
     | '/_panel/'
   fileRoutesById: FileRoutesById
 }
@@ -290,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelTimeScheduleRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/wallet': {
+      id: '/_panel/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof PanelWalletRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
   }
 }
 
@@ -318,6 +337,7 @@ interface PanelRouteRouteChildren {
   PanelServicesRoute: typeof PanelServicesRoute
   PanelSupportRoute: typeof PanelSupportRoute
   PanelTimeScheduleRoute: typeof PanelTimeScheduleRoute
+  PanelWalletRoute: typeof PanelWalletRoute
   PanelIndexRoute: typeof PanelIndexRoute
 }
 
@@ -330,6 +350,7 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelServicesRoute: PanelServicesRoute,
   PanelSupportRoute: PanelSupportRoute,
   PanelTimeScheduleRoute: PanelTimeScheduleRoute,
+  PanelWalletRoute: PanelWalletRoute,
   PanelIndexRoute: PanelIndexRoute,
 }
 

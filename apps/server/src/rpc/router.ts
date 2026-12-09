@@ -13,6 +13,12 @@ import { serviceCategoriesRouter } from "@/modules/service-categories/router";
 import { servicePackagesRouter } from "@/modules/service-packages/router";
 import { serviceSubCategoriesRouter } from "@/modules/service-sub-categories/router";
 import { supportRouter } from "@/modules/support/router";
+import {
+  partnerWalletRouter,
+  payoutsRouter,
+} from "@/modules/partner-wallet/router";
+import { adminWalletRouter } from "@/modules/admin-wallet/router";
+import { walletRouter } from "@/modules/wallet/router";
 
 import { o } from ".";
 
@@ -28,6 +34,10 @@ export const rpcRouter = o.router({
   notifications: notificationsRouter,
   support: supportRouter,
   audit: auditRouter,
+  wallet: walletRouter,
+  partnerWallet: partnerWalletRouter,
+  payouts: payoutsRouter,
+  adminWallet: adminWalletRouter,
   services: o.services.router({
     categories: serviceCategoriesRouter,
     subCategories: serviceSubCategoriesRouter,

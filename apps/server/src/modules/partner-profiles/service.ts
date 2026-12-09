@@ -4,6 +4,7 @@ import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import {
   partnerProfiles,
+  platformSettings,
   partnerDocuments,
   partnerBankAccounts,
   partnerAvailability,
@@ -49,6 +50,15 @@ import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { storage } from "@/lib/storage";
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
+
+// The platform commission, 10 until an admin sets one.
+async function platformCommission(client: Pick<typeof db, "select">) {
+  const [row] = await client
+    .select({ value: platformSettings.commissionPercentage })
+    .from(platformSettings)
+    .limit(1);
+  return row?.value ?? "10.00";
+}
 
 async function resolvePartnerId(userId: string): Promise<string> {
   const profile = await db.query.partnerProfiles.findFirst({
@@ -113,7 +123,12 @@ export const PartnerProfileService = {
           .update(users)
           .set({ role: "partner" })
           .where(eq(users.id, user.id));
-        await tx.insert(partnerProfiles).values({ ...profile, userId: user.id });
+        // A new partner starts on the platform commission.
+        await tx.insert(partnerProfiles).values({
+          ...profile,
+          userId: user.id,
+          commissionPercentage: await platformCommission(tx),
+        });
       });
     } catch (error) {
       // Don't leave a half-made account behind.
@@ -717,6 +732,28 @@ export const PartnerProfileService = {
     }
     return updated;
   },
+
+  getCommission: async () => ({
+    commissionPercentage: await platformCommission(db),
+    updated: 0,
+  }),
+
+  // Saves the platform commission and puts it on every partner profile.
+  setCommission: async (commissionPercentage: string) =>
+    await db.transaction(async (tx) => {
+      const [existing] = await tx.select({ id: platformSettings.id }).from(platformSettings).limit(1);
+      await (existing
+        ? tx
+            .update(platformSettings)
+            .set({ commissionPercentage })
+            .where(eq(platformSettings.id, existing.id))
+        : tx.insert(platformSettings).values({ commissionPercentage }));
+      const updated = await tx
+        .update(partnerProfiles)
+        .set({ commissionPercentage })
+        .returning({ id: partnerProfiles.id });
+      return { commissionPercentage, updated: updated.length };
+    }),
 
   verifyDocument: async (
     documentId: string,

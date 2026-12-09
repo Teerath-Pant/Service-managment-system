@@ -2,7 +2,7 @@ import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { env } from "@repo/env/web";
+import { partnerUrl } from "@shared/lib/urls";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
@@ -40,7 +40,7 @@ const partnerSchema = z
     message: "Passwords do not match",
   });
 
-const partnerLoginUrl = `${env.VITE_PARTNER_URL}/login`;
+const partnerLoginUrl = `${partnerUrl}/login`;
 
 export const Route = createFileRoute("/_user/become-partner")({
   // Partner accounts are separate from customer accounts: this page is a
