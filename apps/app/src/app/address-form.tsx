@@ -14,6 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useQuery } from '@tanstack/react-query';
 
 import { kindOf, useCreateAddress, useUpdateAddress, type ServerAddress } from '@/lib/addresses';
+import { currentPosition } from '@/lib/location';
 import { rpc } from '@/lib/rpc';
 import { cleanPhone, isValidPhone } from '@/screens/auth/validation';
 import { useAppStore } from '@/store/app-store';
@@ -74,9 +75,10 @@ function AddressForm({ editing }: { editing?: ServerAddress }) {
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
       if (!granted) return toast.error('Location permission needed', { description: 'Allow it in Settings to pin your address.' });
-      const { coords: c } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      const { coords: c } = await currentPosition();
       setCoords({ latitude: c.latitude.toFixed(6), longitude: c.longitude.toFixed(6) });
-      const [place] = await Location.reverseGeocodeAsync(c);
+      // The pin is what matters; a failed place lookup just leaves the fields to type in.
+      const [place] = await Location.reverseGeocodeAsync(c).catch(() => []);
       if (place) {
         if (!line1) setLine1([place.name, place.street].filter(Boolean).join(', '));
         if (!line2 && place.district) setLine2(place.district);

@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Bell, Clock, Headphones, Landmark, LogOut, MapPinned, Pencil, ShieldCheck, Star, Wrench } from 'lucide-react-native';
+import { Bell, Clock, Headphones, Landmark, LogOut, MapPinned, Pencil, ShieldCheck, Star, Wallet, Wrench } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useTheme } from '@/hooks/use-theme';
 import { useUnreadCount } from '@/lib/notifications';
-import { KYC_LABEL, useBankAccounts, useKycStatus, useMyPartner, useMyServices, usePartnerLocation } from '@/lib/partner';
+import { KYC_LABEL, useBankAccounts, useKycStatus, useMyPartner, useMyServices, usePartnerLocation, usePartnerWallet } from '@/lib/partner';
+import { money } from '@/utils/format';
 import { MenuGroup } from '@/screens/account/components/menu-group';
 import { useAppStore } from '@/store/app-store';
 
@@ -25,6 +26,7 @@ export default function PartnerProfileScreen() {
   const location = usePartnerLocation().data;
   const services = useMyServices().data?.items ?? [];
   const unread = useUnreadCount();
+  const wallet = usePartnerWallet().data;
   const [loggingOut, setLoggingOut] = useState(false);
 
   const stats = [
@@ -65,6 +67,12 @@ export default function PartnerProfileScreen() {
             { icon: MapPinned, title: 'Service area', note: location ? `Within ${location.serviceRadiusKm} km of your base` : 'Not set: you won’t get jobs', onPress: () => router.push('/partner/location') },
             { icon: Clock, title: 'Working hours', onPress: () => router.push('/partner/availability') },
             { icon: Landmark, title: 'Bank accounts', value: banks.length, onPress: () => router.push('/partner/bank') },
+          ]}
+        />
+        <MenuGroup
+          title="Money"
+          items={[
+            { icon: Wallet, title: 'Wallet', note: wallet ? `${money(Number(wallet.availableBalance))} available to withdraw` : 'Earnings and withdrawals', onPress: () => router.push('/partner/wallet') },
           ]}
         />
         <MenuGroup

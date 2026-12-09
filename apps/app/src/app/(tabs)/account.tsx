@@ -3,7 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { ChevronRight, FileText, Headphones, LogOut, MapPin, MessageSquareText } from 'lucide-react-native';
+import { ChevronRight, FileText, Headphones, LogOut, MapPin, MessageSquareText, Wallet } from 'lucide-react-native';
 
 import { AddressSheet } from '@/components/address-sheet';
 import { Button } from '@/components/ui/button';
@@ -15,13 +15,15 @@ import { useTheme } from '@/hooks/use-theme';
 import { UPCOMING, useMyBookings } from '@/lib/bookings';
 import { MenuGroup } from '@/screens/account/components/menu-group';
 import { useAppStore } from '@/store/app-store';
-import { formatPhone } from '@/utils/format';
+import { useWalletBalance } from '@/lib/wallet';
+import { formatPhone, money } from '@/utils/format';
 
 export default function AccountScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user, signOut, address, addresses, setAddressId } = useAppStore();
   const bookings = useMyBookings(!!user).data?.items ?? [];
+  const wallet = useWalletBalance().data;
   const [addressSheet, setAddressSheet] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -68,6 +70,7 @@ export default function AccountScreen() {
           title="Your account"
           items={[
             { icon: MapPin, title: 'Saved addresses', note: address ? `Default: ${address.label} · ${address.street}` : 'Add where you want services', value: addresses.length, onPress: () => setAddressSheet(true) },
+            ...(user ? [{ icon: Wallet, title: 'Wallet', note: wallet ? `Balance ${money(Number(wallet.balance))}` : 'Refunds and payments', onPress: () => router.push('/wallet') }] : []),
             { icon: MessageSquareText, title: 'Your reviews', note: 'Services you rated', onPress: () => router.push('/my-reviews') },
           ]}
         />

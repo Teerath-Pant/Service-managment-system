@@ -46,4 +46,6 @@ export function useAddresses() {
 }
 
 export const useCreateAddress = () => useMutation(rpc.addresses.create.mutationOptions({ onSuccess: invalidate }));
-export const useUpdateAddress = () => useMutation(rpc.addresses.update.mutationOptions({ onSuccess: invalidate }));
+/** Soft delete on the server: gone from the list, old bookings keep it. */
+export const useDeleteAddress = () => useMutation(rpc.addresses.delete.mutationOptions({ onSuccess: invalidate }));
+export const useUpdateAddress =() => useMutation(rpc.addresses.update.mutationOptions({ onSuccess: invalidate }));
