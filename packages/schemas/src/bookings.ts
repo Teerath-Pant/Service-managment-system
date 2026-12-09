@@ -137,7 +137,6 @@ export type UpdateBookingStatusParsed = z.output<
   typeof updateBookingStatusSchema
 >;
 
-export type SubmitJobReportInput = z.input<typeof submitJobReportSchema>;
 export type SubmitJobReportParsed = z.output<typeof submitJobReportSchema>;
 
 export type BookingItemSummary = z.output<typeof bookingItemSummarySchema>;

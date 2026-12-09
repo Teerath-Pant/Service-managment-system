@@ -320,15 +320,28 @@ const BookingWorkflowModal = ({
               </section>
             )}
 
-            {/* After work photos while the job runs */}
-            {(status === "in_progress" || status === "completed") && (
+            {/* After work photos: the slot shows from the start, uploads open once the job runs */}
+            {status !== "cancelled" && (
               <section className="space-y-3 rounded-2xl border border-slate-100 p-4">
-                <p className="text-sm font-bold text-slate-800">After work</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-bold text-slate-800">After work</p>
+                  {afterImages.length > 0 && (
+                    <span className="text-xs font-bold text-slate-400">
+                      {afterImages.length} photo{afterImages.length === 1 ? "" : "s"}
+                    </span>
+                  )}
+                </div>
+                {done < 2 && (
+                  <p className="text-xs text-slate-500">
+                    Add the after-work photos once the job has started.
+                  </p>
+                )}
                 <PhotoGrid
                   images={afterImages}
                   label="after"
                   uploading={uploadingType === "after"}
                   canAdd={status === "in_progress"}
+                  locked={done < 2}
                   onAdd={() => afterInput.current?.click()}
                 />
                 <input
@@ -402,6 +415,8 @@ type PhotoGridProps = {
   canAdd: boolean;
   onAdd: () => void;
   showBadge?: boolean;
+  // A greyed-out slot for photos that can't be added yet.
+  locked?: boolean;
 };
 
 // Every photo carries an "Uploaded" tick so the partner can see it reached the server.
@@ -412,6 +427,7 @@ const PhotoGrid = ({
   canAdd,
   onAdd,
   showBadge = true,
+  locked = false,
 }: PhotoGridProps) => (
   <div className="flex flex-wrap gap-2.5">
     {images.map((img) => (
@@ -432,6 +448,12 @@ const PhotoGrid = ({
       <div className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
         <Loader2 size={18} className="animate-spin" />
         Uploading…
+      </div>
+    )}
+    {locked && images.length === 0 && (
+      <div className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-300">
+        <Camera size={20} />
+        After photo
       </div>
     )}
     {canAdd && !uploading && (
