@@ -73,7 +73,9 @@ export function PromoRow({ code, discount, checking, problem, onApply, onRemove 
           onChangeText={setInput}
           placeholder="Enter coupon code"
           placeholderTextColor={theme.muted}
-          selectionColor={theme.primary}
+          selectionColor={`${theme.primary}55`}
+          cursorColor={theme.primary}
+          selectionHandleColor={theme.primary}
           autoCapitalize="characters"
           autoCorrect={false}
           autoFocus

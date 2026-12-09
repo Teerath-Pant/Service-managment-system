@@ -6,19 +6,18 @@ import { useSessionUser } from '@/lib/auth-client';
 import { queryClient, rpc } from '@/lib/rpc';
 import type { RPCClientOutputs } from '@/lib/rpc-types';
 import type { Address } from '@/data/addresses';
-import { PHOTOS } from '@/data/photos';
 
 export type ServerAddress = RPCClientOutputs['addresses']['get'];
 
 const listInput = { page: 1, pageSize: 50 };
 const invalidate = () => queryClient.invalidateQueries({ queryKey: rpc.addresses.key() });
 
-/** "Home" and "Work" get their own icon and photo; any other label is a pin. */
+/** "Home" and "Work" get their own icon; any other label is a pin. */
 export const kindOf = (label: string | null) => (label === 'Home' ? 'home' : label === 'Work' ? 'work' : 'other');
 const LOOKS = {
-  home: { icon: House, image: PHOTOS.placeHome },
-  work: { icon: Briefcase, image: PHOTOS.placeWork },
-  other: { icon: MapPin, image: PHOTOS.placeOther },
+  home: { icon: House },
+  work: { icon: Briefcase },
+  other: { icon: MapPin },
 };
 
 /** The server address in the shape the app's cards use; `raw` keeps every field. */

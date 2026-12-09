@@ -32,7 +32,3 @@ CC0 (public domain) stock photos from Openverse, used as dummy images until real
 - `welcome-family.webp`: Family Playing (stocksnap, CC0) https://stocksnap.io/photo/family-playing-CKT87YHJH0
 - `welcome-home.webp`: Free cozy living room image (rawpixel, CC0) https://www.rawpixel.com/image/5925845/photo-image-public-domain-house-living-room
 - `welcome-room.webp`: Livingroom House (stocksnap, CC0) https://stocksnap.io/photo/livingroom-house-PQBKOX33PD
-- `place-home.webp`: Apartment Building (stocksnap, CC0) https://stocksnap.io/photo/apartment-building-WTHV6FFUSE
-- `place-work.webp`: Free office building (rawpixel, CC0) https://www.rawpixel.com/image/5912064/free-office-building-public-domain-cc0-photo
-- `place-family.webp`: Brick house exterior (rawpixel, CC0) https://www.rawpixel.com/image/6042788/photo-image-public-domain-house-home
-- `place-other.webp`: large accurate map city London (rawpixel, CC0) https://www.rawpixel.com/image/9370755/image-art-vintage-public-domain

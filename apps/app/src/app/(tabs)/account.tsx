@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Tap } from '@/components/ui/tap';
 import { APP_NAME } from '@/constants/app';
+import { PullScrollView } from '@/components/pull-scroll-view';
 import { useTheme } from '@/hooks/use-theme';
 import { UPCOMING, useMyBookings } from '@/lib/bookings';
 import { MenuGroup } from '@/screens/account/components/menu-group';
@@ -35,7 +36,7 @@ export default function AccountScreen() {
 
   return (
     <>
-      <ScrollView style={{ backgroundColor: theme.bg }} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]} showsVerticalScrollIndicator={false}>
+      <PullScrollView style={{ backgroundColor: theme.bg }} contentGap={14} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]} showsVerticalScrollIndicator={false}>
         <Text role="heading" style={[styles.title, { color: theme.fg }]}>
           Account
         </Text>
@@ -85,7 +86,7 @@ export default function AccountScreen() {
         <Text style={[styles.version, { color: theme.faint }]}>
           {APP_NAME} v{Constants.expoConfig?.version ?? '1.0.0'} · Made in India
         </Text>
-      </ScrollView>
+      </PullScrollView>
 
       <AddressSheet
         open={addressSheet}

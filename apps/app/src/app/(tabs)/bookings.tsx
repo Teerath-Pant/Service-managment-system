@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
+import { PullScrollView } from '@/components/pull-scroll-view';
 import { useTheme } from '@/hooks/use-theme';
 import { UPCOMING, useMyBookings } from '@/lib/bookings';
 import { BookingCard } from '@/screens/bookings/components/booking-card';
@@ -43,26 +44,27 @@ export default function BookingsScreen() {
           <ActivityIndicator color={theme.muted} />
         </View>
       ) : shown.length ? (
-        <ScrollView
+        <PullScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={bookings.isRefetching} onRefresh={() => void bookings.refetch()} />}
+          contentGap={12}
         >
           {shown.map((booking, i) => (
             <Animated.View key={booking.id} entering={FadeInDown.delay(i * 60).duration(350)}>
               <BookingCard booking={booking} />
             </Animated.View>
           ))}
-        </ScrollView>
+        </PullScrollView>
       ) : (
-        <View style={styles.empty}>
+        // Scrollable even when empty, so pull-to-refresh still works.
+        <PullScrollView contentContainerStyle={styles.empty}>
           <Image source={require('@/assets/images/empty-bookings.webp')} alt="" style={styles.emptyArt} />
           <Text style={[styles.emptyTitle, { color: theme.fg }]}>{tab === 'upcoming' ? 'No upcoming bookings' : 'No past bookings yet'}</Text>
           <Text style={[styles.emptyNote, { color: theme.muted }]}>Book a trusted professional and it shows up here.</Text>
           <View style={styles.emptyAction}>
             {user ? <Button label="Book a service" onPress={() => router.navigate('/home')} /> : <Button label="Log in" onPress={() => router.push('/login')} />}
           </View>
-        </View>
+        </PullScrollView>
       )}
     </View>
   );
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.9, paddingHorizontal: 16, paddingTop: 12 },
   switch: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   list: { padding: 16, gap: 12 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 40 },
+  empty: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 40 },
   emptyArt: { width: 216, height: 180 },
   emptyTitle: { fontSize: 18, fontWeight: '800', marginTop: 8, letterSpacing: -0.3 },
   emptyNote: { fontSize: 14, marginTop: 6, textAlign: 'center' },

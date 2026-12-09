@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
@@ -9,6 +9,7 @@ import { PackageRow } from '@/components/package-row';
 import { SearchField } from '@/components/ui/search-field';
 import { Tap } from '@/components/ui/tap';
 import { Cover } from '@/components/ui/cover';
+import { PullScrollView } from '@/components/pull-scroll-view';
 import { useTheme } from '@/hooks/use-theme';
 import { artFor, useCategories, usePackages } from '@/lib/catalog';
 
@@ -47,7 +48,7 @@ export default function SearchScreen() {
         <SearchField value={query} onChange={setQuery} inputRef={inputRef} onSubmit={remember} />
       </View>
 
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <PullScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentGap={14} contentContainerStyle={styles.content}>
         {!term ? (
           <Animated.View entering={FadeIn.duration(250)} style={styles.idle}>
             {recent.length ? (
@@ -116,7 +117,7 @@ export default function SearchScreen() {
             <Text style={[styles.emptyNote, { color: theme.muted }]}>Try a service like “cleaning” or “AC”.</Text>
           </View>
         )}
-      </ScrollView>
+      </PullScrollView>
     </View>
   );
 }

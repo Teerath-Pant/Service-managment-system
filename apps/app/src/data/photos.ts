@@ -31,8 +31,4 @@ export const PHOTOS = {
   termite: require('@/assets/images/photos/termite.webp'),
   bedbug: require('@/assets/images/photos/bedbug.webp'),
   // Checkout address kinds.
-  placeHome: require('@/assets/images/photos/place-home.webp'),
-  placeWork: require('@/assets/images/photos/place-work.webp'),
-  placeFamily: require('@/assets/images/photos/place-family.webp'),
-  placeOther: require('@/assets/images/photos/place-other.webp'),
 } satisfies Record<string, ImageSourcePropType>;

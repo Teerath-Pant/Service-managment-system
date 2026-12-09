@@ -107,7 +107,7 @@ export default function RequestScreen() {
               <Text style={[styles.note, { color: theme.muted }]}>Log in to send your request.</Text>
             ) : served.length ? (
               served.map((a) => (
-                <ChoiceCard key={a.id} icon={a.icon} image={a.image} title={`${a.label} · ${a.street}`} note={a.detail} selected={a.id === addressId} onPress={() => setPickedAddress(a.id)} />
+                <ChoiceCard key={a.id} icon={a.icon} title={`${a.label} · ${a.street}`} note={a.detail} selected={a.id === addressId} onPress={() => setPickedAddress(a.id)} />
               ))
             ) : (
               <Text style={[styles.note, { color: theme.muted }]}>

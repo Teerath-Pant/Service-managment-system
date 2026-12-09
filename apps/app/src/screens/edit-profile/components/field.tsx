@@ -57,7 +57,9 @@ export function Field({ icon: Icon, label, value, onChangeText, prefix, trailing
     },
     'aria-label': label,
     'aria-invalid': !!error,
-    selectionColor: theme.primary,
+    selectionColor: `${theme.primary}55`,
+    cursorColor: theme.primary,
+    selectionHandleColor: theme.primary,
   };
 
   return (

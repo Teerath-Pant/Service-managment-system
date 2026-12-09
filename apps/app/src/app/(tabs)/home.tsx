@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { SearchX } from 'lucide-react-native';
@@ -9,6 +9,7 @@ import { AddressSheet } from '@/components/address-sheet';
 import { PackageRow } from '@/components/package-row';
 import { SubCategorySection } from '@/components/sub-category-section';
 import { SectionHead } from '@/components/ui/section-head';
+import { PullScrollView } from '@/components/pull-scroll-view';
 import { useTheme } from '@/hooks/use-theme';
 import { toService, useCategories, useHomeFeatured, usePackages, useSubCategories, type Package } from '@/lib/catalog';
 import { CartBar } from '@/screens/home/components/cart-bar';
@@ -55,18 +56,14 @@ export default function HomeScreen() {
   const shelf = (featured.data.length ? featured.data : all.data).slice(0, 10);
 
   const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => {
-    scrollY.set(e.contentOffset.y);
-  });
 
   const loading = categories.isPending || all.isPending;
   const failed = categories.isError || all.isError;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
+      <PullScrollView
+        scrollY={scrollY}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: insets.top + HEADER_H, paddingBottom: 24 + (count > 0 ? CART_H + 12 : 0) }}
@@ -130,7 +127,7 @@ export default function HomeScreen() {
             </Animated.View>
           </Animated.View>
         )}
-      </Animated.ScrollView>
+      </PullScrollView>
 
       <HomeHeader
         scrollY={scrollY}

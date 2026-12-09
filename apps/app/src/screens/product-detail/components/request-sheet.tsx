@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
+import { FormScrollView } from '@/components/ui/form-scroll-view';
 import { TextField } from '@/components/ui/text-field';
 import { defaultWhen, WhenPicker, whenProblem } from '@/components/when-picker';
 import { useTheme } from '@/hooks/use-theme';
@@ -44,10 +45,10 @@ export function RequestSheet({ open, onClose, packageId, addonIds, total }: Prop
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Send request">
-      <ScrollView style={styles.body} contentContainerStyle={styles.gap} keyboardShouldPersistTaps="handled">
+      <FormScrollView style={styles.body} contentContainerStyle={styles.gap}>
         <Text style={[styles.label, { color: theme.fg }]}>Service at</Text>
         {addresses.map((a) => (
-          <ChoiceCard key={a.id} icon={a.icon} image={a.image} title={`${a.label} · ${a.street}`} note={a.detail} selected={a.id === address?.id} onPress={() => setAddressId(a.id)} />
+          <ChoiceCard key={a.id} icon={a.icon} title={`${a.label} · ${a.street}`} note={a.detail} selected={a.id === address?.id} onPress={() => setAddressId(a.id)} />
         ))}
         <Pressable
           role="button"
@@ -67,7 +68,7 @@ export function RequestSheet({ open, onClose, packageId, addonIds, total }: Prop
         <Text style={[styles.label, { color: theme.fg }]}>What is the problem?</Text>
         <TextField label="Optional" placeholder="e.g. AC is running but not cooling since yesterday" value={problem} onChangeText={setProblem} multiline maxLength={300} />
         <Text style={[styles.note, { color: theme.muted }]}>Pay after service. Our team assigns a professional near you.</Text>
-      </ScrollView>
+      </FormScrollView>
       <Button
         label={!address ? 'Add an address' : timeError ? 'Pick another time' : `Send request · ${money(total)}`}
         onPress={send}
@@ -79,7 +80,8 @@ export function RequestSheet({ open, onClose, packageId, addonIds, total }: Prop
 }
 
 const styles = StyleSheet.create({
-  body: { maxHeight: 460 },
+  // Shrinks when the keyboard is up, so the sheet still fits above it.
+  body: { maxHeight: 460, flexShrink: 1 },
   gap: { gap: 10, paddingBottom: 6 },
   label: { fontSize: 15, fontWeight: '800', letterSpacing: -0.2, marginTop: 4 },
   add: { height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
