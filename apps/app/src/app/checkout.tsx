@@ -105,7 +105,7 @@ export default function CheckoutScreen() {
               <Text style={[styles.payNote, { color: theme.muted }]}>Cash or UPI to the professional once the job is done</Text>
             </View>
           </View>
-          <Text style={[styles.note, { color: theme.muted }]}>Next you choose a professional near you.</Text>
+          <Text style={[styles.note, { color: theme.muted }]}>Our team assigns a professional near you.</Text>
         </Section>
       </ScrollView>
 

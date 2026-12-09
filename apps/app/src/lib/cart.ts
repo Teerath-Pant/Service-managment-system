@@ -33,8 +33,9 @@ export function useCoupon(code: string | null, subtotal: number) {
 }
 
 export function useServerCart() {
-  const { user } = useSessionUser();
-  const cart = useQuery({ ...rpc.cart.get.queryOptions(), enabled: !!user });
+  const { user, role } = useSessionUser();
+  // Only customers have a cart; partners share this store but never book.
+  const cart = useQuery({ ...rpc.cart.get.queryOptions(), enabled: role === 'customer' });
   // Tax % lives on the package, which the cart doesn't return.
   const packages = usePackages();
 

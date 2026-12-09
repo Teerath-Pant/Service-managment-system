@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { CalendarDays } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
@@ -57,9 +56,7 @@ export default function BookingsScreen() {
         </ScrollView>
       ) : (
         <View style={styles.empty}>
-          <View style={[styles.emptyIcon, { backgroundColor: theme.field }]}>
-            <CalendarDays size={30} color={theme.fg} strokeWidth={1.8} />
-          </View>
+          <Image source={require('@/assets/images/empty-bookings.webp')} alt="" style={styles.emptyArt} />
           <Text style={[styles.emptyTitle, { color: theme.fg }]}>{tab === 'upcoming' ? 'No upcoming bookings' : 'No past bookings yet'}</Text>
           <Text style={[styles.emptyNote, { color: theme.muted }]}>Book a trusted professional and it shows up here.</Text>
           <View style={styles.emptyAction}>
@@ -77,8 +74,8 @@ const styles = StyleSheet.create({
   switch: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   list: { padding: 16, gap: 12 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 40 },
-  emptyIcon: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  emptyTitle: { fontSize: 18, fontWeight: '800', marginTop: 16, letterSpacing: -0.3 },
+  emptyArt: { width: 216, height: 180 },
+  emptyTitle: { fontSize: 18, fontWeight: '800', marginTop: 8, letterSpacing: -0.3 },
   emptyNote: { fontSize: 14, marginTop: 6, textAlign: 'center' },
   emptyAction: { alignSelf: 'stretch', marginTop: 20 },
 });

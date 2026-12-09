@@ -5,7 +5,6 @@ import { useServerCart } from '@/lib/cart';
 import type { Art } from '@/components/ui/cover';
 import type { Address } from '@/data/addresses';
 import { useAddresses } from '@/lib/addresses';
-import { SAMPLE_NOTICES, type Notice } from '@/data/notifications';
 import { authClient, useSessionUser } from '@/lib/auth-client';
 import { queryClient } from '@/lib/rpc';
 
@@ -67,8 +66,6 @@ type AppStore = {
   /** Sets an item's quantity; 0 removes it. */
   setQty: (id: string, qty: number) => void;
   clearCart: () => void;
-  saved: string[];
-  toggleSaved: (proId: string) => void;
   /** Where the service happens; shared by the home header and checkout. */
   /** Null until the user saves an address. */
   address: Address | null;
@@ -76,29 +73,25 @@ type AppStore = {
   /** Saved addresses from the server; add or edit them with @/lib/addresses. */
   addresses: Address[];
   addressesLoading: boolean;
-  notices: Notice[];
-  readNotice: (id: string) => void;
-  readAllNotices: () => void;
+  /** Re-reads the session after the profile changes on the server. */
+  refreshUser: () => void;
 };
 
 const Store = createContext<AppStore | null>(null);
 
 // ponytail: in-memory only, lost on reload; persist (AsyncStorage / backend) when accounts exist.
-/** User, cart, saved professionals, address and bookings, shared by every screen. */
+/** User, cart and address, shared by every screen. */
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const { user: account } = useSessionUser();
+  const { user: account, refetch } = useSessionUser();
   // ponytail: preference, notes, whatsapp live only on this phone; the backend has no fields for them yet.
   const [extras, setExtras] = useState<Partial<User>>({});
   const user: User | null = account
     ? { ...NEW_USER, name: account.name, email: account.email, phone: account.phone ?? '', avatar: account.image ?? null, ...extras }
     : null;
   const cart = useServerCart();
-  const [saved, setSaved] = useState<string[]>(['glow']);
   const { addresses, loading: addressesLoading, defaultId } = useAddresses();
   // The picked address for this session; falls back to the default one.
   const [addressId, setAddressId] = useState<string | null>(null);
-  // ponytail: sample inbox; wire to the server's notifications module next.
-  const [notices, setNotices] = useState<Notice[]>(SAMPLE_NOTICES);
 
   const store: AppStore = {
     user,
@@ -118,15 +111,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     addToCart: (item, qty = 1) => cart.add(item.packageId ?? item.id, qty, item.addonIds),
     setQty: cart.setQty,
     clearCart: cart.clear,
-    saved,
-    toggleSaved: (proId) => setSaved((s) => (s.includes(proId) ? s.filter((id) => id !== proId) : [...s, proId])),
     address: addresses.find((a) => a.id === addressId) ?? addresses.find((a) => a.id === defaultId) ?? null,
     setAddressId,
     addresses,
     addressesLoading,
-    notices,
-    readNotice: (id) => setNotices((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n))),
-    readAllNotices: () => setNotices((list) => list.map((n) => ({ ...n, read: true }))),
+    refreshUser: () => void refetch(),
   };
 
   return <Store.Provider value={store}>{children}</Store.Provider>;

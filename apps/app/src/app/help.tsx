@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { ChevronDown, Mail, Phone, type LucideIcon } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { ChevronDown, ChevronRight, Mail, Phone, type LucideIcon } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Tap } from '@/components/ui/tap';
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '@/constants/app';
 import { useTheme } from '@/hooks/use-theme';
+import { useSessionUser } from '@/lib/auth-client';
+import { TICKET_LABEL, useMyTickets } from '@/lib/support';
+import { shortDate } from '@/utils/format';
 
 const FAQS = [
   { q: 'How do I reschedule a booking?', a: 'Open Bookings, tap the booking and choose Reschedule. Pick a new day and time; your professional is told straight away.' },
@@ -21,7 +25,9 @@ const FAQS = [
 /** Contact options and answers to common questions. */
 export default function HelpScreen() {
   const theme = useTheme();
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const { user } = useSessionUser();
+  const tickets = useMyTickets(!!user).data?.items ?? [];
   const contacts: { icon: LucideIcon; title: string; note: string; url: string }[] = [
     { icon: Phone, title: 'Call us', note: '8 AM to 10 PM, every day', url: `tel:${SUPPORT_PHONE}` },
     { icon: Mail, title: 'Email us', note: 'Reply within a day', url: `mailto:${SUPPORT_EMAIL}` },
@@ -44,6 +50,39 @@ export default function HelpScreen() {
             </Tap>
           ))}
         </View>
+
+        {user ? (
+          <>
+            <View style={styles.headRow}>
+              <Text style={[styles.heading, { color: theme.fg }]}>Your tickets</Text>
+              <Text role="link" onPress={() => router.push('/support/new')} style={[styles.link, { color: theme.fg }]}>
+                Raise a ticket
+              </Text>
+            </View>
+            {tickets.length ? (
+              <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+                {tickets.map((t, i) => (
+                  <Tap key={t.id} label={`${t.subject}, ${TICKET_LABEL[t.status]}`} role="link" onPress={() => router.push({ pathname: '/support/[id]', params: { id: t.id } })} to={0.98}>
+                    {i ? <View style={[styles.divider, { backgroundColor: theme.line }]} /> : null}
+                    <View style={styles.question}>
+                      <View style={styles.flex}>
+                        <Text numberOfLines={1} style={[styles.q, { color: theme.fg }]}>
+                          {t.subject}
+                        </Text>
+                        <Text style={[styles.note, { color: theme.muted }]}>
+                          {TICKET_LABEL[t.status]} · {shortDate(new Date(t.updatedAt).getTime())}
+                        </Text>
+                      </View>
+                      <ChevronRight size={18} color={theme.faint} strokeWidth={2.4} />
+                    </View>
+                  </Tap>
+                ))}
+              </View>
+            ) : (
+              <Text style={[styles.note, { color: theme.muted }]}>No tickets yet. Raise one and our team replies here.</Text>
+            )}
+          </>
+        ) : null}
 
         <Text style={[styles.heading, { color: theme.fg }]}>Common questions</Text>
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
@@ -87,6 +126,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '700' },
   note: { fontSize: 12.5, marginTop: 2 },
   heading: { fontSize: 17, fontWeight: '800', letterSpacing: -0.3, marginTop: 6 },
+  headRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  link: { fontSize: 14, fontWeight: '700' },
   card: { borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, overflow: 'hidden' },
   divider: { height: StyleSheet.hairlineWidth },
   question: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15 },

@@ -1,24 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { router } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 
 import { Cover } from '@/components/ui/cover';
-import { pop } from '@/constants/motion';
 import { useTheme } from '@/hooks/use-theme';
 import { toService, type Package } from '@/lib/catalog';
-import { useAppStore } from '@/store/app-store';
 import { minutes, money } from '@/utils/format';
 
-/** Full-width package: tap opens its page, Add puts it in the cart. */
+/** Full-width package: tap opens its page, where it is booked. */
 export function PackageRow({ pkg, from }: { pkg: Package; from?: string }) {
   const theme = useTheme();
-  const { qtyInCart, addToCart } = useAppStore();
   const s = toService(pkg, from);
-  const qty = qtyInCart(s.id);
-  const scale = useSharedValue(1);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const ink = qty ? theme.onAccent : theme.accentInk;
 
   return (
     <Pressable
@@ -36,29 +28,12 @@ export function PackageRow({ pkg, from }: { pkg: Package; from?: string }) {
           {s.from ? `${s.from} · ` : ''}
           {minutes(s.duration)}
         </Text>
-        <View style={styles.foot}>
-          <View style={styles.prices}>
-            <Text style={[styles.price, { color: theme.fg }]}>{money(s.price)}</Text>
-            {s.mrp ? <Text style={[styles.mrp, { color: theme.muted }]}>{money(s.mrp)}</Text> : null}
-          </View>
-          <Pressable
-            role="button"
-            aria-label={qty ? `Add another ${s.name}, ${qty} in cart` : `Add ${s.name} to cart`}
-            hitSlop={8}
-            onPress={() => {
-              scale.set(pop(1.18));
-              addToCart({ id: s.id, name: s.name, price: s.price, detail: s.from || undefined, art: s.art });
-            }}
-          >
-            <Animated.View style={[styles.add, { backgroundColor: qty ? theme.accent : theme.accentSoft }, style]}>
-              <Plus size={14} color={ink} strokeWidth={3} />
-              <Animated.Text key={qty} entering={FadeInDown.duration(180)} style={[styles.addLabel, { color: ink }]}>
-                {qty || 'Add'}
-              </Animated.Text>
-            </Animated.View>
-          </Pressable>
+        <View style={styles.prices}>
+          <Text style={[styles.price, { color: theme.fg }]}>{money(s.price)}</Text>
+          {s.mrp ? <Text style={[styles.mrp, { color: theme.muted }]}>{money(s.mrp)}</Text> : null}
         </View>
       </View>
+      <ChevronRight size={18} color={theme.faint} strokeWidth={2.4} style={styles.chevron} />
     </Pressable>
   );
 }
@@ -69,10 +44,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, justifyContent: 'space-between' },
   name: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
   meta: { fontSize: 12.5, marginTop: 2 },
-  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-  prices: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  prices: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 8 },
   price: { fontSize: 15.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
   mrp: { fontSize: 12.5, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
-  add: { height: 32, minWidth: 68, paddingHorizontal: 12, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  addLabel: { fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  chevron: { alignSelf: 'center' },
 });

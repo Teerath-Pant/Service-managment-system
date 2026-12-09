@@ -11,7 +11,9 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { tiles } from '@/constants/colors';
 import { useTheme } from '@/hooks/use-theme';
-import { CANCELLABLE, RESCHEDULABLE, UPCOMING, useCancelBooking, useMyBooking, useRescheduleBooking } from '@/lib/bookings';
+import { CANCELLABLE, PARTNER_ON_JOB, RESCHEDULABLE, UPCOMING, useCancelBooking, useMyBooking, useRescheduleBooking } from '@/lib/bookings';
+import { BookAgainSheet } from '@/screens/bookings/components/book-again-sheet';
+import { PartnerLocationCard } from '@/screens/bookings/components/partner-location-card';
 import { ProAssignedCard } from '@/screens/bookings/components/pro-assigned-card';
 import { RescheduleSheet } from '@/screens/bookings/components/reschedule-sheet';
 import { StatusPill } from '@/screens/bookings/components/status-pill';
@@ -28,6 +30,7 @@ export default function BookingScreen() {
   const reschedule = useRescheduleBooking();
   const [picking, setPicking] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [rebooking, setRebooking] = useState(false);
   const b = booking.data;
 
   if (booking.isError) return <Redirect href="/bookings" />;
@@ -45,10 +48,15 @@ export default function BookingScreen() {
   const upcoming = UPCOMING.includes(b.status);
   const canCancel = CANCELLABLE.includes(b.status);
   const canReschedule = RESCHEDULABLE.includes(b.status);
+  // A "describe your problem" request has no packages; the admin assigns its partner.
+  const isRequest = b.items.length === 0;
   const needsPartner = b.status === 'pending' && !b.partner;
-  const items = b.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
+  const canBookAgain = !isRequest && (b.status === 'completed' || b.status === 'cancelled');
+  const items = isRequest
+    ? [{ id: 'visit', name: `${b.serviceName ?? 'Service'} visit`, detail: 'Visiting charge', price: Number(b.subtotal), qty: 1 }]
+    : b.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
   const bill = { subtotal: Number(b.subtotal), discount: Number(b.discountAmount), taxes: Number(b.taxAmount), total: Number(b.totalAmount) };
-  const count = b.items.reduce((n, i) => n + i.quantity, 0);
+  const count = isRequest ? 1 : b.items.reduce((n, i) => n + i.quantity, 0);
   const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
   const a = b.address;
 
@@ -79,12 +87,12 @@ export default function BookingScreen() {
         {needsPartner ? (
           <View style={card}>
             <Text style={[styles.cardTitle, { color: theme.fg }]}>No professional yet</Text>
-            <Text style={[styles.cardNote, { color: theme.muted }]}>Pick one near you, or our team will assign one.</Text>
-            <View style={styles.cardAction}>
-              <Button label="Choose a professional" onPress={() => router.push({ pathname: '/choose-partner/[id]', params: { id: b.id } })} />
-            </View>
+            <Text style={[styles.cardNote, { color: theme.muted }]}>
+              {isRequest ? 'Our team is reading your problem and will assign the right professional.' : 'Our team will assign a professional near you soon.'}
+            </Text>
           </View>
         ) : null}
+        {PARTNER_ON_JOB.includes(b.status) ? <PartnerLocationCard bookingId={b.id} /> : null}
 
         <StatusTimeline status={b.status} placed={shortDate(new Date(b.createdAt).getTime())} slot={slot} partner={b.partner?.name} cancelReason={b.cancelReason} />
         <View style={card}>
@@ -94,11 +102,18 @@ export default function BookingScreen() {
           rows={[
             { icon: CalendarClock, title: slot, note: 'Visit time' },
             { icon: MapPin, title: `${a.label ?? 'Address'} · ${a.addressLine1}`, note: [a.addressLine2, a.city, a.postalCode].filter(Boolean).join(', ') },
-            ...(b.notes ? [{ icon: StickyNote, title: b.notes, note: 'Note for the professional' }] : []),
+            ...(b.notes ? [{ icon: StickyNote, title: b.notes, note: isRequest ? 'Your problem' : 'Note for the professional' }] : []),
           ]}
         />
         <BillCard bill={bill} count={count} />
         {b.status === 'completed' && b.hasReview ? <Text style={[styles.reviewed, { color: theme.muted }]}>Thanks, you rated this service.</Text> : null}
+        <Text
+          role="link"
+          onPress={() => router.push({ pathname: '/support/new', params: { bookingId: b.id, booking: b.bookingNumber } })}
+          style={[styles.reviewed, styles.help, { color: theme.fg }]}
+        >
+          Need help with this booking?
+        </Text>
       </ScrollView>
 
       {canCancel || canReschedule ? (
@@ -114,11 +129,18 @@ export default function BookingScreen() {
             </View>
           ) : null}
         </BottomBar>
-      ) : b.status === 'completed' && !b.hasReview ? (
+      ) : canBookAgain || (b.status === 'completed' && !b.hasReview) ? (
         <BottomBar>
-          <View style={styles.half}>
-            <Button label="Rate this service" onPress={() => router.push({ pathname: '/review/[id]', params: { id: b.id } })} />
-          </View>
+          {canBookAgain ? (
+            <View style={styles.half}>
+              <Button label="Book again" variant={b.hasReview || b.status !== 'completed' ? 'primary' : 'outline'} onPress={() => setRebooking(true)} />
+            </View>
+          ) : null}
+          {b.status === 'completed' && !b.hasReview ? (
+            <View style={styles.half}>
+              <Button label="Rate service" onPress={() => router.push({ pathname: '/review/[id]', params: { id: b.id } })} />
+            </View>
+          ) : null}
         </BottomBar>
       ) : null}
 
@@ -134,6 +156,7 @@ export default function BookingScreen() {
         cancelLabel="Keep booking"
         danger
       />
+      {canBookAgain ? <BookAgainSheet booking={b} open={rebooking} onClose={() => setRebooking(false)} /> : null}
       <RescheduleSheet
         open={picking}
         busy={reschedule.isPending}
@@ -165,7 +188,7 @@ const styles = StyleSheet.create({
   card: { padding: 14, borderRadius: 18, borderWidth: 1 },
   cardTitle: { fontSize: 15, fontWeight: '700' },
   cardNote: { fontSize: 13, marginTop: 4 },
-  cardAction: { marginTop: 12 },
   half: { flex: 1 },
   reviewed: { fontSize: 13, textAlign: 'center', marginTop: 4 },
+  help: { fontWeight: '700', paddingVertical: 8 },
 });

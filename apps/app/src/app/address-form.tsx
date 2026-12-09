@@ -11,7 +11,10 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { Segmented } from '@/components/ui/segmented';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
-import { kindOf, useCreateAddress, useUpdateAddress } from '@/lib/addresses';
+import { useQuery } from '@tanstack/react-query';
+
+import { kindOf, useCreateAddress, useUpdateAddress, type ServerAddress } from '@/lib/addresses';
+import { rpc } from '@/lib/rpc';
 import { cleanPhone, isValidPhone } from '@/screens/auth/validation';
 import { useAppStore } from '@/store/app-store';
 
@@ -28,8 +31,22 @@ type Coords = { latitude: string; longitude: string };
 export default function AddressFormScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  // Editing loads the address fresh from the server (addresses.get).
+  const existing = useQuery({ ...rpc.addresses.get.queryOptions({ input: { id: id ?? '' } }), enabled: !!id });
+  if (id && !existing.data) {
+    return (
+      <View style={[styles.screen, { backgroundColor: theme.bg }]}>
+        <ScreenHeader title="Edit address" />
+        {existing.isError ? null : <ActivityIndicator style={styles.loading} color={theme.muted} />}
+      </View>
+    );
+  }
+  return <AddressForm editing={existing.data} />;
+}
+
+function AddressForm({ editing }: { editing?: ServerAddress }) {
+  const theme = useTheme();
   const { addresses, setAddressId, user } = useAppStore();
-  const editing = addresses.find((a) => a.id === id)?.raw;
   const create = useCreateAddress();
   const update = useUpdateAddress();
 
@@ -160,6 +177,7 @@ export default function AddressFormScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  loading: { marginTop: 40 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: 12 },
   content: { padding: 16, gap: 16, paddingBottom: 32 },

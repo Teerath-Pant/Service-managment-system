@@ -28,7 +28,7 @@ export function BookingCard({ booking: b }: { booking: BookingSummary }) {
               {slot}
             </Text>
             <Text numberOfLines={1} style={[styles.line, { color: theme.muted }]}>
-              #{b.bookingNumber}
+              {b.serviceName ? `${b.serviceName} · ` : ''}#{b.bookingNumber}
             </Text>
           </View>
           <ChevronRight size={18} color={theme.faint} strokeWidth={2.4} />

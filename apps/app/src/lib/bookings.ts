@@ -5,7 +5,6 @@ import { queryClient, rpc } from '@/lib/rpc';
 import type { RPCClientOutputs } from '@/lib/rpc-types';
 
 export type BookingDetail = RPCClientOutputs['bookings']['getMyBookingById'];
-export type AvailablePartner = RPCClientOutputs['bookings']['listAvailablePartners'][number];
 export type BookingSummary = RPCClientOutputs['bookings']['getMyBookings']['items'][number];
 export type BookingStatus = BookingSummary['status'];
 
@@ -31,7 +30,19 @@ const refreshBookings = () => queryClient.invalidateQueries({ queryKey: rpc.book
 export const useMyBookings = (enabled = true) =>
   useQuery({ ...rpc.bookings.getMyBookings.queryOptions({ input: { page: 1, pageSize: 100 } }), enabled });
 
-export const useCancelBooking = () => useMutation(rpc.bookings.cancel.mutationOptions({ onSuccess: () => void refreshBookings() }));
+/** "Describe your problem": a booking without packages; the admin picks the partner (server: requests.ts). */
+export const useCreateRequest = () => useMutation(rpc.bookings.createRequest.mutationOptions({ onSuccess: () => void refreshBookings() }));
+/** Books packages directly, without the cart (used by "Book again"). */
+export const useCreateBooking = () => useMutation(rpc.bookings.create.mutationOptions({ onSuccess: () => void refreshBookings() }));
+
+/** Statuses where the server reveals the partner's base point. */
+export const PARTNER_ON_JOB: BookingStatus[] = ['accepted', 'partner_arrived', 'in_progress'];
+export const useAssignedPartnerLocation = (id: string, enabled: boolean) =>
+  useQuery({ ...rpc.bookings.getAssignedPartnerLocation.queryOptions({ input: { id } }), enabled, retry: false });
+
+export const useMyReviews = () => useQuery(rpc.reviews.getMyReviews.queryOptions({ input: { page: 1, pageSize: 50 } }));
+
+export const useCancelBooking =() => useMutation(rpc.bookings.cancel.mutationOptions({ onSuccess: () => void refreshBookings() }));
 export const useRescheduleBooking = () => useMutation(rpc.bookings.reschedule.mutationOptions({ onSuccess: () => void refreshBookings() }));
 export const useCreateReview = () => useMutation(rpc.reviews.create.mutationOptions({ onSuccess: () => void refreshBookings() }));
 
@@ -53,10 +64,7 @@ export const useMyBooking = (id: string) =>
     refetchInterval: (q) => (q.state.data && UPCOMING.includes(q.state.data.status) ? 30_000 : false),
   });
 
-export const useAvailablePartners = (bookingId: string) =>
-  useQuery(rpc.bookings.listAvailablePartners.queryOptions({ input: { bookingId } }));
 
-export const useChoosePartner = () => useMutation(rpc.bookings.choosePartner.mutationOptions({ onSuccess: () => void refreshBookings() }));
 
 // ---- Visit time ----
 

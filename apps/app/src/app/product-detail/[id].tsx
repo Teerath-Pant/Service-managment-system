@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, ZoomIn, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { CalendarClock, Check, Clock } from 'lucide-react-native';
 
 import { APP_NAME } from '@/constants/app';
@@ -12,6 +12,7 @@ import { Gallery } from '@/screens/product-detail/components/gallery';
 import { InfoCard } from '@/screens/product-detail/components/info-card';
 import { OptionLabel } from '@/screens/product-detail/components/option-label';
 import { ReadMore } from '@/screens/product-detail/components/read-more';
+import { RequestSheet } from '@/screens/product-detail/components/request-sheet';
 import { BAR_H, TopBar } from '@/screens/product-detail/components/top-bar';
 import { useAppStore } from '@/store/app-store';
 import { minutes, money } from '@/utils/format';
@@ -19,25 +20,17 @@ import { minutes, money } from '@/utils/format';
 /** How far the sheet's rounded top slides up over the photo. */
 const OVERLAP = 24;
 
-/** One service package: what's included, optional add-ons, and Add to cart. */
+/** One service package: what's included, optional add-ons, and Send request (books it directly, no cart). */
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const pkg = usePackage(id);
   const { features, addons } = usePackageExtras(id);
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const { saved, toggleSaved, cartCount, addToCart } = useAppStore();
+  const { user, cartCount } = useAppStore();
 
   const [picked, setPicked] = useState<string[]>([]);
-  const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
-
-  // "Added to cart" shows briefly, then the button returns to the price.
-  useEffect(() => {
-    if (!added) return;
-    const t = setTimeout(() => setAdded(false), 1400);
-    return () => clearTimeout(t);
-  }, [added]);
+  const [requesting, setRequesting] = useState(false);
 
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -60,26 +53,11 @@ export default function ProductDetailScreen() {
   const off = mrp ? Math.round((1 - price / mrp) * 100) : 0;
   const chosen = addons.filter((a) => picked.includes(a.id));
   const addonTotal = chosen.reduce((sum, a) => sum + Number(a.price), 0);
-  // Server rule: add-ons count once per line, not per quantity.
-  const total = price * qty + addonTotal;
+  const total = price + addonTotal;
 
   const share = () => Share.share({ message: `${p.name} on ${APP_NAME}: ${money(price)}, ${minutes(p.durationMinutes)}.` });
-  const add = () => {
-    addToCart(
-      {
-        // The server keeps one line per package; adding again raises its quantity and replaces its add-ons.
-        id: p.id,
-        packageId: p.id,
-        addonIds: picked,
-        name: p.name,
-        price,
-        detail: chosen.length ? `+ ${chosen.map((a) => a.name).join(', ')}` : undefined,
-        art,
-      },
-      qty,
-    );
-    setAdded(true);
-  };
+  // Guests log in first; login returns them here.
+  const request = () => (user ? setRequesting(true) : router.push('/login'));
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
@@ -160,12 +138,11 @@ export default function ProductDetailScreen() {
         scrollY={scrollY}
         solidAt={heroH - OVERLAP - BAR_H}
         title={p.name}
-        saved={saved.includes(p.id)}
-        onToggleSaved={() => toggleSaved(p.id)}
         onShare={share}
         cartCount={cartCount}
       />
-      <BookingBar qty={qty} onQty={setQty} total={total} added={added} onAdd={add} />
+      <BookingBar total={total} onPress={request} />
+      <RequestSheet open={requesting} onClose={() => setRequesting(false)} packageId={p.id} addonIds={picked} total={total} />
     </View>
   );
 }

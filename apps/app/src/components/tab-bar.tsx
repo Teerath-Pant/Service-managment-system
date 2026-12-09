@@ -1,13 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { CalendarCheck, House, Search, UserRound, type LucideIcon } from 'lucide-react-native';
+import { BriefcaseBusiness, CalendarCheck, House, Search, UserRound, type LucideIcon } from 'lucide-react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 
 export const TAB_H = 56;
 
-const ICONS: Record<string, LucideIcon> = { home: House, bookings: CalendarCheck, search: Search, account: UserRound };
+// Partner tabs: index (Jobs) and profile.
+const ICONS: Record<string, LucideIcon> = { home: House, bookings: CalendarCheck, search: Search, account: UserRound, index: BriefcaseBusiness, profile: UserRound };
 
 /** App tab bar, drawn in our own style for Expo Router's tabs. */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {

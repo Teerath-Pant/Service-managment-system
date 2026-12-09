@@ -29,6 +29,15 @@ export const useSubCategories = (categoryId: string | null) => {
   return { ...q, data: active(q.data?.items) };
 };
 
+/** Categories the admin features on home, each with its packages (same call as the web home page). */
+export const useHomeFeatured = () => {
+  const q = useQuery(rpc.services.categories.homeFeatured.queryOptions());
+  return { ...q, data: active(q.data).map((c) => ({ ...c, packages: active(c.packages) })).filter((c) => c.packages.length) };
+};
+
+export const useCategory = (id: string) => useQuery(rpc.services.categories.get.queryOptions({ input: { id } }));
+export const useSubCategory = (id: string) => useQuery(rpc.services.subCategories.get.queryOptions({ input: { id } }));
+
 /** Packages of one sub-category, every package (for search), or only the featured ones. */
 export const usePackages = (filter: { subCategoryId?: string; featured?: boolean } = {}) => {
   const q = useQuery(

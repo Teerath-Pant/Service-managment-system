@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
-import { CalendarClock, MapPin, Wallet } from 'lucide-react-native';
+import { CalendarClock, MapPin, UserRoundCheck, Wallet } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,7 +17,7 @@ import { dayLabel, money, timeLabel } from '@/utils/format';
 // Original two-note chime made for this app.
 const CHIME = require('@/assets/sounds/payment-success.wav');
 
-/** Shown right after checkout; the next step is choosing a professional. */
+/** Shown right after a booking is placed; our team then assigns a professional. */
 export default function BookingConfirmedScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -79,6 +79,7 @@ export default function BookingConfirmedScreen() {
             rows={[
               { icon: CalendarClock, title: `${dayLabel(when)}, ${timeLabel(when)}`, note: 'Visit time' },
               { icon: MapPin, title: `${b.address.label ?? 'Address'} · ${b.address.addressLine1}`, note: `${b.address.city} ${b.address.postalCode}` },
+              { icon: UserRoundCheck, title: 'Our team assigns a professional', note: 'You get a notification once someone is on it' },
               { icon: Wallet, title: `Pay ${money(Number(b.totalAmount))} after the service`, note: 'Cash or UPI to the professional' },
             ]}
           />
@@ -86,8 +87,8 @@ export default function BookingConfirmedScreen() {
       </ScrollView>
 
       <View style={[styles.bar, { paddingBottom: insets.bottom + 10 }]}>
-        <Button label="Choose a professional" onPress={() => router.replace({ pathname: '/choose-partner/[id]', params: { id: b.id } })} />
-        <Button label="Later" variant="outline" onPress={() => router.replace('/bookings')} />
+        <Button label="View booking" onPress={() => router.replace({ pathname: '/booking/[id]', params: { id: b.id } })} />
+        <Button label="Done" variant="outline" onPress={() => router.replace('/bookings')} />
       </View>
     </View>
   );

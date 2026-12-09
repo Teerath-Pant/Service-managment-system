@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Redirect, router, Stack, useFocusEffect } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
+import { Redirect, router, Stack } from 'expo-router';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 import { Mail, MessageCircle, NotebookPen, Phone, UserRound, UsersRound } from 'lucide-react-native';
 
 import { useTheme } from '@/hooks/use-theme';
+import { pickImage } from '@/lib/image';
+import { rpc } from '@/lib/rpc';
 import { isValidEmail, isValidPhone } from '@/screens/auth/validation';
 import { CountRing } from '@/screens/edit-profile/components/count-ring';
 import { EditedDot, Field, fieldStyles } from '@/screens/edit-profile/components/field';
@@ -26,7 +28,6 @@ type Profile = User;
 
 const tidy = (p: Profile): Profile => ({ ...p, name: p.name.trim(), email: p.email.trim(), notes: p.notes.trim() });
 const enter = (delay: number) => FadeInDown.delay(delay).duration(420);
-const PICKER: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 };
 
 export default function EditProfileScreen() {
   const { user } = useAppStore();
@@ -37,7 +38,9 @@ export default function EditProfileScreen() {
 function EditProfile({ user }: { user: User }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { updateUser, signOut } = useAppStore();
+  const { updateUser, refreshUser, signOut } = useAppStore();
+  const profile = useQuery(rpc.customerProfiles.getMy.queryOptions());
+  const update = useMutation(rpc.customerProfiles.update.mutationOptions());
   const navH = insets.top + BAR;
 
   // The store is the baseline; `draft` is what is on screen.
@@ -65,28 +68,26 @@ function EditProfile({ user }: { user: User }) {
   const phoneProblem = phoneCheck === 'short' || phoneCheck === 'invalid' ? 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.' : null;
   const valid = !nameProblem && !emailProblem && !phoneProblem;
 
-  // ponytail: no profile API yet, so saving writes the store after a short wait; send PATCH /me here,
-  // and upload `avatar` (a local file URI) to your storage first.
+  // Name, phone and photo go to customerProfiles.update (a new photo as a data URL); the rest stays on this phone.
+  // ponytail: email is the login in better-auth and has no change API here, so it is read-only.
   const commit = (p: Profile) => {
+    if (!profile.data) return;
     setSaveState('saving');
-    later(() => {
-      updateUser(p);
-      setSaveState('saved');
-      // The toast lives in the root layout, so it stays up after we leave.
-      toast.success('Profile saved', { description: 'Professionals will see your updated details on your next booking.' });
-      later(() => router.back(), 700);
-    }, 900);
+    update.mutate(
+      { id: profile.data.id, name: p.name, phone: p.phone || null, ...(p.avatar !== saved.avatar ? { image: p.avatar } : {}) },
+      {
+        onSuccess: () => {
+          updateUser({ preference: p.preference, notes: p.notes, whatsapp: p.whatsapp });
+          refreshUser();
+          setSaveState('saved');
+          // The toast lives in the root layout, so it stays up after we leave.
+          toast.success('Profile saved', { description: 'Professionals will see your updated details on your next booking.' });
+          later(() => router.back(), 700);
+        },
+        onError: () => setSaveState('idle'),
+      },
+    );
   };
-
-  // A new number is the login, so it is confirmed by OTP first. When verify sends us back with it in the store, save the rest.
-  // The ref is cleared on first use, so re-running this on later renders does nothing.
-  const afterOtp = useRef<Profile | null>(null);
-  useFocusEffect(() => {
-    const p = afterOtp.current;
-    if (!p) return;
-    afterOtp.current = null;
-    if (user.phone === p.phone) commit(p);
-  });
 
   const nudge = useSharedValue(0);
   const save = () => {
@@ -94,11 +95,6 @@ function EditProfile({ user }: { user: User }) {
     if (!valid) {
       setTouched({ name: true, email: true, phone: true });
       nudge.set(withSequence(withTiming(-6, { duration: 50 }), withTiming(6, { duration: 60 }), withTiming(-4, { duration: 60 }), withTiming(0, { duration: 50 })));
-      return;
-    }
-    if (now.phone !== user.phone) {
-      afterOtp.current = now;
-      router.push({ pathname: '/verify', params: { phone: now.phone, change: '1' } });
       return;
     }
     commit(now);
@@ -117,17 +113,13 @@ function EditProfile({ user }: { user: User }) {
     setPhotoSheet(false);
     // Let the sheet's modal finish closing; iOS can't present the picker over a closing modal.
     await new Promise((r) => setTimeout(r, 300));
-    if (camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
-      Alert.alert('Camera access is off', 'Allow camera access in Settings to take a profile photo.');
-      return;
-    }
-    const res = camera ? await ImagePicker.launchCameraAsync(PICKER) : await ImagePicker.launchImageLibraryAsync(PICKER);
-    if (!res.canceled) set('avatar', res.assets[0].uri);
+    const photo = await pickImage({ camera, square: true });
+    if (photo) set('avatar', photo);
   };
 
   // ponytail: signs out only; call your account deletion API first.
   const deleteAccount = () =>
-    Alert.alert('Delete account?', 'Your bookings, addresses and saved professionals are removed. This can’t be undone.', [
+    Alert.alert('Delete account?', 'Your bookings and addresses are removed. This can’t be undone.', [
       { text: 'Keep account', style: 'cancel' },
       {
         text: 'Delete',
@@ -198,8 +190,9 @@ function EditProfile({ user }: { user: User }) {
           />
           <Field
             icon={Mail}
-            label="Email (for invoices)"
+            label="Email (your login)"
             divider={false}
+            editable={false}
             value={draft.email}
             onChangeText={(v) => {
               set('email', v.replace(/\s/g, ''));
@@ -258,7 +251,7 @@ function EditProfile({ user }: { user: User }) {
           <Pressable role="button" aria-label="Delete account" hitSlop={8} onPress={deleteAccount} style={({ pressed }) => [styles.deleteButton, { opacity: pressed ? 0.5 : 1 }]}>
             <Text style={[styles.deleteLabel, { color: theme.danger }]}>Delete account</Text>
           </Pressable>
-          <Text style={[styles.deleteNote, { color: theme.faint }]}>Your bookings, addresses and saved professionals are removed.</Text>
+          <Text style={[styles.deleteNote, { color: theme.faint }]}>Your bookings and addresses are removed.</Text>
         </Animated.View>
       </Animated.ScrollView>
 

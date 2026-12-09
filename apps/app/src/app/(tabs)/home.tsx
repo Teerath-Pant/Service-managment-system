@@ -7,13 +7,13 @@ import { SearchX } from 'lucide-react-native';
 
 import { AddressSheet } from '@/components/address-sheet';
 import { PackageRow } from '@/components/package-row';
+import { SubCategorySection } from '@/components/sub-category-section';
 import { SectionHead } from '@/components/ui/section-head';
 import { useTheme } from '@/hooks/use-theme';
-import { toService, useCategories, usePackages, useSubCategories, type SubCategory } from '@/lib/catalog';
+import { toService, useCategories, useHomeFeatured, usePackages, useSubCategories, type Package } from '@/lib/catalog';
 import { CartBar } from '@/screens/home/components/cart-bar';
 import { CategoryChips } from '@/screens/home/components/category-chips';
 import { HomeHeader } from '@/screens/home/components/home-header';
-import { PromoCarousel } from '@/screens/home/components/promo-carousel';
 import { ServiceCard } from '@/screens/home/components/service-card';
 import { CART_H, HEADER_H } from '@/screens/home/constants';
 import { useAppStore } from '@/store/app-store';
@@ -25,13 +25,26 @@ export default function HomeScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const { cartCount: count, cartTotal: total, qtyInCart, addToCart, address, setAddressId } = useAppStore();
+  const { cartCount: count, cartTotal: total, address, setAddressId } = useAppStore();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const categories = useCategories();
   const featured = usePackages({ featured: true });
   const all = usePackages();
   const subs = useSubCategories(categoryId);
+  const homeFeatured = useHomeFeatured();
+
+  // A horizontal row of package cards; used by the featured categories and the "most booked" shelf.
+  const shelfOf = (packages: Package[]) => (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
+      {packages.map((p) => {
+        const s = toService(p);
+        return (
+          <ServiceCard key={s.id} service={s} onOpen={() => router.push({ pathname: '/product-detail/[id]', params: { id: s.id } })} />
+        );
+      })}
+    </ScrollView>
+  );
 
   // Browsing shows offers and the featured shelf; a category or a search folds them away.
   const term = query.trim().toLowerCase();
@@ -89,26 +102,19 @@ export default function HomeScreen() {
         ) : (
           <Animated.View key="shelves" entering={FadeIn.duration(260)} exiting={FadeOut.duration(160)}>
             <Animated.View entering={FadeInDown.delay(70).duration(420)}>
-              <PromoCarousel />
             </Animated.View>
+
+            {homeFeatured.data.map((c, i) => (
+              <Animated.View key={c.id} entering={FadeInDown.delay(110 + i * 40).duration(420)}>
+                <SectionHead title={c.name} note="See all" onNote={() => router.push({ pathname: '/category/[id]', params: { id: c.id } })} />
+                {shelfOf(c.packages)}
+              </Animated.View>
+            ))}
 
             {shelf.length ? (
               <Animated.View entering={FadeInDown.delay(140).duration(420)}>
                 <SectionHead title={featured.data.length ? 'Most booked services' : 'Services'} note="One tap to add" />
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
-                  {shelf.map((p) => {
-                    const s = toService(p);
-                    return (
-                      <ServiceCard
-                        key={s.id}
-                        service={s}
-                        qty={qtyInCart(s.id)}
-                        onOpen={() => router.push({ pathname: '/product-detail/[id]', params: { id: s.id } })}
-                        onAdd={() => addToCart({ id: s.id, name: s.name, price: s.price, art: s.art })}
-                      />
-                    );
-                  })}
-                </ScrollView>
+                {shelfOf(shelf)}
               </Animated.View>
             ) : (
               <Empty title="No services yet" body="Services added from the admin panel show up here." />
@@ -146,22 +152,6 @@ export default function HomeScreen() {
           setTimeout(() => setSheetOpen(false), 220);
         }}
       />
-    </View>
-  );
-}
-
-/** One sub-category heading and its packages. */
-function SubCategorySection({ sub }: { sub: SubCategory }) {
-  const packages = usePackages({ subCategoryId: sub.id });
-  if (!packages.isPending && packages.data.length === 0) return null;
-  return (
-    <View>
-      <SectionHead title={sub.name} note={packages.isPending ? undefined : `${packages.data.length}`} />
-      <View style={styles.list}>
-        {packages.data.map((p) => (
-          <PackageRow key={p.id} pkg={p} />
-        ))}
-      </View>
     </View>
   );
 }
