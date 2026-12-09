@@ -45,7 +45,8 @@ export function whenProblem(when: Date) {
 /** Date and Time rows that open month/day/year and hour/minute/AM-PM wheels. */
 export function WhenPicker({ value: when, onChange: setWhen }: { value: Date; onChange: (when: Date) => void }) {
   const theme = useTheme();
-  const [editing, setEditing] = useState<Field | null>('date');
+  // Starts closed: the wheels are ~70 animated rows, too heavy to build while a sheet slides in.
+  const [editing, setEditing] = useState<Field | null>(null);
 
   const now = new Date();
   const min = dayStart(now.getFullYear(), now.getMonth(), now.getDate());
@@ -123,6 +124,9 @@ type RowProps = { icon: LucideIcon; label: string; value: string; columns: Wheel
 /** A Date or Time row whose wheels slide open under it while the arrow turns. */
 function PickerRow({ icon: Icon, label, value, columns, open, onToggle }: RowProps) {
   const theme = useTheme();
+  // Built on first open, then kept so the wheels keep their scroll position.
+  const [built, setBuilt] = useState(open);
+  if (open && !built) setBuilt(true);
   const body = useAnimatedStyle(() => ({
     height: withTiming(open ? OPEN_H : 0, EXPAND),
     opacity: withTiming(open ? 1 : 0, EXPAND),
@@ -142,9 +146,9 @@ function PickerRow({ icon: Icon, label, value, columns, open, onToggle }: RowPro
           </Animated.View>
         </View>
       </Tap>
-      {/* Wheels stay mounted so they keep their scroll position; closed ones are clipped and hidden from touch and screen readers. */}
+      {/* Closed wheels are clipped and hidden from touch and screen readers. */}
       <Animated.View style={[styles.body, body]} pointerEvents={open ? 'auto' : 'none'} aria-hidden={!open}>
-        <WheelPicker columns={columns} />
+        {built ? <WheelPicker columns={columns} /> : null}
       </Animated.View>
     </>
   );

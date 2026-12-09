@@ -75,7 +75,7 @@ export default function CheckoutScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <Section title="Service at" delay={0}>
           {addresses.map((a) => (
-            <ChoiceCard key={a.id} icon={a.icon} image={a.image} title={`${a.label} · ${a.street}`} note={a.detail} selected={a.id === address?.id} onPress={() => setAddressId(a.id)} />
+            <ChoiceCard key={a.id} icon={a.icon} title={`${a.label} · ${a.street}`} note={a.detail} selected={a.id === address?.id} onPress={() => setAddressId(a.id)} />
           ))}
           <Pressable role="button" onPress={() => router.push('/address-form')} style={({ pressed }) => [styles.add, { opacity: pressed ? 0.55 : 1 }]}>
             <Plus size={17} color={theme.accentInk} strokeWidth={2.6} />

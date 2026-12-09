@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 
+import { FormScrollView } from '@/components/ui/form-scroll-view';
 import { Tap } from '@/components/ui/tap';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -36,7 +37,7 @@ export function AuthShell({ title, subtitle, back, hero, children, footer }: Pro
         ) : null}
       </View>
 
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <FormScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {hero}
         <Animated.Text entering={FadeInDown.duration(400)} role="heading" style={[styles.title, { color: theme.fg }]}>
           {title}
@@ -47,7 +48,7 @@ export function AuthShell({ title, subtitle, back, hero, children, footer }: Pro
         <Animated.View entering={FadeInDown.delay(120).duration(400)} style={styles.form}>
           {children}
         </Animated.View>
-      </ScrollView>
+      </FormScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>{footer}</View>
     </KeyboardAvoidingView>
