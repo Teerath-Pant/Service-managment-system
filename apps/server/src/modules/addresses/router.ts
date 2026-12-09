@@ -19,6 +19,11 @@ export const addressesRouter = o.addresses.router({
       await AddressService.list(input, context.user.id)
   ),
 
+  delete: protectedProcedure.addresses.delete.handler(
+    async ({ input, context }) =>
+      await AddressService.remove(input, context.user.id)
+  ),
+
   get: protectedProcedure.addresses.get.handler(
     async ({ input, context }) =>
       await AddressService.get(input, context.user.id)

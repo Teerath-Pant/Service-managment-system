@@ -7,6 +7,7 @@ import Pagination from "@shared/components/pagination";
 import { KycStatusBadge } from "@shared/components/kyc-badge";
 
 import PartnerActions from "@/components/admin/users/partner-actions";
+import { PlatformCommission } from "@/components/admin/users/commission-editor";
 import PartnerDocumentsDialog from "@/components/admin/users/partner-documents-dialog";
 
 const PAGE_SIZE = 10;
@@ -85,6 +86,7 @@ const AdminPartnersTable = () => {
     <div className="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden flex flex-col">
       {/* Header */}
       <div className="p-4 border-b border-gray-100 space-y-3">
+        <PlatformCommission />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative sm:max-w-xs w-full">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

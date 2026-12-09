@@ -14,6 +14,7 @@ import { Route as PanelRouteRouteImport } from './routes/_panel/route'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
+import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as PanelIndexRouteImport } from './routes/_panel/index'
 import { Route as PanelAddressRouteImport } from './routes/_panel/address'
 import { Route as PanelBankAccountRouteImport } from './routes/_panel/bank-account'
@@ -23,6 +24,7 @@ import { Route as PanelProfileRouteImport } from './routes/_panel/profile'
 import { Route as PanelServicesRouteImport } from './routes/_panel/services'
 import { Route as PanelSupportRouteImport } from './routes/_panel/support'
 import { Route as PanelTimeScheduleRouteImport } from './routes/_panel/time-schedule'
+import { Route as PanelWalletRouteImport } from './routes/_panel/wallet'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -45,6 +47,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const PanelIndexRoute = PanelIndexRouteImport.update({
@@ -92,12 +99,18 @@ const PanelTimeScheduleRoute = PanelTimeScheduleRouteImport.update({
   path: '/time-schedule',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelWalletRoute = PanelWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
+  '/signup': typeof AuthSignupRoute
   '/address': typeof PanelAddressRoute
   '/bank-account': typeof PanelBankAccountRoute
   '/bookings': typeof PanelBookingsRoute
@@ -106,12 +119,14 @@ export interface FileRoutesByFullPath {
   '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
   '/time-schedule': typeof PanelTimeScheduleRoute
+  '/wallet': typeof PanelWalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
+  '/signup': typeof AuthSignupRoute
   '/address': typeof PanelAddressRoute
   '/bank-account': typeof PanelBankAccountRoute
   '/bookings': typeof PanelBookingsRoute
@@ -120,6 +135,7 @@ export interface FileRoutesByTo {
   '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
   '/time-schedule': typeof PanelTimeScheduleRoute
+  '/wallet': typeof PanelWalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -128,6 +144,7 @@ export interface FileRoutesById {
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
+  '/_auth/signup': typeof AuthSignupRoute
   '/_panel/address': typeof PanelAddressRoute
   '/_panel/bank-account': typeof PanelBankAccountRoute
   '/_panel/bookings': typeof PanelBookingsRoute
@@ -136,6 +153,7 @@ export interface FileRoutesById {
   '/_panel/services': typeof PanelServicesRoute
   '/_panel/support': typeof PanelSupportRoute
   '/_panel/time-schedule': typeof PanelTimeScheduleRoute
+  '/_panel/wallet': typeof PanelWalletRoute
   '/_panel/': typeof PanelIndexRoute
 }
 export interface FileRouteTypes {
@@ -145,6 +163,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/signup'
     | '/address'
     | '/bank-account'
     | '/bookings'
@@ -153,12 +172,14 @@ export interface FileRouteTypes {
     | '/services'
     | '/support'
     | '/time-schedule'
+    | '/wallet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/signup'
     | '/address'
     | '/bank-account'
     | '/bookings'
@@ -167,6 +188,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/support'
     | '/time-schedule'
+    | '/wallet'
   id:
     | '__root__'
     | '/_auth'
@@ -174,6 +196,7 @@ export interface FileRouteTypes {
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/reset-password'
+    | '/_auth/signup'
     | '/_panel/address'
     | '/_panel/bank-account'
     | '/_panel/bookings'
@@ -182,6 +205,7 @@ export interface FileRouteTypes {
     | '/_panel/services'
     | '/_panel/support'
     | '/_panel/time-schedule'
+    | '/_panel/wallet'
     | '/_panel/'
   fileRoutesById: FileRoutesById
 }
@@ -225,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/signup': {
+      id: '/_auth/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/_panel/': {
@@ -290,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelTimeScheduleRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/wallet': {
+      id: '/_panel/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof PanelWalletRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
   }
 }
 
@@ -297,12 +335,14 @@ interface AuthRouteRouteChildren {
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthSignupRoute: typeof AuthSignupRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthSignupRoute: AuthSignupRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
@@ -318,6 +358,7 @@ interface PanelRouteRouteChildren {
   PanelServicesRoute: typeof PanelServicesRoute
   PanelSupportRoute: typeof PanelSupportRoute
   PanelTimeScheduleRoute: typeof PanelTimeScheduleRoute
+  PanelWalletRoute: typeof PanelWalletRoute
   PanelIndexRoute: typeof PanelIndexRoute
 }
 
@@ -330,6 +371,7 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelServicesRoute: PanelServicesRoute,
   PanelSupportRoute: PanelSupportRoute,
   PanelTimeScheduleRoute: PanelTimeScheduleRoute,
+  PanelWalletRoute: PanelWalletRoute,
   PanelIndexRoute: PanelIndexRoute,
 }
 

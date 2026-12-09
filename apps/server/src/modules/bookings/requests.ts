@@ -5,6 +5,7 @@ import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import {
   addresses,
+  bookingImages,
   bookings,
   bookingStatusHistory,
   partnerLocations,
@@ -19,10 +20,12 @@ import type {
   RequestPartnerOutput,
 } from "@repo/schemas/booking-assignment";
 import type { BookingOutput } from "@repo/schemas/bookings";
+import { imageUploader } from "@/utils/image-uploader";
 import {
   BookingStatus,
   PartnerApprovalStatus,
   PartnerStatus,
+  WalletTransactionSource,
 } from "@repo/shared/enums";
 import {
   isInServiceArea,
@@ -33,6 +36,7 @@ import {
 import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
+import { WalletService } from "@/modules/wallet/service";
 
 const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -84,7 +88,7 @@ export const RequestService = {
     userId: string
   ): Promise<BookingOutput> => {
     const address = await db.query.addresses.findFirst({
-      where: { id: input.addressId, userId },
+      where: { id: input.addressId, userId, deletedAt: { isNull: true } },
     });
 
     if (!address) {
@@ -119,6 +123,14 @@ export const RequestService = {
 
     const charge = VISITING_CHARGE.toFixed(2);
 
+    // Upload the customer's photos first so a failed upload leaves no half-made request.
+    const photoUrls = await Promise.all(
+      input.images.map(
+        async (image) =>
+          (await imageUploader.public(image, "booking-images")).url
+      )
+    );
+
     return await db.transaction(async (tx) => {
       const [booking] = await tx
         .insert(bookings)
@@ -149,12 +161,32 @@ export const RequestService = {
         changedBy: userId,
       });
 
+      if (photoUrls.length > 0) {
+        await tx.insert(bookingImages).values(
+          photoUrls.map((imageUrl) => ({
+            bookingId: booking.id,
+            uploadedBy: userId,
+            imageUrl,
+            type: "issue" as const,
+          }))
+        );
+      }
+
+      // Paid from the wallet when it holds enough. (Card/UPI payment comes
+      // with the payment gateway.)
+      await WalletService.debit(tx, {
+        userId,
+        amount: charge,
+        source: WalletTransactionSource.booking_payment,
+        reason: `Visiting charge for request ${booking.bookingNumber}`,
+        bookingId: booking.id,
+      });
+
       return { ...booking, hasReview: false, serviceName: subCategory.name };
     });
   },
 
-  // Every approved, active partner for the admin to choose from. Those who
-  // offer the requested service come first, then the nearest.
+  // Approved, active partners who listed the requested service, nearest first.
   listPartners: async (bookingId: string): Promise<RequestPartnerOutput[]> => {
     const booking = await db.query.bookings.findFirst({
       where: { id: bookingId },
@@ -205,7 +237,9 @@ export const RequestService = {
     const offers = new Set(offering.map((o) => o.partnerId));
 
     const list = await Promise.all(
-      partners.map(async ({ hasLocation, ...partner }) => ({
+      partners
+        .filter((partner) => offers.has(partner.partnerId))
+        .map(async ({ hasLocation, ...partner }) => ({
         ...partner,
         offersService: offers.has(partner.partnerId),
         distanceKm: hasLocation

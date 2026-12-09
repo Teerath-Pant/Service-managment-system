@@ -81,6 +81,22 @@ export const updatePartnerStatusSchema = z.object({
   status: z.enum(PartnerStatus.values),
 });
 
+// Percent we keep from a job, 0 to 100 with up to two decimals.
+const commissionSchema = z
+  .string()
+  .regex(/^\d{1,3}(\.\d{1,2})?$/, "Enter a number like 10 or 12.5")
+  .refine((value) => Number(value) <= 100, "Cannot be more than 100");
+
+export const setCommissionSchema = z.object({
+  commissionPercentage: commissionSchema,
+});
+
+export const commissionOutputSchema = z.object({
+  commissionPercentage: z.string(),
+  /** How many partner profiles were updated by a change. */
+  updated: z.number().int(),
+});
+
 export type UpdatePartnerApprovalStatusInput = z.input<
   typeof updatePartnerApprovalStatusSchema
 >;

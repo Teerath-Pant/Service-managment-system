@@ -67,7 +67,26 @@ export const bookingItemSummarySchema = z.object({
   totalPrice: z.string(),
 });
 
+const partnerReportFields = {
+  partnerReport: z.string().nullable(),
+  partnerReportSentAt: z.date().nullable(),
+};
+
+export const submitJobReportSchema = z.object({
+  bookingId: z.uuid(),
+  description: z
+    .string()
+    .trim()
+    .min(10, "Describe the problem in at least 10 characters")
+    .max(1000),
+});
+
 export const adminBookingOutputSchema = bookingOutputSchema.extend({
+  ...partnerReportFields,
+  // Only filled by getById.
+  images: z.array(bookingImageOutputSchema).optional(),
+  // The partner currently on the booking (assigned or accepted), if any.
+  assignedPartnerName: z.string().nullable().optional(),
   customerName: z.string(),
   customerEmail: z.email(),
   customerPhone: z.string().nullable().optional(),
@@ -76,6 +95,7 @@ export const adminBookingOutputSchema = bookingOutputSchema.extend({
 });
 
 export const partnerBookingOutputSchema = bookingOutputSchema.extend({
+  ...partnerReportFields,
   customer: z.object({
     id: z.uuid(),
     name: z.string(),
@@ -117,12 +137,17 @@ export type UpdateBookingStatusParsed = z.output<
   typeof updateBookingStatusSchema
 >;
 
+export type SubmitJobReportInput = z.input<typeof submitJobReportSchema>;
+export type SubmitJobReportParsed = z.output<typeof submitJobReportSchema>;
+
 export type BookingItemSummary = z.output<typeof bookingItemSummarySchema>;
 export type BookingOutput = z.output<typeof bookingOutputSchema>;
 export type AdminBookingOutput = z.output<typeof adminBookingOutputSchema>;
 export type PartnerBookingOutput = z.output<typeof partnerBookingOutputSchema>;
 
 export const customerBookingDetailOutputSchema = bookingOutputSchema.extend({
+  // The photos the customer added with the request.
+  images: z.array(bookingImageOutputSchema),
   address: addressSchemas.outputSchema,
   items: z.array(bookingItemSummarySchema),
   partner: z

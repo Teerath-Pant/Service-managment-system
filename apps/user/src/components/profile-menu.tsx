@@ -50,6 +50,17 @@ const ProfileMenu = ({ setProfileMenuOpen, data }: props) => {
           )}
         </div>
         <ul className="py-1">
+          <li>
+            <button
+              onClick={() => {
+                void navigate({ to: "/wallet" });
+                setProfileMenuOpen();
+              }}
+              className="w-full text-left px-4 py-2 text-sm text-[#1f2937] hover:bg-gray-50 hover:text-[#ff8c00] transition-colors cursor-pointer"
+            >
+              My Wallet
+            </button>
+          </li>
           {/* {isDashboardVisible!=="" && (
             <li>
               <button

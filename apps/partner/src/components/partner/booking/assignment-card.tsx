@@ -63,14 +63,6 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
         <p className="font-semibold text-slate-600">
           {assignment.booking.customerName} · {assignment.booking.addressLine}
         </p>
-        {assignment.booking.customerPhone !== null && (
-          <a
-            href={`tel:${assignment.booking.customerPhone}`}
-            className="font-bold text-[#e68000]"
-          >
-            Call {assignment.booking.customerPhone}
-          </a>
-        )}
       </div>
 
       {assignment.booking.distanceKm !== null && (

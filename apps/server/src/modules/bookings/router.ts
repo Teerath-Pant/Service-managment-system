@@ -123,6 +123,11 @@ export const bookingsRouter = o.bookings.router({
     }
   ),
 
+  submitReport: partnerProcedure.bookings.submitReport.handler(
+    async ({ input, context }) =>
+      await BookingService.submitReport(input, context.user.id)
+  ),
+
   updateImage: partnerProcedure.bookings.updateImage.handler(
     async ({ input, context }) =>
       await BookingService.uploadImage(input, context.user.id, Role.partner)
@@ -148,6 +153,11 @@ export const bookingsRouter = o.bookings.router({
       void NotificationEvents.partnerAssigned(input.bookingId);
       return result;
     }
+  ),
+
+  unassign: adminProcedure.bookings.unassign.handler(
+    async ({ input, context }) =>
+      await BookingService.unassign(input.id, context.user.id)
   ),
 
   adminCancel: adminProcedure.bookings.adminCancel.handler(

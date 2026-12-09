@@ -33,7 +33,11 @@ const requireRole = (role: Role) =>
     return next();
   });
 
-export const partnerProcedure = requireRole(Role.partner);
+// Same shape as protectedProcedure (a role check adds no context). Spelled out
+// because the contract is now too large for the compiler to print the type.
+export const partnerProcedure: typeof protectedProcedure = requireRole(
+  Role.partner
+);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const ENTITY_KEYS = [
@@ -64,7 +68,7 @@ const isRead = (name: string) =>
 
 // Admin role check + automatic audit: every successful admin write is
 // recorded (who/what/which record). One middleware keeps the type small.
-export const adminProcedure = protectedProcedure.use(
+const adminOnly = protectedProcedure.use(
   async ({ context, next, path }, input) => {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     if (!hasRole(context.user.role as Role, [Role.admin])) {
@@ -89,3 +93,6 @@ export const adminProcedure = protectedProcedure.use(
     return result;
   }
 );
+
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+export const adminProcedure = adminOnly as typeof protectedProcedure;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { MapPin, Plus } from "lucide-react";
 import ModalWrapper from "@/components/user/Modal";
@@ -10,6 +10,7 @@ import type { AddressFormData } from "@shared/components/address/address-form";
 const PAGE_SIZE = 10;
 
 const AddressSection = () => {
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [editingAddress, setEditingAddress] = useState<AddressFormData | null>(
@@ -20,6 +21,27 @@ const AddressSection = () => {
     input: { page, pageSize: PAGE_SIZE },
   });
   const { data, isLoading } = useQuery(listQuery);
+
+  const remove = useMutation(
+    rpc.addresses.delete.mutationOptions({
+      meta: { successMessage: "Address deleted" },
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({ queryKey: rpc.addresses.key() });
+        // Deleting the last address on a page leaves it empty.
+        if (data?.items.length === 1) setPage((p) => Math.max(1, p - 1));
+      },
+    }),
+  );
+
+  const confirmDelete = (address: AddressFormData) => {
+    if (
+      window.confirm(
+        `Delete "${address.label ?? "Home"}" address? Your past bookings are not affected.`,
+      )
+    ) {
+      remove.mutate({ id: address.id });
+    }
+  };
 
   const openCreateForm = () => {
     setEditingAddress(null);
@@ -74,6 +96,7 @@ const AddressSection = () => {
             key={address.id}
             address={address}
             onEdit={openEditForm}
+            onDelete={confirmDelete}
           />
         ))}
       </div>

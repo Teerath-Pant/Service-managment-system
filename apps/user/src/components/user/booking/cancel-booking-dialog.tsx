@@ -34,6 +34,8 @@ const CancelBookingDialog = ({
         await queryClient.invalidateQueries({
           queryKey: rpc.bookings.getMyBookingById.key(),
         });
+        // A refund shows up in the wallet.
+        await queryClient.invalidateQueries({ queryKey: rpc.wallet.key() });
         onClose();
       },
     }),

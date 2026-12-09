@@ -1,18 +1,21 @@
 import {
   Edit2,
   Home,
+  Trash2,
 } from "lucide-react";
 import type { AddressFormData } from "@shared/components/address/address-form";
 
 interface AddressCardProps {
   address: AddressFormData;
   onEdit: (address: AddressFormData) => void;
+  onDelete?: (address: AddressFormData) => void;
   distance?: string;
 }
 
 const AddressCard = ({
   address,
   onEdit,
+  onDelete,
   distance = "Local",
 }: AddressCardProps) => (
   <div className="bg-white border border-slate-100 rounded-2xl p-5 flex gap-4 shadow-sm hover:shadow-md transition-shadow duration-200 relative w-full max-w-2xl mx-auto">
@@ -63,6 +66,17 @@ const AddressCard = ({
     >
       <Edit2 size={14} />
     </button>
+    {onDelete && (
+      <button
+        onClick={() => {
+          onDelete(address);
+        }}
+        className="p-2 border border-slate-200 absolute bottom-4 right-4 rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+        title="Delete Address"
+      >
+        <Trash2 size={14} />
+      </button>
+    )}
   </div>
 );
 export default AddressCard;

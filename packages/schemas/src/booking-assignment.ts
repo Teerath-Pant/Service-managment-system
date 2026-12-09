@@ -36,6 +36,8 @@ export const createServiceRequestSchema = z.object({
     .trim()
     .min(5, "Please describe the problem")
     .max(1000),
+  // Photos of the problem (data URLs), at most 5.
+  images: z.array(z.string()).max(5).default([]),
 });
 
 export const requestPartnerOutputSchema = z.object({

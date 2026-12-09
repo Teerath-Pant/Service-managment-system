@@ -60,7 +60,9 @@ const RequestAssignDialog = ({ bookingId, onClose }: Props) => {
           <Loader2 size={20} className="mx-auto animate-spin text-slate-400" />
         )}
         {partnersQuery.data?.length === 0 && (
-          <p className="text-sm text-slate-500">No approved partners yet.</p>
+          <p className="text-sm text-slate-500">
+            No approved partner has listed this service yet.
+          </p>
         )}
 
         <ul className="space-y-2">
