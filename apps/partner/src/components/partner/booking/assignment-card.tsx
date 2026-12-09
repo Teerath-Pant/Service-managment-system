@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { Check, Loader2, MapPin, TriangleAlert, Wrench, X } from "lucide-react";
+import { Check, CheckCircle2, Loader2, MapPin, TriangleAlert, Wrench, X } from "lucide-react";
 import type { PartnerAssignmentItemOutput } from "@repo/schemas/booking-assignment";
 import AssignmentStatusBadge from "@/components/partner/booking/assignment-status-badge";
 import { formatDateTime, truncateId } from "@/components/partner/booking/booking-format";
@@ -26,6 +26,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
 
   const isPending = assignment.status === "assigned";
   const isAccepted = assignment.status === "accepted";
+  const isCompleted = assignment.booking.status === "completed";
 
   return (
     <div className="bg-white border border-slate-200/80 rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.01)] p-4 sm:p-5 space-y-4">
@@ -38,7 +39,10 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
             {truncateId(assignment.bookingId)}
           </p>
         </div>
-        <AssignmentStatusBadge status={assignment.status} />
+        <AssignmentStatusBadge
+          status={assignment.status}
+          bookingStatus={assignment.booking.status}
+        />
       </div>
 
       <p className="text-xs font-semibold text-slate-500">
@@ -110,10 +114,18 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
         <div className="pt-2 border-t border-slate-100">
           <button
             onClick={onManage}
-            className="w-full flex items-center justify-center gap-1.5 text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] px-3 py-2 rounded-lg transition-all"
+            className={`w-full flex items-center justify-center gap-1.5 text-xs font-bold text-white px-3 py-2 rounded-lg transition-all ${
+              isCompleted
+                ? "bg-emerald-600 hover:bg-emerald-700"
+                : "bg-[#ff8f00] hover:bg-[#e68000]"
+            }`}
           >
-            <Wrench size={13} />
-            Manage Job
+            {isCompleted ? <CheckCircle2 size={13} /> : <Wrench size={13} />}
+            {isCompleted
+              ? "Completed"
+              : assignment.booking.status === "cancelled"
+                ? "View Job"
+                : "Manage Job"}
           </button>
         </div>
       )}

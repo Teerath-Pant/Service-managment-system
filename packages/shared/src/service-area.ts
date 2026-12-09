@@ -9,7 +9,7 @@ export const SERVICE_AREA = {
 export const VISITING_CHARGE = 150;
 
 /** Earliest visit a customer can ask for, counted from now. */
-export const MIN_NOTICE_HOURS = 4;
+export const MIN_NOTICE_HOURS = 1;
 
 /** Straight-line distance in km (haversine). */
 export const distanceKm = (
