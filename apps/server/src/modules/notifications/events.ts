@@ -152,7 +152,7 @@ export const NotificationEvents = {
       await notify({
         userId: partnerUserId,
         title: "New job assigned",
-        message: `Booking ${b.number} on ${when(b.scheduledAt)}. Please accept or reject it.`,
+        message: `Booking ${b.number} on ${when(b.scheduledAt)} is assigned to you. Open My Jobs for the address and details.`,
         email: true,
       });
     }
