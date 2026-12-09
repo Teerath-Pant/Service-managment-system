@@ -799,16 +799,18 @@ export const BookingService = {
           });
         }
       }
-      const newStatus = isRequest ? BookingStatus.accepted : BookingStatus.assigned;
+      // The partner is not asked: an assignment is accepted straight away and the
+      // partner manages the job from My Jobs.
+      const newStatus = BookingStatus.accepted;
 
       const [assignment] = await tx
         .insert(bookingAssignments)
         .values({
           bookingId: booking.id,
           partnerId: partner.id,
-          status: isRequest ? "accepted" : "assigned",
+          status: "accepted",
           assignedAt: now,
-          acceptedAt: isRequest ? now : null,
+          acceptedAt: now,
           rejectedAt: null,
         })
         .returning();
