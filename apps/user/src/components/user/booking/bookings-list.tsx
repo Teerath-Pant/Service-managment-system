@@ -6,7 +6,6 @@ import { BookingStatus } from "@repo/shared/enums";
 import Pagination from "@shared/components/pagination";
 import BookingCard from "@/components/user/booking/booking-card";
 import BookingDetailsModal from "@/components/user/booking/booking-details-modal";
-import ChoosePartnerDialog from "@/components/user/booking/choose-partner-dialog";
 import CancelBookingDialog from "@/components/user/booking/cancel-booking-dialog";
 import RescheduleBookingDialog from "@/components/user/booking/reschedule-booking-dialog";
 
@@ -30,7 +29,6 @@ const BookingsList = () => {
   const [viewId, setViewId] = useState<string | null>(null);
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [rescheduleId, setRescheduleId] = useState<string | null>(null);
-  const [chooseFor, setChooseFor] = useState<{ id: string; addressId: string } | null>(null);
 
   const listQuery = rpc.bookings.getMyBookings.queryOptions({
     input: {
@@ -104,9 +102,6 @@ const BookingsList = () => {
               onReschedule={() => {
                 setRescheduleId(booking.id);
               }}
-              onChoosePartner={() => {
-                setChooseFor({ id: booking.id, addressId: booking.addressId });
-              }}
             />
           ))}
         </div>
@@ -120,16 +115,6 @@ const BookingsList = () => {
           totalItems={data.total}
           itemsCount={data.items.length}
           onPageChange={setPage}
-        />
-      )}
-
-      {chooseFor !== null && (
-        <ChoosePartnerDialog
-          bookingId={chooseFor.id}
-          addressId={chooseFor.addressId}
-          onClose={() => {
-            setChooseFor(null);
-          }}
         />
       )}
 

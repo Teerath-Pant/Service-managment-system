@@ -1,4 +1,4 @@
-import { Calendar, Eye, RotateCcw, UserSearch, XCircle } from "lucide-react";
+import { Calendar, Eye, RotateCcw, XCircle } from "lucide-react";
 import type { BookingOutput } from "@repo/schemas/bookings";
 import { VISITING_CHARGE } from "@repo/shared/service-area";
 import BookingStatusBadge from "@/components/user/booking/booking-status-badge";
@@ -15,7 +15,6 @@ type BookingCardProps = {
   onView: () => void;
   onCancel: () => void;
   onReschedule: () => void;
-  onChoosePartner: () => void;
 };
 
 const BookingCard = ({
@@ -23,7 +22,6 @@ const BookingCard = ({
   onView,
   onCancel,
   onReschedule,
-  onChoosePartner,
 }: BookingCardProps) => {
   const canCancel = isCancellableByCustomer(booking.status);
   // "Describe your problem" request: our team picks the partner.
@@ -72,14 +70,11 @@ const BookingCard = ({
         <LeaveReviewButton bookingId={booking.id} />
       )}
 
+      {/* Our team assigns the partner for every booking. */}
       {!isRequest && booking.status === "pending" && (
-        <button
-          onClick={onChoosePartner}
-          className="w-full flex items-center justify-center gap-1.5 text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] px-3 py-2 rounded-lg transition-all"
-        >
-          <UserSearch size={13} />
-          Choose partner
-        </button>
+        <p className="text-xs font-semibold text-amber-700">
+          Waiting for our team to assign a partner
+        </p>
       )}
 
       <div className="flex items-center justify-between pt-3 border-t border-slate-100">

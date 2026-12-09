@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Image, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { toast } from 'sonner-native';
-import { ChevronRight, CreditCard, FileText, Gift, Headphones, Heart, LogOut, MapPin, Star } from 'lucide-react-native';
+import { ChevronRight, FileText, Headphones, LogOut, MapPin, MessageSquareText } from 'lucide-react-native';
 
 import { AddressSheet } from '@/components/address-sheet';
 import { Button } from '@/components/ui/button';
@@ -14,17 +13,13 @@ import { APP_NAME } from '@/constants/app';
 import { useTheme } from '@/hooks/use-theme';
 import { UPCOMING, useMyBookings } from '@/lib/bookings';
 import { MenuGroup } from '@/screens/account/components/menu-group';
-import { PlusCard } from '@/screens/account/components/plus-card';
 import { useAppStore } from '@/store/app-store';
 import { formatPhone } from '@/utils/format';
-
-/** For screens that aren't built yet. */
-const soon = (what: string) => toast.info('Coming soon', { description: what });
 
 export default function AccountScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { user, signOut, saved, address, addresses, setAddressId } = useAppStore();
+  const { user, signOut, address, addresses, setAddressId } = useAppStore();
   const bookings = useMyBookings(!!user).data?.items ?? [];
   const [addressSheet, setAddressSheet] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -37,13 +32,6 @@ export default function AccountScreen() {
     { label: 'Completed', value: bookings.filter((b) => b.status === 'completed').length },
   ];
   const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
-
-  // ponytail: the code is derived from the name; issue real referral codes from the backend.
-  const refer = () => {
-    const code = `${(name?.split(' ')[0] ?? 'HOME').toUpperCase().slice(0, 6)}100`;
-    Share.share({ message: `I book cleaners, salon and repairs at home on ${APP_NAME}. Use my code ${code} for ₹100 off your first booking.` });
-  };
-
 
   return (
     <>
@@ -75,23 +63,18 @@ export default function AccountScreen() {
           ))}
         </View>
 
-        <PlusCard onJoin={() => router.push('/plus')} />
-
         <MenuGroup
           title="Your account"
           items={[
             { icon: MapPin, title: 'Saved addresses', note: address ? `Default: ${address.label} · ${address.street}` : 'Add where you want services', value: addresses.length, onPress: () => setAddressSheet(true) },
-            { icon: Heart, title: 'Saved professionals', value: saved.length, onPress: () => router.push('/saved') },
-            { icon: CreditCard, title: 'Payment methods', note: 'UPI IDs and cards', onPress: () => router.push('/payment-methods') },
+            { icon: MessageSquareText, title: 'Your reviews', note: 'Services you rated', onPress: () => router.push('/my-reviews') },
           ]}
         />
 
         <MenuGroup
           title="More"
           items={[
-            { icon: Gift, title: 'Refer a friend', note: 'They get ₹100 off their first booking', onPress: refer },
             { icon: Headphones, title: 'Help & support', note: 'FAQs, call or email us', onPress: () => router.push('/help') },
-            { icon: Star, title: `Rate ${APP_NAME}`, onPress: () => soon('Rating opens once the app is in the store.') },
             { icon: FileText, title: 'Privacy & terms', onPress: () => router.push('/legal') },
           ]}
         />

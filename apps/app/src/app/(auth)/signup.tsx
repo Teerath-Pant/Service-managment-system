@@ -9,7 +9,7 @@ import { authClient } from '@/lib/auth-client';
 
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
-import { ART } from '@/data/pros';
+import { ART } from '@/data/art';
 import { useTheme } from '@/hooks/use-theme';
 
 import { AuthShell } from '@/screens/auth/components/auth-shell';

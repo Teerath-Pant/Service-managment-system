@@ -1,30 +1,27 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
-import { Clock, SearchX, TrendingUp, X } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Clock, SearchX, X } from 'lucide-react-native';
 
-import { ProCard } from '@/components/pro-card';
+import { PackageRow } from '@/components/package-row';
 import { SearchField } from '@/components/ui/search-field';
 import { Tap } from '@/components/ui/tap';
 import { Cover } from '@/components/ui/cover';
-import { ART, CATEGORIES, PROS, type Pro } from '@/data/pros';
 import { useTheme } from '@/hooks/use-theme';
-import { useAppStore } from '@/store/app-store';
+import { artFor, useCategories, usePackages } from '@/lib/catalog';
 
 const MOVE = LinearTransition.springify().damping(18);
-const POPULAR = ['AC repair', 'Bathroom cleaning', 'Haircut', 'Plumber', 'Electrician', 'Massage'];
-
-// ponytail: plain substring match over local data; move to a server search endpoint when the catalogue grows.
-const matches = (p: Pro, term: string) =>
-  [p.name, p.blurb, ...p.categories, ...p.services.map((s) => s.name)].some((text) => text.toLowerCase().includes(term));
 
 export default function SearchScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { saved, toggleSaved } = useAppStore();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const categories = useCategories();
+  // ponytail: substring match over the first 100 packages; use a server search endpoint when the catalog grows.
+  const packages = usePackages();
   const [query, setQuery] = useState('');
   // ponytail: kept while the app runs; persist it with the rest of the store later.
   const [recent, setRecent] = useState<string[]>([]);
@@ -39,7 +36,7 @@ export default function SearchScreen() {
 
   const tileW = (width - 32 - 2 * 10) / 3;
   const term = query.trim().toLowerCase();
-  const results = term ? PROS.filter((p) => matches(p, term)) : [];
+  const results = term ? packages.data.filter((p) => [p.name, p.description ?? ''].some((t) => t.toLowerCase().includes(term))) : [];
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
@@ -81,33 +78,16 @@ export default function SearchScreen() {
             ) : null}
 
             <Animated.View layout={MOVE}>
-              <View style={styles.labelRow}>
-                <Text style={[styles.label, { color: theme.fg }]}>Trending</Text>
-                <TrendingUp size={16} color={theme.muted} strokeWidth={2.2} />
-              </View>
-              <View style={styles.chips}>
-                {POPULAR.map((p, i) => (
-                  <Animated.View key={p} entering={FadeInDown.delay(i * 40).duration(300)}>
-                    <Tap label={`Search ${p}`} onPress={() => searchFor(p)}>
-                      <View style={[styles.chip, { backgroundColor: theme.field }]}>
-                        <Text style={[styles.chipText, { color: theme.fg }]}>{p}</Text>
-                      </View>
-                    </Tap>
-                  </Animated.View>
-                ))}
-              </View>
-            </Animated.View>
-
-            <Animated.View layout={MOVE}>
               <Text style={[styles.label, styles.labelGap, { color: theme.fg }]}>Browse by category</Text>
+              {categories.isPending ? <ActivityIndicator color={theme.muted} /> : null}
               <View style={styles.grid}>
-                {CATEGORIES.map((c, i) => (
-                  <Animated.View key={c} entering={FadeInDown.delay(120 + i * 35).duration(320)} style={{ width: tileW }}>
-                    <Tap label={`Search ${c}`} onPress={() => searchFor(c)}>
+                {categories.data.map((c, i) => (
+                  <Animated.View key={c.id} entering={FadeInDown.delay(i * 35).duration(320)} style={{ width: tileW }}>
+                    <Tap label={c.name} role="link" onPress={() => router.push({ pathname: '/category/[id]', params: { id: c.id } })}>
                       <View style={styles.tile}>
-                        <Cover art={ART[c]} alt="" width={tileW} height={tileW * 0.8} iconSize={26} style={styles.tileArt} />
+                        <Cover art={artFor(c.name, c.image)} alt="" width={tileW} height={tileW * 0.8} iconSize={26} style={styles.tileArt} />
                         <Text numberOfLines={2} style={[styles.tileText, { color: theme.fg }]}>
-                          {c}
+                          {c.name}
                         </Text>
                       </View>
                     </Tap>
@@ -119,14 +99,16 @@ export default function SearchScreen() {
         ) : results.length ? (
           <>
             <Text style={[styles.label, { color: theme.muted }]}>
-              {results.length} {results.length === 1 ? 'professional' : 'professionals'}
+              {results.length} {results.length === 1 ? 'service' : 'services'}
             </Text>
             {results.map((p, i) => (
-              <Animated.View key={p.id} entering={FadeInDown.delay(i * 60).duration(320)}>
-                <ProCard pro={p} width={width - 32} photoH={150} mode="scheduled" liked={saved.includes(p.id)} onLike={() => toggleSaved(p.id)} />
+              <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).duration(300)}>
+                <PackageRow pkg={p} />
               </Animated.View>
             ))}
           </>
+        ) : packages.isPending ? (
+          <ActivityIndicator color={theme.muted} style={styles.empty} />
         ) : (
           <View style={styles.empty}>
             <SearchX size={34} color={theme.muted} strokeWidth={1.8} />
@@ -157,9 +139,6 @@ const styles = StyleSheet.create({
   field: { paddingHorizontal: 16, paddingTop: 14 },
   content: { padding: 16, gap: 14 },
   label: { fontSize: 15, fontWeight: '700' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { height: 38, paddingHorizontal: 15, borderRadius: 19, justifyContent: 'center' },
-  chipText: { fontSize: 13.5, fontWeight: '600' },
   empty: { alignItems: 'center', paddingTop: 60 },
   emptyTitle: { fontSize: 17, fontWeight: '800', marginTop: 14, textAlign: 'center' },
   emptyNote: { fontSize: 14, marginTop: 6 },

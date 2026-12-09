@@ -4,10 +4,10 @@ import { Check, ShieldCheck, X } from 'lucide-react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 
-/** verified: the saved number. otp: a new valid number, confirmed by OTP on save. */
+/** verified: the saved number. otp: a new valid number, saved as is (the server has no OTP check yet). */
 export type PhoneCheck = 'verified' | 'short' | 'invalid' | 'otp';
 
-const LABEL: Record<PhoneCheck, string> = { verified: 'Verified', otp: 'OTP on save', short: '10 digits', invalid: 'Not valid' };
+const LABEL: Record<PhoneCheck, string> = { verified: 'Saved', otp: 'New', short: '10 digits', invalid: 'Not valid' };
 
 /** Green, amber or red mark after the mobile number. */
 export function PhoneStatus({ check }: { check: PhoneCheck }) {

@@ -8,7 +8,8 @@ import { Bell, ChevronDown, MapPin, ShoppingCart } from 'lucide-react-native';
 import { SearchField } from '@/components/ui/search-field';
 import { Tap } from '@/components/ui/tap';
 import { useTheme } from '@/hooks/use-theme';
-import { useAppStore } from '@/store/app-store';
+import { useSessionUser } from '@/lib/auth-client';
+import { useUnreadCount } from '@/lib/notifications';
 import { pop } from '@/constants/motion';
 import { common } from '@/constants/colors';
 
@@ -81,7 +82,8 @@ export function HomeHeader({ scrollY, address, sheetOpen, onOpenAddresses, cartC
 /** Opens notifications. With unread ones it shows a dot and swings once to catch the eye. */
 function BellButton() {
   const theme = useTheme();
-  const unread = useAppStore().notices.filter((n) => !n.read).length;
+  const unread = useUnreadCount();
+  const { user } = useSessionUser();
   const swing = useSharedValue(0);
   useEffect(() => {
     if (!unread) return;
@@ -91,7 +93,7 @@ function BellButton() {
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.get()}deg` }] }));
 
   return (
-    <Tap label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onPress={() => router.push('/notifications')} to={0.9}>
+    <Tap label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onPress={() => router.push(user ? '/notifications' : '/login')} to={0.9}>
       <View style={[styles.cartButton, { backgroundColor: theme.field }]}>
         <Animated.View style={[styles.bellPivot, style]}>
           <Bell size={20} color={theme.fg} strokeWidth={2.1} />

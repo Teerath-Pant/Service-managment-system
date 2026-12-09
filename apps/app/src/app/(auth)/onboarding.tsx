@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import Animated, { FadeIn, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-
+import * as SecureStore from 'expo-secure-store';
 import { Button } from '@/components/ui/button';
 import { PageDots } from '@/components/ui/page-dots';
 import { Logo } from '@/components/ui/logo';
+import { ONBOARDED_KEY } from '@/constants/app';
 import { useTheme } from '@/hooks/use-theme';
 
 import { SlideView } from '@/screens/onboarding/components/slide-view';
@@ -25,7 +26,10 @@ export default function OnboardingScreen() {
   });
 
   const last = index === SLIDES.length - 1;
-  const finish = () => router.replace('/login');
+  const finish = () => {
+    SecureStore.setItem(ONBOARDED_KEY, '1');
+    router.replace('/home');
+  };
   const next = () => {
     if (last) return finish();
     pager.current?.scrollTo({ x: (index + 1) * width, animated: true });

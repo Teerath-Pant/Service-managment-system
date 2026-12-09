@@ -6,7 +6,7 @@ import { toast } from 'sonner-native';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { APP_NAME } from '@/constants/app';
-import { ART } from '@/data/pros';
+import { ART } from '@/data/art';
 import { useTheme } from '@/hooks/use-theme';
 import { authClient } from '@/lib/auth-client';
 
@@ -34,6 +34,8 @@ export default function LoginScreen() {
       await authClient.signOut();
       return toast.error('Admins use the web panel', { description: 'This app is for customers and partners.' });
     }
+    // A guest sent here from booking goes back to where they were.
+    if (role !== 'partner' && router.canGoBack()) return router.back();
     router.dismissAll();
     router.replace(role === 'partner' ? '/partner' : '/home');
   };
@@ -51,6 +53,9 @@ export default function LoginScreen() {
             <Text role="link" onPress={() => router.push('/signup')} style={[styles.link, { color: theme.fg }]}>
               Create an account
             </Text>
+          </Text>
+          <Text role="link" onPress={() => router.push('/partner-signup')} style={[styles.switch, styles.link, { color: theme.fg }]}>
+            Join as a professional
           </Text>
         </>
       }
@@ -79,6 +84,9 @@ export default function LoginScreen() {
         returnKeyType="done"
         onSubmitEditing={() => valid && submit()}
       />
+      <Text role="link" onPress={() => router.push('/forgot-password')} style={[styles.forgot, { color: theme.fg }]}>
+        Forgot password?
+      </Text>
       <Text style={[styles.terms, { color: theme.muted }]}>By continuing you agree to our Terms of Service and Privacy Policy.</Text>
     </AuthShell>
   );
@@ -87,5 +95,6 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   switch: { fontSize: 14.5, textAlign: 'center' },
   link: { fontWeight: '700' },
+  forgot: { fontSize: 14, fontWeight: '700', alignSelf: 'flex-end' },
   terms: { fontSize: 12.5, lineHeight: 18 },
 });
