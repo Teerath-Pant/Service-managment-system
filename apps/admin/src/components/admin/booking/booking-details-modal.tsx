@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { Loader2 } from "lucide-react";
 import { BookingStatus } from "@repo/shared/enums";
@@ -39,12 +39,38 @@ const BookingDetailsModal = ({
   const [showAssign, setShowAssign] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
 
+  const queryClient = useQueryClient();
+  // Takes the current partner off, then the assign dialog opens to pick another.
+  const unassignMutation = useMutation(
+    rpc.bookings.unassign.mutationOptions({
+      meta: { successMessage: "Partner removed. Choose a new partner." },
+      onSuccess: async () => {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: rpc.bookings.listAll.key() }),
+          queryClient.invalidateQueries({
+            queryKey: rpc.bookings.getById.queryKey({ input: { id: bookingId } }),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: rpc.bookings.getStatusHistory.queryKey({
+              input: { id: bookingId },
+            }),
+          }),
+        ]);
+        setShowAssign(true);
+      },
+    }),
+  );
+
   const bookingQuery = rpc.bookings.getById.queryOptions({
     input: { id: bookingId },
   });
   const { data: booking, isLoading } = useQuery(bookingQuery);
 
   const canAssign = booking?.status === BookingStatus.pending;
+  // Until the partner reaches the customer, admin can swap them for someone else.
+  const canChangePartner =
+    booking?.status === BookingStatus.assigned ||
+    booking?.status === BookingStatus.accepted;
   // const canCancel = booking && !TERMINAL_STATUSES.has(booking.status);
   const canCancel = booking ? !TERMINAL_STATUSES.has(booking.status) : false;
 
@@ -110,6 +136,10 @@ const BookingDetailsModal = ({
                 value={`${booking.customerName} · ${booking.customerPhone ?? "no phone"} · ${booking.addressLine ?? ""}`}
               />
 
+              {booking.assignedPartnerName != null && (
+                <InfoBlock label="Partner" value={booking.assignedPartnerName} />
+              )}
+
               {booking.serviceName && (
                 <InfoBlock label="Service" value={booking.serviceName} />
               )}
@@ -128,9 +158,61 @@ const BookingDetailsModal = ({
                 />
               )}
 
+              {booking.partnerReport !== null && (
+                <div className="space-y-2 rounded-xl border border-amber-100 bg-amber-50/50 p-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+                      Partner Report (before work)
+                    </p>
+                    {booking.partnerReportSentAt !== null && (
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        {formatDateTime(booking.partnerReportSentAt)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="whitespace-pre-wrap text-sm font-medium text-slate-700">
+                    {booking.partnerReport}
+                  </p>
+                </div>
+              )}
+
+              {(booking.images ?? []).length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Photos
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    {(booking.images ?? []).map((img) => (
+                      <a
+                        key={img.id}
+                        href={img.imageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="relative h-24 w-24 overflow-hidden rounded-xl bg-slate-100"
+                      >
+                        <img
+                          src={img.imageUrl}
+                          alt={`${img.type} photo`}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute bottom-1 left-1 rounded-full bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-bold capitalize text-white">
+                          {img.type === "issue" ? "Customer" : img.type}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <BookingStatusHistory bookingId={booking.id} />
 
-              {(canAssign || canCancel) && (
+              {unassignMutation.isError && (
+                <p className="text-xs font-semibold text-red-600">
+                  {unassignMutation.error.message}
+                </p>
+              )}
+
+              {(canAssign || canChangePartner || canCancel) && (
                 <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
                   {canAssign && (
                     <button
@@ -140,6 +222,23 @@ const BookingDetailsModal = ({
                       className="text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] px-4 py-2.5 rounded-xl transition-all"
                     >
                       Assign Partner
+                    </button>
+                  )}
+                  {canChangePartner && (
+                    <button
+                      disabled={unassignMutation.isPending}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Remove ${booking.assignedPartnerName ?? "this partner"} from this booking and assign someone else?`,
+                          )
+                        ) {
+                          unassignMutation.mutate({ id: booking.id });
+                        }
+                      }}
+                      className="text-xs font-bold text-[#e68000] bg-amber-50 hover:bg-amber-100 border border-amber-100 disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all"
+                    >
+                      {unassignMutation.isPending ? "Removing..." : "Change Partner"}
                     </button>
                   )}
                   {canCancel && (

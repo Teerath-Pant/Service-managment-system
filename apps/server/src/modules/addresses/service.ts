@@ -11,7 +11,7 @@ import type {
   OffsetPaginationParsed,
   OffsetPaginationResult,
 } from "@repo/schemas/pagination";
-import { and, desc, eq, count } from "drizzle-orm";
+import { and, desc, eq, count, isNull, ne } from "drizzle-orm";
 
 import { paginate } from "@/utils/pagination";
 
@@ -93,7 +93,13 @@ export const AddressService = {
         const [updated] = await tx
           .update(addresses)
           .set(rest)
-          .where(and(eq(addresses.id, id), eq(addresses.userId, userId)))
+          .where(
+            and(
+              eq(addresses.id, id),
+              eq(addresses.userId, userId),
+              isNull(addresses.deletedAt)
+            )
+          )
           .returning();
 
         if (!updated) {
@@ -111,7 +117,13 @@ export const AddressService = {
     const [updated] = await db
       .update(addresses)
       .set(rest)
-      .where(and(eq(addresses.id, id), eq(addresses.userId, userId)))
+      .where(
+        and(
+          eq(addresses.id, id),
+          eq(addresses.userId, userId),
+          isNull(addresses.deletedAt)
+        )
+      )
       .returning();
 
     if (!updated) {
@@ -131,7 +143,7 @@ export const AddressService = {
   ): Promise<OffsetPaginationResult<AddressOutput>> => {
     const { page, pageSize } = input;
 
-    const where = eq(addresses.userId, userId);
+    const where = and(eq(addresses.userId, userId), isNull(addresses.deletedAt));
 
     return await paginate({
       query: db
@@ -149,7 +161,7 @@ export const AddressService = {
     const { id } = input;
 
     const address = await db.query.addresses.findFirst({
-      where: { id, userId },
+      where: { id, userId, deletedAt: { isNull: true } },
     });
 
     if (!address) {
@@ -158,4 +170,65 @@ export const AddressService = {
 
     return address;
   },
+
+  // The row stays for old bookings. If it was the default, the newest
+  // remaining address takes over.
+  remove: async (input: IdInputParsed, userId: string) =>
+    await db.transaction(async (tx) => {
+      const [removed] = await tx
+        .update(addresses)
+        .set({ deletedAt: new Date(), isDefault: false })
+        .where(
+          and(
+            eq(addresses.id, input.id),
+            eq(addresses.userId, userId),
+            isNull(addresses.deletedAt)
+          )
+        )
+        .returning();
+
+      if (!removed) {
+        throw new DatabaseError("Address not found", "NOT_FOUND", "address");
+      }
+
+      const [next] = await tx
+        .select({ id: addresses.id })
+        .from(addresses)
+        .where(
+          and(
+            eq(addresses.userId, userId),
+            isNull(addresses.deletedAt),
+            ne(addresses.id, removed.id)
+          )
+        )
+        .orderBy(desc(addresses.createdAt))
+        .limit(1);
+
+      const [stillDefault] = await tx
+        .select({ id: addresses.id })
+        .from(addresses)
+        .where(
+          and(
+            eq(addresses.userId, userId),
+            eq(addresses.isDefault, true),
+            isNull(addresses.deletedAt)
+          )
+        )
+        .limit(1);
+
+      if (!stillDefault && next) {
+        await tx
+          .update(addresses)
+          .set({ isDefault: true })
+          .where(eq(addresses.id, next.id));
+      }
+      if (!stillDefault) {
+        await tx
+          .update(customerProfiles)
+          .set({ defaultAddressId: next?.id ?? null })
+          .where(eq(customerProfiles.userId, userId));
+      }
+
+      return { ok: true as const };
+    }),
 };

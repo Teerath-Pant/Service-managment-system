@@ -4,6 +4,7 @@ import { CalendarCheck, LifeBuoy, ShoppingCart, User } from "lucide-react";
 import { useState } from "react";
 import ProfileMenu from "@/components/profile-menu";
 import NotificationBell from "@shared/components/notification-bell";
+import LocationSwitcher from "@/components/user/location-switcher";
 import { useCart } from "@/hooks/use-cart";
 
 export const Navbar = () => {
@@ -23,6 +24,8 @@ export const Navbar = () => {
               Premium<span className="text-[#ff8c00]">Serve</span>
             </span>
           </Link>
+
+          {data && <LocationSwitcher />}
 
           {/* Search Bar Container */}
           {/* <div className="flex-1 max-w-xl mx-auto relative hidden sm:block">

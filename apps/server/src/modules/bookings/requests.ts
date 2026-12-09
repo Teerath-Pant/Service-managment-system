@@ -5,6 +5,7 @@ import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import {
   addresses,
+  bookingImages,
   bookings,
   bookingStatusHistory,
   partnerLocations,
@@ -19,6 +20,7 @@ import type {
   RequestPartnerOutput,
 } from "@repo/schemas/booking-assignment";
 import type { BookingOutput } from "@repo/schemas/bookings";
+import { imageUploader } from "@/utils/image-uploader";
 import {
   BookingStatus,
   PartnerApprovalStatus,
@@ -86,7 +88,7 @@ export const RequestService = {
     userId: string
   ): Promise<BookingOutput> => {
     const address = await db.query.addresses.findFirst({
-      where: { id: input.addressId, userId },
+      where: { id: input.addressId, userId, deletedAt: { isNull: true } },
     });
 
     if (!address) {
@@ -121,6 +123,14 @@ export const RequestService = {
 
     const charge = VISITING_CHARGE.toFixed(2);
 
+    // Upload the customer's photos first so a failed upload leaves no half-made request.
+    const photoUrls = await Promise.all(
+      input.images.map(
+        async (image) =>
+          (await imageUploader.public(image, "booking-images")).url
+      )
+    );
+
     return await db.transaction(async (tx) => {
       const [booking] = await tx
         .insert(bookings)
@@ -150,6 +160,17 @@ export const RequestService = {
         newStatus: BookingStatus.pending,
         changedBy: userId,
       });
+
+      if (photoUrls.length > 0) {
+        await tx.insert(bookingImages).values(
+          photoUrls.map((imageUrl) => ({
+            bookingId: booking.id,
+            uploadedBy: userId,
+            imageUrl,
+            type: "issue" as const,
+          }))
+        );
+      }
 
       // Paid from the wallet when it holds enough. (Card/UPI payment comes
       // with the payment gateway.)

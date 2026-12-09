@@ -30,6 +30,7 @@ import {
   createBookingSchema,
   customerBookingDetailOutputSchema,
   partnerBookingOutputSchema,
+  submitJobReportSchema,
   updateBookingStatusSchema,
 } from "@repo/schemas/bookings";
 import { idInputSchema } from "@repo/schemas/global";
@@ -87,6 +88,8 @@ export const bookingsContract = {
     .input(respondToAssignmentSchema)
     .output(bookingAssignmentOutputSchema),
   updateStatus: oc.input(updateBookingStatusSchema).output(bookingOutputSchema),
+  // Before photos + problem description, sent to the admin before the job starts.
+  submitReport: oc.input(submitJobReportSchema).output(bookingOutputSchema),
   updateImage: oc
     .input(uploadBookingImageSchema)
     .output(bookingImageOutputSchema),
@@ -106,6 +109,8 @@ export const bookingsContract = {
     .input(idInputSchema)
     .output(z.array(requestPartnerOutputSchema)),
   assign: oc.input(assignPartnerSchema).output(bookingAssignmentOutputSchema),
+  // Takes the current partner off an assigned/accepted booking so another can be assigned.
+  unassign: oc.input(idInputSchema).output(z.object({ ok: z.literal(true) })),
   adminCancel: oc
     .input(cancelBookingSchema)
     .output(bookingCancellationOutputSchema),

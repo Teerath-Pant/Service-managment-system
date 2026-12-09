@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import AddressForm from "@shared/components/address/address-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CalendarClock, Loader2 } from "lucide-react";
+import { ArrowLeft, CalendarClock, Camera, Loader2, X } from "lucide-react";
 import {
   isInServiceArea,
   MIN_NOTICE_HOURS,
@@ -10,6 +11,9 @@ import {
 } from "@repo/shared/service-area";
 import { rpc } from "@shared/lib/rpc";
 import { authClient } from "@shared/lib/auth-client";
+import { fileToBase64 } from "@shared/lib/file-to-base64";
+
+const MAX_PHOTOS = 5;
 
 // Visit hours: 9 AM to 7 PM, today and the next 5 days.
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
@@ -72,9 +76,14 @@ const ServiceRequest = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [problem, setProblem] = useState("");
+  // Photos as data URLs: they preview here and go up with the request.
+  const [photos, setPhotos] = useState<string[]>([]);
+  const photoInput = useRef<HTMLInputElement | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [pickedDay, setPickedDay] = useState<number | null>(null);
   const [slot, setSlot] = useState<Date | null>(null);
+  // Adding an address swaps the view but keeps this component (and what was typed) mounted.
+  const [adding, setAdding] = useState(false);
   const days = upcomingDays();
   const day = days.find((d) => d.getTime() === pickedDay) ?? days[0]!;
 
@@ -102,11 +111,37 @@ const ServiceRequest = ({
     }),
   );
 
+  const addPhotos = async (files: FileList | null) => {
+    if (!files) {
+      return;
+    }
+    const room = MAX_PHOTOS - photos.length;
+    const picked = [...files]
+      .filter((file) => file.type.startsWith("image/"))
+      .slice(0, Math.max(room, 0));
+    const urls = await Promise.all(picked.map(fileToBase64));
+    setPhotos((prev) => [...prev, ...urls].slice(0, MAX_PHOTOS));
+  };
+
   const canSend =
     problem.trim().length >= 5 &&
     addressId !== null &&
     slot !== null &&
     isOpen(slot);
+
+  if (adding) {
+    return (
+      <AddressForm
+        onSuccess={() => {
+          void queryClient.invalidateQueries({ queryKey: rpc.addresses.key() });
+          setAdding(false);
+        }}
+        onCancel={() => {
+          setAdding(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -119,7 +154,8 @@ const ServiceRequest = ({
 
       <p className="text-xs font-semibold text-slate-600 bg-orange-50 rounded-xl p-3">
         Visiting charge ₹{VISITING_CHARGE} only. Available in{" "}
-        {SERVICE_AREA.city}.
+        {SERVICE_AREA.city}. If your wallet has ₹{VISITING_CHARGE}, it is used
+        automatically.
       </p>
 
       <label className="block space-y-1.5">
@@ -137,6 +173,57 @@ const ServiceRequest = ({
           className="w-full text-sm p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500"
         />
       </label>
+
+      <div className="space-y-1.5">
+        <p className="text-xs font-bold text-slate-600">
+          Add photos (optional, up to {MAX_PHOTOS})
+        </p>
+        <div className="flex flex-wrap gap-2.5">
+          {photos.map((src, i) => (
+            <div
+              key={src.slice(-32) + String(i)}
+              className="relative h-20 w-20 overflow-hidden rounded-xl bg-slate-100"
+            >
+              <img
+                src={src}
+                alt={`Problem photo ${i + 1}`}
+                className="h-full w-full object-cover"
+              />
+              <button
+                type="button"
+                aria-label="Remove photo"
+                onClick={() => {
+                  setPhotos((prev) => prev.filter((_, j) => j !== i));
+                }}
+                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/70 text-white"
+              >
+                <X size={12} />
+              </button>
+            </div>
+          ))}
+          {photos.length < MAX_PHOTOS && (
+            <button
+              type="button"
+              onClick={() => photoInput.current?.click()}
+              className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-[11px] font-bold text-slate-600 hover:border-[#ff8c00] hover:text-[#e67e00]"
+            >
+              <Camera size={18} />
+              Add photo
+            </button>
+          )}
+        </div>
+        <input
+          ref={photoInput}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(event) => {
+            void addPhotos(event.target.files);
+            event.target.value = "";
+          }}
+        />
+      </div>
 
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
         <div className="flex items-start gap-3">
@@ -257,9 +344,6 @@ const ServiceRequest = ({
                 {addresses.length === 0
                   ? "No saved address."
                   : `None of your addresses is in ${SERVICE_AREA.city}.`}{" "}
-                <Link to="/profile" className="font-bold text-[#ff8c00]">
-                  Add one in your profile
-                </Link>
               </p>
             )}
             {served.map((a) => (
@@ -281,6 +365,15 @@ const ServiceRequest = ({
                 {a.addressLine1}, {a.city} · {a.phone}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setAdding(true);
+              }}
+              className="text-xs font-bold text-[#ff8c00]"
+            >
+              + Add new address
+            </button>
           </div>
 
           {sendMutation.isError && (
@@ -298,6 +391,7 @@ const ServiceRequest = ({
                   subCategoryId,
                   addressId,
                   problem,
+                  images: photos,
                   scheduledAt: slot,
                 });
               }

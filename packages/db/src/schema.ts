@@ -233,6 +233,9 @@ export const addresses = d.snakeCase.table(
     latitude: d.decimal({ precision: 10, scale: 7 }).notNull(),
     longitude: d.decimal({ precision: 10, scale: 7 }).notNull(),
     isDefault: d.boolean().notNull().default(false),
+    // Set when the customer deletes it. The row stays so old bookings keep
+    // their address, but it is no longer listed or bookable.
+    deletedAt: d.timestamp(),
   },
   (t) => [
     d
@@ -662,6 +665,9 @@ export const bookings = d.snakeCase.table(
     totalAmount: d.numeric({ precision: 12, scale: 2 }).notNull(),
     notes: d.text(),
     cancelReason: d.text(),
+    // Partner's note on the problem found on site, sent to admin with the before photos.
+    partnerReport: d.text(),
+    partnerReportSentAt: d.timestamp(),
     // Set for "describe your problem" requests (no packages; notes = problem).
     serviceSubCategoryId: d
       .uuid()

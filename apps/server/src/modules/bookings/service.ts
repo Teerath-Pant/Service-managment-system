@@ -51,6 +51,7 @@ import type {
   BookingOutput,
   CreateBookingParsed,
   UpdateBookingStatusParsed,
+  SubmitJobReportParsed,
   BookByCartParsed,
   PartnerBookingOutput,
   CustomerBookingDetailOutput,
@@ -75,6 +76,8 @@ import { imageUploader } from "@/utils/image-uploader";
 
 import { bookingContext } from "./requests";
 
+const MAX_BEFORE_PHOTOS = 10;
+
 function generateBookingNumber(): string {
   const ts = Date.now().toString(36).toUpperCase();
   const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -87,7 +90,7 @@ async function createBookingInternal(
   userId: string
 ): Promise<BookingOutput> {
   const address = await tx.query.addresses.findFirst({
-    where: { id: input.addressId, userId },
+    where: { id: input.addressId, userId, deletedAt: { isNull: true } },
   });
 
   if (!address) {
@@ -833,6 +836,56 @@ export const BookingService = {
       return assignment;
     }),
 
+  /**
+   * Admin takes the partner off the booking (before they reach the customer), which puts it
+   * back to 'pending' so `assign` can pick someone else.
+   */
+  unassign: async (
+    bookingId: string,
+    adminUserId: string
+  ): Promise<{ ok: true }> =>
+    await db.transaction(async (tx) => {
+      const booking = await tx.query.bookings.findFirst({
+        where: { id: bookingId },
+      });
+      if (!booking) {
+        throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+      }
+
+      if (
+        booking.status !== BookingStatus.assigned &&
+        booking.status !== BookingStatus.accepted
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `A partner can only be changed while the booking is 'assigned' or 'accepted', current status: ${booking.status}`,
+        });
+      }
+
+      // Declined/expired rows stay as history; the live one goes.
+      await tx
+        .delete(bookingAssignments)
+        .where(
+          and(
+            eq(bookingAssignments.bookingId, booking.id),
+            inArray(bookingAssignments.status, ["assigned", "accepted"])
+          )
+        );
+
+      await tx
+        .update(bookings)
+        .set({ status: BookingStatus.pending })
+        .where(eq(bookings.id, booking.id));
+
+      await tx.insert(bookingStatusHistory).values({
+        bookingId: booking.id,
+        oldStatus: booking.status,
+        newStatus: BookingStatus.pending,
+        changedBy: adminUserId,
+      });
+
+      return { ok: true };
+    }),
+
   // Exact partner base point, shown to the customer only after the partner
   // accepted (before that they only get the blurred pin from the list).
   getAssignedPartnerLocation: async (
@@ -1185,6 +1238,17 @@ export const BookingService = {
         });
       }
 
+      // The job can only start once the before photos and problem note went to admin.
+      if (
+        input.status === BookingStatus.in_progress &&
+        booking.partnerReportSentAt === null
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "Add before photos and a problem description, then send them to admin before starting the job",
+        });
+      }
+
       const [updated] = await tx
         .update(bookings)
         .set({ status: input.status })
@@ -1271,6 +1335,28 @@ export const BookingService = {
       }
     }
 
+    if (role === Role.partner && input.type === "before") {
+      if (booking.partnerReportSentAt !== null) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Before photos were already sent to admin",
+        });
+      }
+      const [{ total } = { total: 0 }] = await db
+        .select({ total: count() })
+        .from(bookingImages)
+        .where(
+          and(
+            eq(bookingImages.bookingId, booking.id),
+            eq(bookingImages.type, "before")
+          )
+        );
+      if (total >= MAX_BEFORE_PHOTOS) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `You can add at most ${MAX_BEFORE_PHOTOS} before photos`,
+        });
+      }
+    }
+
     const { url } = await imageUploader.public(input.image, "booking-images");
 
     const [image] = await db
@@ -1292,6 +1378,86 @@ export const BookingService = {
     }
 
     return image;
+  },
+
+  /** Partner sends the before photos and the problem description to the admin panel. */
+  submitReport: async (
+    input: SubmitJobReportParsed,
+    userId: string
+  ): Promise<BookingOutput> => {
+    const partner = await db.query.partnerProfiles.findFirst({
+      where: { userId },
+    });
+    if (!partner) {
+      throw new DatabaseError(
+        "Partner profile not found",
+        "NOT_FOUND",
+        "partnerProfiles"
+      );
+    }
+
+    const booking = await db.query.bookings.findFirst({
+      where: { id: input.bookingId },
+    });
+    if (!booking) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    const assignment = await db.query.bookingAssignments.findFirst({
+      where: {
+        bookingId: booking.id,
+        partnerId: partner.id,
+        status: BookingAssignmentStatus.accepted,
+      },
+    });
+    if (!assignment) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "You do not have an accepted assignment for this booking",
+      });
+    }
+
+    if (booking.status !== BookingStatus.partner_arrived) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Mark yourself as arrived before sending the report",
+      });
+    }
+    if (booking.partnerReportSentAt !== null) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "The report was already sent to admin",
+      });
+    }
+
+    const [{ total } = { total: 0 }] = await db
+      .select({ total: count() })
+      .from(bookingImages)
+      .where(
+        and(
+          eq(bookingImages.bookingId, booking.id),
+          eq(bookingImages.type, "before")
+        )
+      );
+    if (total < 1) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Add at least 1 before photo",
+      });
+    }
+
+    const [updated] = await db
+      .update(bookings)
+      .set({
+        partnerReport: input.description,
+        partnerReportSentAt: new Date(),
+      })
+      .where(eq(bookings.id, booking.id))
+      .returning();
+    if (!updated) {
+      throw new DatabaseError(
+        "Failed to save report",
+        "UPDATE_FAILED",
+        "bookings"
+      );
+    }
+    return { ...updated, hasReview: false };
   },
 
   getMyBookings: async (
@@ -1419,10 +1585,22 @@ export const BookingService = {
       columns: { id: true },
     });
 
+    const images = await db
+      .select()
+      .from(bookingImages)
+      .where(
+        and(
+          eq(bookingImages.bookingId, bookingId),
+          eq(bookingImages.type, "issue")
+        )
+      )
+      .orderBy(asc(bookingImages.createdAt));
+
     return {
       ...row.booking,
       address: row.address,
       items,
+      images,
       partner: partnerInfo,
       hasReview: Boolean(review),
     };
@@ -1516,9 +1694,8 @@ export const BookingService = {
           scheduledAt: r.booking.scheduledAt,
           totalAmount: r.booking.totalAmount,
           customerName: r.customer.name,
-          customerPhone: isAccepted
-            ? (details.get(r.booking.id)?.customerPhone ?? null)
-            : null,
+          // Partners never see the customer's phone number.
+          customerPhone: null,
           addressLine: isAccepted
             ? `${r.address.addressLine1}, ${r.address.city}`
             : `${r.address.city}, ${r.address.state}`,
@@ -1631,14 +1808,15 @@ export const BookingService = {
         id: row.customer.id,
         name: row.customer.name,
         email: row.customer.email,
-        phone: isAccepted ? row.customer.phone : null,
+        // Partners never see the customer's phone number.
+        phone: null,
       },
       address: {
         id: row.address.id,
         userId: row.address.userId,
         label: row.address.label,
         fullName: isAccepted ? row.address.fullName : null,
-        phone: isAccepted ? row.address.phone : null,
+        phone: null,
         addressLine1: isAccepted ? row.address.addressLine1 : null,
         addressLine2: isAccepted ? row.address.addressLine2 : null,
         landmark: isAccepted ? row.address.landmark : null,
@@ -1792,13 +1970,34 @@ export const BookingService = {
       columns: { id: true },
     });
 
+    const [current] = await db
+      .select({ name: partnerProfiles.fullName })
+      .from(bookingAssignments)
+      .innerJoin(
+        partnerProfiles,
+        eq(bookingAssignments.partnerId, partnerProfiles.id)
+      )
+      .where(
+        and(
+          eq(bookingAssignments.bookingId, bookingId),
+          inArray(bookingAssignments.status, ["assigned", "accepted"])
+        )
+      )
+      .limit(1);
+
     return {
       ...row.bookings,
       ...(await bookingContext([bookingId])).get(bookingId),
+      assignedPartnerName: current?.name ?? null,
       hasReview: Boolean(reviewRow),
       customerName: row.users.name,
       customerEmail: row.users.email,
       items: bookingItemRows,
+      images: await db
+        .select()
+        .from(bookingImages)
+        .where(eq(bookingImages.bookingId, bookingId))
+        .orderBy(asc(bookingImages.createdAt)),
     };
   },
 
