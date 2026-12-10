@@ -20,7 +20,7 @@ interface SubCategory {
   image?: string | null;
 }
 
-function CategoryVisual({ category }: { category: Category }) {
+export function CategoryVisual({ category }: { category: Category }) {
   if (category.image !== null && category.image !== undefined) {
     return (
       <img
@@ -144,25 +144,30 @@ function SubCategoriesGrid({
   );
 }
 
-export default function HomeServicePage() {
-  const [open, setOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<{
-    id: string;
-    name?: string;
-    slug: string;
-  } | null>(null);
+export interface SelectedCategory {
+  id: string;
+  name: string;
+}
 
-  // Fetch all categories (public route)
-  const { data: categoriesData, isLoading: categoriesLoading } = useQuery(
-    rpc.services.categories.list.queryOptions({
-      input: { page: 1, pageSize: 50 },
-    }),
-  );
+/**
+ * Sub-categories of a category, then the request form for the one picked.
+ * Shared by the hero and the "our services" grid so both open it in place.
+ */
+export function CategoryModal({
+  category,
+  onClose,
+}: {
+  category: SelectedCategory | null;
+  onClose: () => void;
+}) {
+  const [selectedSub, setSelectedSub] = useState<SubCategory | null>(null);
 
-  // Backend doesn't filter isActive itself — do it here
-  const activeCategories = (categoriesData?.items ?? []).filter(
-    (cat) => cat.isActive,
-  );
+  // Start at the sub-category list each time a category opens.
+  const [shownCategoryId, setShownCategoryId] = useState(category?.id);
+  if (category?.id !== shownCategoryId) {
+    setShownCategoryId(category?.id);
+    setSelectedSub(null);
+  }
 
   // Fetch sub-categories only for the currently selected category
   const { data: subCategoriesData, isLoading: subCategoriesLoading } = useQuery(
@@ -170,27 +175,60 @@ export default function HomeServicePage() {
       input: {
         page: 1,
         pageSize: 50,
-        category: { id: selectedCategory?.id ?? "" },
+        category: { id: category?.id ?? "" },
       },
-      enabled: !!selectedCategory,
+      enabled: category !== null,
     }),
   );
 
+  // Backend doesn't filter isActive itself — do it here
   const activeSubCategories = (subCategoriesData?.items ?? []).filter(
     (sub) => sub.isActive,
   );
 
-  const [selectedSub, setSelectedSub] = useState<SubCategory | null>(null);
+  return (
+    <ModalWrapper isOpen={category !== null} onClose={onClose}>
+      {category && selectedSub && (
+        <ServiceRequest
+          subCategoryId={selectedSub.id}
+          subCategoryName={selectedSub.name}
+          onBack={() => {
+            setSelectedSub(null);
+          }}
+        />
+      )}
 
-  const handleCategoryClick = (category: {
-    id: string;
-    name: string;
-    slug: string;
-  }) => {
-    setSelectedCategory(category);
-    setSelectedSub(null);
-    setOpen(true);
-  };
+      {category && !selectedSub && (
+        <div className="space-y-6">
+          <h1 className="text-3xl font-bold">{category.name}</h1>
+
+          <SubCategoriesGrid
+            isLoading={subCategoriesLoading}
+            subCategories={activeSubCategories}
+            onSelect={setSelectedSub}
+          />
+        </div>
+      )}
+    </ModalWrapper>
+  );
+}
+
+/** Active categories, shared by the hero and the services grid (one request). */
+export function useActiveCategories() {
+  const { data, isLoading } = useQuery(
+    rpc.services.categories.list.queryOptions({
+      input: { page: 1, pageSize: 50 },
+    }),
+  );
+  // Backend doesn't filter isActive itself — do it here
+  const categories = (data?.items ?? []).filter((cat) => cat.isActive);
+  return { categories, isLoading };
+}
+
+export default function HomeServicePage() {
+  const [selectedCategory, setSelectedCategory] =
+    useState<SelectedCategory | null>(null);
+  const { categories, isLoading } = useActiveCategories();
 
   return (
     <>
@@ -211,42 +249,20 @@ export default function HomeServicePage() {
 
           <div className="border p-1 py-2 sm:p-3 rounded-3xl border-gray-300 w-full">
             <CategoriesGrid
-              isLoading={categoriesLoading}
-              categories={activeCategories}
-              onSelect={handleCategoryClick}
+              isLoading={isLoading}
+              categories={categories}
+              onSelect={setSelectedCategory}
             />
           </div>
         </div>
       </section>
 
-      <ModalWrapper
-        isOpen={open}
+      <CategoryModal
+        category={selectedCategory}
         onClose={() => {
-          setOpen(false);
+          setSelectedCategory(null);
         }}
-      >
-        {selectedCategory && selectedSub && (
-          <ServiceRequest
-            subCategoryId={selectedSub.id}
-            subCategoryName={selectedSub.name}
-            onBack={() => {
-              setSelectedSub(null);
-            }}
-          />
-        )}
-
-        {selectedCategory && !selectedSub && (
-          <div className="space-y-6">
-            <h1 className="text-3xl font-bold">{selectedCategory.name}</h1>
-
-            <SubCategoriesGrid
-              isLoading={subCategoriesLoading}
-              subCategories={activeSubCategories}
-              onSelect={setSelectedSub}
-            />
-          </div>
-        )}
-      </ModalWrapper>
+      />
     </>
   );
 }

@@ -1,6 +1,16 @@
 // import { authClient } from "@shared/lib/auth-client";
+import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Bug, Paintbrush, Sparkles, Wind, Wrench, Zap } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import {
+  CategoryModal,
+  CategoryVisual,
+  useActiveCategories,
+} from "@/components/user/home-service-page";
+import type { SelectedCategory } from "@/components/user/home-service-page";
+
+// The hero shows the first few categories; the rest are in the grid below.
+const HERO_LIMIT = 6;
 
 const handleClick = () => {
   document.querySelector("#our-services")?.scrollIntoView({
@@ -8,15 +18,6 @@ const handleClick = () => {
     block: "start",
   });
 };
-
-const categories = [
-  { label: "AC repair and service", icon: Wind },
-  { label: "Plumber", icon: Wrench },
-  { label: "Electrician", icon: Zap },
-  { label: "Home deep cleaning", icon: Sparkles },
-  { label: "Painting", icon: Paintbrush },
-  { label: "Pest control", icon: Bug },
-];
 
 const stats = [
   { k: "4.8", v: "Average service rating" },
@@ -49,6 +50,11 @@ const collage = [
 
 export default function HeroBanner() {
   const navigate = useNavigate();
+  const { categories, isLoading } = useActiveCategories();
+  const heroCategories = categories.slice(0, HERO_LIMIT);
+  // Picking a category opens its sub-categories right here, no scrolling.
+  const [selectedCategory, setSelectedCategory] =
+    useState<SelectedCategory | null>(null);
 
   // const { data, isPending } = authClient.useSession();
   // const hideBecomePartner = ["partner","admin"].includes(data?.user.role ?? "");
@@ -107,21 +113,38 @@ export default function HeroBanner() {
               className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-linear-to-r from-[#ff8c00] via-[#ffb347] to-[#ff8c00]"
             />
             <h2 className="text-lg font-bold">What are you looking for?</h2>
+            {isLoading && (
+              <div className="mt-4 flex items-center gap-2 text-sm text-slate-400">
+                <Loader2 size={16} className="animate-spin" /> Loading services...
+              </div>
+            )}
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {categories.map(({ label, icon: Icon }) => (
-                <li key={label}>
+              {heroCategories.map((category) => (
+                <li key={category.id}>
                   <button
-                    onClick={handleClick}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(category);
+                    }}
                     className="group flex h-full w-full flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-4 text-center transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:bg-linear-to-b hover:from-orange-50 hover:to-white hover:shadow-lg hover:shadow-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
                   >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#e67300] shadow-sm ring-1 ring-slate-200 transition duration-300 group-hover:scale-110 group-hover:bg-[#ff8c00] group-hover:text-white group-hover:ring-[#ff8c00]">
-                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-white text-[#e67300] shadow-sm ring-1 ring-slate-200 transition duration-300 group-hover:scale-110 group-hover:ring-[#ff8c00] [&_span]:text-2xl">
+                      <CategoryVisual category={category} />
                     </span>
-                    <span className="text-[13px] font-semibold leading-tight text-slate-800">{label}</span>
+                    <span className="text-[13px] font-semibold leading-tight text-slate-800">{category.name}</span>
                   </button>
                 </li>
               ))}
             </ul>
+            {categories.length > HERO_LIMIT && (
+              <button
+                type="button"
+                onClick={handleClick}
+                className="mt-3 text-xs font-bold text-[#b85f00] hover:text-[#8f4800]"
+              >
+                See all {categories.length} services ↓
+              </button>
+            )}
           </div>
 
           <dl className="mt-8 flex flex-wrap items-start gap-y-5 divide-slate-200 sm:divide-x">
@@ -179,6 +202,13 @@ export default function HeroBanner() {
           </div>
         </div>
       </div>
+
+      <CategoryModal
+        category={selectedCategory}
+        onClose={() => {
+          setSelectedCategory(null);
+        }}
+      />
     </section>
   );
 }
