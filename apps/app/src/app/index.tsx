@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 
 import { ONBOARDED_KEY } from '@/constants/app';
-import { useSessionUser } from '@/lib/auth-client';
+import { useSessionUser } from '@/lib/shared/auth-client';
 
 /** First launch shows the intro; guests then browse /home and log in only when they book. */
 export default function Index() {

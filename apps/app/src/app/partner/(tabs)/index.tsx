@@ -6,15 +6,15 @@ import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 import { BriefcaseBusiness, CalendarClock, MapPin, ShieldAlert } from 'lucide-react-native';
 
-import { Button } from '@/components/ui/button';
-import { Segmented } from '@/components/ui/segmented';
-import { Tap } from '@/components/ui/tap';
-import { useTheme } from '@/hooks/use-theme';
-import { STATUS_LABEL } from '@/lib/bookings';
+import { Button } from '@/components/shared/ui/button';
+import { Segmented } from '@/components/shared/ui/segmented';
+import { Tap } from '@/components/shared/ui/tap';
+import { useTheme } from '@/lib/shared/use-theme';
+import { STATUS_LABEL } from '@/lib/shared/bookings';
 import { useAssignments, useMyPartner, useRespond, useToggleOnline, type Assignment } from '@/lib/partner';
-import { Toggle } from '@/screens/edit-profile/components/toggle';
-import { StatusPill } from '@/screens/bookings/components/status-pill';
-import { dayLabel, money, timeLabel } from '@/utils/format';
+import { Toggle } from '@/components/shared/toggle';
+import { StatusPill } from '@/components/shared/status-pill';
+import { dayLabel, money, timeLabel } from '@/lib/shared/format';
 
 type Tab = 'active' | 'past';
 const TABS = [
@@ -162,7 +162,6 @@ function JobCard({ job: a }: { job: Assignment }) {
             {b.distanceKm !== null ? <Text style={{ color: theme.muted }}> · {b.distanceKm} km</Text> : null}
           </Text>
         </View>
-        {b.problem ? <Text style={[styles.problem, { color: theme.muted }]}>“{b.problem}”</Text> : null}
         {offer ? (
           <View style={styles.actions}>
             <View style={styles.flex}>
@@ -202,7 +201,6 @@ const styles = StyleSheet.create({
   amount: { fontSize: 16, fontWeight: '800', fontVariant: ['tabular-nums'] },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   lineText: { flex: 1, fontSize: 13.5, lineHeight: 18 },
-  problem: { fontSize: 13, fontStyle: 'italic' },
   actions: { flexDirection: 'row', gap: 10, marginTop: 6 },
   status: { marginTop: 4 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 40 },

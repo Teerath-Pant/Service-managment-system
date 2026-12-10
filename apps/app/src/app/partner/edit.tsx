@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 
-import { BottomBar } from '@/components/ui/bottom-bar';
-import { Button } from '@/components/ui/button';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
+import { BottomBar } from '@/components/shared/ui/bottom-bar';
+import { Button } from '@/components/shared/ui/button';
+import { ScreenHeader, goBack } from '@/components/shared/ui/screen-header';
+import { TextField } from '@/components/shared/ui/text-field';
+import { useTheme } from '@/lib/shared/use-theme';
 import { useMyPartner, useUpdatePartner, type PartnerProfile } from '@/lib/partner';
-import { cleanPhone, isValidPhone } from '@/screens/auth/validation';
+import { cleanPhone, isValidPhone } from '@/components/shared/auth/validation';
 
 export default function PartnerEditScreen() {
   const theme = useTheme();
@@ -37,7 +36,7 @@ function Form({ p }: { p: PartnerProfile }) {
       {
         onSuccess: () => {
           toast.success('Details saved');
-          router.back();
+          goBack();
         },
       },
     );

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
 
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/text-field';
-import { authClient } from '@/lib/auth-client';
-import { AuthShell } from '@/screens/auth/components/auth-shell';
-import { MIN_PASSWORD } from '@/screens/auth/validation';
+import { Button } from '@/components/shared/ui/button';
+import { TextField } from '@/components/shared/ui/text-field';
+import { authClient } from '@/lib/shared/auth-client';
+import { AuthShell } from '@/components/shared/auth/auth-shell';
+import { MIN_PASSWORD } from '@/components/shared/auth/validation';
 
 /** Opened from the reset email: homeease://reset-password?token=… */
 export default function ResetPasswordScreen() {

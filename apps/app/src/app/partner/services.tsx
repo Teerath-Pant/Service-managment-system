@@ -3,16 +3,16 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { Plus, Trash2 } from 'lucide-react-native';
 
-import { BottomSheet } from '@/components/ui/bottom-sheet';
-import { Button } from '@/components/ui/button';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { Tap } from '@/components/ui/tap';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
-import { priceOf, usePackages } from '@/lib/catalog';
+import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
+import { Button } from '@/components/shared/ui/button';
+import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { Tap } from '@/components/shared/ui/tap';
+import { TextField } from '@/components/shared/ui/text-field';
+import { useTheme } from '@/lib/shared/use-theme';
+import { priceOf, usePackages } from '@/lib/shared/catalog';
 import { useAddService, useMyServices, useRemoveService, useToggleService } from '@/lib/partner';
-import { Toggle } from '@/screens/edit-profile/components/toggle';
-import { money } from '@/utils/format';
+import { Toggle } from '@/components/shared/toggle';
+import { money } from '@/lib/shared/format';
 
 /** Packages this partner does. A booking only reaches partners who offer every package in it. */
 export default function PartnerServicesScreen() {
