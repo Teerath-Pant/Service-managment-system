@@ -18,11 +18,13 @@ const packageSchema = z.object({
     .number()
     .int()
     .min(1, "Duration must be at least 1 minute"),
+  // Price is required and must be above 0: customers see it in the price list.
   basePrice: z
     .string()
+    .min(1, "Price is required")
     .refine(
-      (v) => PRICE_REGEX.test(v) && Number(v) >= 0,
-      "Enter a valid price",
+      (v) => PRICE_REGEX.test(v) && Number(v) > 0,
+      "Enter a price greater than 0",
     ),
   discountPrice: z
     .string()
@@ -327,10 +329,12 @@ export const PackageEditor = ({
         </div>
         <div className="space-y-1.5">
           <label htmlFor="package-base-price" className={labelClass}>
-            Base Price
+            Base Price <span className="text-red-500">*</span>
           </label>
           <input
             id="package-base-price"
+            inputMode="decimal"
+            placeholder="e.g. 499"
             value={basePrice}
             onChange={(e) => {
               setBasePrice(e.target.value);

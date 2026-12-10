@@ -87,6 +87,8 @@ export const adminBookingOutputSchema = bookingOutputSchema.extend({
   images: z.array(bookingImageOutputSchema).optional(),
   // The partner currently on the booking (assigned or accepted), if any.
   assignedPartnerName: z.string().nullable().optional(),
+  // Only filled by getById; opens the partner's profile from the booking.
+  assignedPartnerId: z.uuid().nullable().optional(),
   customerName: z.string(),
   customerEmail: z.email(),
   customerPhone: z.string().nullable().optional(),

@@ -46,7 +46,7 @@ const isPartnerStatus = (
 ): value is (typeof PartnerStatus.values)[number] | "All" =>
   value === "All" || PartnerStatus.values.some((status) => status === value);
 
-function PartnerReviewsSection({ partnerId }: { partnerId: string }) {
+export function PartnerReviewsSection({ partnerId }: { partnerId: string }) {
   const { data, isLoading } = useQuery(
     rpc.reviews.listForPartner.queryOptions({
       input: { partnerId, page: 1, pageSize: 5 },

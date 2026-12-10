@@ -141,6 +141,8 @@ const ServiceRequest = ({
         automatically.
       </p>
 
+      <PriceList subCategoryId={subCategoryId} />
+
       <label className="block space-y-1.5">
         <span className="text-xs font-bold text-slate-600">
           What is the problem?
@@ -334,6 +336,117 @@ const ServiceRequest = ({
           </button>
         </>
       )}
+    </div>
+  );
+};
+
+// 360 → "6 hours", 90 → "1.5 hours", 30 → "0.5 hours".
+const hoursLabel = (minutes: number) => {
+  const hours = Math.round((minutes / 60) * 10) / 10;
+  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+};
+
+const rupees = (amount: number) =>
+  `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+// Packages the admin added under this sub-category, and the overall price:
+// visiting charge plus the package the customer taps.
+const PriceList = ({ subCategoryId }: { subCategoryId: string }) => {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { data, isLoading } = useQuery(
+    rpc.services.packages.list.queryOptions({
+      input: { page: 1, pageSize: 50, subCategory: { id: subCategoryId } },
+    }),
+  );
+  const packages = (data?.items ?? []).filter((pkg) => pkg.isActive);
+  const selected = packages.find((pkg) => pkg.id === selectedId) ?? null;
+  const packagePrice =
+    selected === null
+      ? 0
+      : Number(selected.discountPrice ?? selected.basePrice);
+  const total = VISITING_CHARGE + packagePrice;
+
+  return (
+    <div className="space-y-3">
+      {isLoading && (
+        <Loader2 size={16} className="animate-spin text-slate-400" />
+      )}
+
+      {packages.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-bold text-slate-600">
+            Price list{" "}
+            <span className="font-medium text-slate-400">
+              (tap one to see the total)
+            </span>
+          </p>
+          <div className="space-y-2">
+            {packages.map((pkg) => {
+              const active = pkg.id === selectedId;
+              return (
+                <button
+                  key={pkg.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setSelectedId(active ? null : pkg.id);
+                  }}
+                  className={`flex w-full items-start justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
+                    active
+                      ? "border-[#ff8c00] bg-orange-50 ring-2 ring-[#ff8c00]/30"
+                      : "border-slate-200 bg-white hover:border-[#ff8c00]/50"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-800">
+                      {pkg.name}
+                    </p>
+                    {pkg.description !== null && pkg.description !== "" && (
+                      <p className="text-[11px] text-slate-500 line-clamp-2">
+                        {pkg.description}
+                      </p>
+                    )}
+                    <p className="text-[11px] text-slate-400">
+                      {hoursLabel(pkg.durationMinutes)}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-extrabold text-slate-900">
+                      {rupees(Number(pkg.discountPrice ?? pkg.basePrice))}
+                    </p>
+                    {pkg.discountPrice !== null && (
+                      <p className="text-[11px] text-slate-400 line-through">
+                        {rupees(Number(pkg.basePrice))}
+                      </p>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3 text-sm">
+        <div className="flex justify-between text-slate-600">
+          <span>Visiting charge</span>
+          <span className="font-semibold">{rupees(VISITING_CHARGE)}</span>
+        </div>
+        {selected !== null && (
+          <div className="flex justify-between gap-3 text-slate-600">
+            <span className="min-w-0 truncate">{selected.name}</span>
+            <span className="font-semibold">{rupees(packagePrice)}</span>
+          </div>
+        )}
+        <div className="flex justify-between border-t border-slate-100 pt-1.5 font-extrabold text-slate-900">
+          <span>Overall price</span>
+          <span>{rupees(total)}</span>
+        </div>
+        <p className="text-[11px] text-slate-500">
+          {rupees(VISITING_CHARGE)} visiting charge is paid when you send the
+          request.
+        </p>
+      </div>
     </div>
   );
 };

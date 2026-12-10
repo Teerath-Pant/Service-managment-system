@@ -1,3 +1,4 @@
+import BookingPhotos from "@shared/components/booking/booking-photos";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { Loader2 } from "lucide-react";
@@ -87,30 +88,7 @@ const BookingDetailsModal = ({
               <InfoBlock label="Your Notes" value={booking.notes} />
             )}
 
-            {booking.images.length > 0 && (
-              <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                  Your Photos
-                </p>
-                <div className="flex flex-wrap gap-2.5">
-                  {booking.images.map((img) => (
-                    <a
-                      key={img.id}
-                      href={img.imageUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="h-24 w-24 overflow-hidden rounded-xl bg-slate-100"
-                    >
-                      <img
-                        src={img.imageUrl}
-                        alt="Problem photo"
-                        className="h-full w-full object-cover"
-                      />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
+            <BookingPhotos images={booking.images} issueLabel="Your photos" />
 
             {booking.cancelReason !== null && (
               <InfoBlock
