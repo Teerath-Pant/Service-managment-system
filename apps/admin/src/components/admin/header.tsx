@@ -1,41 +1,168 @@
+import { useState } from "react";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import { authClient } from "@shared/lib/auth-client";
-import { Menu } from "lucide-react";
-import NotificationBell from "@shared/components/notification-bell";
+import { rpc } from "@shared/lib/rpc";
+import { Bell, Menu, RefreshCw, Shield } from "lucide-react";
 
-type Props = { setSidebarOpen: (open: boolean) => void };
+type Props = {
+  setSidebarOpen: (open: boolean) => void;
+  onOpenNotifications: () => void;
+};
 
-export default function AdminHeader({ setSidebarOpen }: Props) {
+function getActivePageQueryKeys(pathname: string) {
+  if (pathname === "/") {
+    return [
+      rpc.dashboard.key(),
+      rpc.adminWallet.summary.key(),
+      rpc.bookings.listAll.key(),
+      rpc.services.packages.list.key(),
+      rpc.services.categories.list.key(),
+    ];
+  }
+  if (pathname.startsWith("/customers")) {
+    return [rpc.customerProfiles.key()];
+  }
+  if (pathname.startsWith("/providers")) {
+    return [rpc.partners.profile.key(), rpc.reviews.key()];
+  }
+  if (pathname.startsWith("/bookings")) {
+    return [rpc.bookings.key()];
+  }
+  if (pathname.startsWith("/payouts")) {
+    return [rpc.payouts.key()];
+  }
+  if (pathname.startsWith("/wallet")) {
+    return [rpc.adminWallet.key()];
+  }
+  if (pathname.startsWith("/services") || pathname.startsWith("/service/")) {
+    return [rpc.services.packages.key()];
+  }
+  if (
+    pathname.startsWith("/categories") ||
+    pathname.startsWith("/category/") ||
+    pathname.startsWith("/subcategory/")
+  ) {
+    return [rpc.services.key()];
+  }
+  if (pathname.startsWith("/coupons")) {
+    return [rpc.coupons.key()];
+  }
+  if (pathname.startsWith("/notifications")) {
+    return [rpc.notifications.key()];
+  }
+  if (pathname.startsWith("/audit-logs")) {
+    return [rpc.audit.key()];
+  }
+  if (pathname.startsWith("/support")) {
+    return [rpc.support.key()];
+  }
+  return [];
+}
+
+export default function AdminHeader({
+  setSidebarOpen,
+  onOpenNotifications,
+}: Props) {
   const { data } = authClient.useSession();
+  const userName = data?.user?.name ?? "Admin";
+
+  const queryClient = useQueryClient();
+  const location = useLocation();
+  const isFetching = useIsFetching();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const unreadQuery = useQuery(
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 10_000 }),
+  );
+  const unreadCount = unreadQuery.data?.count ?? 0;
+
+  const handleRefreshPage = async () => {
+    setRefreshing(true);
+    try {
+      const keys = getActivePageQueryKeys(location.pathname);
+      await (keys.length === 0
+        ? queryClient.invalidateQueries({ type: "active" })
+        : Promise.all(
+            keys.map(async (queryKey) => {
+              await queryClient.invalidateQueries({ queryKey });
+            }),
+          ));
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const spinning = refreshing || isFetching > 0;
 
   return (
-    <header className="h-16 bg-white shadow-sm flex items-center px-4 justify-between border-b border-gray-100">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-7">
       <div className="flex items-center">
         <button
-          className="p-2 mr-4 lg:hidden hover:text-[#ff8c00] transition-colors"
-          onClick={() => {setSidebarOpen(true)}}
+          type="button"
+          aria-label="Open navigation"
+          className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#ff8c00] lg:hidden"
+          onClick={() => {
+            setSidebarOpen(true);
+          }}
         >
-          <Menu className="w-6 h-6" />
+          <Menu className="h-5 w-5" />
         </button>
-        <h2 className="text-lg font-semibold text-[#1f2937]">
-          Welcome back{" "}
-          <span className="text-[#ff8c00] hidden sm:inline uppercase text-xl font-bold">
-            {data?.user?.name ?? "Admin"}
-          </span>
-        </h2>
       </div>
-      <div className="flex items-center gap-4">
-      <NotificationBell />
-      <div className="w-8 h-8 rounded-full bg-[#ff8c00] text-white flex items-center justify-center font-semibold overflow-hidden">
-        {data?.user?.image !==null && data?.user.image!==undefined ? (
-          <img
-            src={data?.user.image}
-            alt={data?.user.name}
-            className="w-full h-full object-cover"
+
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            void handleRefreshPage();
+          }}
+          disabled={refreshing}
+          title="Refresh current page"
+          aria-label="Refresh current page"
+          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-orange-200 hover:bg-orange-50/70 hover:text-[#e67300] disabled:opacity-60"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${spinning ? "animate-spin text-[#ff8c00]" : ""}`}
           />
-        ) : (
-          <span>{data?.user?.name?.charAt(0).toUpperCase()}</span>
-        )}
-      </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenNotifications}
+          aria-label={`Notifications, ${unreadCount} unread`}
+          className="relative rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-orange-200 hover:bg-orange-50/70 hover:text-[#e67300]"
+        >
+          <Bell className="h-4 w-4" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 rounded-full border-2 border-white bg-[#ff8c00] px-1.5 py-0.5 text-[9px] font-bold leading-none text-white tabular-nums">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          )}
+        </button>
+
+        <div className="h-6 w-px bg-slate-200" />
+        <div className="flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-slate-50/70 py-1 pr-3 pl-1.5">
+          <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-[#ff8c00] to-amber-500 text-xs font-bold text-white shadow-xs">
+            {data?.user?.image !== null && data?.user?.image !== undefined ? (
+              <img
+                src={data.user.image}
+                alt={userName}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span>{userName.charAt(0).toUpperCase()}</span>
+            )}
+          </div>
+          <div className="hidden text-left sm:block">
+            <p className="text-xs font-bold leading-none text-slate-800">
+              {userName}
+            </p>
+            <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-slate-400">
+              <Shield className="h-2.5 w-2.5 text-[#ff8c00]" />
+              Administrator
+            </p>
+          </div>
+        </div>
       </div>
     </header>
   );

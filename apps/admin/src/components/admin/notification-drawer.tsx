@@ -1,0 +1,290 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { rpc } from "@shared/lib/rpc";
+import {
+  ArrowUpRight,
+  Bell,
+  Check,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  RefreshCw,
+  X,
+} from "lucide-react";
+
+const PAGE_SIZE = 12;
+
+type NotificationDrawerProps = {
+  open: boolean;
+  onClose: () => void;
+};
+
+const formatWhen = (d: Date) =>
+  d.toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+export default function NotificationDrawer({
+  open,
+  onClose,
+}: NotificationDrawerProps) {
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (open && e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
+
+  const unreadQuery = useQuery(
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 10_000 }),
+  );
+  const unreadCount = unreadQuery.data?.count ?? 0;
+
+  const listQuery = useQuery(
+    rpc.notifications.list.queryOptions({
+      input: { page, pageSize: PAGE_SIZE },
+      enabled: open,
+      refetchInterval: 10_000,
+    }),
+  );
+
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: rpc.notifications.key(),
+    });
+  };
+
+  const markReadMutation = useMutation(
+    rpc.notifications.markRead.mutationOptions({
+      meta: { successMessage: "Notification marked as read" },
+      onSuccess: invalidate,
+    }),
+  );
+
+  const markAllReadMutation = useMutation(
+    rpc.notifications.markAllRead.mutationOptions({
+      meta: { successMessage: "All notifications marked as read" },
+      onSuccess: invalidate,
+    }),
+  );
+
+  const { data, isLoading, isFetching } = listQuery;
+
+  return (
+    <>
+      <div
+        role="presentation"
+        onClick={onClose}
+        className={`fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-xs transition-opacity duration-300 ${
+          open
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      />
+
+      <aside
+        aria-label="Notifications drawer"
+        aria-hidden={!open}
+        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200/90 bg-white shadow-2xl transition-transform duration-300 ease-out ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+              <Bell className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Notifications
+                </h2>
+                {unreadCount > 0 && (
+                  <span className="rounded-full bg-[#ff8c00] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                    {unreadCount} new
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-medium text-slate-400">
+                Real-time admin alerts &amp; updates
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="Refresh notifications"
+              onClick={() => {
+                void invalidate();
+              }}
+              className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${isFetching ? "animate-spin text-[#ff8c00]" : ""}`}
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="Close notifications"
+              onClick={onClose}
+              className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X className="h-4.5 w-4.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Action Bar */}
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5">
+          <span className="text-xs font-semibold text-slate-500">
+            {data === undefined ? "Loading…" : `${data.total} total`}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={unreadCount === 0 || markAllReadMutation.isPending}
+              onClick={() => {
+                markAllReadMutation.mutate();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#e67300] ring-1 ring-orange-200/80 transition hover:bg-orange-50 disabled:opacity-40"
+            >
+              <CheckCheck className="h-3.5 w-3.5" />
+              <span>
+                {markAllReadMutation.isPending ? "Marking…" : "Mark all read"}
+              </span>
+            </button>
+            <Link
+              to="/notifications"
+              onClick={onClose}
+              className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-slate-800"
+            >
+              <span>View page</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+          {isLoading && (
+            <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
+              <Loader2 className="h-5 w-5 animate-spin text-slate-300" />
+              <span className="text-xs font-medium">
+                Loading notifications…
+              </span>
+            </div>
+          )}
+
+          {!isLoading && data?.items.length === 0 && (
+            <div className="flex flex-col items-center justify-center gap-2 px-6 py-20 text-center text-slate-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-300">
+                <Bell className="h-6 w-6" />
+              </div>
+              <p className="text-sm font-bold text-slate-600">
+                All caught up!
+              </p>
+              <p className="text-xs text-slate-400">
+                New booking, partner, and support alerts will appear here.
+              </p>
+            </div>
+          )}
+
+          {!isLoading &&
+            data?.items.map((n) => (
+              <div
+                key={n.id}
+                className={`px-5 py-4 transition-colors ${
+                  n.isRead ? "bg-white hover:bg-slate-50/60" : "bg-orange-50/45"
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
+                      n.isRead ? "bg-slate-200" : "bg-[#ff8c00]"
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-bold text-slate-900">
+                        {n.title}
+                      </p>
+                      <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        {n.type.replaceAll("_", " ")}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      {n.message}
+                    </p>
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-400">
+                        {formatWhen(n.createdAt)}
+                      </span>
+                      {!n.isRead && (
+                        <button
+                          type="button"
+                          disabled={markReadMutation.isPending}
+                          onClick={() => {
+                            markReadMutation.mutate({ id: n.id });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-white px-2 py-1 text-[11px] font-bold text-[#e67300] transition hover:bg-orange-50 disabled:opacity-50"
+                        >
+                          <Check className="h-3 w-3" />
+                          <span>Mark read</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+        </div>
+
+        {/* Footer Pagination */}
+        {data && data.totalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-5 py-3">
+            <span className="text-xs font-semibold text-slate-500">
+              Page {data.page} of {data.totalPages}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Previous notifications page"
+                disabled={page <= 1}
+                onClick={() => {
+                  setPage((p) => Math.max(1, p - 1));
+                }}
+                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next notifications page"
+                disabled={page >= data.totalPages}
+                onClick={() => {
+                  setPage((p) => Math.min(data.totalPages, p + 1));
+                }}
+                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+      </aside>
+    </>
+  );
+}

@@ -16,10 +16,12 @@ import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as PanelIndexRouteImport } from './routes/_panel/index'
 import { Route as PanelAuditLogsRouteImport } from './routes/_panel/audit-logs'
+import { Route as PanelBannersRouteImport } from './routes/_panel/banners'
 import { Route as PanelBookingsRouteImport } from './routes/_panel/bookings'
 import { Route as PanelCategoriesRouteImport } from './routes/_panel/categories'
 import { Route as PanelCouponsRouteImport } from './routes/_panel/coupons'
 import { Route as PanelCustomersRouteImport } from './routes/_panel/customers'
+import { Route as PanelNotificationsRouteImport } from './routes/_panel/notifications'
 import { Route as PanelPayoutsRouteImport } from './routes/_panel/payouts'
 import { Route as PanelProvidersRouteImport } from './routes/_panel/providers'
 import { Route as PanelServicesRouteImport } from './routes/_panel/services'
@@ -62,6 +64,11 @@ const PanelAuditLogsRoute = PanelAuditLogsRouteImport.update({
   path: '/audit-logs',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelBannersRoute = PanelBannersRouteImport.update({
+  id: '/banners',
+  path: '/banners',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 const PanelBookingsRoute = PanelBookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
@@ -80,6 +87,11 @@ const PanelCouponsRoute = PanelCouponsRouteImport.update({
 const PanelCustomersRoute = PanelCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
+const PanelNotificationsRoute = PanelNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => PanelRouteRoute,
 } as any)
 const PanelPayoutsRoute = PanelPayoutsRouteImport.update({
@@ -129,10 +141,12 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/audit-logs': typeof PanelAuditLogsRoute
+  '/banners': typeof PanelBannersRoute
   '/bookings': typeof PanelBookingsRoute
   '/categories': typeof PanelCategoriesRoute
   '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
+  '/notifications': typeof PanelNotificationsRoute
   '/payouts': typeof PanelPayoutsRoute
   '/providers': typeof PanelProvidersRoute
   '/services': typeof PanelServicesRoute
@@ -148,10 +162,12 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/audit-logs': typeof PanelAuditLogsRoute
+  '/banners': typeof PanelBannersRoute
   '/bookings': typeof PanelBookingsRoute
   '/categories': typeof PanelCategoriesRoute
   '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
+  '/notifications': typeof PanelNotificationsRoute
   '/payouts': typeof PanelPayoutsRoute
   '/providers': typeof PanelProvidersRoute
   '/services': typeof PanelServicesRoute
@@ -169,10 +185,12 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_panel/audit-logs': typeof PanelAuditLogsRoute
+  '/_panel/banners': typeof PanelBannersRoute
   '/_panel/bookings': typeof PanelBookingsRoute
   '/_panel/categories': typeof PanelCategoriesRoute
   '/_panel/coupons': typeof PanelCouponsRoute
   '/_panel/customers': typeof PanelCustomersRoute
+  '/_panel/notifications': typeof PanelNotificationsRoute
   '/_panel/payouts': typeof PanelPayoutsRoute
   '/_panel/providers': typeof PanelProvidersRoute
   '/_panel/services': typeof PanelServicesRoute
@@ -191,10 +209,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/audit-logs'
+    | '/banners'
     | '/bookings'
     | '/categories'
     | '/coupons'
     | '/customers'
+    | '/notifications'
     | '/payouts'
     | '/providers'
     | '/services'
@@ -210,10 +230,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/audit-logs'
+    | '/banners'
     | '/bookings'
     | '/categories'
     | '/coupons'
     | '/customers'
+    | '/notifications'
     | '/payouts'
     | '/providers'
     | '/services'
@@ -230,10 +252,12 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/reset-password'
     | '/_panel/audit-logs'
+    | '/_panel/banners'
     | '/_panel/bookings'
     | '/_panel/categories'
     | '/_panel/coupons'
     | '/_panel/customers'
+    | '/_panel/notifications'
     | '/_panel/payouts'
     | '/_panel/providers'
     | '/_panel/services'
@@ -301,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelAuditLogsRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/banners': {
+      id: '/_panel/banners'
+      path: '/banners'
+      fullPath: '/banners'
+      preLoaderRoute: typeof PanelBannersRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
     '/_panel/bookings': {
       id: '/_panel/bookings'
       path: '/bookings'
@@ -327,6 +358,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof PanelCustomersRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
+    '/_panel/notifications': {
+      id: '/_panel/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof PanelNotificationsRouteImport
       parentRoute: typeof PanelRouteRoute
     }
     '/_panel/payouts': {
@@ -406,10 +444,12 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface PanelRouteRouteChildren {
   PanelAuditLogsRoute: typeof PanelAuditLogsRoute
+  PanelBannersRoute: typeof PanelBannersRoute
   PanelBookingsRoute: typeof PanelBookingsRoute
   PanelCategoriesRoute: typeof PanelCategoriesRoute
   PanelCouponsRoute: typeof PanelCouponsRoute
   PanelCustomersRoute: typeof PanelCustomersRoute
+  PanelNotificationsRoute: typeof PanelNotificationsRoute
   PanelPayoutsRoute: typeof PanelPayoutsRoute
   PanelProvidersRoute: typeof PanelProvidersRoute
   PanelServicesRoute: typeof PanelServicesRoute
@@ -423,10 +463,12 @@ interface PanelRouteRouteChildren {
 
 const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelAuditLogsRoute: PanelAuditLogsRoute,
+  PanelBannersRoute: PanelBannersRoute,
   PanelBookingsRoute: PanelBookingsRoute,
   PanelCategoriesRoute: PanelCategoriesRoute,
   PanelCouponsRoute: PanelCouponsRoute,
   PanelCustomersRoute: PanelCustomersRoute,
+  PanelNotificationsRoute: PanelNotificationsRoute,
   PanelPayoutsRoute: PanelPayoutsRoute,
   PanelProvidersRoute: PanelProvidersRoute,
   PanelServicesRoute: PanelServicesRoute,

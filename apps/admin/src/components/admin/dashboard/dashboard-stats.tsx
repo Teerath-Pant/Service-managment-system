@@ -2,54 +2,134 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Briefcase,
   CalendarClock,
-  CheckCircle,
+  CheckCircle2,
   Clock,
   IndianRupee,
+  Layers,
+  Shapes,
   Users,
 } from "lucide-react";
 import { rpc } from "@shared/lib/rpc";
 import { formatCurrency } from "@/components/admin/booking/booking-format";
+import { StatCard } from "@/components/admin/shared/stat-card";
+import type { StatCardTone } from "@/components/admin/shared/stat-card";
 
 export function DashboardStats() {
   const { data, isError, error } = useQuery(
     rpc.dashboard.getAdminStats.queryOptions({ refetchInterval: 10_000 }),
   );
 
-  // "…" while loading, so a number is never made up.
-  const stats = [
-    { label: "Total Customers", value: data?.totalCustomers, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
-    { label: "Approved Partners", value: data?.totalApprovedPartners, icon: Briefcase, color: "text-indigo-600", bg: "bg-indigo-50" },
-    { label: "Pending Requests", value: data?.pendingBookings, icon: Clock, color: "text-yellow-600", bg: "bg-yellow-50" },
-    { label: "Active Bookings", value: data?.activeBookings, icon: CalendarClock, color: "text-orange-600", bg: "bg-orange-50" },
-    { label: "Completed Bookings", value: data?.completedBookings, icon: CheckCircle, color: "text-green-600", bg: "bg-green-50" },
-    { label: "Revenue (completed)", value: data && formatCurrency(data.totalRevenue), icon: IndianRupee, color: "text-emerald-600", bg: "bg-emerald-50" },
+  const servicesQuery = useQuery(
+    rpc.services.packages.list.queryOptions({
+      input: { page: 1, pageSize: 1 },
+      refetchInterval: 30_000,
+    }),
+  );
+
+  const categoriesQuery = useQuery(
+    rpc.services.categories.list.queryOptions({
+      input: { page: 1, pageSize: 1 },
+      refetchInterval: 30_000,
+    }),
+  );
+
+  const stats: {
+    label: string;
+    value: string | number | undefined;
+    note: string;
+    badge: string;
+    icon: typeof Users;
+    tone: StatCardTone;
+    featured?: boolean;
+  }[] = [
+    {
+      label: "Total Revenue",
+      value: data && formatCurrency(data.totalRevenue),
+      note: "Gross value from completed jobs",
+      badge: "Completed",
+      icon: IndianRupee,
+      tone: "orange",
+      featured: true,
+    },
+    {
+      label: "Pending Requests",
+      value: data?.pendingBookings,
+      note: "Awaiting partner assignment",
+      badge:
+        data && data.pendingBookings > 0 ? "Action Needed" : "All Clear",
+      icon: Clock,
+      tone: "amber",
+    },
+    {
+      label: "Active Bookings",
+      value: data?.activeBookings,
+      note: "Assigned, accepted & in-progress",
+      badge: "Ongoing",
+      icon: CalendarClock,
+      tone: "orange",
+    },
+    {
+      label: "Completed Bookings",
+      value: data?.completedBookings,
+      note: "Successfully fulfilled orders",
+      badge: "Fulfilled",
+      icon: CheckCircle2,
+      tone: "emerald",
+    },
+    {
+      label: "Total Services",
+      value: servicesQuery.data?.total,
+      note: "Service packages added in catalog",
+      badge: "Catalog",
+      icon: Layers,
+      tone: "rose",
+    },
+    {
+      label: "Service Categories",
+      value: categoriesQuery.data?.total,
+      note: "Top-level service categories",
+      badge: "Taxonomy",
+      icon: Shapes,
+      tone: "slate",
+    },
+    {
+      label: "Total Customers",
+      value: data?.totalCustomers,
+      note: "Registered customer accounts",
+      badge: "Users",
+      icon: Users,
+      tone: "blue",
+    },
+    {
+      label: "Approved Partners",
+      value: data?.totalApprovedPartners,
+      note: "Verified service professionals",
+      badge: "Verified",
+      icon: Briefcase,
+      tone: "indigo",
+    },
   ];
 
   return (
     <div className="space-y-3">
       {isError && (
-        <p className="text-sm font-semibold text-red-600">{error.message}</p>
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error.message}
+        </div>
       )}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div
-              key={stat.label}
-              className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-4"
-            >
-              <div className={`p-3 rounded-lg ${stat.bg} ${stat.color}`}>
-                <Icon className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">{stat.label}</p>
-                <p className="text-2xl font-semibold text-[#1f2937]">
-                  {stat.value ?? "…"}
-                </p>
-              </div>
-            </div>
-          );
-        })}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value ?? "…"}
+            note={stat.note}
+            badge={stat.badge}
+            icon={stat.icon}
+            tone={stat.tone}
+            featured={stat.featured}
+          />
+        ))}
       </div>
     </div>
   );

@@ -1,42 +1,9 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { z } from "zod";
 import { DiscountType } from "@repo/shared/enums";
 import { AlertCircle, TicketPlus } from "lucide-react";
-
-// const couponFormSchema = z.object({
-//   code: z.string().min(3, "Code must be at least 3 characters").max(20),
-//   title: z.string().min(2, "Title is required"),
-//   discountType: z.enum(DiscountType.values),
-//   discountValue: z
-//     .string()
-//     .refine(
-//       (v) => /^\d+(\.\d{1,2})?$/u.test(v) && Number(v) > 0,
-//       "Enter a valid discount value",
-//     ),
-//   maxDiscount: z
-//     .string()
-//     .refine(
-//       (v) => v === "" || (/^\d+(\.\d{1,2})?$/u.test(v) && Number(v) >= 0),
-//       "Enter a valid amount",
-//     ),
-//   minimumOrder: z
-//     .string()
-//     .refine(
-//       (v) => v === "" || (/^\d+(\.\d{1,2})?$/u.test(v) && Number(v) >= 0),
-//       "Enter a valid amount",
-//     ),
-//   usageLimit: z
-//     .string()
-//     .refine(
-//       (v) => v === "" || (/^\d+$/u.test(v) && Number(v) >= 1),
-//       "Enter a valid limit",
-//     ),
-//   startsAt: z.string().min(1, "Start date is required"),
-//   expiresAt: z.string().min(1, "Expiry date is required"),
-//   isActive: z.boolean(),
-// });
 
 const PRICE_REGEX = /^\d+(?<decimals>\.\d{1,2})?$/u;
 
@@ -73,17 +40,6 @@ const couponFormSchema = z.object({
   isActive: z.boolean(),
 });
 
-export interface CreatedCoupon {
-  id: string;
-  code: string;
-  title: string;
-  isActive: boolean;
-}
-
-interface CreateCouponFormProps {
-  onCreated: (coupon: CreatedCoupon) => void;
-}
-
 const emptyState = {
   code: "",
   title: "",
@@ -97,8 +53,16 @@ const emptyState = {
   isActive: true,
 };
 
-const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
-  //   const [form, setForm] = useState(emptyState);
+type CreateCouponFormProps = {
+  inDialog?: boolean;
+  onCreated?: () => void;
+};
+
+const CreateCouponForm = ({
+  inDialog = false,
+  onCreated,
+}: CreateCouponFormProps) => {
+  const queryClient = useQueryClient();
   const [form, setForm] = useState<{
     code: string;
     title: string;
@@ -116,14 +80,12 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
   const createMutation = useMutation(
     rpc.coupons.create.mutationOptions({
       meta: { successMessage: "Coupon created!" },
-      onSuccess: (data) => {
-        onCreated({
-          id: data.id,
-          code: data.code,
-          title: data.title,
-          isActive: data.isActive,
-        });
+      onSuccess: async () => {
         setForm(emptyState);
+        await queryClient.invalidateQueries({
+          queryKey: rpc.coupons.list.key(),
+        });
+        onCreated?.();
       },
     }),
   );
@@ -131,6 +93,7 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
   const setField = (key: keyof typeof form, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
+
   // eslint-disable-next-line typescript/no-deprecated
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,13 +138,27 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4"
+      className={
+        inDialog
+          ? "space-y-4 pt-1"
+          : "relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4"
+      }
     >
-      <h3 className="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-50 pb-3">
-        <TicketPlus size={18} className="text-[#ff8f00]" /> Create Coupon
-      </h3>
+      {!inDialog && (
+        <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+            <TicketPlus size={18} />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-slate-900">Create Coupon</h3>
+            <p className="text-xs font-medium text-slate-400">
+              Configure promo rules &amp; validity window
+            </p>
+          </div>
+        </div>
+      )}
 
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Coupon Code" error={errors.code}>
           <input
             value={form.code}
@@ -189,7 +166,7 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
               setField("code", e.target.value.toUpperCase());
             }}
             placeholder="e.g. SAVE20"
-            className={inputClass(!!errors.code)}
+            className={`${inputClass(!!errors.code)} font-mono uppercase`}
           />
         </Field>
         <Field label="Title" error={errors.title}>
@@ -204,7 +181,7 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
         </Field>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Discount Type">
           <select
             value={form.discountType}
@@ -231,38 +208,36 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
             onChange={(e) => {
               setField("discountValue", e.target.value);
             }}
+            placeholder={form.discountType === "percentage" ? "20" : "100"}
             className={inputClass(!!errors.discountValue)}
           />
         </Field>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-3">
-        <Field label="Max Discount Cap (optional)" error={errors.maxDiscount}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Max Discount Cap" error={errors.maxDiscount}>
           <input
             value={form.maxDiscount}
             onChange={(e) => {
               setField("maxDiscount", e.target.value);
             }}
-            placeholder="e.g. 200"
+            placeholder="Optional (e.g. 200)"
             className={inputClass(!!errors.maxDiscount)}
           />
         </Field>
-        <Field
-          label="Minimum Order Amount (optional)"
-          error={errors.minimumOrder}
-        >
+        <Field label="Minimum Order" error={errors.minimumOrder}>
           <input
             value={form.minimumOrder}
             onChange={(e) => {
               setField("minimumOrder", e.target.value);
             }}
-            placeholder="e.g. 500"
+            placeholder="Optional (e.g. 500)"
             className={inputClass(!!errors.minimumOrder)}
           />
         </Field>
       </div>
 
-      <Field label="Usage Limit (optional)" error={errors.usageLimit}>
+      <Field label="Usage Limit" error={errors.usageLimit}>
         <input
           value={form.usageLimit}
           onChange={(e) => {
@@ -273,7 +248,7 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
         />
       </Field>
 
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Starts At" error={errors.startsAt}>
           <input
             type="datetime-local"
@@ -296,39 +271,40 @@ const CreateCouponForm = ({ onCreated }: CreateCouponFormProps) => {
         </Field>
       </div>
 
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-sm font-semibold text-slate-700">
         <input
           type="checkbox"
           checked={form.isActive}
           onChange={(e) => {
             setField("isActive", e.target.checked);
           }}
+          className="h-4 w-4 accent-[#ff8c00]"
         />
-        Active immediately
+        Activate coupon immediately
       </label>
 
       {createMutation.isError && (
-        <p className="text-red-600 text-xs font-medium flex items-center gap-1">
-          <AlertCircle size={12} /> {createMutation.error.message}
+        <p className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+          <AlertCircle size={13} /> {createMutation.error.message}
         </p>
       )}
 
       <button
         type="submit"
         disabled={createMutation.isPending}
-        className="w-full bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
+        className="w-full rounded-xl bg-[#ff8c00] py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
       >
-        {createMutation.isPending ? "Creating..." : "Create Coupon"}
+        {createMutation.isPending ? "Creating…" : "Create Coupon"}
       </button>
     </form>
   );
 };
 
 const inputClass = (hasError: boolean) =>
-  `w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
+  `w-full text-sm font-medium text-slate-800 bg-slate-50/60 px-3 py-2.5 rounded-xl border focus:bg-white focus:outline-none transition-all ${
     hasError
-      ? "border-red-300 focus:border-red-500"
-      : "border-slate-200 focus:border-[#ff8f00]"
+      ? "border-rose-300 focus:border-rose-500"
+      : "border-slate-200 focus:border-[#ff8c00]"
   }`;
 
 const Field = ({
@@ -341,12 +317,12 @@ const Field = ({
   children: React.ReactNode;
 }) => (
   <div className="space-y-1.5">
-    <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
       {label}
     </label>
     {children}
     {error !== undefined && (
-      <p className="text-red-500 text-xs font-medium flex items-center gap-1 mt-1">
+      <p className="mt-1 flex items-center gap-1 text-xs font-medium text-rose-500">
         <AlertCircle size={12} /> {error}
       </p>
     )}

@@ -8,6 +8,7 @@ import { rpc } from "@shared/lib/rpc";
 export function PlatformCommission() {
   const queryClient = useQueryClient();
   const [value, setValue] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const current = useQuery(rpc.partners.profile.getCommission.queryOptions());
   const saved = current.data?.commissionPercentage;
   const shown = value ?? saved ?? "";
@@ -17,6 +18,7 @@ export function PlatformCommission() {
       meta: { successMessage: "Commission updated for all partners" },
       onSuccess: async () => {
         setValue(null);
+        setConfirming(false);
         await queryClient.invalidateQueries({
           queryKey: rpc.partners.profile.key(),
         });
@@ -25,42 +27,85 @@ export function PlatformCommission() {
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-orange-100 bg-orange-50/50 px-3 py-2.5">
-      <Percent size={15} className="text-[#ff8c00]" />
-      <span className="text-sm font-semibold text-slate-700">
-        Platform commission
-      </span>
-      <input
-        value={shown}
-        inputMode="decimal"
-        aria-label="Commission percent"
-        onChange={(event) => {
-          setValue(event.target.value);
-        }}
-        className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm"
+    <div className="relative overflow-hidden rounded-2xl border border-orange-200/80 bg-linear-to-r from-orange-50/90 via-amber-50/50 to-white px-4 py-3.5">
+      <Percent
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-4 -right-3 h-20 w-20 -rotate-12 text-orange-500/[0.08]"
       />
-      <span className="text-sm text-slate-500">%</span>
-      <button
-        type="button"
-        disabled={save.isPending || shown === "" || shown === saved}
-        onClick={() => {
-          if (
-            window.confirm(
-              `Set ${shown}% commission for all partners? It applies to jobs completed from now on.`,
-            )
-          ) {
-            save.mutate({ commissionPercentage: shown });
-          }
-        }}
-        className="rounded-lg bg-[#ff8f00] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
-      >
-        Save
-      </button>
-      <span className="text-[11px] text-slate-400">
-        Same for every partner. Earlier jobs keep the rate they were paid at.
-      </span>
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#ff8c00] ring-1 ring-orange-200/80 shadow-xs">
+            <Percent size={16} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-slate-800">
+                Platform Commission Rate
+              </span>
+              <span className="rounded-full border border-orange-200 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#e67300]">
+                Global
+              </span>
+            </div>
+            <p className="text-[11px] font-medium text-slate-500">
+              Applies to every partner on newly completed jobs. Earlier jobs keep their original rate.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs focus-within:border-[#ff8c00]">
+            <input
+              value={shown}
+              inputMode="decimal"
+              aria-label="Commission percent"
+              onChange={(event) => {
+                setValue(event.target.value);
+                setConfirming(false);
+              }}
+              className="w-18 bg-transparent px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none tabular-nums"
+            />
+            <span className="border-l border-slate-100 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-500">
+              %
+            </span>
+          </div>
+          {confirming ? (
+            <>
+              <button
+                type="button"
+                disabled={save.isPending}
+                onClick={() => {
+                  save.mutate({ commissionPercentage: shown });
+                }}
+                className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {save.isPending ? "Saving…" : `Confirm ${shown}%`}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirming(false);
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={save.isPending || shown === "" || shown === saved}
+              onClick={() => {
+                setConfirming(true);
+              }}
+              className="rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
+            >
+              Save Rate
+            </button>
+          )}
+        </div>
+      </div>
       {save.isError && (
-        <p className="w-full text-[11px] font-semibold text-red-600">
+        <p className="relative z-10 mt-2 text-xs font-semibold text-rose-600">
           {save.error.message}
         </p>
       )}
