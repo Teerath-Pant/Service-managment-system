@@ -2,8 +2,8 @@
 // Mirrors what apps/partner (web) calls.
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { queryClient, rpc } from '@/lib/rpc';
-import type { RPCClientOutputs } from '@/lib/rpc-types';
+import { queryClient, rpc } from '@/lib/shared/rpc';
+import type { RPCClientOutputs } from '@/lib/shared/rpc-types';
 
 type Out = RPCClientOutputs;
 export type PartnerProfile = Out['partners']['profile']['getMy'];
@@ -77,7 +77,6 @@ export const useSetPrimaryBank = () => useMutation(P.setPrimaryBankAccount.mutat
 export const DAYS: DayOfWeek[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 export const useAvailability = () => useQuery(P.listAvailability.queryOptions());
 export const useSaveAvailability = () => useMutation(P.bulkUpsertAvailability.mutationOptions({ onSuccess: invalidate(P.listAvailability.key()) }));
-export const useSaveDay = () => useMutation(P.upsertAvailability.mutationOptions({ onSuccess: invalidate(P.listAvailability.key()) }));
 
 // ---- Service area ----
 export const RADII = [5, 10, 15, 20, 25];

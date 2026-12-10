@@ -1,17 +1,21 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useEffect } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { SplashOverlay } from '@/components/splash-overlay';
-import { AppToaster } from '@/components/app-toaster';
-import { useTheme } from '@/hooks/use-theme';
-import { AppStoreProvider } from '@/store/app-store';
-import { queryClient } from '@/lib/rpc';
+import { SplashOverlay } from '@/components/shared/splash-overlay';
+import { AppToaster } from '@/components/shared/app-toaster';
+import { applySavedAppearance } from '@/lib/shared/appearance';
+import { useTheme } from '@/lib/shared/use-theme';
+import { AppStoreProvider } from '@/lib/shared/app-store';
+import { queryClient } from '@/lib/shared/rpc';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 SplashScreen.preventAutoHideAsync();
+// The user's Light / Dark / System choice, before anything renders.
+applySavedAppearance();
 
 export default function RootLayout() {
   const theme = useTheme();
@@ -30,9 +34,11 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AppStoreProvider>
           <ThemeProvider value={navTheme}>
+            {/* App-wide status bar; the splash pushes a light one on top while it shows. */}
+            <StatusBar style="auto" />
             <SplashOverlay />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
-              <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="(user)/(tabs)" options={{ gestureEnabled: false }} />
               <Stack.Screen name="partner" options={{ gestureEnabled: false }} />
             </Stack>
             <AppToaster />

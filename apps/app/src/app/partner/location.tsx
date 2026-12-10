@@ -2,17 +2,16 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
-import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 import { MapPin } from 'lucide-react-native';
 
-import { AreaMap } from '@/components/area-map';
-import { BottomBar } from '@/components/ui/bottom-bar';
-import { Button } from '@/components/ui/button';
-import { Chips } from '@/components/ui/chips';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { useTheme } from '@/hooks/use-theme';
-import { currentPosition } from '@/lib/location';
+import { AreaMap } from '@/components/shared/area-map';
+import { BottomBar } from '@/components/shared/ui/bottom-bar';
+import { Button } from '@/components/shared/ui/button';
+import { Chips } from '@/components/shared/ui/chips';
+import { ScreenHeader, goBack } from '@/components/shared/ui/screen-header';
+import { useTheme } from '@/lib/shared/use-theme';
+import { currentPosition } from '@/lib/shared/location';
 import { RADII, usePartnerLocation, useSaveLocation } from '@/lib/partner';
 
 /** Base point and travel radius. Customers outside it never see this partner (server: ST_DWithin). */
@@ -63,7 +62,7 @@ function Form({ initial }: { initial: { latitude: string; longitude: string; ser
       {
         onSuccess: () => {
           toast.success('Service area saved');
-          router.back();
+          goBack();
         },
       },
     );

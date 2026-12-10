@@ -1,7 +1,7 @@
 // The shape every address card uses. Saved addresses come from the server (@/lib/addresses).
 import type { LucideIcon } from 'lucide-react-native';
 
-import type { ServerAddress } from '@/lib/addresses';
+import type { ServerAddress } from '@/lib/user/addresses';
 
 export type Address = {
   id: string;

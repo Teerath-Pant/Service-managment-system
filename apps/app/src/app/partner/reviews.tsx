@@ -1,11 +1,11 @@
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { Star } from 'lucide-react-native';
 
-import { ScreenHeader } from '@/components/ui/screen-header';
+import { ScreenHeader } from '@/components/shared/ui/screen-header';
 import { common } from '@/constants/colors';
-import { useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/lib/shared/use-theme';
 import { useMyPartner, usePartnerReviews } from '@/lib/partner';
-import { shortDate } from '@/utils/format';
+import { shortDate } from '@/lib/shared/format';
 
 /** What customers said (reviews.listForPartner). */
 export default function PartnerReviewsScreen() {

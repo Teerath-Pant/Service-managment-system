@@ -4,21 +4,23 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
 import { CalendarClock, Camera, ClipboardList, MapPin, Navigation, Phone, StickyNote, UserRound } from 'lucide-react-native';
 
-import { BottomBar } from '@/components/ui/bottom-bar';
-import { Button } from '@/components/ui/button';
-import { FormScrollView } from '@/components/ui/form-scroll-view';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { Tap } from '@/components/ui/tap';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
-import { imageUri } from '@/lib/catalog';
-import { pickImage } from '@/lib/image';
+import { PhotoViewer } from '@/components/shared/photo-viewer';
+
+import { BottomBar } from '@/components/shared/ui/bottom-bar';
+import { Button } from '@/components/shared/ui/button';
+import { FormScrollView } from '@/components/shared/ui/form-scroll-view';
+import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { Tap } from '@/components/shared/ui/tap';
+import { TextField } from '@/components/shared/ui/text-field';
+import { useTheme } from '@/lib/shared/use-theme';
+import { imageUri } from '@/lib/shared/catalog';
+import { pickImage } from '@/lib/shared/image';
 import { MAX_BEFORE_PHOTOS, NEXT_STEP, usePartnerJob, useSubmitReport, useUpdateJobStatus, useUploadJobImage } from '@/lib/partner';
-import { StatusPill } from '@/screens/bookings/components/status-pill';
-import { StatusTimeline } from '@/screens/bookings/components/status-timeline';
-import { OrderLines } from '@/screens/checkout/components/order-lines';
-import { InfoCard } from '@/screens/product-detail/components/info-card';
-import { dayLabel, money, shortDate, timeLabel } from '@/utils/format';
+import { StatusPill } from '@/components/shared/status-pill';
+import { StatusTimeline } from '@/components/shared/status-timeline';
+import { OrderLines } from '@/components/shared/order-lines';
+import { InfoCard } from '@/components/shared/info-card';
+import { dayLabel, money, shortDate, timeLabel } from '@/lib/shared/format';
 
 /** One accepted job: customer, address with directions, items, photos and the next status step. */
 export default function PartnerJobScreen() {
@@ -29,6 +31,7 @@ export default function PartnerJobScreen() {
   const upload = useUploadJobImage();
   const report = useSubmitReport();
   const [description, setDescription] = useState('');
+  const [viewing, setViewing] = useState<string | null>(null);
   const j = job.data;
 
   if (job.isError) return <Redirect href="/partner" />;
@@ -144,10 +147,10 @@ export default function PartnerJobScreen() {
           {j.images.length ? (
             <View style={styles.photos}>
               {j.images.map((img) => (
-                <View key={img.id}>
+                <Tap key={img.id} label={`Open ${img.type} photo`} onPress={() => setViewing(imageUri(img.imageUrl) ?? null)} to={0.96}>
                   <Image source={{ uri: imageUri(img.imageUrl) }} alt={`${img.type} photo`} style={[styles.photo, { backgroundColor: theme.field }]} />
                   <Text style={[styles.photoType, { color: theme.muted }]}>{img.type}</Text>
-                </View>
+                </Tap>
               ))}
             </View>
           ) : (
@@ -197,6 +200,8 @@ export default function PartnerJobScreen() {
           </View>
         </BottomBar>
       ) : null}
+
+      <PhotoViewer uri={viewing} onClose={() => setViewing(null)} />
     </KeyboardAvoidingView>
   );
 }
