@@ -40,8 +40,7 @@ function getActivePageQueryKeys(pathname: string) {
   }
   if (
     pathname.startsWith("/categories") ||
-    pathname.startsWith("/category/") ||
-    pathname.startsWith("/subcategory/")
+    pathname.startsWith("/category/")
   ) {
     return [rpc.services.key()];
   }

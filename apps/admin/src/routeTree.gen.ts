@@ -29,7 +29,6 @@ import { Route as PanelSupportRouteImport } from './routes/_panel/support'
 import { Route as PanelWalletRouteImport } from './routes/_panel/wallet'
 import { Route as PanelCategoryIdRouteImport } from './routes/_panel/category.$id'
 import { Route as PanelServiceIdRouteImport } from './routes/_panel/service.$id'
-import { Route as PanelSubcategoryIdRouteImport } from './routes/_panel/subcategory.$id'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -129,11 +128,6 @@ const PanelServiceIdRoute = PanelServiceIdRouteImport.update({
   path: '/service/$id',
   getParentRoute: () => PanelRouteRoute,
 } as any)
-const PanelSubcategoryIdRoute = PanelSubcategoryIdRouteImport.update({
-  id: '/subcategory/$id',
-  path: '/subcategory/$id',
-  getParentRoute: () => PanelRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
@@ -154,7 +148,6 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof PanelWalletRoute
   '/category/$id': typeof PanelCategoryIdRoute
   '/service/$id': typeof PanelServiceIdRoute
-  '/subcategory/$id': typeof PanelSubcategoryIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
@@ -175,7 +168,6 @@ export interface FileRoutesByTo {
   '/wallet': typeof PanelWalletRoute
   '/category/$id': typeof PanelCategoryIdRoute
   '/service/$id': typeof PanelServiceIdRoute
-  '/subcategory/$id': typeof PanelSubcategoryIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -199,7 +191,6 @@ export interface FileRoutesById {
   '/_panel/': typeof PanelIndexRoute
   '/_panel/category/$id': typeof PanelCategoryIdRoute
   '/_panel/service/$id': typeof PanelServiceIdRoute
-  '/_panel/subcategory/$id': typeof PanelSubcategoryIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -222,7 +213,6 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/category/$id'
     | '/service/$id'
-    | '/subcategory/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -243,7 +233,6 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/category/$id'
     | '/service/$id'
-    | '/subcategory/$id'
   id:
     | '__root__'
     | '/_auth'
@@ -266,7 +255,6 @@ export interface FileRouteTypes {
     | '/_panel/'
     | '/_panel/category/$id'
     | '/_panel/service/$id'
-    | '/_panel/subcategory/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -416,13 +404,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelServiceIdRouteImport
       parentRoute: typeof PanelRouteRoute
     }
-    '/_panel/subcategory/$id': {
-      id: '/_panel/subcategory/$id'
-      path: '/subcategory/$id'
-      fullPath: '/subcategory/$id'
-      preLoaderRoute: typeof PanelSubcategoryIdRouteImport
-      parentRoute: typeof PanelRouteRoute
-    }
   }
 }
 
@@ -458,7 +439,6 @@ interface PanelRouteRouteChildren {
   PanelIndexRoute: typeof PanelIndexRoute
   PanelCategoryIdRoute: typeof PanelCategoryIdRoute
   PanelServiceIdRoute: typeof PanelServiceIdRoute
-  PanelSubcategoryIdRoute: typeof PanelSubcategoryIdRoute
 }
 
 const PanelRouteRouteChildren: PanelRouteRouteChildren = {
@@ -477,7 +457,6 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelIndexRoute: PanelIndexRoute,
   PanelCategoryIdRoute: PanelCategoryIdRoute,
   PanelServiceIdRoute: PanelServiceIdRoute,
-  PanelSubcategoryIdRoute: PanelSubcategoryIdRoute,
 }
 
 const PanelRouteRouteWithChildren = PanelRouteRoute._addFileChildren(
