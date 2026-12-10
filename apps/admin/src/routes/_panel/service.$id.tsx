@@ -52,14 +52,6 @@ function ServiceDetailPage() {
               All Services
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
-            <Link
-              to="/subcategory/$id"
-              params={{ id: pkg.subcategoryId }}
-              className="hover:text-[#ff8c00]"
-            >
-              Packages
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5" />
             <span className="text-slate-700">{pkg.name}</span>
           </>
         }

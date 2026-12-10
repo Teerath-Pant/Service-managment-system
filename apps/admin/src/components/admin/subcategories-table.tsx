@@ -170,14 +170,6 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
                         >
                           <Edit2 size={14} className="stroke-[2.2]" />
                         </button>
-                        <Link
-                          to="/subcategory/$id"
-                          params={{ id: sub.id }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-orange-100"
-                        >
-                          <span>Packages</span>
-                          <ChevronRight size={13} className="stroke-[2.5]" />
-                        </Link>
                       </div>
                     </td>
                   </tr>
