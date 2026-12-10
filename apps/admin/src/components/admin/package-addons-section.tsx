@@ -46,7 +46,6 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
       setError("Name is required");
       return;
     }
-    // if (!/^\d+(\.\d{1,2})?$/u.test(price) || Number(price) < 0) {
     if (!/^\d+(?<decimal>\.\d{1,2})?$/u.test(price) || Number(price) < 0) {
       setError("Enter a valid non-negative price");
       return;
@@ -55,10 +54,17 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
-      <h3 className="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-50 pb-3">
-        <PackagePlus size={18} className="text-[#ff8f00]" /> Addons
-      </h3>
+    <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <PackagePlus size={18} className="text-[#ff8c00]" /> Addons
+        </h3>
+        {data !== undefined && (
+          <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+            {data.items.length} items
+          </span>
+        )}
+      </div>
 
       <div className="flex gap-2">
         <input
@@ -67,49 +73,54 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
             setName(e.target.value);
           }}
           placeholder="Addon name"
-          className="flex-1 text-sm font-medium bg-slate-50/50 px-3 py-2.5 rounded-xl border border-slate-200"
+          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#ff8c00] focus:bg-white focus:outline-none"
         />
         <input
           value={price}
           onChange={(e) => {
             setPrice(e.target.value);
           }}
-          placeholder="Price"
-          className="w-24 text-sm font-medium bg-slate-50/50 px-3 py-2.5 rounded-xl border border-slate-200"
+          placeholder="Price (₹)"
+          className="w-26 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#ff8c00] focus:bg-white focus:outline-none"
         />
         <button
+          type="button"
+          aria-label="Add addon"
           onClick={handleSubmit}
           disabled={addMutation.isPending}
-          className="flex items-center gap-1 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold px-4 rounded-xl text-sm transition disabled:opacity-50"
+          className="flex items-center gap-1 rounded-xl bg-[#ff8c00] px-4 text-sm font-bold text-white transition hover:bg-[#e67e00] disabled:opacity-50"
         >
-          <Plus size={14} />
+          <Plus size={15} />
         </button>
       </div>
-      {error && <p className="text-red-500 text-xs font-medium">{error}</p>}
+      {error && <p className="text-xs font-medium text-rose-500">{error}</p>}
 
-      {isLoading && <p className="text-xs text-slate-400">Loading addons...</p>}
+      {isLoading && <p className="text-xs text-slate-400">Loading addons…</p>}
 
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {data?.items.map((addon) => (
           <div
             key={addon.id}
-            className="flex items-center justify-between bg-slate-50/50 border border-slate-100 rounded-lg px-3 py-2"
+            className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/50 px-3.5 py-2.5"
           >
-            <span className="text-sm text-slate-700">
+            <span className="text-sm font-semibold text-slate-800">
               {addon.name}{" "}
-              <span className="text-slate-400">— ₹{addon.price}</span>
+              <span className="ml-1 font-bold text-[#e67300] tabular-nums">
+                ₹{addon.price}
+              </span>
             </span>
             <button
+              type="button"
               onClick={() => {
                 toggleMutation.mutate({
                   id: addon.id,
                   isActive: !addon.isActive,
                 });
               }}
-              className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+              className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                 addon.isActive
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-100"
-                  : "bg-slate-100 text-slate-500 border-slate-200"
+                  ? "border-emerald-200/70 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 bg-slate-100 text-slate-500"
               }`}
             >
               {addon.isActive ? "Active" : "Inactive"}

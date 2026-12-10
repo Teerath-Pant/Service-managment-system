@@ -1,29 +1,42 @@
 import { authClient } from "@shared/lib/auth-client";
+import { rpc } from "@shared/lib/rpc";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  LayoutDashboard,
-  LogOut,
-  Layers,
-  Shapes,
-  CalendarDays,
-  MessageCircle,
+  Bell,
   Briefcase,
-  UserCircle,
+  Banknote,
+  CalendarDays,
   ChevronDown,
   ChevronRight,
-  Users,
+  Layers,
+  LayoutDashboard,
   LifeBuoy,
+  LogOut,
+  Megaphone,
   ScrollText,
-  Banknote,
+  Shapes,
+  ShieldCheck,
+  Ticket,
+  UserCircle,
+  Users,
   Wallet,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
-type Props = { sidebarOpen: boolean; setSidebarOpen: (open: boolean) => void };
+type Props = {
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+};
+
+const navLinkBase =
+  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150";
+const navInactive =
+  "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900";
+const navActive =
+  "bg-orange-50/90 text-[#e67300] ring-1 ring-orange-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
 
 export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
-  const [isUsersOpen, setIsUsersOpen] = useState(false);
-
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -31,24 +44,23 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
     location.pathname.includes("/customers") ||
     location.pathname.includes("/providers");
 
-  // Automatically keep the sub-menu open if the user is on a related page
-  useEffect(() => {
-    if (isUsersRouteActive) {
-      setIsUsersOpen(true);
-    }
-  }, [location.pathname, isUsersRouteActive]);
+  const [isUsersOpen, setIsUsersOpen] = useState(isUsersRouteActive);
+
+  const unreadQuery = useQuery(
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 30_000 }),
+  );
+  const unreadCount = unreadQuery.data?.count ?? 0;
 
   const handleSignOut = async () => {
     await authClient.signOut();
     void navigate({ to: "/login" });
   };
 
-  let usersLinkClassName =
-    "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]";
+  let usersLinkClassName = navInactive;
   if (isUsersRouteActive) {
     usersLinkClassName = isUsersOpen
-      ? "text-[#ff8c00] font-medium"
-      : "bg-orange-50 text-[#ff8c00] font-medium";
+      ? "text-[#e67300] bg-orange-50/50"
+      : navActive;
   }
 
   return (
@@ -56,105 +68,93 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
       {sidebarOpen && (
         <div
           role="presentation"
-          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
+          className="fixed inset-0 z-20 bg-slate-900/40 backdrop-blur-xs lg:hidden"
           onClick={() => {
             setSidebarOpen(false);
           }}
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 w-64 bg-white shadow-md z-30 transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 flex flex-col ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        }`}
       >
-        <div className="py-4 flex items-center px-6 border-b border-gray-100 flex-col">
-          <h2 className="text-2xl font-extrabold text-[#1f2937] tracking-tight">
-            Premium<span className="text-[#ff8c00]">Serve</span>
-          </h2>
-          <span className="text-sm px-6 w-full text-end md:text-md font-extrabold text-gray-600 tracking-tight">
-            AdminPanel
-          </span>
+        <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#ff8c00] to-amber-500 text-white shadow-sm shadow-orange-500/25">
+              <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold leading-none tracking-tight text-slate-900">
+                Premium<span className="text-[#ff8c00]">Serve</span>
+              </h2>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                Admin Panel
+              </p>
+            </div>
+          </div>
         </div>
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3.5 py-4">
           <Link
             to="/"
             activeOptions={{ exact: true }}
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <LayoutDashboard className="w-5 h-5 mr-3" /> Dashboard
+            <LayoutDashboard className="h-4.5 w-4.5 shrink-0" />
+            <span>Dashboard</span>
           </Link>
 
-          {/* Users Collapsible Menu */}
           <div>
-            {/* <button
-              onClick={() => {
-                setIsUsersOpen(!isUsersOpen);
-              }}
-              className={`flex items-center justify-between w-full px-4 py-3 rounded-lg transition-colors ${
-                isUsersRouteActive && !isUsersOpen
-                  ? "bg-orange-50 text-[#ff8c00] font-medium"
-                  : isUsersOpen && isUsersRouteActive
-                    ? "text-[#ff8c00] font-medium"
-                    : "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]"
-              }`}
-            >
-              <div className="flex items-center">
-                <Users className="w-5 h-5 mr-3" /> <span>Users</span>
-              </div>
-              {isUsersOpen ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </button> */}
             <button
+              type="button"
               onClick={() => {
                 setIsUsersOpen(!isUsersOpen);
               }}
-              className={`flex items-center justify-between w-full px-4 py-3 rounded-lg transition-colors ${usersLinkClassName}`}
+              className={`${navLinkBase} w-full justify-between ${usersLinkClassName}`}
             >
-              <div className="flex items-center">
-                <Users className="w-5 h-5 mr-3" /> <span>Users</span>
-              </div>
+              <span className="flex items-center gap-3">
+                <Users className="h-4.5 w-4.5 shrink-0" />
+                <span>Users</span>
+              </span>
               {isUsersOpen ? (
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDown className="h-4 w-4 text-slate-400" />
               ) : (
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="h-4 w-4 text-slate-400" />
               )}
             </button>
 
             {isUsersOpen && (
-              <div className="mt-1 ml-4 space-y-1 pl-4 border-l-2 border-gray-100 animate-in slide-in-from-top-2 duration-200">
+              <div className="mt-1 ml-4 space-y-1 border-l-2 border-slate-100 pl-3">
                 <Link
                   to="/customers"
-                  className="flex items-center px-4 py-2 rounded-lg text-sm transition-colors"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors"
                   inactiveProps={{
                     className:
-                      "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
+                      "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900",
                   }}
                   activeProps={{
-                    className: "bg-orange-50 text-[#ff8c00] font-medium",
+                    className: "bg-orange-50 text-[#e67300]",
                   }}
                 >
-                  <UserCircle className="w-4 h-4 mr-2" /> Customers
+                  <UserCircle className="h-4 w-4 shrink-0" />
+                  <span>Customers</span>
                 </Link>
                 <Link
                   to="/providers"
-                  className="flex items-center px-4 py-2 rounded-lg text-sm transition-colors"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors"
                   inactiveProps={{
                     className:
-                      "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
+                      "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900",
                   }}
                   activeProps={{
-                    className: "bg-orange-50 text-[#ff8c00] font-medium",
+                    className: "bg-orange-50 text-[#e67300]",
                   }}
                 >
-                  <Briefcase className="w-4 h-4 mr-2" /> Providers
+                  <Briefcase className="h-4 w-4 shrink-0" />
+                  <span>Providers</span>
                 </Link>
               </div>
             )}
@@ -162,167 +162,125 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/bookings"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <CalendarDays className="w-5 h-5 mr-3" /> Bookings
+            <CalendarDays className="h-4.5 w-4.5 shrink-0" />
+            <span>Bookings</span>
           </Link>
 
           <Link
             to="/payouts"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Banknote className="w-5 h-5 mr-3" /> Partner Payouts
+            <Banknote className="h-4.5 w-4.5 shrink-0" />
+            <span>Partner Payouts</span>
           </Link>
 
           <Link
             to="/wallet"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Wallet className="w-5 h-5 mr-3" /> Wallet
+            <Wallet className="h-4.5 w-4.5 shrink-0" />
+            <span>Wallet</span>
           </Link>
 
           <Link
             to="/services"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Layers className="w-5 h-5 mr-3" />
-            All Services
+            <Layers className="h-4.5 w-4.5 shrink-0" />
+            <span>All Services</span>
           </Link>
 
           <Link
             to="/categories"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Shapes className="w-5 h-5 mr-3" /> Categories
+            <Shapes className="h-4.5 w-4.5 shrink-0" />
+            <span>Categories</span>
           </Link>
-
-          {/* <Link
-            to="/notifications"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
-          >
-            <Bell className="w-5 h-5 mr-3" /> Notifications
-          </Link> */}
-
-          {/* <Link
-            to="/content"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
-          >
-            <FileText className="w-5 h-5 mr-3" /> Content
-          </Link> */}
 
           <Link
             to="/coupons"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <MessageCircle className="w-5 h-5 mr-3" /> Coupons
+            <Ticket className="h-4.5 w-4.5 shrink-0" />
+            <span>Coupons</span>
+          </Link>
+
+          <Link
+            to="/banners"
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
+          >
+            <Megaphone className="h-4.5 w-4.5 shrink-0" />
+            <span>Banners &amp; Offers</span>
+          </Link>
+
+          <Link
+            to="/notifications"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
+            className={`${navLinkBase} justify-between`}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
+          >
+            <span className="flex items-center gap-3">
+              <Bell className="h-4.5 w-4.5 shrink-0" />
+              <span>Notifications</span>
+            </span>
+            {unreadCount > 0 && (
+              <span className="rounded-full bg-[#ff8c00] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </Link>
 
           <Link
             to="/audit-logs"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <ScrollText className="w-5 h-5 mr-3" /> Audit logs
+            <ScrollText className="h-4.5 w-4.5 shrink-0" />
+            <span>Audit logs</span>
           </Link>
 
           <Link
             to="/support"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <LifeBuoy className="w-5 h-5 mr-3" /> Support
+            <LifeBuoy className="h-4.5 w-4.5 shrink-0" />
+            <span>Support</span>
           </Link>
-
-          {/* <Link
-            to="/settings"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
-          >
-            <Settings className="w-5 h-5 mr-3" /> Settings
-          </Link> */}
         </nav>
-        <div className="p-4 border-t border-gray-100">
+
+        <div className="border-t border-slate-100 p-3.5">
           <button
+            type="button"
             onClick={() => {
               void handleSignOut();
             }}
-            className="flex items-center px-4 py-3 w-full text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00] transition-colors rounded-lg"
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-semibold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
           >
-            <LogOut className="w-5 h-5 mr-3" /> Logout
+            <LogOut className="h-4.5 w-4.5 shrink-0" />
+            <span>Logout</span>
           </button>
         </div>
       </aside>

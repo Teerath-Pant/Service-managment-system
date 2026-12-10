@@ -38,6 +38,7 @@ const BookingDetailsModal = ({
 }: BookingDetailsModalProps) => {
   const [showAssign, setShowAssign] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
+  const [confirmUnassign, setConfirmUnassign] = useState(false);
 
   const queryClient = useQueryClient();
   // Takes the current partner off, then the assign dialog opens to pick another.
@@ -136,17 +137,26 @@ const BookingDetailsModal = ({
                 value={`${booking.customerName} · ${booking.customerPhone ?? "no phone"} · ${booking.addressLine ?? ""}`}
               />
 
-              {booking.assignedPartnerName != null && (
-                <InfoBlock label="Partner" value={booking.assignedPartnerName} />
-              )}
+              {booking.assignedPartnerName !== null &&
+                booking.assignedPartnerName !== undefined && (
+                  <InfoBlock label="Partner" value={booking.assignedPartnerName} />
+                )}
 
-              {booking.serviceName && (
-                <InfoBlock label="Service" value={booking.serviceName} />
-              )}
+              {booking.serviceName !== null &&
+                booking.serviceName !== undefined &&
+                booking.serviceName !== "" && (
+                  <InfoBlock label="Service" value={booking.serviceName} />
+                )}
 
-              {booking.notes!=="" && booking.notes !== null && (
+              {booking.notes !== "" && booking.notes !== null && (
                 <InfoBlock
-                  label={booking.serviceName ? "Problem" : "Customer Notes"}
+                  label={
+                    booking.serviceName !== null &&
+                    booking.serviceName !== undefined &&
+                    booking.serviceName !== ""
+                      ? "Problem"
+                      : "Customer Notes"
+                  }
                   value={booking.notes}
                 />
               )}
@@ -192,7 +202,7 @@ const BookingDetailsModal = ({
                       >
                         <img
                           src={img.imageUrl}
-                          alt={`${img.type} photo`}
+                          alt={`${img.type} attachment`}
                           className="h-full w-full object-cover"
                         />
                         <span className="absolute bottom-1 left-1 rounded-full bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-bold capitalize text-white">
@@ -225,21 +235,43 @@ const BookingDetailsModal = ({
                     </button>
                   )}
                   {canChangePartner && (
-                    <button
-                      disabled={unassignMutation.isPending}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            `Remove ${booking.assignedPartnerName ?? "this partner"} from this booking and assign someone else?`,
-                          )
-                        ) {
-                          unassignMutation.mutate({ id: booking.id });
-                        }
-                      }}
-                      className="text-xs font-bold text-[#e68000] bg-amber-50 hover:bg-amber-100 border border-amber-100 disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all"
-                    >
-                      {unassignMutation.isPending ? "Removing..." : "Change Partner"}
-                    </button>
+                    confirmUnassign ? (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={unassignMutation.isPending}
+                          onClick={() => {
+                            unassignMutation.mutate({ id: booking.id });
+                            setConfirmUnassign(false);
+                          }}
+                          className="rounded-xl bg-[#ff8f00] px-3.5 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#e68000] disabled:opacity-50"
+                        >
+                          {unassignMutation.isPending
+                            ? "Removing…"
+                            : "Confirm Change"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmUnassign(false);
+                          }}
+                          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={unassignMutation.isPending}
+                        onClick={() => {
+                          setConfirmUnassign(true);
+                        }}
+                        className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-xs font-bold text-[#e68000] transition-all hover:bg-amber-100 disabled:opacity-50"
+                      >
+                        Change Partner
+                      </button>
+                    )
                   )}
                   {canCancel && (
                     <button
@@ -258,23 +290,27 @@ const BookingDetailsModal = ({
         </DialogContent>
       </Dialog>
 
-      {showAssign && booking?.serviceSubCategoryId && (
-        <RequestAssignDialog
-          bookingId={bookingId}
-          onClose={() => {
-            setShowAssign(false);
-          }}
-        />
-      )}
+      {showAssign &&
+        booking?.serviceSubCategoryId !== null &&
+        booking?.serviceSubCategoryId !== undefined && (
+          <RequestAssignDialog
+            bookingId={bookingId}
+            onClose={() => {
+              setShowAssign(false);
+            }}
+          />
+        )}
 
-      {showAssign && !booking?.serviceSubCategoryId && (
-        <AssignPartnerDialog
-          bookingId={bookingId}
-          onClose={() => {
-            setShowAssign(false);
-          }}
-        />
-      )}
+      {showAssign &&
+        (booking?.serviceSubCategoryId === null ||
+          booking?.serviceSubCategoryId === undefined) && (
+          <AssignPartnerDialog
+            bookingId={bookingId}
+            onClose={() => {
+              setShowAssign(false);
+            }}
+          />
+        )}
 
       {showCancel && (
         <CancelBookingDialog

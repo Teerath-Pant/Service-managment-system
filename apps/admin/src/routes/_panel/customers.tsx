@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Users } from "lucide-react";
 import AdminCustomersTable from "@/components/admin/admin-customers-table";
+import { PageHeader } from "@/components/admin/shared/page-header";
 
 export const Route = createFileRoute("/_panel/customers")({
   component: AdminCustomersPage,
@@ -8,12 +10,11 @@ export const Route = createFileRoute("/_panel/customers")({
 function AdminCustomersPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#1f2937]">Customers</h1>
-        <p className="mt-1 text-sm sm:text-md text-gray-500">
-          View and manage all registered customers on your platform.
-        </p>
-      </div>
+      <PageHeader
+        icon={Users}
+        title="Customers"
+        description="View registered customer profiles, contact details, and address readiness."
+      />
       <AdminCustomersTable />
     </div>
   );
