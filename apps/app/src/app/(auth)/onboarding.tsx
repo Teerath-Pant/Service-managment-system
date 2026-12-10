@@ -4,14 +4,14 @@ import Animated, { FadeIn, useAnimatedScrollHandler, useSharedValue } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { Button } from '@/components/ui/button';
-import { PageDots } from '@/components/ui/page-dots';
-import { Logo } from '@/components/ui/logo';
+import { Button } from '@/components/shared/ui/button';
+import { PageDots } from '@/components/shared/ui/page-dots';
+import { Logo } from '@/components/shared/ui/logo';
 import { ONBOARDED_KEY } from '@/constants/app';
-import { useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/lib/shared/use-theme';
 
-import { SlideView } from '@/screens/onboarding/components/slide-view';
-import { SLIDES } from '@/screens/onboarding/data';
+import { SlideView } from '@/components/shared/onboarding/slide-view';
+import { SLIDES } from '@/components/shared/onboarding/data';
 
 export default function OnboardingScreen() {
   const theme = useTheme();

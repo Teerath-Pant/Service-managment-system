@@ -7,12 +7,13 @@
 const light = {
   isDark: false,
 
-  // Surfaces
+  // Surfaces, Blinkit-style: a clean white page, white cards with a light neutral border, and cool light-grey
+  // fills for search, inputs, chips and tiles, so blocks separate without the screen feeling glaring.
   bg: '#FFFFFF',
   surface: '#FFFFFF',
-  field: '#F5F2EF',
+  field: '#F3F4F6',
   thumb: '#FFFFFF',
-  line: '#ECE7E3',
+  line: '#E8EAED',
   /** Empty part of switches and progress rings. */
   track: '#D9D2CD',
   scrim: 'rgba(28,22,20,0.42)',
@@ -37,6 +38,8 @@ const light = {
 
   // Status
   good: '#15803D',
+  /** Finished bookings and jobs. */
+  done: '#2563EB',
   warn: '#D97706',
   danger: '#DC2626',
   /** Soft halo behind danger icons. */
@@ -79,6 +82,7 @@ const dark: Theme = {
   onPrimary: '#0F0D0C',
 
   good: '#4ADE80',
+  done: '#60A5FA',
   warn: '#F5B13D',
   danger: '#F87171',
   dangerSoft: 'rgba(248,113,113,0.14)',
@@ -101,6 +105,36 @@ export const common = {
   ink: '#111111',
   shadow: '#000000',
   plateRing: 'rgba(255,255,255,0.9)',
+};
+
+/**
+ * Toasts stand out from the screen, like Linear or Vercel: a near-black card in light mode,
+ * a lighter graphite card in dark mode. Each set's status colours read on its own card.
+ */
+export const toastColors = {
+  onLight: {
+    bg: '#161412',
+    border: 'rgba(255,255,255,0.09)',
+    title: '#FAF6F3',
+    body: 'rgba(250,246,243,0.64)',
+    button: 'rgba(255,255,255,0.1)',
+    success: '#4ADE80',
+    error: '#F87171',
+    warning: '#F5B13D',
+    info: '#60A5FA',
+  },
+  // Raised warm graphite: clearly above the near-black screen without a white flash.
+  onDark: {
+    bg: '#2E2A27',
+    border: 'rgba(255,255,255,0.14)',
+    title: '#FAF6F3',
+    body: 'rgba(250,246,243,0.7)',
+    button: 'rgba(255,255,255,0.12)',
+    success: '#4ADE80',
+    error: '#F87171',
+    warning: '#F5B13D',
+    info: '#60A5FA',
+  },
 };
 
 /** Logo colours (also baked into assets/images icon PNGs; keep both in step). */

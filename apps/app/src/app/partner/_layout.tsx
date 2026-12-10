@@ -1,7 +1,7 @@
 import { Redirect, Stack } from 'expo-router';
 
-import { useTheme } from '@/hooks/use-theme';
-import { useSessionUser } from '@/lib/auth-client';
+import { useTheme } from '@/lib/shared/use-theme';
+import { useSessionUser } from '@/lib/shared/auth-client';
 
 /** Partner area: tabs plus the screens they open. Only partner accounts get in. */
 export default function PartnerLayout() {

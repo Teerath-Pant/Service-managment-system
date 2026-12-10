@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router/tabs';
 
-import { TabBar } from '@/components/tab-bar';
-import { useTheme } from '@/hooks/use-theme';
+import { TabBar } from '@/components/shared/tab-bar';
+import { useTheme } from '@/lib/shared/use-theme';
 import { useAssignments } from '@/lib/partner';
 
 export default function PartnerTabsLayout() {

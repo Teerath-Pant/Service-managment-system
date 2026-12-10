@@ -3,12 +3,12 @@ import { StyleSheet, Text } from 'react-native';
 import * as Linking from 'expo-linking';
 import { toast } from 'sonner-native';
 
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
-import { authClient } from '@/lib/auth-client';
-import { AuthShell } from '@/screens/auth/components/auth-shell';
-import { isValidEmail } from '@/screens/auth/validation';
+import { Button } from '@/components/shared/ui/button';
+import { TextField } from '@/components/shared/ui/text-field';
+import { useTheme } from '@/lib/shared/use-theme';
+import { authClient } from '@/lib/shared/auth-client';
+import { AuthShell } from '@/components/shared/auth/auth-shell';
+import { isValidEmail } from '@/components/shared/auth/validation';
 
 /** Emails a reset link; the link opens /reset-password in this app with the token. */
 export default function ForgotPasswordScreen() {

@@ -3,14 +3,14 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View }
 import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 
-import { BottomSheet } from '@/components/ui/bottom-sheet';
-import { Button } from '@/components/ui/button';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { Segmented } from '@/components/ui/segmented';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
+import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
+import { Button } from '@/components/shared/ui/button';
+import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { Segmented } from '@/components/shared/ui/segmented';
+import { TextField } from '@/components/shared/ui/text-field';
+import { useTheme } from '@/lib/shared/use-theme';
 import { useEarnings, usePartnerWallet, usePayouts, useWithdraw } from '@/lib/partner';
-import { money, shortDate } from '@/utils/format';
+import { money, shortDate } from '@/lib/shared/format';
 
 type Tab = 'earnings' | 'payouts';
 const TABS = [
@@ -70,7 +70,10 @@ export default function PartnerWalletScreen() {
                 <View style={styles.flex}>
                   <Text style={[styles.title, { color: theme.fg }]}>{e.serviceName ?? `#${e.bookingNumber}`}</Text>
                   <Text style={[styles.note, { color: theme.muted }]}>
-                    #{e.bookingNumber} · {shortDate(new Date(e.createdAt).getTime())} · fee {money(Number(e.platformFee))}
+                    Job {money(Number(e.grossAmount))} − commission {money(Number(e.platformFee))}
+                  </Text>
+                  <Text style={[styles.note, { color: theme.muted }]}>
+                    #{e.bookingNumber} · {shortDate(new Date(e.createdAt).getTime())}
                   </Text>
                 </View>
                 <View style={styles.right}>
