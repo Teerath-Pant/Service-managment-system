@@ -36,8 +36,6 @@ export const useHomeFeatured = () => {
 };
 
 export const useCategory = (id: string) => useQuery(rpc.services.categories.get.queryOptions({ input: { id } }));
-export const useSubCategory = (id: string) => useQuery(rpc.services.subCategories.get.queryOptions({ input: { id } }));
-
 /** Packages of one sub-category, every package (for search), or only the featured ones. */
 export const usePackages = (filter: { subCategoryId?: string; featured?: boolean } = {}) => {
   const q = useQuery(

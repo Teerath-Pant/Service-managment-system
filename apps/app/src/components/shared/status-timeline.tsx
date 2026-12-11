@@ -50,7 +50,7 @@ export function StatusTimeline(props: Props) {
   const steps = stepsFor(props);
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+    <View style={[styles.card, { backgroundColor: theme.surface }]}>
       {steps.map((step, i) => {
         const last = i === steps.length - 1;
         const next = steps[i + 1];
@@ -116,7 +116,7 @@ function Pulse({ color, delay }: { color: string; delay: number }) {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, borderRadius: 18, borderWidth: 1 },
+  card: { padding: 16, borderRadius: 18 },
   step: { flexDirection: 'row', gap: 14 },
   rail: { alignItems: 'center', width: 22 },
   dotBox: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },

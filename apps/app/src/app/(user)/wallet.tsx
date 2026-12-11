@@ -1,4 +1,5 @@
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { ArrowDownLeft, ArrowUpRight, Info } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/shared/ui/screen-header';
@@ -20,7 +21,7 @@ export default function WalletScreen() {
       <ScreenHeader title="Wallet" />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={balance.isRefetching} onRefresh={() => void Promise.all([balance.refetch(), history.refetch()])} />}
+        refreshControl={<ThemedRefreshControl refreshing={balance.isRefetching} onRefresh={() => void Promise.all([balance.refetch(), history.refetch()])} />}
       >
         <View style={card}>
           <Text style={[styles.note, { color: theme.muted }]}>Balance</Text>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -93,7 +94,7 @@ export default function JobsScreen() {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={jobs.isRefetching} onRefresh={() => void jobs.refetch()} />}
+          refreshControl={<ThemedRefreshControl refreshing={jobs.isRefetching} onRefresh={() => void jobs.refetch()} />}
         >
           {shown.map((a, i) => (
             <Animated.View key={a.id} entering={FadeInDown.delay(i * 60).duration(350)}>
@@ -136,8 +137,8 @@ function JobCard({ job: a }: { job: Assignment }) {
       onPress={() => router.push({ pathname: '/partner/job/[id]', params: { id: a.bookingId } })}
       to={0.98}
     >
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-        <View style={styles.cardTop}>
+      <View style={[styles.card, { backgroundColor: theme.surface }]}>
+        <View style={[styles.cardTop, { backgroundColor: theme.iconSoft }]}>
           <View style={styles.flex}>
             <Text numberOfLines={1} style={[styles.service, { color: theme.fg }]}>
               {b.serviceName ?? 'Service'}
@@ -194,8 +195,9 @@ const styles = StyleSheet.create({
   switch: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   loading: { marginTop: 40 },
   list: { padding: 16, gap: 12 },
-  card: { borderRadius: 18, borderWidth: 1, padding: 14, gap: 8 },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  card: { borderRadius: 18, padding: 14, gap: 8, overflow: 'hidden' },
+  // Flipkart-style tinted header band, edge to edge across the top of the card.
+  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, margin: -14, marginBottom: 4, paddingHorizontal: 14, paddingVertical: 12 },
   service: { fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
   meta: { fontSize: 12.5, marginTop: 2, fontWeight: '600' },
   amount: { fontSize: 16, fontWeight: '800', fontVariant: ['tabular-nums'] },

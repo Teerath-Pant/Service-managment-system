@@ -130,6 +130,9 @@ export const common = {
   ink: '#111111',
   shadow: '#000000',
   plateRing: 'rgba(255,255,255,0.9)',
+  /** In-app navigation: the route line, its darker edge (also the turn banner), and the partner's dot. */
+  route: '#2F7BF5',
+  routeEdge: '#1A56C4',
 };
 
 /**

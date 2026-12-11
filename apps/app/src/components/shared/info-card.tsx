@@ -6,16 +6,16 @@ import { useTheme } from '@/lib/shared/use-theme';
 
 export type InfoRow = { icon: LucideIcon; title: string; note: string };
 
-/** Bordered card of icon rows split by hairlines. */
+/** Card of icon rows split by hairlines; blue duotone icons like the account menu. */
 export function InfoCard({ rows }: { rows: InfoRow[] }) {
   const theme = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+    <View style={[styles.card, { backgroundColor: theme.surface }]}>
       {rows.map(({ icon: Icon, title, note }, i) => (
         <Fragment key={title}>
           {i > 0 ? <View style={[styles.divider, { backgroundColor: theme.line }]} /> : null}
           <View style={styles.row}>
-            <Icon size={19} color={theme.fg} strokeWidth={2} />
+            <Icon size={20} color={theme.icon} fill={theme.iconSoft} strokeWidth={1.9} />
             <View style={styles.text}>
               <Text style={[styles.title, { color: theme.fg }]}>{title}</Text>
               <Text style={[styles.note, { color: theme.muted }]}>{note}</Text>
@@ -28,7 +28,7 @@ export function InfoCard({ rows }: { rows: InfoRow[] }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
+  card: { borderRadius: 16, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 13 },
   text: { flex: 1 },
   title: { fontSize: 14, fontWeight: '700', letterSpacing: -0.1 },

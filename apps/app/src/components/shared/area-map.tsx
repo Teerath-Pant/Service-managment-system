@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import { Image, PanResponder, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-const TILE = 256;
+export const TILE = 256;
 // ponytail: Esri's keyless dark-gray tiles (base + labels), fine for dev and light use; needs an ArcGIS key or native maps in production.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
 const LAYERS = ['World_Dark_Gray_Base', 'World_Dark_Gray_Reference'];
@@ -14,12 +14,12 @@ const TAP_SLOP = 6;
 const metresPerPx = (lat: number, z: number) => (156543.03392 * Math.cos((lat * Math.PI) / 180)) / 2 ** z;
 
 /** World pixel of a point at zoom z, and back. */
-function project(lat: number, lng: number, z: number) {
+export function project(lat: number, lng: number, z: number) {
   const size = TILE * 2 ** z;
   const s = Math.sin((lat * Math.PI) / 180);
   return { x: ((lng + 180) / 360) * size, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size };
 }
-function unproject(x: number, y: number, z: number) {
+export function unproject(x: number, y: number, z: number) {
   const size = TILE * 2 ** z;
   const lng = (x / size) * 360 - 180;
   const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / size))) * 180) / Math.PI;
