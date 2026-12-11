@@ -1,16 +1,6 @@
 // import { authClient } from "@shared/lib/auth-client";
-import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
-import {
-  CategoryModal,
-  CategoryVisual,
-  useActiveCategories,
-} from "@/components/user/home-service-page";
-import type { SelectedCategory } from "@/components/user/home-service-page";
-
-// The hero shows the first few categories; the rest are in the grid below.
-const HERO_LIMIT = 6;
+import { Bug, Paintbrush, Sparkles, Wind, Wrench, Zap } from "lucide-react";
 
 const handleClick = () => {
   document.querySelector("#our-services")?.scrollIntoView({
@@ -19,10 +9,19 @@ const handleClick = () => {
   });
 };
 
+const categories = [
+  { label: "AC repair and service", icon: Wind },
+  { label: "Plumber", icon: Wrench },
+  { label: "Electrician", icon: Zap },
+  { label: "Home deep cleaning", icon: Sparkles },
+  { label: "Painting", icon: Paintbrush },
+  { label: "Pest control", icon: Bug },
+];
+
 const stats = [
-  { k: "4.8", v: "Average service rating" },
-  { k: "10K+", v: "Happy customers" },
-  { k: "500+", v: "Verified professionals" },
+  { k: "4.8", v: "Average rating of service" },
+  { k: "10K+", v: "satisfied clients" },
+  { k: "500+", v: "verified professionals" },
 ];
 
 const collage = [
@@ -50,11 +49,6 @@ const collage = [
 
 export default function HeroBanner() {
   const navigate = useNavigate();
-  const { categories, isLoading } = useActiveCategories();
-  const heroCategories = categories.slice(0, HERO_LIMIT);
-  // Picking a category opens its sub-categories right here, no scrolling.
-  const [selectedCategory, setSelectedCategory] =
-    useState<SelectedCategory | null>(null);
 
   // const { data, isPending } = authClient.useSession();
   // const hideBecomePartner = ["partner","admin"].includes(data?.user.role ?? "");
@@ -83,68 +77,69 @@ export default function HeroBanner() {
       `}</style>
 
       {/* Decorative background */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
         <div className="hbm-dots absolute inset-0 mask-[radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
         <div className="hbm-float absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#ff8c00]/20 blur-3xl" />
         <div className="hbm-float absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#ff8c00]/10 blur-3xl [animation-delay:-3s]" />
       </div>
 
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
+      <div className="mx-auto grid max-w-[1500px] items-center gap-14 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
         {/* ---------------- Left ---------------- */}
         <div className="hbm-rise">
           <h1 className="ps-head text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.75rem]">
-            Home services at your{" "}
+            Home Services in{" "}
             <span className="relative inline-block bg-linear-to-r from-[#ff8c00] to-[#e67300] bg-clip-text text-transparent">
-              doorstep
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1 left-0 h-1.5 w-full rounded-full bg-linear-to-r from-[#ff8c00]/70 to-transparent"
-              />
+              Your City, Price Shown{" "}
             </span>
-          </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
-            Book verified AC repair, plumbing, electrical and cleaning professionals. See the price before you
-            confirm and know exactly who is coming and when.
-          </p>
-
-          <div className="relative mt-8 rounded-3xl border border-white/70 bg-white/80 p-5 shadow-xl shadow-orange-900/5 ring-1 ring-slate-200/70 backdrop-blur sm:p-6">
+            Before Booking
             <span
               aria-hidden="true"
-              className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-linear-to-r from-[#ff8c00] via-[#ffb347] to-[#ff8c00]"
+              className="absolute -bottom-1 left-0 h-1.5 w-full rounded-full bg-linear-to-r from-[#ff8c00]/70 to-transparent"
             />
-            <h2 className="text-lg font-bold">What are you looking for?</h2>
-            {isLoading && (
-              <div className="mt-4 flex items-center gap-2 text-sm text-slate-400">
-                <Loader2 size={16} className="animate-spin" /> Loading services...
-              </div>
-            )}
-            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {heroCategories.map((category) => (
-                <li key={category.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(category);
-                    }}
-                    className="group flex h-full w-full flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-4 text-center transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:bg-linear-to-b hover:from-orange-50 hover:to-white hover:shadow-lg hover:shadow-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
-                  >
-                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-white text-[#e67300] shadow-sm ring-1 ring-slate-200 transition duration-300 group-hover:scale-110 group-hover:ring-[#ff8c00] [&_span]:text-2xl">
-                      <CategoryVisual category={category} />
-                    </span>
-                    <span className="text-[13px] font-semibold leading-tight text-slate-800">{category.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {categories.length > HERO_LIMIT && (
-              <button
-                type="button"
-                onClick={handleClick}
-                className="mt-3 text-xs font-bold text-[#b85f00] hover:text-[#8f4800]"
-              >
-                See all {categories.length} services ↓
-              </button>
-            )}
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+            Book verified AC technician, plumber, electrician or cleaning team
+            in few taps. You’ll know the price and who is coming before anyone
+            rings your bell.
+          </p>
+
+          {/* ---------------- Intro under hero ---------------- */}
+          
+            <div className="relative rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl shadow-orange-900/5 ring-1 ring-slate-200/70 backdrop-blur sm:p-8 my-8">
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-linear-to-r from-[#ff8c00] via-[#ffb347] to-[#ff8c00]"
+              />
+              <p className="text-lg font-bold leading-snug sm:text-xl">
+                “A dripping tap or AC that doesn’t cool should not cost you a
+                day of phone calls.”
+              </p>
+              <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                Book trusted home services online in Hovisu [city] Pick a job.
+                See the price. Pick a time and a verified professional comes to
+                your door. Need a plumber or electrician in your area today?
+                When you book, check for a same day slot.
+              </p>
+            </div>
+         
+
+          <div className="mt-6 flex max-w-sm flex-col gap-4 sm:max-w-none sm:flex-row sm:items-center sm:justify-start">
+            <button
+              onClick={handleClick}
+              className="inline-flex w-full items-center justify-center rounded-full bg-linear-to-r from-[#ff8c00] to-[#e67300] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00] sm:w-auto"
+            >
+              Book a Service
+            </button>
+
+            <button
+              onClick={handleClick}
+              className="inline-flex w-full items-center justify-center rounded-full border border-[#ff8c00] bg-white px-7 py-3.5 text-sm font-bold text-[#b85f00] transition duration-300 hover:-translate-y-0.5 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00] sm:w-auto"
+            >
+              Find a Pro in Your Area
+            </button>
           </div>
 
           <dl className="mt-8 flex flex-wrap items-start gap-y-5 divide-slate-200 sm:divide-x">
@@ -160,12 +155,12 @@ export default function HeroBanner() {
 
           {
             <p className="mt-6 text-sm text-slate-600">
-              Are you a professional?{" "}
+              Are you a pro?{" "}
               <button
                 onClick={handleBecomePartnerClick}
                 className="font-bold text-[#b85f00] underline decoration-[#ff8c00]/60 decoration-2 underline-offset-4 transition hover:text-[#8f4800] hover:decoration-[#ff8c00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
               >
-                Become a Partner
+                Partner up
               </button>
             </p>
           }
@@ -177,7 +172,10 @@ export default function HeroBanner() {
             aria-hidden="true"
             className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-linear-to-br from-[#ff8c00]/25 via-orange-100/40 to-transparent"
           />
-          <div className="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Our service professionals at work">
+          <div
+            className="grid grid-cols-2 gap-3 sm:gap-4"
+            aria-label="Our service professionals at work"
+          >
             {collage.map((c, i) => (
               <div
                 key={c.src}
@@ -190,8 +188,8 @@ export default function HeroBanner() {
                   className="h-44 w-full object-cover transition duration-700 group-hover:scale-110 sm:h-60 lg:h-64"
                   loading={i < 2 ? "eager" : "lazy"}
                   onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
                 <div
                   aria-hidden="true"
@@ -202,13 +200,6 @@ export default function HeroBanner() {
           </div>
         </div>
       </div>
-
-      <CategoryModal
-        category={selectedCategory}
-        onClose={() => {
-          setSelectedCategory(null);
-        }}
-      />
     </section>
   );
 }

@@ -1,127 +1,209 @@
+import { partnerUrl } from "@shared/lib/urls";
 import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import { FooterServices } from "@/components/user/footer-services";
 
 export default function Footer() {
+  const currentYear = new Date().getFullYear();
+
+  const footerLinkClass =
+    "text-sm leading-7 text-slate-400 transition-colors duration-200 hover:text-orange-400";
+
+  const headingClass =
+    "mb-5 text-sm font-extrabold uppercase tracking-wider text-white";
+
+  const partnerLoginUrl = `${partnerUrl}/login`;
 
   return (
-    <footer className="bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8">
-        <div className="xl:grid xl:grid-cols-3 xl:gap-8">
-          <div className="space-y-8 xl:col-span-1">
-            <Link to="/" className="text-2xl font-extrabold text-white tracking-tight">
-              Premium<span className="text-[#ff8c00]">Serve</span>
+    <footer className="relative overflow-hidden bg-[#111820] text-white">
+      {/* Background decoration */}
+      <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-orange-500/[0.06] blur-[100px]" />
+      <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-orange-500/[0.04] blur-[100px]" />
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+
+        {/* Top brand and CTA area */}
+        <div className="flex flex-col gap-8 border-b border-white/10 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
+          <div className="max-w-xl">
+            <Link
+              to="/"
+              className="inline-flex items-center text-3xl font-extrabold tracking-tight text-white"
+            >
+              Hov<span className="text-[#ff8c00]">isu</span>
+              <span className="ml-2 mt-1 h-2 w-2 rounded-full bg-orange-500" />
             </Link>
-            <p className="text-gray-400 text-base">
-              Your one-stop solution for premium home services.
+
+            <p className="mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
+              Hovisu helps you book verified professionals for AC repair,
+              plumbing, electrical work, cleaning, painting and pest control
+              in <span className="text-slate-200">[City]</span>. You see the
+              price before you confirm.
             </p>
           </div>
-          <div className="mt-12 grid grid-cols-2 gap-8 xl:mt-0 xl:col-span-2">
-            <div className="md:grid md:grid-cols-2 md:gap-8">
-              {/* <div>
-                <h3 className="text-sm font-semibold text-gray-300 tracking-wider uppercase">
-                  Services
-                </h3>
-                <ul className="mt-4 space-y-4">
-                  <li>
-                    <Link
-                      to="/service"
-                      search={{city: 'ac-repair'}}
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      AC Repair
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/service"
-                      search={{city: 'default'}}
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      Water Purifier
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/service"
-                      search={{city: 'default'}}
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      Bathroom Accessories
-                    </Link>
-                  </li>
-                </ul>
-              </div> */}
-              <FooterServices />
-              <div className="mt-12 md:mt-0">
-                <h3 className="text-sm font-semibold text-gray-300 tracking-wider uppercase">
-                  Support
-                </h3>
-                <ul className="mt-4 space-y-4">
-                  <li>
-                    <Link
-                      to="/about-us"
-                      hash="faq"
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      FAQ
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/contact-us"
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      Contact Us
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div className="md:grid md:grid-cols-2 md:gap-8">
-              <div>
-                <h3 className="text-sm font-semibold text-gray-300 tracking-wider uppercase">
-                  Company
-                </h3>
-                <ul className="mt-4 space-y-4">
-                  <li>
-                    <Link
-                      to="/about-us"
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      About Us
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div className="mt-12 md:mt-0">
-                <h3 className="text-sm font-semibold text-gray-300 tracking-wider uppercase">
-                  Legal
-                </h3>
-                <ul className="mt-4 space-y-4">
-                  <li>
-                    <Link
-                      to="/"
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      Privacy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/"
-                      className="text-base text-gray-400 hover:text-white"
-                    >
-                      Terms
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link
+              to="/"
+              hash="our-services"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/15 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-orange-500/25"
+            >
+              Book a Service
+              <ArrowRight
+                size={17}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </Link>
+
+            <Link
+              to="/become-partner"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:border-orange-400/50 hover:bg-white/[0.08]"
+            >
+              Become a Partner
+              <ArrowUpRight size={16} />
+            </Link>
           </div>
         </div>
-        <div className="mt-12 border-t border-gray-700 pt-8">
-          <p className="text-base text-gray-400 xl:text-center">
-            &copy; {new Date().getFullYear()} PremiumServe. All rights reserved.
+
+        {/* Footer links */}
+        
+<div className="grid grid-cols-2 gap-x-8 gap-y-10 py-10 sm:grid-cols-3 sm:gap-x-10 lg:gap-x-16 lg:py-14">
+
+  {/* Company */}
+  <div>
+    <h3 className={headingClass}>Company</h3>
+    <ul className="space-y-3">
+      <li>
+        <Link to="/about-us" className={footerLinkClass}>
+          About Us
+        </Link>
+      </li>
+      <li>
+        <Link to="/contact-us" className={footerLinkClass}>
+          Contact Us
+        </Link>
+      </li>
+      <li>
+        <Link to="/services-page" className={footerLinkClass}>
+          Services
+        </Link>
+      </li>
+    </ul>
+  </div>
+
+  {/* For Professionals */}
+  <div>
+    <h3 className={headingClass}>For Professionals</h3>
+    <ul className="space-y-3">
+      <li>
+        <Link to="/become-partner" className={footerLinkClass}>
+          Become a Partner
+        </Link>
+      </li>
+      <li>
+        <a href="/field-service-management" className={footerLinkClass}>
+          Field Service Management Software
+        </a>
+      </li>
+      <li>
+        <a href={partnerLoginUrl} className={footerLinkClass}>
+          Partner Login
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  {/* Help */}
+  <div className="col-span-2 sm:col-span-1">
+    <h3 className={headingClass}>Help</h3>
+    <ul className="space-y-3">
+      <li>
+        <Link to="/about-us" hash="faq" className={footerLinkClass}>
+          FAQs
+        </Link>
+      </li>
+      <li>
+        <a href="/cancellation-policy" className={footerLinkClass}>
+          Cancellation Policy
+        </a>
+      </li>
+      <li>
+        <a href="/terms-of-service" className={footerLinkClass}>
+          Terms of Service
+        </a>
+      </li>
+      <li>
+        <a href="/privacy-policy" className={footerLinkClass}>
+          Privacy Policy
+        </a>
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+
+        {/* Contact information */}
+        <div className="grid gap-6 border-t border-white/10 py-9 sm:grid-cols-2 lg:grid-cols-3">
+          <a
+            href="mailto:support@hovisu.com"
+            className="group flex items-center gap-3"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400 transition-colors group-hover:bg-orange-500/20">
+              <Mail size={19} />
+            </span>
+            <span>
+              <span className="block text-xs font-semibold text-slate-500">
+                Email Us
+              </span>
+              <span className="mt-1 block text-sm font-semibold text-slate-200 transition-colors group-hover:text-orange-400">
+                support@hovisu.com
+              </span>
+            </span>
+          </a>
+
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400">
+              <Phone size={19} />
+            </span>
+            <span>
+              <span className="block text-xs font-semibold text-slate-500">
+                Call Us
+              </span>
+              <span className="mt-1 block text-sm font-semibold text-slate-200">
+                +91 XXXXX XXXXX
+              </span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-1">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400">
+              <MapPin size={19} />
+            </span>
+            <span>
+              <span className="block text-xs font-semibold text-slate-500">
+                Registered Office
+              </span>
+              <span className="mt-1 block text-sm font-semibold text-slate-200">
+                [Registered office address]
+              </span>
+            </span>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 text-center sm:flex-row sm:text-left">
+          <p className="text-xs leading-6 text-slate-500 sm:text-sm">
+            © {currentYear} Hovisu. All rights reserved.
+          </p>
+
+          <p className="text-xs text-slate-500 sm:text-sm">
+            Making home services easier, one booking at a time.
           </p>
         </div>
       </div>

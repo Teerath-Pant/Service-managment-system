@@ -23,6 +23,7 @@ import { Route as UserCartRouteImport } from './routes/_user/cart'
 import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
 import { Route as UserProfileRouteImport } from './routes/_user/profile'
 import { Route as UserServiceRouteImport } from './routes/_user/service'
+import { Route as UserServicesPageRouteImport } from './routes/_user/services-page'
 import { Route as UserSupportRouteImport } from './routes/_user/support'
 import { Route as UserWalletRouteImport } from './routes/_user/wallet'
 
@@ -94,6 +95,11 @@ const UserServiceRoute = UserServiceRouteImport.update({
   path: '/service',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserServicesPageRoute = UserServicesPageRouteImport.update({
+  id: '/services-page',
+  path: '/services-page',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const UserSupportRoute = UserSupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/contact-us': typeof UserContactUsRoute
   '/profile': typeof UserProfileRoute
   '/service': typeof UserServiceRoute
+  '/services-page': typeof UserServicesPageRoute
   '/support': typeof UserSupportRoute
   '/wallet': typeof UserWalletRoute
 }
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/contact-us': typeof UserContactUsRoute
   '/profile': typeof UserProfileRoute
   '/service': typeof UserServiceRoute
+  '/services-page': typeof UserServicesPageRoute
   '/support': typeof UserSupportRoute
   '/wallet': typeof UserWalletRoute
 }
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/_user/contact-us': typeof UserContactUsRoute
   '/_user/profile': typeof UserProfileRoute
   '/_user/service': typeof UserServiceRoute
+  '/_user/services-page': typeof UserServicesPageRoute
   '/_user/support': typeof UserSupportRoute
   '/_user/wallet': typeof UserWalletRoute
   '/_user/': typeof UserIndexRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/contact-us'
     | '/profile'
     | '/service'
+    | '/services-page'
     | '/support'
     | '/wallet'
   fileRoutesByTo: FileRoutesByTo
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/contact-us'
     | '/profile'
     | '/service'
+    | '/services-page'
     | '/support'
     | '/wallet'
   id:
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/_user/contact-us'
     | '/_user/profile'
     | '/_user/service'
+    | '/_user/services-page'
     | '/_user/support'
     | '/_user/wallet'
     | '/_user/'
@@ -314,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserServiceRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/_user/services-page': {
+      id: '/_user/services-page'
+      path: '/services-page'
+      fullPath: '/services-page'
+      preLoaderRoute: typeof UserServicesPageRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/_user/support': {
       id: '/_user/support'
       path: '/support'
@@ -357,6 +376,7 @@ interface UserRouteRouteChildren {
   UserContactUsRoute: typeof UserContactUsRoute
   UserProfileRoute: typeof UserProfileRoute
   UserServiceRoute: typeof UserServiceRoute
+  UserServicesPageRoute: typeof UserServicesPageRoute
   UserSupportRoute: typeof UserSupportRoute
   UserWalletRoute: typeof UserWalletRoute
   UserIndexRoute: typeof UserIndexRoute
@@ -370,6 +390,7 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserContactUsRoute: UserContactUsRoute,
   UserProfileRoute: UserProfileRoute,
   UserServiceRoute: UserServiceRoute,
+  UserServicesPageRoute: UserServicesPageRoute,
   UserSupportRoute: UserSupportRoute,
   UserWalletRoute: UserWalletRoute,
   UserIndexRoute: UserIndexRoute,
@@ -386,3 +407,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}

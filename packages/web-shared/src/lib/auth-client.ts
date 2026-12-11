@@ -8,3 +8,5 @@ export const authClient = createAuthClient({
   baseURL: serverUrl,
   plugins: [inferAdditionalFields<typeof auth>()],
 });
+
+
