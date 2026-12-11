@@ -1,6 +1,5 @@
 import { Calendar, Eye, RotateCcw, XCircle } from "lucide-react";
 import type { BookingOutput } from "@repo/schemas/bookings";
-import { VISITING_CHARGE } from "@repo/shared/service-area";
 import BookingStatusBadge from "@/components/user/booking/booking-status-badge";
 import {
   formatCurrency,
@@ -60,7 +59,7 @@ const BookingCard = ({
           )}
           {booking.status === "accepted" && (
             <p className="font-semibold text-emerald-700">
-              Order approved. Visiting charge ₹{VISITING_CHARGE} only.
+              Order approved. A service partner will visit at this time.
             </p>
           )}
         </div>

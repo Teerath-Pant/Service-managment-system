@@ -36,7 +36,7 @@ const packageSchema = z.object({
     .string()
     .refine(
       (v) => PRICE_REGEX.test(v) && Number(v) >= 0,
-      "Enter a valid tax %",
+      "Enter a valid GST %",
     ),
   isActive: z.boolean(),
 });
@@ -366,7 +366,7 @@ export const PackageEditor = ({
         </div>
         <div className="space-y-1.5">
           <label htmlFor="package-tax-percentage" className={labelClass}>
-            Tax %
+            GST % (included in price)
           </label>
           <input
             id="package-tax-percentage"

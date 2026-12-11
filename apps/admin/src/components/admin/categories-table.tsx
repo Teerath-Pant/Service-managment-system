@@ -2,7 +2,15 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { rpc } from "@shared/lib/rpc";
-import { ChevronRight, Edit2, Loader2, Plus, Shapes } from "lucide-react";
+import {
+  ChevronRight,
+  Edit2,
+  Loader2,
+  Plus,
+  Shapes,
+  Trash2,
+} from "lucide-react";
+import { ConfirmDeleteDialog } from "@/components/admin/shared/confirm-delete-dialog";
 import AddCategoryModal from "@/components/admin/add-category-modal";
 import type { CategoryFormData } from "@/components/admin/add-category-modal";
 import Pagination from "@shared/components/pagination";
@@ -27,6 +35,21 @@ const CategoriesTable = () => {
       onSuccess: async () => {
         await queryClient.invalidateQueries({
           queryKey: rpc.services.categories.list.queryKey({ input: {} }),
+        });
+      },
+    }),
+  );
+
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(
+    null,
+  );
+  const deleteMutation = useMutation(
+    rpc.services.categories.delete.mutationOptions({
+      meta: { successMessage: "Category deleted" },
+      onSuccess: async () => {
+        setDeleting(null);
+        await queryClient.invalidateQueries({
+          queryKey: rpc.services.key(),
         });
       },
     }),
@@ -166,6 +189,17 @@ const CategoriesTable = () => {
                         >
                           <Edit2 size={14} className="stroke-[2.2]" />
                         </button>
+                        <button
+                          type="button"
+                          aria-label="Delete category"
+                          onClick={() => {
+                            deleteMutation.reset();
+                            setDeleting({ id: cat.id, name: cat.name });
+                          }}
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 size={14} className="stroke-[2.2]" />
+                        </button>
                         <Link
                           to="/category/$id"
                           params={{ id: cat.id }}
@@ -193,6 +227,21 @@ const CategoriesTable = () => {
           />
         </div>
       </div>
+
+      {deleting !== null && (
+        <ConfirmDeleteDialog
+          title={`Delete "${deleting.name}"?`}
+          description="Its sub-categories and packages are deleted too. This can't be undone. A category with bookings can't be deleted; turn it inactive instead."
+          pending={deleteMutation.isPending}
+          error={deleteMutation.isError ? deleteMutation.error.message : null}
+          onConfirm={() => {
+            deleteMutation.mutate({ id: deleting.id });
+          }}
+          onClose={() => {
+            setDeleting(null);
+          }}
+        />
+      )}
 
       {showModal && (
         <AddCategoryModal

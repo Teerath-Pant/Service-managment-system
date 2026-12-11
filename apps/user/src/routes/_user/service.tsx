@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import ModalWrapper from "@/components/user/Modal";
+import AllSubCategories from "@/components/user/all-sub-categories";
 import PackageDetailsModal from "@/components/user/package-details-modal";
 import type { PackageDetailsData } from "@/components/user/package-details-modal";
 import { useCart } from "@/hooks/use-cart";
@@ -79,6 +80,11 @@ function ServiceDetailsPage() {
   const activePackages = (packagesData?.items ?? []).filter(
     (pkg) => pkg.isActive,
   );
+
+  // No sub-category picked: list them all to choose from.
+  if (subCategorySearch === undefined) {
+    return <AllSubCategories />;
+  }
 
   if (subCategoryLoading) {
     return (

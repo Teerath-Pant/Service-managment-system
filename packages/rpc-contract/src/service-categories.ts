@@ -1,5 +1,5 @@
 import { oc } from "@orpc/contract";
-import { idOrSlugInputSchema } from "@repo/schemas/global";
+import { idInputSchema, idOrSlugInputSchema } from "@repo/schemas/global";
 import {
   offsetPaginationInputSchema,
   offsetPaginationOutputSchema,
@@ -20,6 +20,10 @@ export const serviceCategoriesContract = {
   list: oc
     .input(offsetPaginationInputSchema)
     .output(offsetPaginationOutputSchema(serviceCategorySchemas.outputSchema)),
+
+  // Deletes its sub-categories and packages too. Refused once any booking
+  // used them: turn it inactive instead.
+  delete: oc.input(idInputSchema).output(z.object({ ok: z.literal(true) })),
 
   get: oc
     .input(idOrSlugInputSchema)

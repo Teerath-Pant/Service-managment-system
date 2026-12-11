@@ -38,6 +38,10 @@ export const createServiceRequestSchema = z.object({
     .max(1000),
   // Photos of the problem (data URLs), at most 5.
   images: z.array(z.string()).max(5).default([]),
+  // Package picked from the sub-category's price list. Its price is the
+  // booking amount (and the partner's earning), so a sub-category without
+  // packages can't be requested.
+  packageId: z.uuid(),
 });
 
 export const requestPartnerOutputSchema = z.object({

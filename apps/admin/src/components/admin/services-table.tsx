@@ -95,7 +95,7 @@ const ServicesTable = () => {
                   Duration
                 </th>
                 <th className="px-3.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Tax
+                  GST (incl.)
                 </th>
                 <th className="px-3.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Status

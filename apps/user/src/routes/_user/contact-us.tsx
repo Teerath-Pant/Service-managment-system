@@ -1,24 +1,35 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { Mail, MessageSquare, Phone, Send, User } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 export const Route = createFileRoute('/_user/contact-us')({
   component: ContactUs,
 })
 
+type FieldName = 'name' | 'email' | 'phone' | 'message'
+
+const labelCls =
+  'mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600'
+
+const inputCls =
+  'w-full rounded-xl border border-slate-400 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-500 focus:border-[#ff8c00] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/25'
+
 function ContactUs() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<FieldName, string>>({
     name: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
   })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  
   // eslint-disable-next-line typescript/no-deprecated
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -27,62 +38,68 @@ function ContactUs() {
     setFormData({ name: '', email: '', phone: '', message: '' })
   }
 
+  const field = (
+    id: Exclude<FieldName, 'message'>,
+    label: string,
+    Icon: LucideIcon,
+    props: React.InputHTMLAttributes<HTMLInputElement>,
+  ) => (
+    <div>
+      <label htmlFor={id} className={labelCls}>
+        <Icon size={14} className="text-[#ff8c00]" /> {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        value={formData[id]}
+        onChange={handleChange}
+        required
+        className={inputCls}
+        {...props}
+      />
+    </div>
+  )
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold mb-4 text-[#1f2937]">Contact Us</h1>
-      <p className="mb-8 text-gray-600">
-        Have questions or need help? Please fill out the form below and we'll get back to you as soon as possible.
-      </p>
+    <div className="mx-auto w-full max-w-2xl px-4 py-12">
+      <div className="mb-8 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+          <MessageSquare size={22} />
+        </div>
+        <h1 className="text-3xl font-bold text-[#1f2937]">Contact Us</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+          Have questions or need help? Fill out the form below and we'll get
+          back to you as soon as possible.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-[#1f2937] mb-1">
-            Name
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#ff8c00] focus:border-transparent transition-colors"
-          />
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-5 rounded-2xl border border-slate-300 bg-white p-6 shadow-md sm:p-8"
+      >
+        {field('name', 'Name', User, {
+          type: 'text',
+          placeholder: 'Your full name',
+          autoComplete: 'name',
+        })}
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {field('email', 'Email', Mail, {
+            type: 'email',
+            placeholder: 'you@example.com',
+            autoComplete: 'email',
+          })}
+          {field('phone', 'Phone', Phone, {
+            type: 'tel',
+            placeholder: '9876543210',
+            inputMode: 'numeric',
+            autoComplete: 'tel',
+          })}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-[#1f2937] mb-1">
-            Email
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#ff8c00] focus:border-transparent transition-colors"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-[#1f2937] mb-1">
-            Phone
-          </label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#ff8c00] focus:border-transparent transition-colors"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="message" className="block text-sm font-medium text-[#1f2937] mb-1">
-            Message
+          <label htmlFor="message" className={labelCls}>
+            <MessageSquare size={14} className="text-[#ff8c00]" /> Message
           </label>
           <textarea
             id="message"
@@ -91,14 +108,16 @@ function ContactUs() {
             onChange={handleChange}
             required
             rows={5}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#ff8c00] focus:border-transparent transition-colors"
-          ></textarea>
+            placeholder="How can we help you?"
+            className={`${inputCls} resize-y`}
+          />
         </div>
 
         <button
           type="submit"
-          className="px-6 py-2 bg-[#ff8c00] text-white font-medium rounded-md hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-[#ff8c00] focus:ring-offset-2 transition-colors"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff8c00] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-orange-500/15 transition hover:bg-[#e67e00] focus:outline-none focus:ring-2 focus:ring-[#ff8c00] focus:ring-offset-2 active:scale-[0.98]"
         >
+          <Send size={16} />
           Send Message
         </button>
       </form>
