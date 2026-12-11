@@ -155,8 +155,8 @@ async function createBookingInternal(
   };
 
   let subtotal = new Decimal(0);
-  // Weighted average tax rate across all items (weighted by item total)
-  let weightedTaxNumerator = new Decimal(0);
+  // Prices include GST: the GST inside a line is line × rate / (100 + rate).
+  let includedTax = new Decimal(0);
 
   const itemCalcs: ItemCalc[] = [];
 
@@ -185,9 +185,11 @@ async function createBookingInternal(
       }
     }
 
-    // Accumulate weighted tax: we apply the package's tax rate to its line total
-    const taxRate = new Decimal(pkg.taxPercentage).dividedBy(100);
-    weightedTaxNumerator = weightedTaxNumerator.plus(itemTotal.times(taxRate));
+    // GST inside this line, at its package's rate
+    const taxRate = new Decimal(pkg.taxPercentage);
+    includedTax = includedTax.plus(
+      itemTotal.times(taxRate).dividedBy(taxRate.plus(100))
+    );
 
     subtotal = subtotal.plus(itemTotal);
 
@@ -263,8 +265,12 @@ async function createBookingInternal(
     resolvedCouponId = coupon.id;
   }
 
-  const taxAmount = weightedTaxNumerator;
-  const totalAmount = subtotal.minus(discountAmount).plus(taxAmount);
+  // GST is inside the prices, so it is not added on top. A coupon lowers what
+  // is paid, and the GST inside it in proportion.
+  const totalAmount = subtotal.minus(discountAmount);
+  const taxAmount = subtotal.isZero()
+    ? new Decimal(0)
+    : includedTax.times(totalAmount).dividedBy(subtotal);
 
   const bookingNumber = generateBookingNumber();
 

@@ -1,6 +1,7 @@
 import { o } from "@/rpc";
 import { adminProcedure, publicProcedure } from "@/rpc/procedures";
 
+import { deleteCategory } from "./delete";
 import { ServiceCategoryService } from "./service";
 
 export const serviceCategoriesRouter = o.services.categories.router({
@@ -22,5 +23,9 @@ export const serviceCategoriesRouter = o.services.categories.router({
 
   homeFeatured: publicProcedure.services.categories.homeFeatured.handler(
     async () => await ServiceCategoryService.homeFeatured()
+  ),
+
+  delete: adminProcedure.services.categories.delete.handler(
+    async ({ input }) => await deleteCategory(input.id)
   ),
 });

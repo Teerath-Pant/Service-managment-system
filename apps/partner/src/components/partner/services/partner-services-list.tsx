@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { Trash2, Loader2 } from "lucide-react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import Pagination from "@shared/components/pagination";
+import serviceAnim from "@/assets/lottie/service.lottie";
 import ConfirmDialog from "@/components/confirm-dialog";
+import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
 
 const PAGE_SIZE = 10;
 
-const PartnerServicesList = () => {
+type PartnerServicesListProps = {
+  onAddService?: () => void;
+};
+
+const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
@@ -51,51 +57,62 @@ const PartnerServicesList = () => {
 
   const pendingService = data?.items.find((s) => s.id === pendingRemoveId);
 
+  if (!isLoading && (!data || data.items.length === 0)) {
+    return (
+      <LottieEmptyState
+        animationData={serviceAnim}
+        title="No services added yet"
+        description="Add service packages from the catalog so customers can discover and book you."
+        action={
+          onAddService === undefined ? undefined : (
+            <button
+              type="button"
+              onClick={onAddService}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+            >
+              <Plus size={14} />
+              <span>Add First Service</span>
+            </button>
+          )
+        }
+      />
+    );
+  }
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm space-y-4">
-      <div className="overflow-x-auto w-full">
-        <table className="w-full text-left border-collapse">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full border-collapse whitespace-nowrap text-left">
           <thead>
-            <tr className="bg-slate-50/40 border-b border-slate-100 text-nowrap">
-              <th className="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <tr className="border-b border-slate-100 bg-slate-50/70">
+              <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Package
               </th>
-              <th className="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Price
               </th>
-              <th className="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Status
               </th>
-              <th className="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
+              <th className="px-5 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50 text-sm">
+          <tbody className="divide-y divide-slate-100 text-sm">
             {isLoading && (
               <tr>
                 <td
                   colSpan={4}
-                  className="py-12 text-center text-xs text-slate-400 font-medium"
+                  className="py-12 text-center text-xs font-medium text-slate-400"
                 >
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Loader2
                       size={20}
-                      className="animate-spin text-slate-300 stroke-2"
+                      className="animate-spin stroke-2 text-slate-300"
                     />
-                    <span>Loading services...</span>
+                    <span>Loading services…</span>
                   </div>
-                </td>
-              </tr>
-            )}
-
-            {!isLoading && (!data || data.items.length === 0) && (
-              <tr>
-                <td
-                  colSpan={4}
-                  className="py-12 text-center text-xs text-slate-400 font-bold tracking-wide"
-                >
-                  No services added yet.
                 </td>
               </tr>
             )}
@@ -104,18 +121,19 @@ const PartnerServicesList = () => {
               data?.items.map((service) => (
                 <tr
                   key={service.id}
-                  className="hover:bg-slate-50/40 transition-colors duration-150 text-nowrap"
+                  className="transition-colors duration-150 hover:bg-slate-50/60"
                 >
-                  <td className="py-3.5 px-4 font-bold text-slate-800">
+                  <td className="px-5 py-3.5 font-bold text-slate-800">
                     {packageNameMap.get(service.packageId) ?? "Unknown package"}
                   </td>
-                  <td className="py-3.5 px-4 text-xs font-mono text-slate-500">
+                  <td className="px-4 py-3.5 font-mono text-xs font-semibold text-slate-600">
                     {service.customPrice !== null && service.customPrice !== ""
                       ? `₹${service.customPrice}`
                       : "Default price"}
                   </td>
-                  <td className="py-3.5 px-4">
+                  <td className="px-4 py-3.5">
                     <button
+                      type="button"
                       onClick={() => {
                         toggleMutation.mutate({
                           id: service.id,
@@ -123,23 +141,24 @@ const PartnerServicesList = () => {
                         });
                       }}
                       disabled={toggleMutation.isPending}
-                      className={`text-[9px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wide border transition-all ${
+                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide transition-all ${
                         service.isActive
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-100"
-                          : "bg-slate-50 text-slate-400 border-slate-200"
+                          ? "border-emerald-200/70 bg-emerald-50 text-emerald-700"
+                          : "border-slate-200 bg-slate-100 text-slate-500"
                       }`}
                     >
                       {service.isActive ? "Active" : "Inactive"}
                     </button>
                   </td>
-                  <td className="py-3.5 px-4">
+                  <td className="px-5 py-3.5">
                     <div className="flex items-center justify-end">
                       <button
-                        aria-label="delete"
+                        type="button"
+                        aria-label="Remove service"
                         onClick={() => {
                           setPendingRemoveId(service.id);
                         }}
-                        className="text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg transition"
+                        className="rounded-lg p-1.5 text-rose-500 transition hover:bg-rose-50"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -152,7 +171,7 @@ const PartnerServicesList = () => {
       </div>
 
       {data && (
-        <div className="pb-5 px-5">
+        <div className="border-t border-slate-100 px-5 py-3">
           <Pagination
             page={data.page}
             totalPages={data.totalPages}

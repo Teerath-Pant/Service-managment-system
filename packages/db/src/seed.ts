@@ -1,18 +1,36 @@
-// Sample catalog data for local development. Safe to re-run: existing rows
-// (matched by slug / name / code) are left alone.
-// Run: pnpm db:seed
+// Dummy data for local development: the service catalog, coupons, and
+// ready-to-use accounts (admin, customers, approved partners in Rudrapur).
+// Safe to re-run: existing rows (matched by slug / name / code / email) are
+// left alone.
+// After a DB reset: pnpm db:migrate, then pnpm db:seed
+//
+// Logins (password for all: Password@123)
+//   admin     admin@premiumserve.test
+//   customer  rahul@premiumserve.test, priya@premiumserve.test
+//   partner   amit.partner@premiumserve.test, suresh.partner@premiumserve.test,
+//             neha.partner@premiumserve.test
+import { randomBytes, scrypt } from "node:crypto";
+
 import dotenv from "dotenv";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import {
+  accounts,
+  addresses,
   coupons,
+  customerProfiles,
   packageAddons,
   packageFeatures,
+  partnerAvailability,
+  partnerLocations,
+  partnerProfiles,
+  partnerServices,
   serviceCategories,
   servicePackages,
   serviceSubCategories,
+  users,
 } from "./schema";
 
 dotenv.config({ path: "../../apps/server/.env" });
@@ -220,6 +238,92 @@ const catalog: Catalog = [
   },
 ];
 
+const PASSWORD = "Password@123";
+
+// Same hash as better-auth's email/password login (@better-auth/utils/password,
+// node build): scrypt N=16384 r=16 p=1, 64-byte key, stored as "salt:key" in hex.
+function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16).toString("hex");
+  return new Promise((resolve, reject) => {
+    scrypt(password.normalize("NFKC"), salt, 64, { N: 16384, r: 16, p: 1, maxmem: 128 * 16384 * 16 * 2 }, (err, key) => {
+      if (err) reject(err);
+      else resolve(`${salt}:${key.toString("hex")}`);
+    });
+  });
+}
+
+// Rudrapur, inside the service area (packages/shared/src/service-area.ts).
+const RUDRAPUR = { city: "Rudrapur", state: "Uttarakhand", country: "India", postalCode: "263153" };
+
+const customers = [
+  { name: "Rahul Sharma", email: "rahul@premiumserve.test", phone: "9876500001", line1: "12, Awas Vikas Colony", lat: "28.9781", lng: "79.4012" },
+  { name: "Priya Verma", email: "priya@premiumserve.test", phone: "9876500002", line1: "45, Transit Camp", lat: "28.9702", lng: "79.3885" },
+];
+
+// `categories`: slugs of the categories whose packages the partner offers.
+const partners = [
+  { name: "Amit Kumar", email: "amit.partner@premiumserve.test", phone: "9876500101", years: 6, bio: "AC and electrical expert", lat: "28.9800", lng: "79.3950", categories: ["ac-repair", "electrician"] },
+  { name: "Suresh Singh", email: "suresh.partner@premiumserve.test", phone: "9876500102", years: 4, bio: "Plumbing and home cleaning", lat: "28.9720", lng: "79.4050", categories: ["plumbing", "cleaning"] },
+  { name: "Neha Joshi", email: "neha.partner@premiumserve.test", phone: "9876500103", years: 3, bio: "Salon and grooming at home", lat: "28.9690", lng: "79.3900", categories: ["salon-at-home", "cleaning"] },
+];
+
+const WORK_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
+
+/** A user with an email/password login (as better-auth stores it); null if the email is taken. */
+async function insertLoginUser(u: { name: string; email: string; phone: string; role: "customer" | "partner" | "admin" }, passwordHash: string) {
+  const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, u.email));
+  if (taken) return null;
+  const [user] = await db
+    .insert(users)
+    .values({ name: u.name, email: u.email, phone: u.phone, role: u.role, emailVerified: true })
+    .returning();
+  await db.insert(accounts).values({ userId: user!.id, accountId: user!.id, providerId: "credential", password: passwordHash });
+  return user!;
+}
+
+async function seedAccounts() {
+  const passwordHash = await hashPassword(PASSWORD);
+  let created = 0;
+
+  if (await insertLoginUser({ name: "Admin", email: "admin@premiumserve.test", phone: "9876500000", role: "admin" }, passwordHash)) created++;
+
+  for (const c of customers) {
+    const user = await insertLoginUser({ ...c, role: "customer" }, passwordHash);
+    if (!user) continue;
+    const [address] = await db
+      .insert(addresses)
+      .values({ userId: user.id, label: "Home", fullName: c.name, phone: c.phone, addressLine1: c.line1, ...RUDRAPUR, latitude: c.lat, longitude: c.lng, isDefault: true })
+      .returning();
+    await db.insert(customerProfiles).values({ userId: user.id, defaultAddressId: address!.id });
+    created++;
+  }
+
+  for (const p of partners) {
+    const user = await insertLoginUser({ name: p.name, email: p.email, phone: p.phone, role: "partner" }, passwordHash);
+    if (!user) continue;
+    const [profile] = await db
+      .insert(partnerProfiles)
+      .values({ userId: user.id, fullName: p.name, phone: p.phone, bio: p.bio, experienceYears: p.years, approvalStatus: "approved", onlineStatus: true })
+      .returning();
+    const partnerId = profile!.id;
+    await db.insert(partnerLocations).values({ partnerId, latitude: p.lat, longitude: p.lng, serviceRadiusKm: 15 });
+    await db.insert(partnerAvailability).values(WORK_DAYS.map((dayOfWeek) => ({ partnerId, dayOfWeek, startTime: "09:00", endTime: "19:00" })));
+
+    const offered = await db
+      .select({ id: servicePackages.id })
+      .from(servicePackages)
+      .innerJoin(serviceSubCategories, eq(serviceSubCategories.id, servicePackages.subcategoryId))
+      .innerJoin(serviceCategories, eq(serviceCategories.id, serviceSubCategories.categoryId))
+      .where(inArray(serviceCategories.slug, p.categories));
+    if (offered.length) {
+      await db.insert(partnerServices).values(offered.map((pkg) => ({ partnerId, packageId: pkg.id })));
+    }
+    created++;
+  }
+
+  return created;
+}
+
 async function getOrInsert<T extends { id: string }>(
   find: () => Promise<T[]>,
   insert: () => Promise<T[]>
@@ -300,7 +404,14 @@ async function main() {
     .returning();
   created += couponRows.length;
 
-  console.log(created ? `Seed done: ${created} new rows (categories/subcategories/packages/coupons).` : "Seed: everything already present, nothing added.");
+  // After the catalog, so partners can list its packages.
+  const accountsCreated = await seedAccounts();
+
+  console.log(
+    created || accountsCreated
+      ? `Seed done: ${created} catalog/coupon rows, ${accountsCreated} accounts. Password for all accounts: ${PASSWORD}`
+      : "Seed: everything already present, nothing added."
+  );
 }
 
 main()

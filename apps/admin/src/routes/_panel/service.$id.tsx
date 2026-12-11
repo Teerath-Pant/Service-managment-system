@@ -90,7 +90,7 @@ function ServiceDetailPage() {
           tone="blue"
         />
         <StatCard
-          label="Tax Rate"
+          label="GST (included in price)"
           value={`${pkg.taxPercentage}%`}
           note="Applied at checkout"
           badge="GST / Tax"

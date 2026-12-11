@@ -7,8 +7,8 @@ import {
   isInServiceArea,
   MIN_NOTICE_HOURS,
   SERVICE_AREA,
-  VISITING_CHARGE,
 } from "@repo/shared/service-area";
+import { gstInside } from "@repo/shared/gst";
 import { rpc } from "@shared/lib/rpc";
 import { authClient } from "@shared/lib/auth-client";
 
@@ -79,6 +79,20 @@ const ServiceRequest = ({
   const [slot, setSlot] = useState<Date | null>(null);
   // Adding an address swaps the view but keeps this component (and what was typed) mounted.
   const [adding, setAdding] = useState(false);
+  const [packageId, setPackageId] = useState<string | null>(null);
+
+  const packagesQuery = useQuery(
+    rpc.services.packages.list.queryOptions({
+      input: { page: 1, pageSize: 50, subCategory: { id: subCategoryId } },
+    }),
+  );
+  const packages = (packagesQuery.data?.items ?? []).filter(
+    (pkg) => pkg.isActive,
+  );
+  const selected = packages.find((pkg) => pkg.id === packageId) ?? null;
+  // The picked package prices the request, so one must be chosen; a service
+  // without packages can't be requested at all.
+  const unavailable = packagesQuery.isSuccess && packages.length === 0;
   const days = upcomingDays();
   const day = days.find((d) => d.getTime() === pickedDay) ?? days[0]!;
 
@@ -110,7 +124,8 @@ const ServiceRequest = ({
     problem.trim().length >= 5 &&
     addressId !== null &&
     slot !== null &&
-    isOpen(slot);
+    isOpen(slot) &&
+    selected !== null;
 
   if (adding) {
     return (
@@ -126,22 +141,47 @@ const ServiceRequest = ({
     );
   }
 
+  const header = (
+    <div className="flex items-center gap-3 pr-8">
+      <button type="button" onClick={onBack} aria-label="Back">
+        <ArrowLeft size={20} />
+      </button>
+      <h2 className="text-xl font-bold">{subCategoryName}</h2>
+    </div>
+  );
+
+  if (unavailable) {
+    return (
+      <div className="space-y-4">
+        {header}
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
+          <p className="text-sm font-bold text-slate-800">
+            This service can&apos;t be booked yet
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Prices for it aren&apos;t set up yet. Please check back soon or pick
+            another service.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 pr-8">
-        <button type="button" onClick={onBack} aria-label="Back">
-          <ArrowLeft size={20} />
-        </button>
-        <h2 className="text-xl font-bold">{subCategoryName}</h2>
-      </div>
+      {header}
 
       <p className="text-xs font-semibold text-slate-600 bg-orange-50 rounded-xl p-3">
-        Visiting charge ₹{VISITING_CHARGE} only. Available in{" "}
-        {SERVICE_AREA.city}. If your wallet has ₹{VISITING_CHARGE}, it is used
-        automatically.
+        Available in {SERVICE_AREA.city}. Our team picks the right professional
+        for you.
       </p>
 
-      <PriceList subCategoryId={subCategoryId} />
+      <PriceList
+        packages={packages}
+        isLoading={packagesQuery.isLoading}
+        selectedId={packageId}
+        onSelect={setPackageId}
+      />
 
       <label className="block space-y-1.5">
         <span className="text-xs font-bold text-slate-600">
@@ -317,22 +357,39 @@ const ServiceRequest = ({
             </p>
           )}
 
+          {packagesQuery.isError && (
+            <p className="text-xs font-semibold text-red-600">
+              Could not load the price list. Please try again.
+            </p>
+          )}
+
+          {packages.length > 0 && selected === null && (
+            <p className="text-xs font-semibold text-amber-700">
+              Choose a package from the price list to send your request.
+            </p>
+          )}
+
           <button
             type="button"
             disabled={!canSend || sendMutation.isPending}
             onClick={() => {
-              if (addressId !== null && slot !== null) {
+              if (addressId !== null && slot !== null && selected !== null) {
                 sendMutation.mutate({
                   subCategoryId,
                   addressId,
                   problem,
                   scheduledAt: slot,
+                  packageId: selected.id,
                 });
               }
             }}
             className="w-full text-sm font-bold text-white bg-[#ff8c00] hover:bg-orange-600 disabled:opacity-50 py-2.5 rounded-xl"
           >
-            {sendMutation.isPending ? "Sending..." : "Send request"}
+            {sendMutation.isPending && "Sending..."}
+            {!sendMutation.isPending &&
+              (selected === null
+                ? "Send request"
+                : `Send request · ${rupees(packagePrice(selected).price)}`)}
           </button>
         </>
       )}
@@ -349,22 +406,38 @@ const hoursLabel = (minutes: number) => {
 const rupees = (amount: number) =>
   `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
-// Packages the admin added under this sub-category, and the overall price:
-// visiting charge plus the package the customer taps.
-const PriceList = ({ subCategoryId }: { subCategoryId: string }) => {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { data, isLoading } = useQuery(
-    rpc.services.packages.list.queryOptions({
-      input: { page: 1, pageSize: 50, subCategory: { id: subCategoryId } },
-    }),
-  );
-  const packages = (data?.items ?? []).filter((pkg) => pkg.isActive);
+type RequestPackage = {
+  id: string;
+  name: string;
+  description: string | null;
+  durationMinutes: number;
+  basePrice: string;
+  discountPrice: string | null;
+  taxPercentage: string;
+};
+
+// Same pricing as the server (and a cart booking): discount price if set,
+// with GST already inside it (not added on top).
+const packagePrice = (pkg: RequestPackage) => {
+  const price = Number(pkg.discountPrice ?? pkg.basePrice);
+  return { price, gst: gstInside(price, Number(pkg.taxPercentage)) };
+};
+
+// Packages the admin added under this sub-category. The one the customer
+// picks is what the request costs (no visiting charge).
+const PriceList = ({
+  packages,
+  isLoading,
+  selectedId,
+  onSelect,
+}: {
+  packages: RequestPackage[];
+  isLoading: boolean;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) => {
   const selected = packages.find((pkg) => pkg.id === selectedId) ?? null;
-  const packagePrice =
-    selected === null
-      ? 0
-      : Number(selected.discountPrice ?? selected.basePrice);
-  const total = VISITING_CHARGE + packagePrice;
+  const price = selected === null ? null : packagePrice(selected);
 
   return (
     <div className="space-y-3">
@@ -375,9 +448,9 @@ const PriceList = ({ subCategoryId }: { subCategoryId: string }) => {
       {packages.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-bold text-slate-600">
-            Price list{" "}
+            Choose a package{" "}
             <span className="font-medium text-slate-400">
-              (tap one to see the total)
+              (this is what you pay)
             </span>
           </p>
           <div className="space-y-2">
@@ -389,7 +462,7 @@ const PriceList = ({ subCategoryId }: { subCategoryId: string }) => {
                   type="button"
                   aria-pressed={active}
                   onClick={() => {
-                    setSelectedId(active ? null : pkg.id);
+                    onSelect(pkg.id);
                   }}
                   className={`flex w-full items-start justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
                     active
@@ -427,26 +500,23 @@ const PriceList = ({ subCategoryId }: { subCategoryId: string }) => {
         </div>
       )}
 
-      <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3 text-sm">
-        <div className="flex justify-between text-slate-600">
-          <span>Visiting charge</span>
-          <span className="font-semibold">{rupees(VISITING_CHARGE)}</span>
-        </div>
-        {selected !== null && (
+      {selected !== null && price !== null && (
+        <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3 text-sm">
           <div className="flex justify-between gap-3 text-slate-600">
             <span className="min-w-0 truncate">{selected.name}</span>
-            <span className="font-semibold">{rupees(packagePrice)}</span>
+            <span className="font-semibold">{rupees(price.price)}</span>
           </div>
-        )}
-        <div className="flex justify-between border-t border-slate-100 pt-1.5 font-extrabold text-slate-900">
-          <span>Overall price</span>
-          <span>{rupees(total)}</span>
+          <div className="flex justify-between border-t border-slate-100 pt-1.5 font-extrabold text-slate-900">
+            <span>Overall price</span>
+            <span>{rupees(price.price)}</span>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            {price.gst > 0 &&
+              `Includes ${Number(selected.taxPercentage)}% GST (${rupees(price.gst)}). `}
+            You pay after the service.
+          </p>
         </div>
-        <p className="text-[11px] text-slate-500">
-          {rupees(VISITING_CHARGE)} visiting charge is paid when you send the
-          request.
-        </p>
-      </div>
+      )}
     </div>
   );
 };

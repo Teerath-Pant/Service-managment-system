@@ -78,9 +78,9 @@ const PackageDetailsModal = ({
         <div className="bg-slate-50 rounded-xl p-3 text-center">
           <Percent size={16} className="mx-auto text-[#ff8c00] mb-1" />
           <p className="text-sm font-bold text-slate-800">
-            {pkg.taxPercentage}%
+            {Number(pkg.taxPercentage)}%
           </p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Tax</p>
+          <p className="text-[10px] text-slate-400 mt-0.5">GST included</p>
         </div>
       </div>
 

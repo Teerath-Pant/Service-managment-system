@@ -5,6 +5,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
 import { CalendarClock, CalendarX2, MapPin, StickyNote } from 'lucide-react-native';
 
+import { bookingGst } from '@repo/shared/gst';
 import { BillCard } from '@/components/user/bill-card';
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
 import { Button } from '@/components/shared/ui/button';
@@ -60,15 +61,24 @@ export default function BookingScreen() {
   const upcoming = UPCOMING.includes(b.status);
   const canCancel = CANCELLABLE.includes(b.status);
   const canReschedule = RESCHEDULABLE.includes(b.status);
-  // A "describe your problem" request has no packages; the admin assigns its partner.
-  const isRequest = b.items.length === 0;
+  // A "describe your problem" request: the admin assigns its partner. It carries the package the
+  // customer picked (older requests have none).
+  const isRequest = b.serviceSubCategoryId !== null;
   const needsPartner = b.status === 'pending' && !b.partner;
   const canBookAgain = !isRequest && (b.status === 'completed' || b.status === 'cancelled');
-  const items = isRequest
-    ? [{ id: 'visit', name: `${b.serviceName ?? 'Service'} visit`, detail: 'Visiting charge', price: Number(b.subtotal), qty: 1 }]
+  const items = b.items.length === 0
+    ? [{ id: 'visit', name: `${b.serviceName ?? 'Service'} visit`, detail: 'Service request', price: Number(b.subtotal), qty: 1 }]
     : b.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
-  const bill = { subtotal: Number(b.subtotal), discount: Number(b.discountAmount), taxes: Number(b.taxAmount), total: Number(b.totalAmount) };
-  const count = isRequest ? 1 : b.items.reduce((n, i) => n + i.quantity, 0);
+  const gst = bookingGst(b);
+  const bill = {
+    subtotal: Number(b.subtotal),
+    discount: Number(b.discountAmount),
+    taxes: gst.amount,
+    total: Number(b.totalAmount),
+    taxRate: gst.rate,
+    taxIncluded: gst.included,
+  };
+  const count = b.items.length === 0 ? 1 : b.items.reduce((n, i) => n + i.quantity, 0);
   const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
   const a = b.address;
 

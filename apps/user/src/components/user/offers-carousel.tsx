@@ -1,5 +1,7 @@
 import React, { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { authClient } from "@shared/lib/auth-client";
 
 interface OfferItem {
   id: number;
@@ -69,6 +71,8 @@ const OFFERS_DATA: OfferItem[] = [
 
 const OffersCarousel: React.FC = () => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { data: session } = authClient.useSession();
+  const isCustomer = session?.user.role === "customer";
 
   // const handleScroll = (direction: 'left' | 'right') => {
   //   if (scrollContainerRef.current) {
@@ -180,9 +184,14 @@ const OffersCarousel: React.FC = () => {
                   )}
                 </div>
                 <div>
-                  <button className="bg-white text-slate-900 font-semibold px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 transition-colors shadow-sm">
+                  {/* Visitors register first; a signed-in customer goes
+                      straight to the services (signup would bounce them). */}
+                  <Link
+                    to={isCustomer ? "/service" : "/signup"}
+                    className="inline-block bg-white text-slate-900 font-semibold px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 transition-colors shadow-sm"
+                  >
                     {item.ctaText}
-                  </button>
+                  </Link>
                 </div>
               </div>
 

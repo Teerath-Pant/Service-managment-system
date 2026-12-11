@@ -1,4 +1,4 @@
-// Customer wallet (packages/rpc-contract/src/wallet.ts): refunds land here and pay request visiting charges.
+// Customer wallet (packages/rpc-contract/src/wallet.ts): refunds land here.
 import { useQuery } from '@tanstack/react-query';
 
 import { useSessionUser } from '@/lib/shared/auth-client';

@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { CalendarClock, ChevronRight } from 'lucide-react-native';
 
-import { VISITING_CHARGE } from '@repo/shared/service-area';
 
 import { Tap } from '@/components/shared/ui/tap';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -44,7 +43,7 @@ export function BookingCard({ booking: b }: { booking: BookingSummary }) {
           <Text style={[styles.amount, { color: cancelled ? theme.muted : theme.fg }, cancelled && styles.struck]}>{money(Number(b.totalAmount))}</Text>
         </View>
         {b.serviceSubCategoryId !== null && b.status === 'accepted' ? (
-          <Text style={[styles.approved, { color: theme.good }]}>Order approved. Visiting charge {money(VISITING_CHARGE)} only.</Text>
+          <Text style={[styles.approved, { color: theme.good }]}>Order approved. A professional will visit at this time.</Text>
         ) : null}
       </View>
     </Tap>
