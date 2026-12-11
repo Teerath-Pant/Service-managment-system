@@ -12,6 +12,7 @@ import {
 import BookingStatusBadge from "@/components/user/booking/booking-status-badge";
 import { formatCurrency, formatDateTime } from "@/components/user/booking/booking-format";
 import AssignedPartnerMap from "@/components/user/booking/assigned-partner-map";
+import { bookingGstLabel } from "@repo/shared/gst";
 
 type BookingDetailsModalProps = {
   bookingId: string;
@@ -72,7 +73,10 @@ const BookingDetailsModal = ({
                 label="Discount"
                 value={formatCurrency(booking.discountAmount)}
               />
-              <InfoRow label="Tax" value={formatCurrency(booking.taxAmount)} />
+              <InfoRow
+                label={bookingGstLabel(booking)}
+                value={formatCurrency(booking.taxAmount)}
+              />
               <InfoRow
                 label="Total"
                 value={formatCurrency(booking.totalAmount)}

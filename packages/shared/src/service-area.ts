@@ -1,12 +1,10 @@
-// Small-scale launch: one city, one flat visiting charge.
+// Small-scale launch: one city. Service requests carry no visiting charge.
 export const SERVICE_AREA = {
   city: "Rudrapur",
   latitude: 28.9755,
   longitude: 79.3942,
   radiusKm: 15,
 } as const;
-
-export const VISITING_CHARGE = 150;
 
 /** Earliest visit a customer can ask for, counted from now. */
 export const MIN_NOTICE_HOURS = 1;

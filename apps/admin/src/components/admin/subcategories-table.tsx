@@ -2,7 +2,15 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { rpc } from "@shared/lib/rpc";
-import { ChevronRight, Edit2, FolderTree, Loader2, Plus } from "lucide-react";
+import {
+  ChevronRight,
+  Edit2,
+  FolderTree,
+  Loader2,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { ConfirmDeleteDialog } from "@/components/admin/shared/confirm-delete-dialog";
 import AddSubcategoryModal from "@/components/admin/add-subcategory-modal";
 import type { SubCategoryFormData } from "@/components/admin/add-subcategory-modal";
 import Pagination from "@shared/components/pagination";
@@ -35,6 +43,21 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
       onSuccess: async () => {
         await queryClient.invalidateQueries({
           queryKey: rpc.services.subCategories.list.queryKey({ input: {} }),
+        });
+      },
+    }),
+  );
+
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(
+    null,
+  );
+  const deleteMutation = useMutation(
+    rpc.services.subCategories.delete.mutationOptions({
+      meta: { successMessage: "Sub-category deleted" },
+      onSuccess: async () => {
+        setDeleting(null);
+        await queryClient.invalidateQueries({
+          queryKey: rpc.services.key(),
         });
       },
     }),
@@ -170,6 +193,17 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
                         >
                           <Edit2 size={14} className="stroke-[2.2]" />
                         </button>
+                        <button
+                          type="button"
+                          aria-label="Delete sub-category"
+                          onClick={() => {
+                            deleteMutation.reset();
+                            setDeleting({ id: sub.id, name: sub.name });
+                          }}
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 size={14} className="stroke-[2.2]" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -189,6 +223,21 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
           />
         </div>
       </div>
+
+      {deleting !== null && (
+        <ConfirmDeleteDialog
+          title={`Delete "${deleting.name}"?`}
+          description="Its packages are deleted too. This can't be undone. A sub-category with bookings can't be deleted; turn it inactive instead."
+          pending={deleteMutation.isPending}
+          error={deleteMutation.isError ? deleteMutation.error.message : null}
+          onConfirm={() => {
+            deleteMutation.mutate({ id: deleting.id });
+          }}
+          onClose={() => {
+            setDeleting(null);
+          }}
+        />
+      )}
 
       {showModal && (
         <AddSubcategoryModal

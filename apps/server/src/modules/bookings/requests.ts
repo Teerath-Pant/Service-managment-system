@@ -1,11 +1,14 @@
-// "Describe your problem" requests: a booking without packages that the admin
-// hands to a partner.
+// "Describe your problem" requests: a booking for one sub-category that the
+// admin hands to a partner. It is priced by the package the customer picked
+// (no visiting charge).
 import { ORPCError } from "@orpc/server";
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
+import { Decimal } from "@repo/decimal";
 import {
   addresses,
   bookingImages,
+  bookingItems,
   bookings,
   bookingStatusHistory,
   partnerLocations,
@@ -25,18 +28,15 @@ import {
   BookingStatus,
   PartnerApprovalStatus,
   PartnerStatus,
-  WalletTransactionSource,
 } from "@repo/shared/enums";
 import {
   isInServiceArea,
   MIN_NOTICE_HOURS,
   SERVICE_AREA,
-  VISITING_CHARGE,
 } from "@repo/shared/service-area";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
-import { WalletService } from "@/modules/wallet/service";
 
 const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -121,7 +121,31 @@ export const RequestService = {
       });
     }
 
-    const charge = VISITING_CHARGE.toFixed(2);
+    // The picked package prices the request, the same way as a cart booking
+    // of it: discount price if set, GST included (not added). The partner's
+    // earning on completion comes from this total. A sub-category without
+    // active packages has nothing to price, so it can't be requested.
+    const pkg = await db.query.servicePackages.findFirst({
+      where: {
+        id: input.packageId,
+        subcategoryId: subCategory.id,
+        isActive: true,
+      },
+    });
+
+    if (!pkg) {
+      throw new DatabaseError(
+        "Package not found for this service",
+        "NOT_FOUND",
+        "servicePackages"
+      );
+    }
+
+    const unitPrice = new Decimal(pkg.discountPrice ?? pkg.basePrice);
+    const taxRate = new Decimal(pkg.taxPercentage);
+    // GST inside the price
+    const taxAmount = unitPrice.times(taxRate).dividedBy(taxRate.plus(100));
+    const totalAmount = unitPrice;
 
     // Upload the customer's photos first so a failed upload leaves no half-made request.
     const photoUrls = await Promise.all(
@@ -141,8 +165,9 @@ export const RequestService = {
           scheduledAt: input.scheduledAt,
           notes: input.problem,
           serviceSubCategoryId: subCategory.id,
-          subtotal: charge,
-          totalAmount: charge,
+          subtotal: unitPrice.toFixed(2),
+          taxAmount: taxAmount.toFixed(2),
+          totalAmount: totalAmount.toFixed(2),
         })
         .returning();
 
@@ -153,6 +178,14 @@ export const RequestService = {
           "bookings"
         );
       }
+
+      await tx.insert(bookingItems).values({
+        bookingId: booking.id,
+        packageId: pkg.id,
+        quantity: 1,
+        unitPrice: unitPrice.toFixed(2),
+        totalPrice: unitPrice.toFixed(2),
+      });
 
       await tx.insert(bookingStatusHistory).values({
         bookingId: booking.id,
@@ -172,21 +205,13 @@ export const RequestService = {
         );
       }
 
-      // Paid from the wallet when it holds enough. (Card/UPI payment comes
-      // with the payment gateway.)
-      await WalletService.debit(tx, {
-        userId,
-        amount: charge,
-        source: WalletTransactionSource.booking_payment,
-        reason: `Visiting charge for request ${booking.bookingNumber}`,
-        bookingId: booking.id,
-      });
-
       return { ...booking, hasReview: false, serviceName: subCategory.name };
     });
   },
 
   // Approved, active partners who listed the requested service, nearest first.
+  // When the request has a picked package, only partners offering that
+  // package (assigning checks the same).
   listPartners: async (bookingId: string): Promise<RequestPartnerOutput[]> => {
     const booking = await db.query.bookings.findFirst({
       where: { id: bookingId },
@@ -195,6 +220,12 @@ export const RequestService = {
     if (!booking) {
       throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
     }
+
+    const items = await db.query.bookingItems.findMany({
+      where: { bookingId: booking.id },
+      columns: { packageId: true },
+    });
+    const packageIds = [...new Set(items.map((item) => item.packageId))];
 
     const partners = await db
       .select({
@@ -218,22 +249,37 @@ export const RequestService = {
         )
       );
 
-    const offering =
-      booking.serviceSubCategoryId === null
-        ? []
-        : await db
-            .selectDistinct({ partnerId: partnerServices.partnerId })
-            .from(partnerServices)
-            .innerJoin(
-              servicePackages,
-              eq(servicePackages.id, partnerServices.packageId)
-            )
-            .where(
-              and(
-                eq(partnerServices.isActive, true),
-                eq(servicePackages.subcategoryId, booking.serviceSubCategoryId)
-              )
-            );
+    let offering: { partnerId: string }[] = [];
+    if (packageIds.length > 0) {
+      // Partners with every picked package active.
+      offering = await db
+        .select({ partnerId: partnerServices.partnerId })
+        .from(partnerServices)
+        .where(
+          and(
+            eq(partnerServices.isActive, true),
+            inArray(partnerServices.packageId, packageIds)
+          )
+        )
+        .groupBy(partnerServices.partnerId)
+        .having(
+          sql`count(distinct ${partnerServices.packageId}) = ${packageIds.length}`
+        );
+    } else if (booking.serviceSubCategoryId !== null) {
+      offering = await db
+        .selectDistinct({ partnerId: partnerServices.partnerId })
+        .from(partnerServices)
+        .innerJoin(
+          servicePackages,
+          eq(servicePackages.id, partnerServices.packageId)
+        )
+        .where(
+          and(
+            eq(partnerServices.isActive, true),
+            eq(servicePackages.subcategoryId, booking.serviceSubCategoryId)
+          )
+        );
+    }
     const offers = new Set(offering.map((o) => o.partnerId));
 
     const list = await Promise.all(

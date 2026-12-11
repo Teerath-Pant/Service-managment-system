@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
-import { ImagePlus, Info, Plus, X } from 'lucide-react-native';
-import { isInServiceArea, MIN_NOTICE_HOURS, SERVICE_AREA, VISITING_CHARGE } from '@repo/shared/service-area';
+import { ImagePlus, Info, Package, Plus, X } from 'lucide-react-native';
+import { isInServiceArea, MIN_NOTICE_HOURS, SERVICE_AREA } from '@repo/shared/service-area';
 
 import { DayPicker } from '@/components/user/day-picker';
 import { SlotPicker } from '@/components/user/slot-picker';
@@ -15,10 +15,10 @@ import { TextField } from '@/components/shared/ui/text-field';
 import { useTheme } from '@/lib/shared/use-theme';
 import { pickImage } from '@/lib/shared/image';
 import { slotLabel, slotTime, useCreateRequest } from '@/lib/shared/bookings';
-import { useSubCategory } from '@/lib/shared/catalog';
+import { usePackages, useSubCategory } from '@/lib/shared/catalog';
 import { ChoiceCard } from '@/components/user/checkout/choice-card';
 import { useAppStore } from '@/lib/shared/app-store';
-import { money } from '@/lib/shared/format';
+import { minutes, money } from '@/lib/shared/format';
 
 // Same visit window as the web request form: 9 AM to 7 PM, today and the next 5 days.
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
@@ -36,6 +36,9 @@ function requestDays() {
   );
 }
 
+/** What a request for this package costs: same as the server (discount price if set, GST included). */
+const requestTotal = (p: { basePrice: string; discountPrice: string | null }) => Number(p.discountPrice ?? p.basePrice);
+
 /** Describe the problem for a sub-category; our team picks the professional (bookings.createRequest). */
 export default function RequestScreen() {
   const theme = useTheme();
@@ -43,6 +46,13 @@ export default function RequestScreen() {
   const sub = useSubCategory(id);
   const { user, addresses, address } = useAppStore();
   const send = useCreateRequest();
+
+  // The picked package prices the request (and the professional's earning), so one is required;
+  // a sub-category without packages can't be requested.
+  const packages = usePackages({ subCategoryId: id });
+  const [packageId, setPackageId] = useState<string | null>(null);
+  const picked = packages.data.find((p) => p.id === packageId) ?? null;
+  const unavailable = packages.isSuccess && packages.data.length === 0;
 
   const [problem, setProblem] = useState('');
   // Data URLs, sent with the request and uploaded by the server.
@@ -61,12 +71,22 @@ export default function RequestScreen() {
   const [pickedAddress, setPickedAddress] = useState<string | null>(null);
   const addressId = pickedAddress ?? (served.find((a) => a.id === address?.id) ?? served[0])?.id ?? null;
 
-  const ready = problem.trim().length >= 5 && !!addressId && !!pickedSlot;
+  const ready = problem.trim().length >= 5 && !!addressId && !!pickedSlot && !!picked;
+  let sendLabel = 'Choose a package';
+  if (picked) sendLabel = `Send request · ${money(requestTotal(picked))}`;
+  else if (unavailable) sendLabel = 'Not available yet';
 
   const submit = () => {
-    if (!addressId || !pickedSlot) return;
+    if (!addressId || !pickedSlot || !picked) return;
     send.mutate(
-      { subCategoryId: id, addressId, problem: problem.trim(), images: photos, scheduledAt: slotTime(day, HOURS[LABELS.indexOf(pickedSlot)]) },
+      {
+        subCategoryId: id,
+        addressId,
+        problem: problem.trim(),
+        images: photos,
+        scheduledAt: slotTime(day, HOURS[LABELS.indexOf(pickedSlot)]),
+        packageId: picked.id,
+      },
       {
         onSuccess: (b) => {
           toast.success('Request sent', { description: 'We’ll assign a professional and let you know.' });
@@ -81,14 +101,40 @@ export default function RequestScreen() {
       <ScreenHeader title={sub.data?.name ?? 'Describe your problem'} />
       {sub.isPending ? (
         <ActivityIndicator style={styles.loading} color={theme.muted} />
+      ) : unavailable ? (
+        <View style={styles.content}>
+          <View style={[styles.info, { backgroundColor: theme.field }]}>
+            <Info size={18} color={theme.fg} strokeWidth={2.2} />
+            <Text style={[styles.infoText, { color: theme.fg }]}>
+              This service can’t be booked yet: its prices aren’t set up. Please check back soon or pick another service.
+            </Text>
+          </View>
+        </View>
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <View style={[styles.info, { backgroundColor: theme.field }]}>
             <Info size={18} color={theme.fg} strokeWidth={2.2} />
             <Text style={[styles.infoText, { color: theme.fg }]}>
-              Visiting charge {money(VISITING_CHARGE)} only. Available in {SERVICE_AREA.city}. If your wallet has {money(VISITING_CHARGE)}, it is used automatically. Our team picks the right professional for you.
+              Available in {SERVICE_AREA.city}. Our team picks the right professional for you.
             </Text>
           </View>
+
+          {packages.data.length ? (
+            <View style={styles.section}>
+              <Text style={[styles.title, { color: theme.fg }]}>Choose a package</Text>
+              <Text style={[styles.note, { color: theme.muted }]}>This is what you pay, after the service.</Text>
+              {packages.data.map((p) => (
+                <ChoiceCard
+                  key={p.id}
+                  icon={Package}
+                  title={p.name}
+                  note={`${money(requestTotal(p))}${Number(p.taxPercentage) > 0 ? ` (incl. ${Number(p.taxPercentage)}% GST)` : ''} · ${minutes(p.durationMinutes)}`}
+                  selected={p.id === packageId}
+                  onPress={() => setPackageId(p.id)}
+                />
+              ))}
+            </View>
+          ) : null}
 
           <TextField
             label="What is the problem?"
@@ -158,7 +204,7 @@ export default function RequestScreen() {
       <BottomBar>
         <View style={styles.screen}>
           {user ? (
-            <Button label={`Send request · ${money(VISITING_CHARGE)}`} onPress={submit} disabled={!ready} loading={send.isPending} />
+            <Button label={sendLabel} onPress={submit} disabled={!ready} loading={send.isPending} />
           ) : (
             <Button label="Log in" onPress={() => router.push('/login')} />
           )}

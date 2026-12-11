@@ -1,7 +1,16 @@
 import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@shared/components/ui/alert-dialog";
+import { toast } from "sonner";
 import { partnerUrl } from "@shared/lib/urls";
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -33,7 +42,11 @@ const partnerSchema = z
     .max(300, "Bio cannot exceed 300 characters")
     .optional()
     .or(z.literal("")),
-  experienceYears: z.number().min(1, "Experience must be at least 1 year"),
+  experienceYears: z
+    .number()
+    .int("Enter whole years")
+    .min(0, "Experience cannot be negative")
+    .max(99, "Enter a valid number of years"),
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ["confirmPassword"],
@@ -44,17 +57,91 @@ const partnerLoginUrl = `${partnerUrl}/login`;
 
 export const Route = createFileRoute("/_user/become-partner")({
   // Partner accounts are separate from customer accounts: this page is a
-  // fresh registration, never an upgrade of a signed-in customer.
+  // fresh registration, never an upgrade of a signed-in customer. A signed-in
+  // customer is signed out first, then sent back here so the layout reloads
+  // its (now empty) session.
+  // A signed-in user is asked (in the page) before being signed out.
   beforeLoad: async () => {
     const session = await authClient.getSession();
-    return { session: session.data };
+    return { signedIn: Boolean(session.data) };
   },
-  loader: ({ context: { session } }) => session,
   component: CreatePartnerProfile,
 });
 
+function SignOutPrompt() {
+  const router = useRouter();
+  const navigate = Route.useNavigate();
+  const [busy, setBusy] = useState(false);
+
+  const cancel = () => {
+    if (busy) {
+      return;
+    }
+    void navigate({ to: "/" });
+  };
+
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await authClient.signOut();
+      // Re-runs the layout's session check so the navbar shows signed out.
+      await router.invalidate();
+    } catch {
+      setBusy(false);
+      toast.error("Could not sign you out. Please try again.");
+    }
+  };
+
+  return (
+    <AlertDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          cancel();
+        }
+      }}
+    >
+      <AlertDialogContent className="bg-white rounded-2xl p-6 ring-slate-100 shadow-xl sm:max-w-md">
+        <AlertDialogHeader className="sm:place-items-start sm:text-left">
+          <div className="mb-1 inline-flex size-11 items-center justify-center rounded-xl bg-orange-50">
+            <Briefcase className="text-[#ff8f00]" size={22} />
+          </div>
+          <AlertDialogTitle className="text-lg font-bold text-slate-900">
+            Sign out to become a partner?
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-sm text-slate-500">
+            You are currently signed in. A partner account is a separate,
+            new account, so you will be signed out first and can then register
+            as a partner with a different email.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="-mx-6 -mb-6 mt-2 rounded-b-2xl border-slate-100 bg-slate-50/70 px-6 py-4">
+          <button
+            type="button"
+            onClick={cancel}
+            disabled={busy}
+            className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            Stay signed in
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void confirm();
+            }}
+            disabled={busy}
+            className="rounded-xl bg-[#ff8f00] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/10 transition hover:bg-[#e68000] active:scale-[0.98] disabled:opacity-50"
+          >
+            {busy ? "Signing out..." : "Sign out & continue"}
+          </button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 function CreatePartnerProfile() {
-  const { session } = Route.useRouteContext();
+  const { signedIn } = Route.useRouteContext();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -114,31 +201,9 @@ function CreatePartnerProfile() {
     });
   };
 
-  if (session?.user.role === "customer") {
-    return (
-      <div className="min-h-screen bg-slate-50/50 py-12 px-4 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white border border-slate-100 rounded-2xl p-8 shadow-sm text-center space-y-3">
-          <Briefcase className="mx-auto text-[#ff8f00]" size={30} />
-          <h1 className="text-xl font-bold text-slate-900">
-            You are signed in as a customer
-          </h1>
-          <p className="text-sm text-slate-500">
-            Partner accounts are separate from customer accounts. Sign out and
-            register with a different email to become a partner.
-          </p>
-          <Link
-            to="/"
-            className="inline-block text-sm font-semibold text-[#b85f00] underline"
-          >
-            Back to home
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-slate-50/50 py-12 px-4 sm:px-6 lg:px-8 font-sans flex items-center justify-center">
+      {signedIn && <SignOutPrompt />}
       <div className="max-w-xl w-full bg-white border border-slate-100 rounded-2xl p-6 md:p-8 shadow-sm relative overflow-hidden">
         {/* Top Decorative Glow */}
         <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full blur-3xl -z-10" />

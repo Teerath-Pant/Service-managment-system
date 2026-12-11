@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { Loader2 } from "lucide-react";
 import { BookingStatus } from "@repo/shared/enums";
+import { bookingGstLabel } from "@repo/shared/gst";
 import {
   Dialog,
   DialogContent,
@@ -128,7 +129,7 @@ const BookingDetailsModal = ({
                   value={formatCurrency(booking.discountAmount)}
                 />
                 <InfoRow
-                  label="Tax"
+                  label={bookingGstLabel(booking)}
                   value={formatCurrency(booking.taxAmount)}
                 />
                 <InfoRow
