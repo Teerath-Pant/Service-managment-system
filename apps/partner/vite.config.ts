@@ -6,6 +6,7 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  assetsInclude: ["**/*.lottie"],
   server: {
     port: 3002,
     // Reachable from other computers on the same network.

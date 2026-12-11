@@ -4,7 +4,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { DayOfWeek } from "@repo/shared/enums";
 import type { PartnerAvailabilityUpsertInput } from "@repo/schemas/partner-availability";
-import { CalendarClock, Save, Loader2, Moon } from "lucide-react";
+import { CalendarClock, Clock3, Loader2, Moon, Save } from "lucide-react";
+import { PartnerPageHeader } from "@/components/partner/shared/page-header";
 
 type Slot = PartnerAvailabilityUpsertInput;
 
@@ -29,7 +30,7 @@ const defaultSlots: Slot[] = DayOfWeek.values.map((day) => ({
   isAvailable: true,
 }));
 
-function AvailabilitySection(){
+function AvailabilitySection() {
   const queryClient = useQueryClient();
   const [slots, setSlots] = useState<Slot[]>(defaultSlots);
 
@@ -84,79 +85,79 @@ function AvailabilitySection(){
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto sm:p-6 border-slate-100 space-y-8 backdrop-blur-sm">
-      {/* Premium Header Container */}
-      <div className="flex flex-col pb-5 sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/50 rounded-2xl">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#ff8f00]/10 text-[#ff8f00] ring-4 ring-[#ff8f00]/5">
-            <CalendarClock size={22} className="stroke-[2.2]" />
-          </div>
-          <div>
-            <h3 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Weekly Availability
-            </h3>
-            <p className="text-sm font-medium text-slate-400 mt-0.5">
-              Manage operational time blocks per day
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <PartnerPageHeader
+        icon={CalendarClock}
+        title="Weekly Availability"
+        description="Set the working hours customers can book you during each day of the week."
+        actions={
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={bulkMutation.isPending}
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#ff8f00] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e68000] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+          >
+            {bulkMutation.isPending ? (
+              <>
+                <Loader2 size={15} className="animate-spin stroke-[2.5]" />
+                <span>Saving…</span>
+              </>
+            ) : (
+              <>
+                <Save size={15} className="stroke-[2.5]" />
+                <span>Save Schedule</span>
+              </>
+            )}
+          </button>
+        }
+      />
 
-        <button
-          onClick={handleSave}
-          disabled={bulkMutation.isPending}
-          className="flex items-center justify-center gap-1.5 text-sm font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] active:scale-[0.97] px-6 py-3 rounded-xl shadow-md shadow-amber-500/10 transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none"
-        >
-          {bulkMutation.isPending ? (
-            <>
-              <Loader2 size={15} className="animate-spin stroke-[2.5]" />
-              <span>Saving Changes...</span>
-            </>
-          ) : (
-            <>
-              <Save size={15} className="stroke-[2.5]" />
-              <span>Save Schedule</span>
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* Bento Grid Layout */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-24 bg-white rounded-2xl border border-slate-100">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white py-24">
           <Loader2
-            size={32}
-            className="animate-spin text-[#ff8f00] stroke-[1.8]"
+            size={30}
+            className="animate-spin stroke-[1.8] text-[#ff8f00]"
           />
-          <p className="text-xs font-bold text-slate-400 tracking-wider uppercase mt-4">
-              Layout...
+          <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+            Loading schedule…
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {slots.map((slot) => {
             const active = slot.isAvailable ?? false;
             return (
               <div
                 key={slot.dayOfWeek}
-                className={`group relative flex flex-col justify-between p-5 rounded-2xl border transition-all duration-300 min-h-40 ${
-                  active === undefined
-                    ? "bg-slate-100/40 border-slate-200/40 opacity-75 hover:opacity-90"
-                    : "bg-white border-slate-200 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_35px_-10px_rgba(255,143,0,0.08)] ring-1 ring-[#ff8f00]/5"
+                className={`group relative flex min-h-42 flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-all duration-200 ${
+                  active
+                    ? "border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-orange-200/80 hover:shadow-md"
+                    : "border-slate-200/60 bg-slate-50/70 opacity-85"
                 }`}
               >
-                {/* Top Section: Day Title & Toggle Switch */}
-                <div className="flex items-center justify-between gap-2 border-b border-slate-50 pb-3">
+                {active ? (
+                  <Clock3
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-4 -bottom-4 h-24 w-24 -rotate-12 text-orange-500/[0.04]"
+                  />
+                ) : (
+                  <Moon
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-4 -bottom-4 h-24 w-24 -rotate-12 text-slate-400/[0.06]"
+                  />
+                )}
+
+                <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <span
                     className={`text-sm font-bold tracking-tight transition-colors duration-200 ${
-                      active===undefined ? "text-slate-400" : "text-slate-800"
+                      active ? "text-slate-900" : "text-slate-400"
                     }`}
                   >
                     {dayLabels[slot.dayOfWeek]}
                   </span>
 
-                  {/* iOS Style Mini Switch */}
                   <button
-                  aria-label="Toggle Availability"
+                    aria-label="Toggle Availability"
                     type="button"
                     onClick={() => {
                       updateSlot(slot.dayOfWeek, { isAvailable: !active });
@@ -173,13 +174,11 @@ function AvailabilitySection(){
                   </button>
                 </div>
 
-                {/* Bottom Section: Dynamic Inputs or Closed State */}
-                <div className="mt-4 flex-1 flex flex-col justify-end">
+                <div className="relative z-10 mt-4 flex flex-1 flex-col justify-end">
                   {active ? (
                     <div className="space-y-2">
-                      {/* Start Time Picker */}
-                      <div className="flex items-center justify-between bg-slate-50 hover:bg-slate-100/70 p-1.5 rounded-xl border border-slate-200/40 transition">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-2">
+                      <div className="flex items-center justify-between rounded-xl border border-slate-200/60 bg-slate-50 p-1.5 transition hover:bg-slate-100/70">
+                        <span className="pl-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                           From
                         </span>
                         <input
@@ -190,13 +189,12 @@ function AvailabilitySection(){
                               startTime: e.target.value,
                             });
                           }}
-                          className="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm focus:border-[#ff8f00] focus:ring-2 focus:ring-[#ff8f00]/10 transition outline-none text-center"
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-center text-xs font-bold text-slate-700 shadow-xs outline-none transition focus:border-[#ff8f00]"
                         />
                       </div>
 
-                      {/* End Time Picker */}
-                      <div className="flex items-center justify-between bg-slate-50 hover:bg-slate-100/70 p-1.5 rounded-xl border border-slate-200/40 transition">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-2">
+                      <div className="flex items-center justify-between rounded-xl border border-slate-200/60 bg-slate-50 p-1.5 transition hover:bg-slate-100/70">
+                        <span className="pl-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                           To
                         </span>
                         <input
@@ -207,15 +205,14 @@ function AvailabilitySection(){
                               endTime: e.target.value,
                             });
                           }}
-                          className="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm focus:border-[#ff8f00] focus:ring-2 focus:ring-[#ff8f00]/10 transition outline-none text-center"
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-center text-xs font-bold text-slate-700 shadow-xs outline-none transition focus:border-[#ff8f00]"
                         />
                       </div>
                     </div>
                   ) : (
-                    /* Elegant Closed Indicator */
-                    <div className="flex flex-col items-center justify-center py-3 text-slate-300 selection:none">
+                    <div className="flex flex-col items-center justify-center py-3 text-slate-400">
                       <Moon size={16} className="stroke-2 text-slate-300" />
-                      <span className="text-[11px] font-bold uppercase tracking-wider mt-1 text-slate-400/80">
+                      <span className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         Closed
                       </span>
                     </div>
@@ -228,6 +225,6 @@ function AvailabilitySection(){
       )}
     </div>
   );
-};
+}
 
 export default AvailabilitySection;

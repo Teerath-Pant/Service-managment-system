@@ -1,42 +1,138 @@
+import { useState } from "react";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import { authClient } from "@shared/lib/auth-client";
-import { Menu } from "lucide-react";
+import { rpc } from "@shared/lib/rpc";
 import NotificationBell from "@shared/components/notification-bell";
-
+import { Briefcase, Menu, RefreshCw } from "lucide-react";
 
 type Props = { setSidebarOpen: (open: boolean) => void };
 
+function getActivePageQueryKeys(pathname: string) {
+  if (pathname === "/" || pathname.startsWith("/profile")) {
+    return [
+      rpc.partners.profile.getMy.key(),
+      rpc.partners.profile.listDocuments.key(),
+      rpc.partners.profile.getKycStatus.key(),
+      rpc.partners.profile.getLocation.key(),
+      rpc.reviews.key(),
+    ];
+  }
+  if (pathname.startsWith("/bookings")) {
+    return [rpc.bookings.getMyAssignments.key()];
+  }
+  if (pathname.startsWith("/services")) {
+    return [rpc.partners.services.key(), rpc.partners.profile.getMy.key()];
+  }
+  if (pathname.startsWith("/wallet")) {
+    return [rpc.partnerWallet.key()];
+  }
+  if (pathname.startsWith("/bank-account")) {
+    return [rpc.partners.profile.listBankAccounts.key()];
+  }
+  if (pathname.startsWith("/time-schedule")) {
+    return [rpc.partners.profile.listAvailability.key()];
+  }
+  if (pathname.startsWith("/address")) {
+    return [rpc.addresses.key()];
+  }
+  if (pathname.startsWith("/reviews")) {
+    return [rpc.partners.profile.getMy.key(), rpc.reviews.key()];
+  }
+  if (pathname.startsWith("/kyc")) {
+    return [
+      rpc.partners.profile.listDocuments.key(),
+      rpc.partners.profile.getKycStatus.key(),
+    ];
+  }
+  if (pathname.startsWith("/support")) {
+    return [rpc.support.key()];
+  }
+  return [];
+}
 
 export default function ProviderHeader({ setSidebarOpen }: Props) {
   const { data } = authClient.useSession();
+  const userName = data?.user?.name ?? "Partner";
+
+  const queryClient = useQueryClient();
+  const location = useLocation();
+  const isFetching = useIsFetching();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefreshPage = async () => {
+    setRefreshing(true);
+    try {
+      const keys = getActivePageQueryKeys(location.pathname);
+      await (keys.length === 0
+        ? queryClient.invalidateQueries({ type: "active" })
+        : Promise.all(
+            keys.map(async (queryKey) => {
+              await queryClient.invalidateQueries({ queryKey });
+            }),
+          ));
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const spinning = refreshing || isFetching > 0;
+
   return (
-    <header className="h-16 bg-white shadow-sm flex items-center px-4 justify-between border-b border-gray-100">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-7">
       <div className="flex items-center">
         <button
-          className="p-2 mr-4 lg:hidden hover:text-[#ff8c00] transition-colors"
-          onClick={() => {setSidebarOpen(true)}}
+          type="button"
+          aria-label="Open navigation"
+          className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#ff8c00] lg:hidden"
+          onClick={() => {
+            setSidebarOpen(true);
+          }}
         >
-          <Menu className="w-6 h-6" />
+          <Menu className="h-5 w-5" />
         </button>
-        <h2 className="text-lg font-semibold text-[#1f2937]">
-          Welcome back{" "}
-          <span className="text-[#ff8c00] hidden sm:inline uppercase text-xl font-bold">
-            {data?.user?.name ?? "Partner"}
-          </span>
-        </h2>
       </div>
-      <div className="flex items-center gap-4">
-      <NotificationBell />
-      <div className="w-8 h-8 rounded-full bg-[#ff8c00] text-white flex items-center justify-center font-semibold overflow-hidden">
-        {data?.user?.image!==null && data?.user.image!==undefined ? (
-          <img
-            src={data.user.image}
-            alt={data.user.name}
-            className="w-full h-full object-cover"
+
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            void handleRefreshPage();
+          }}
+          disabled={refreshing}
+          title="Refresh current page"
+          aria-label="Refresh current page"
+          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-orange-200 hover:bg-orange-50/70 hover:text-[#e67300] disabled:opacity-60"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${spinning ? "animate-spin text-[#ff8c00]" : ""}`}
           />
-        ) : (
-          <span>{data?.user?.name?.charAt(0).toUpperCase()}</span>
-        )}
-      </div>
+        </button>
+
+        <NotificationBell />
+        <div className="h-6 w-px bg-slate-200" />
+        <div className="flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-slate-50/70 py-1 pr-3 pl-1.5">
+          <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-[#ff8c00] to-amber-500 text-xs font-bold text-white shadow-xs">
+            {data?.user?.image !== null && data?.user?.image !== undefined ? (
+              <img
+                src={data.user.image}
+                alt={userName}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span>{userName.charAt(0).toUpperCase()}</span>
+            )}
+          </div>
+          <div className="hidden text-left sm:block">
+            <p className="text-xs font-bold leading-none text-slate-800">
+              {userName}
+            </p>
+            <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-slate-400">
+              <Briefcase className="h-2.5 w-2.5 text-[#ff8c00]" />
+              Service Partner
+            </p>
+          </div>
+        </div>
       </div>
     </header>
   );
