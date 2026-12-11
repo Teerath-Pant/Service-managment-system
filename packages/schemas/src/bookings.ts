@@ -54,6 +54,9 @@ export const bookingOutputSchema = z.object({
   hasReview: z.boolean().default(false),
   serviceSubCategoryId: z.uuid().nullable(),
   serviceName: z.string().nullable().optional(),
+  /** Booked package names and the first package's photo; only the customer's booking list sends them. */
+  packageNames: z.array(z.string()).optional(),
+  coverImage: z.string().nullable().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

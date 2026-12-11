@@ -13,13 +13,16 @@ type Props = {
   inputRef: RefObject<ComponentRef<typeof TextInput> | null>;
   /** Called with the text when the keyboard's search key is pressed. */
   onSubmit?: (v: string) => void;
+  /** Field colour; the home header's coloured band uses the surface colour. */
+  fill?: string;
 };
 
-export function SearchField({ value, onChange, inputRef, onSubmit }: Props) {
+export function SearchField({ value, onChange, inputRef, onSubmit, fill }: Props) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const [word, setWord] = useState(0);
   const idle = value.length === 0;
+  const bg = fill ?? theme.field;
 
   // While the field is empty, the hint cycles through popular searches.
   useEffect(() => {
@@ -29,7 +32,7 @@ export function SearchField({ value, onChange, inputRef, onSubmit }: Props) {
   }, [idle]);
 
   return (
-    <View style={[styles.search, { backgroundColor: theme.field, borderColor: focused ? theme.accent : theme.field }]}>
+    <View style={[styles.search, { backgroundColor: bg, borderColor: focused ? theme.accent : bg }]}>
       <Search size={18} color={focused ? theme.fg : theme.muted} strokeWidth={2.3} />
       <View style={styles.field}>
         {idle ? (
@@ -72,7 +75,7 @@ export function SearchField({ value, onChange, inputRef, onSubmit }: Props) {
             }}
             style={[styles.clear, { backgroundColor: theme.faint }]}
           >
-            <X size={14} color={theme.field} strokeWidth={3} />
+            <X size={14} color={bg} strokeWidth={3} />
           </Pressable>
         </Animated.View>
       )}
