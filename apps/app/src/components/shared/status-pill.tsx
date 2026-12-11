@@ -6,15 +6,19 @@ import { STATUS_LABEL, UPCOMING, type BookingStatus } from '@/lib/shared/booking
 /** Coloured label for a booking's status. */
 export function StatusPill({ status }: { status: BookingStatus }) {
   const theme = useTheme();
-  const color = UPCOMING.includes(status)
-    ? theme.good
-    : status === 'completed'
-      ? theme.done
-      : status === 'cancelled' || status === 'refunded'
-        ? theme.danger
-        : theme.muted;
+  // Waiting on a professional reads amber; booked and on the way, green.
+  const [color, bg] =
+    status === 'pending' || status === 'assigned'
+      ? [theme.warn, theme.warnSoft]
+      : UPCOMING.includes(status)
+        ? [theme.good, theme.goodSoft]
+        : status === 'completed'
+          ? [theme.done, theme.doneSoft]
+          : status === 'cancelled' || status === 'refunded'
+            ? [theme.danger, theme.dangerSoft]
+            : [theme.muted, theme.field];
   return (
-    <View style={[styles.pill, { backgroundColor: theme.field }]}>
+    <View style={[styles.pill, { backgroundColor: bg }]}>
       <Text style={[styles.label, { color }]}>{STATUS_LABEL[status]}</Text>
     </View>
   );

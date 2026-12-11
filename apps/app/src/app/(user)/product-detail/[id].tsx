@@ -71,7 +71,7 @@ export default function ProductDetailScreen() {
             <View style={styles.priceRow}>
               <Text style={[styles.price, { color: theme.fg }]}>{money(price)}</Text>
               {mrp ? <Text style={[styles.mrp, { color: theme.muted }]}>{money(mrp)}</Text> : null}
-              {off ? <Text style={[styles.off, { color: theme.fg }]}>−{off}%</Text> : null}
+              {off ? <Text style={[styles.off, { color: theme.brandInk, backgroundColor: theme.brandSoft }]}>{off}% off</Text> : null}
             </View>
           </Animated.View>
 
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 10 },
   price: { fontSize: 22, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   mrp: { fontSize: 15, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
-  off: { fontSize: 13, fontWeight: '700' },
+  off: { fontSize: 12.5, fontWeight: '700', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   section: { marginTop: 26 },
   heading: { fontSize: 15, fontWeight: '700', marginBottom: 10 },
   feature: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 5 },

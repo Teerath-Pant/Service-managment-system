@@ -19,7 +19,7 @@ export function AppearancePicker() {
   return (
     <View>
       <Text style={[styles.heading, { color: theme.muted }]}>Appearance</Text>
-      <View role="radiogroup" aria-label="Appearance" style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+      <View role="radiogroup" aria-label="Appearance" style={styles.card}>
         {OPTIONS.map(({ key, label }) => {
           const on = key === choice;
           return (
@@ -53,7 +53,7 @@ export function AppearancePicker() {
   );
 }
 
-/** A tiny app screen in one theme: header bar, a card with lines, and a button. `right`: show its right half (for the split). */
+/** A tiny app screen in one theme: header bar, a card with a line, and a button. `right`: show its right half (for the split). */
 function Screen({ t, right }: { t: Theme; right?: boolean }) {
   return (
     <View style={[styles.screen, { backgroundColor: t.bg }]}>
@@ -61,7 +61,6 @@ function Screen({ t, right }: { t: Theme; right?: boolean }) {
         <View style={[styles.bar, { backgroundColor: t.fg, width: 26 }]} />
         <View style={[styles.mini, { backgroundColor: t.surface, borderColor: t.line }]}>
           <View style={[styles.bar, { backgroundColor: t.muted, width: 34 }]} />
-          <View style={[styles.bar, { backgroundColor: t.faint, width: 22 }]} />
         </View>
         <View style={[styles.pill, { backgroundColor: t.primary }]} />
       </View>
@@ -73,19 +72,19 @@ const PREVIEW_W = 72;
 
 const styles = StyleSheet.create({
   // Same as MenuGroup's heading.
-  heading: { fontSize: 13, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 },
-  card: { flexDirection: 'row', borderRadius: 18, borderWidth: 1, paddingVertical: 14, paddingHorizontal: 8 },
+  heading: { fontSize: 13, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8 },
+  card: { flexDirection: 'row' },
   option: { flex: 1 },
-  optionInner: { alignItems: 'center', gap: 10 },
-  frame: { borderRadius: 16, borderWidth: 2, padding: 3 },
-  preview: { width: PREVIEW_W, height: 92, borderRadius: 12, borderWidth: 1, overflow: 'hidden' },
+  optionInner: { alignItems: 'center', gap: 7 },
+  frame: { borderRadius: 13, borderWidth: 2, padding: 2 },
+  preview: { width: PREVIEW_W, height: 52, borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   split: { flex: 1, flexDirection: 'row' },
   // In a split each half is clipped to half width but drawn full width (the right one shifted), so it reads as one screen cut in two.
   screen: { flex: 1, overflow: 'hidden' },
-  screenInner: { width: PREVIEW_W - 2, padding: 8, gap: 7 },
-  bar: { height: 5, borderRadius: 3 },
-  mini: { borderRadius: 6, borderWidth: 1, padding: 6, gap: 5 },
-  pill: { height: 10, borderRadius: 5, marginTop: 2 },
+  screenInner: { width: PREVIEW_W - 2, padding: 6, gap: 5 },
+  bar: { height: 4, borderRadius: 2 },
+  mini: { borderRadius: 5, borderWidth: 1, padding: 5 },
+  pill: { height: 8, borderRadius: 4 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 13.5, fontWeight: '700' },

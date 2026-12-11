@@ -17,7 +17,7 @@ export function PackageRow({ pkg, from }: { pkg: Package; from?: string }) {
       role="link"
       aria-label={`${s.name}, ${money(s.price)}`}
       onPress={() => router.push({ pathname: '/product-detail/[id]', params: { id: s.id } })}
-      style={({ pressed }) => [styles.row, { backgroundColor: theme.surface, borderColor: theme.line, opacity: pressed ? 0.8 : 1 }]}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
     >
       <Cover art={s.art} alt={s.name} width={88} height={88} style={styles.photo} />
       <View style={styles.body}>
@@ -39,8 +39,9 @@ export function PackageRow({ pkg, from }: { pkg: Package; from?: string }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 12, padding: 10, borderRadius: 18, borderWidth: 1 },
-  photo: { borderRadius: 12 },
+  // No card box: only the photo has a tile, the text sits on the page.
+  row: { flexDirection: 'row', gap: 14, paddingVertical: 2 },
+  photo: { borderRadius: 14 },
   body: { flex: 1, justifyContent: 'space-between' },
   name: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
   meta: { fontSize: 12.5, marginTop: 2 },

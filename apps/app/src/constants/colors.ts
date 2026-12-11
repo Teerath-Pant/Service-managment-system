@@ -15,13 +15,24 @@ const light = {
   thumb: '#FFFFFF',
   line: '#E8EAED',
   /** Empty part of switches and progress rings. */
-  track: '#D9D2CD',
-  scrim: 'rgba(28,22,20,0.42)',
+  track: '#D1D5DB',
+  scrim: 'rgba(17,24,39,0.42)',
 
-  // Text
-  fg: '#1C1614',
-  muted: '#786E68',
-  faint: '#B4ABA5',
+  // Text: neutral greys, in step with the cool grey fills.
+  fg: '#111827',
+  muted: '#6B7280',
+  faint: '#9CA3AF',
+
+  // Brand orange from the logo's smile. Use sparingly (2–3 spots a screen): badges, the active tab,
+  // links, discounts, the selected chip. Main buttons stay `primary`; white text does not read on `brand`
+  // at body size, so `brand` is for fills and icons, `brandInk` for orange text.
+  brand: '#FF6A3D',
+  brandInk: '#C2410C',
+  brandSoft: '#FFF1EB',
+
+  // Menu and tab icons, Flipkart-style: blue strokes with a soft blue fill (duotone).
+  icon: '#2874F0',
+  iconSoft: '#E3EEFF',
 
   // Accent fills, and the text and icons drawn on them
   accent: '#111111',
@@ -36,16 +47,19 @@ const light = {
   primary: '#111111',
   onPrimary: '#FFFFFF',
 
-  // Status
+  // Status, each with a soft tint for pills and banners behind it.
   good: '#15803D',
+  goodSoft: '#ECFDF3',
   /** Finished bookings and jobs. */
   done: '#2563EB',
+  doneSoft: '#EFF4FF',
   warn: '#D97706',
+  warnSoft: '#FFF7E6',
   danger: '#DC2626',
   /** Soft halo behind danger icons. */
   dangerSoft: '#FEECEC',
   verified: '#2563EB',
-  heartOff: '#1C1614',
+  heartOff: '#111827',
 
   // Raised thumb of the booking switch
   thumbShadow: '#3A1D10',
@@ -69,6 +83,14 @@ const dark: Theme = {
   muted: '#A69D97',
   faint: '#5E5651',
 
+  brand: '#FF7A4F',
+  brandInk: '#FF9A6B',
+  brandSoft: 'rgba(255,122,79,0.14)',
+
+  // Dark mode keeps icons monochrome.
+  icon: '#FAF6F3',
+  iconSoft: 'rgba(255,255,255,0.08)',
+
   // Inverted on dark: a near-black accent would vanish into the background.
   accent: '#FAF6F3',
   onAccent: '#0F0D0C',
@@ -82,8 +104,11 @@ const dark: Theme = {
   onPrimary: '#0F0D0C',
 
   good: '#4ADE80',
+  goodSoft: 'rgba(74,222,128,0.14)',
   done: '#60A5FA',
+  doneSoft: 'rgba(96,165,250,0.14)',
   warn: '#F5B13D',
+  warnSoft: 'rgba(245,177,61,0.14)',
   danger: '#F87171',
   dangerSoft: 'rgba(248,113,113,0.14)',
   verified: '#60A5FA',

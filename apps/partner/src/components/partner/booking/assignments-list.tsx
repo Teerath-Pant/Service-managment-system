@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { ClipboardList, Loader2 } from "lucide-react";
+import { CalendarDays, Loader2 } from "lucide-react";
 import { BookingAssignmentStatus } from "@repo/shared/enums";
 import Pagination from "@shared/components/pagination";
+import waitingPartnerAnim from "@/assets/lottie/waiting-partner.lottie";
 import AssignmentCard from "@/components/partner/booking/assignment-card";
 import BookingWorkflowModal from "@/components/partner/booking/booking-workflow-modal";
+import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
+import { PartnerPageHeader } from "@/components/partner/shared/page-header";
 
 const PAGE_SIZE = 8;
 
@@ -31,34 +34,38 @@ const AssignmentsList = () => {
       pageSize: PAGE_SIZE,
       ...(status === "all" ? {} : { status }),
     },
-    // New jobs show up without a manual refresh.
     refetchInterval: 10_000,
   });
   const { data, isLoading } = useQuery(listQuery);
 
   return (
-    <div className="w-full overflow-hidden md:p-2 space-y-6">
-      <div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-          My Jobs
-        </h2>
-        <p className="text-sm font-medium text-slate-400 mt-0.5">
-          Respond to requests and manage active jobs
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PartnerPageHeader
+        icon={CalendarDays}
+        title="My Jobs"
+        description="Respond to incoming service requests and track active job progress."
+        badge={
+          data !== undefined && (
+            <span className="rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300]">
+              {data.total} {status === "all" ? "total" : status}
+            </span>
+          )
+        }
+      />
 
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] w-fit">
         {STATUS_FILTERS.map((filter) => (
           <button
             key={filter.value}
+            type="button"
             onClick={() => {
               setStatus(filter.value);
               setPage(1);
             }}
-            className={`whitespace-nowrap text-[11px] font-bold px-3 py-1.5 rounded-lg border transition-all ${
+            className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
               status === filter.value
-                ? "bg-[#ff8f00] text-white border-[#e68000] shadow-sm"
-                : "bg-white text-slate-500 border-slate-200 hover:border-[#ff8f00]/40 hover:text-[#e68000]"
+                ? "bg-[#ff8c00] text-white shadow-xs"
+                : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
             }`}
           >
             {filter.label}
@@ -67,23 +74,40 @@ const AssignmentsList = () => {
       </div>
 
       {isLoading && (
-        <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
+        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white py-16 text-slate-400">
           <Loader2 size={22} className="animate-spin stroke-2" />
-          <span className="text-xs font-medium">Loading your jobs...</span>
+          <span className="text-xs font-medium">Loading your jobs…</span>
         </div>
       )}
 
       {!isLoading && (!data || data.items.length === 0) && (
-        <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
-          <ClipboardList size={26} className="stroke-[1.5]" />
-          <span className="text-xs font-bold tracking-wide">
-            No assignments found for this filter.
-          </span>
-        </div>
+        <LottieEmptyState
+          animationData={waitingPartnerAnim}
+          title="No job assignments found"
+          description={
+            status === "all"
+              ? "Stay online to start receiving customer service assignments."
+              : `You don't have any ${status} assignments right now.`
+          }
+          action={
+            status === "all" ? undefined : (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatus("all");
+                  setPage(1);
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                View All Jobs
+              </button>
+            )
+          }
+        />
       )}
 
       {!isLoading && data && data.items.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {data.items.map((assignment) => (
             <AssignmentCard
               key={assignment.id}

@@ -11,6 +11,9 @@ import {
   Loader2,
   X,
 } from "lucide-react";
+import bankLinkAnim from "@/assets/lottie/bank-link.lottie";
+import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
+import { PartnerPageHeader } from "@/components/partner/shared/page-header";
 
 export const Route = createFileRoute("/_panel/bank-account")({
   component: BankAccountsSection,
@@ -85,58 +88,70 @@ function BankAccountsSection() {
   let accountsContent: React.ReactNode;
   if (isLoading) {
     accountsContent = (
-      <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-100">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white py-20">
         <Loader2
-          size={32}
-          className="animate-spin text-slate-300 stroke-[1.8]"
+          size={30}
+          className="animate-spin stroke-[1.8] text-slate-300"
         />
-        <p className="text-xs font-bold text-slate-400 tracking-wider uppercase mt-4">
-          Fetching Accounts...
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+          Fetching Accounts…
         </p>
       </div>
     );
   } else if (accounts?.length === 0) {
     accountsContent = (
-      <div className="flex flex-col items-center justify-center py-16 px-4 bg-white rounded-2xl border border-slate-100 text-center">
-        <div className="p-3.5 bg-slate-50 rounded-2xl text-slate-300 mb-3">
-          <Landmark size={28} />
-        </div>
-        <p className="text-sm font-bold text-slate-700">
-          No bank accounts linked
-        </p>
-        <p className="text-xs font-medium text-slate-400 mt-1 max-w-xs">
-          Add your first bank account above to process payouts securely.
-        </p>
-      </div>
+      <LottieEmptyState
+        animationData={bankLinkAnim}
+        title="No bank accounts linked"
+        description="Add your bank account to receive payout withdrawals quickly and securely."
+        action={
+          <button
+            type="button"
+            onClick={() => {
+              setShowForm(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+          >
+            <Plus size={14} />
+            <span>Link First Bank Account</span>
+          </button>
+        }
+      />
     );
   } else {
     accountsContent = (
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {accounts?.map((acc) => {
           const primary = acc.isPrimary;
           return (
             <div
               key={acc.id}
-              className={`relative flex flex-col justify-between p-6 rounded-2xl border transition-all duration-300 min-h-43.75 group ${
+              className={`group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-2xl border p-6 transition-all duration-300 ${
                 primary
-                  ? "bg-linear-to-br from-[#faf6eb] via-[#f3e9cb] to-[#e4cf9b] border-[#d8bc77]"
-                  : "bg-linear-to-br from-[#f8fafc] via-[#f1f5f9] to-[#e2e8f0] border-slate-300/70"
+                  ? "border-[#d8bc77] bg-linear-to-br from-[#faf6eb] via-[#f3e9cb] to-[#e4cf9b]"
+                  : "border-slate-300/70 bg-linear-to-br from-[#f8fafc] via-[#f1f5f9] to-[#e2e8f0]"
               }`}
             >
-              {/* Top Area: Badges & Trash */}
-              <div className="flex items-start justify-between gap-4">
+              <Landmark
+                aria-hidden="true"
+                className={`pointer-events-none absolute -right-4 -bottom-4 h-24 w-24 -rotate-12 ${
+                  primary ? "text-[#876a2b]/10" : "text-slate-400/10"
+                }`}
+              />
+
+              <div className="relative z-10 flex items-start justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {primary && (
-                    <span className="flex items-center gap-1 text-[9px] font-black text-[#876a2b] bg-[#876a2b]/10 px-2.5 py-1 rounded uppercase tracking-wider border border-[#876a2b]/20">
+                    <span className="flex items-center gap-1 rounded border border-[#876a2b]/20 bg-[#876a2b]/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-[#876a2b]">
                       <Star size={9} fill="currentColor" /> Primary
                     </span>
                   )}
                   {acc.verified && (
                     <span
-                      className={`flex items-center gap-1 text-[9px] font-black px-2.5 py-1 rounded uppercase tracking-wider border ${
+                      className={`flex items-center gap-1 rounded border px-2.5 py-1 text-[9px] font-black uppercase tracking-wider ${
                         primary
-                          ? "text-emerald-800 bg-emerald-700/10 border-emerald-700/20"
-                          : "text-emerald-700 bg-emerald-50 border-emerald-100"
+                          ? "border-emerald-700/20 bg-emerald-700/10 text-emerald-800"
+                          : "border-emerald-100 bg-emerald-50 text-emerald-700"
                       }`}
                     >
                       <CheckCircle size={9} /> Verified
@@ -151,44 +166,42 @@ function BankAccountsSection() {
                     removeMutation.mutate({ id: acc.id });
                   }}
                   disabled={removeMutation.isPending}
-                  className={`p-1.5 rounded-lg active:scale-90 transition-all ${
+                  className={`rounded-lg p-1.5 transition-all active:scale-90 ${
                     primary
-                      ? "text-[#876a2b]/60 hover:text-rose-600 hover:bg-rose-50/40"
-                      : "text-slate-400 hover:text-rose-500 hover:bg-rose-50"
+                      ? "text-[#876a2b]/60 hover:bg-rose-50/40 hover:text-rose-600"
+                      : "text-slate-400 hover:bg-rose-50 hover:text-rose-500"
                   }`}
                 >
                   <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Middle Area: Bank Details */}
-              <div className="mt-5 space-y-0.5">
+              <div className="relative z-10 mt-5 space-y-0.5">
                 <h4
                   className={`text-sm font-extrabold tracking-tight ${primary ? "text-[#5e4b1d]" : "text-slate-800"}`}
                 >
                   {acc.bankName}
                 </h4>
                 <p
-                  className={`text-xs font-semibold truncate max-w-55 ${primary ? "text-[#876a2b]/80" : "text-slate-400"}`}
+                  className={`max-w-55 truncate text-xs font-semibold ${primary ? "text-[#876a2b]/80" : "text-slate-500"}`}
                 >
                   {acc.accountHolderName}
                 </p>
               </div>
 
-              {/* Bottom Area: Account Numbers & Actions */}
               <div
-                className={`mt-4 pt-3 flex items-center justify-between border-t border-dashed min-h-9 ${
-                  primary ? "border-[#d8bc77]" : "border-slate-300/50"
+                className={`relative z-10 mt-4 flex min-h-9 items-center justify-between border-t border-dashed pt-3 ${
+                  primary ? "border-[#d8bc77]" : "border-slate-300/60"
                 }`}
               >
                 <p
-                  className={`text-xs font-bold font-mono tracking-wider ${primary ? "text-[#5e4b1d]" : "text-slate-600"}`}
+                  className={`font-mono text-xs font-bold tracking-wider ${primary ? "text-[#5e4b1d]" : "text-slate-600"}`}
                 >
                   •••• {acc.accountNumber.slice(-4)}
                 </p>
 
                 {primary ? (
-                  <span className="text-[10px] font-mono font-bold tracking-wider text-[#876a2b]/80 uppercase bg-white/40 px-2 py-0.5 rounded border border-[#d8bc77]/50">
+                  <span className="rounded border border-[#d8bc77]/50 bg-white/40 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#876a2b]/80">
                     {acc.ifscCode}
                   </span>
                 ) : (
@@ -198,7 +211,7 @@ function BankAccountsSection() {
                       setPrimaryMutation.mutate({ id: acc.id });
                     }}
                     disabled={setPrimaryMutation.isPending}
-                    className="text-[10px] font-extrabold uppercase tracking-wider text-[#ff8f00] hover:text-[#e68000] px-2.5 py-1.5 rounded-lg hover:bg-white/60 border border-slate-300/40 transition-all"
+                    className="rounded-lg border border-slate-300/40 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#ff8f00] transition-all hover:bg-white/60 hover:text-[#e68000]"
                   >
                     Set Primary
                   </button>
@@ -212,62 +225,51 @@ function BankAccountsSection() {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto bg-slate-50/30 sm:p-6 rounded-[32px] space-y-8">
-      {/* Header Container */}
-      <div className="flex pb-5 flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/50">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#ff8f00]/10 border border-[#ff8f00]/20 text-[#ff8f00]">
-            <Landmark size={22} className="stroke-2" />
-          </div>
-          <div>
-            <h3 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Bank Accounts
-            </h3>
-            <p className="text-sm font-medium text-slate-400 mt-0.5">
-              Manage payout destinations and primary setups
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <PartnerPageHeader
+        icon={Landmark}
+        title="Bank Accounts"
+        description="Manage payout bank destinations and choose your primary settlement account."
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setShowForm((s) => !s);
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 py-2.5 text-xs font-bold transition-all active:scale-[0.98] ${
+              showForm
+                ? "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                : "border-[#e68000] bg-[#ff8f00] text-white shadow-xs hover:bg-[#e68000]"
+            }`}
+          >
+            {showForm ? (
+              <>
+                <X size={14} className="stroke-[2.5]" />
+                <span>Cancel</span>
+              </>
+            ) : (
+              <>
+                <Plus size={14} className="stroke-[2.5]" />
+                <span>Add Account</span>
+              </>
+            )}
+          </button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={() => {
-            setShowForm((s) => !s);
-          }}
-          className={`flex items-center justify-center gap-2 text-xs font-bold px-5 py-3 rounded-xl active:scale-[0.97] transition-all duration-200 border ${
-            showForm
-              ? "text-slate-500 bg-slate-50 border-slate-200 hover:bg-slate-100"
-              : "text-white bg-[#ff8f00] border-[#e68000] hover:bg-[#e68000]"
-          }`}
-        >
-          {showForm ? (
-            <>
-              <X size={15} className="stroke-[2.5]" />
-              <span>Cancel</span>
-            </>
-          ) : (
-            <>
-              <Plus size={15} className="stroke-[2.5]" />
-              <span>Add Account</span>
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* Modern Slide-down Input Form */}
       {showForm && (
-        <div className="bg-white border border-slate-200/60 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.01)] rounded-2xl p-6 space-y-5 animate-in fade-in slide-in-from-top-4 duration-200">
-          <div className="flex items-center justify-between border-b border-slate-50 pb-3">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <div className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] animate-in fade-in slide-in-from-top-4 duration-200">
+          <div className="border-b border-slate-100 pb-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Account Information
             </h4>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label
                 htmlFor="accountHolderName"
-                className="text-[11px] font-bold text-slate-400 uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider text-slate-400"
               >
                 Account Holder Name
               </label>
@@ -279,14 +281,14 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setAccountHolderName(e.target.value);
                 }}
-                className="w-full text-sm font-semibold text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white px-4 py-3 rounded-xl border border-slate-200/80 focus:border-[#ff8f00] transition-all outline-none"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="bankName"
-                className="text-[11px] font-bold text-slate-400 uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider text-slate-400"
               >
                 Bank Name
               </label>
@@ -298,14 +300,14 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setBankName(e.target.value);
                 }}
-                className="w-full text-sm font-semibold text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white px-4 py-3 rounded-xl border border-slate-200/80 focus:border-[#ff8f00] transition-all outline-none"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="accountNumber"
-                className="text-[11px] font-bold text-slate-400 uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider text-slate-400"
               >
                 Account Number
               </label>
@@ -317,14 +319,14 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setAccountNumber(e.target.value);
                 }}
-                className="w-full text-sm font-semibold text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white px-4 py-3 rounded-xl border border-slate-200/80 focus:border-[#ff8f00] transition-all outline-none"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="ifscCode"
-                className="text-[11px] font-bold text-slate-400 uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider text-slate-400"
               >
                 IFSC Code
               </label>
@@ -336,13 +338,13 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setIfscCode(e.target.value);
                 }}
-                className="w-full text-sm font-semibold text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white px-4 py-3 rounded-xl border border-slate-200/80 focus:border-[#ff8f00] transition-all outline-none uppercase"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold uppercase text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
               />
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-            <label className="flex items-center gap-3 cursor-pointer select-none group">
+          <div className="flex flex-col justify-between gap-4 pt-2 sm:flex-row sm:items-center">
+            <label className="group flex cursor-pointer select-none items-center gap-3">
               <input
                 type="checkbox"
                 checked={isPrimary}
@@ -363,13 +365,13 @@ function BankAccountsSection() {
                   }`}
                 />
               </span>
-              <span className="text-xs font-bold text-slate-500 group-hover:text-slate-800 transition-colors">
+              <span className="text-xs font-bold text-slate-500 transition-colors group-hover:text-slate-800">
                 Set as primary account
               </span>
             </label>
 
             {error && (
-              <p className="text-red-500 text-xs font-semibold">{error}</p>
+              <p className="text-xs font-semibold text-rose-500">{error}</p>
             )}
           </div>
 
@@ -377,12 +379,12 @@ function BankAccountsSection() {
             type="button"
             onClick={handleSubmit}
             disabled={addMutation.isPending}
-            className="w-full flex items-center justify-center gap-2 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-3 px-4 rounded-xl text-sm transition-all duration-200 disabled:opacity-50 active:scale-[0.99]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff8f00] px-4 py-3 text-sm font-bold text-white transition-all duration-200 hover:bg-[#e68000] active:scale-[0.99] disabled:opacity-50"
           >
             {addMutation.isPending ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                <span>Linking Account...</span>
+                <span>Linking Account…</span>
               </>
             ) : (
               <span>Link Bank Account</span>
@@ -391,7 +393,6 @@ function BankAccountsSection() {
         </div>
       )}
 
-      {/* Gold & Silver Cards Grid */}
       <div className="w-full">{accountsContent}</div>
     </div>
   );

@@ -48,8 +48,8 @@ export function HomeHeader({ scrollY, address, sheetOpen, onOpenAddresses, cartC
               onPress={onOpenAddresses}
               style={({ pressed }) => [styles.addressButton, { opacity: pressed ? 0.6 : 1 }]}
             >
-              <View style={[styles.pin, { backgroundColor: theme.accentSoft }]}>
-                <MapPin size={18} color={theme.accentInk} strokeWidth={2.4} />
+              <View style={[styles.pin, { backgroundColor: theme.brandSoft }]}>
+                <MapPin size={18} color={theme.brand} strokeWidth={2.4} />
               </View>
               <View style={styles.addressLines}>
                 <Text style={[styles.caption, { color: theme.muted }]}>Service at</Text>
@@ -119,9 +119,9 @@ function CountBadge({ count }: { count: number }) {
       pointerEvents="none"
       entering={ZoomIn.duration(180)}
       exiting={ZoomOut.duration(140)}
-      style={[styles.badge, { borderColor: theme.field, backgroundColor: theme.accent }, style]}
+      style={[styles.badge, { borderColor: theme.field, backgroundColor: theme.brand }, style]}
     >
-      <Animated.Text key={count} entering={FadeInDown.duration(180)} style={[styles.badgeText, { color: theme.onAccent }]}>
+      <Animated.Text key={count} entering={FadeInDown.duration(180)} style={[styles.badgeText, { color: common.white }]}>
         {count}
       </Animated.Text>
     </Animated.View>
