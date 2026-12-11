@@ -13,6 +13,8 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import kycDocAnim from "@/assets/lottie/kyc-doc.lottie";
+import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
 
 const docLabels: Record<string, string> = {
   aadhaar: "Aadhaar Card",
@@ -143,9 +145,24 @@ const DocumentsSection = () => {
           <p className="text-xs text-slate-400">Loading documents...</p>
         )}
         {documents?.length === 0 && (
-          <p className="text-xs text-slate-400 text-center py-4">
-            No documents uploaded yet
-          </p>
+          <LottieEmptyState
+            compact
+            animationData={kycDocAnim}
+            title="No KYC documents uploaded yet"
+            description="Submit Aadhaar, PAN, passport, or driving license to verify your partner account."
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForm(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+              >
+                <Plus size={14} />
+                <span>Add Document</span>
+              </button>
+            }
+          />
         )}
         {documents?.map((doc) => {
           const rejected = !doc.verified && doc.rejectionReason !== null;

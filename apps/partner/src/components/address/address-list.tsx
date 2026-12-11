@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import {
-  MapPin,
-  Plus,
   ChevronLeft,
   ChevronRight,
   Loader2,
+  MapPin,
+  Plus,
   X,
 } from "lucide-react";
 import AddressCard from "@shared/components/address/address-card";
 import AddressForm from "@shared/components/address/address-form";
 import type { AddressFormData } from "@shared/components/address/address-form";
+import noDataAnim from "@/assets/lottie/no-data.lottie";
+import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
+import { PartnerPageHeader } from "@/components/partner/shared/page-header";
 
 const PAGE_SIZE = 10;
 
@@ -43,48 +46,38 @@ const AddressList = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto border-slate-200/80 rounded-3xl overflow-hidden">
-      {/* Sleek Structural Header */}
-      <div className="sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 bg-slate-50/50">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#ff8f00]/10 border border-[#ff8f00]/20 text-[#ff8f00]">
-            <MapPin size={18} className="stroke-[2.2]" />
-          </div>
-          <div>
-            <h3 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-              My Addresses
-            </h3>
-            <p className="text-sm font-medium text-slate-400 mt-0.5">
-              Manage locations for operations and deliveries
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <PartnerPageHeader
+        icon={MapPin}
+        title="My Addresses"
+        description="Manage saved locations for your partner operations."
+        actions={
+          <button
+            type="button"
+            onClick={showForm ? closeForm : openCreateForm}
+            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 py-2.5 text-xs font-bold transition-all active:scale-[0.98] ${
+              showForm
+                ? "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                : "border-[#e68000] bg-[#ff8f00] text-white shadow-xs hover:bg-[#e68000]"
+            }`}
+          >
+            {showForm ? (
+              <>
+                <X size={14} className="stroke-[2.5]" />
+                <span>Cancel</span>
+              </>
+            ) : (
+              <>
+                <Plus size={14} className="stroke-[2.5]" />
+                <span>Add Address</span>
+              </>
+            )}
+          </button>
+        }
+      />
 
-        <button
-          onClick={showForm ? closeForm : openCreateForm}
-          className={`flex items-center justify-center gap-1.5 text-sm font-bold px-4 py-2 rounded-xl transition-all duration-200 active:scale-[0.98] border ${
-            showForm
-              ? "text-slate-500 bg-slate-50 border-slate-200 hover:bg-slate-100"
-              : "text-white bg-[#ff8f00] border-[#e68000] hover:bg-[#e68000]"
-          }`}
-        >
-          {showForm ? (
-            <>
-              <X size={14} className="stroke-[2.5]" />
-              <span>Cancel</span>
-            </>
-          ) : (
-            <>
-              <Plus size={14} className="stroke-[2.5]" />
-              <span>Add Address</span>
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* Embedded Input Form Wrapper */}
       {showForm && (
-        <div className="p-6 border-b bg-white border-slate-100 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] animate-in fade-in slide-in-from-top-2 duration-200">
           <AddressForm
             initialData={editingAddress ?? undefined}
             onSuccess={closeForm}
@@ -93,76 +86,84 @@ const AddressList = () => {
         </div>
       )}
 
-      {/* Modern Compact List Content */}
       {!showForm && (
-        <div className="divide-y divide-slate-100">
+        <>
           {isLoading && (
-            <div className="flex flex-col items-center justify-center py-16 space-y-3">
+            <div className="flex flex-col items-center justify-center space-y-3 rounded-2xl border border-slate-200/80 bg-white py-16">
               <Loader2
                 size={24}
-                className="animate-spin text-slate-300 stroke-2"
+                className="animate-spin stroke-2 text-slate-300"
               />
-              <p className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                Loading directory...
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Loading addresses…
               </p>
             </div>
           )}
 
           {!isLoading && data?.items.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-              <div className="p-3 bg-slate-50 rounded-xl text-slate-300 mb-2">
-                <MapPin size={22} />
-              </div>
-              <p className="text-xs font-bold text-slate-400">
-                No registered address tracks found.
-              </p>
+            <LottieEmptyState
+              animationData={noDataAnim}
+              title="No saved addresses yet"
+              description="Add an operational address to keep your partner profile complete."
+              action={
+                <button
+                  type="button"
+                  onClick={openCreateForm}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+                >
+                  <Plus size={14} />
+                  <span>Add First Address</span>
+                </button>
+              }
+            />
+          )}
+
+          {!isLoading && data !== undefined && data.items.length > 0 && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {data.items.map((address) => (
+                <AddressCard
+                  key={address.id}
+                  address={address}
+                  onEdit={openEditForm}
+                />
+              ))}
             </div>
           )}
 
-          {/* Clean Vertical Stack */}
-          {!isLoading && (
-            <div className="mx-auto sm:px-4 py-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {data?.items.map((address) => (
-                  <AddressCard key={address.id} address={address} onEdit={openEditForm} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Minimalist Ledger Pagination */}
           {!isLoading && data && data.totalPages > 1 && (
-            <div className="px-6 py-4 flex items-center justify-between bg-slate-50/30">
+            <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-6 py-3">
               <button
+                type="button"
                 onClick={() => {
                   setPage((p) => Math.max(1, p - 1));
                 }}
                 disabled={page === 1}
-                className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-900 disabled:opacity-30 border border-slate-200 bg-white px-3 py-1.5 rounded-xl transition disabled:pointer-events-none"
+                className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 transition hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30"
               >
                 <ChevronLeft size={14} className="stroke-[2.5]" /> Prev
               </button>
 
               <span className="text-xs font-semibold text-slate-400">
                 Page{" "}
-                <span className="text-slate-700 font-bold">{data.page}</span> of{" "}
-                <span className="text-slate-700 font-bold">
+                <span className="font-bold text-slate-700">{data.page}</span> of{" "}
+                <span className="font-bold text-slate-700">
                   {data.totalPages}
                 </span>
               </span>
 
               <button
+                type="button"
                 onClick={() => {
                   setPage((p) => Math.min(data.totalPages, p + 1));
                 }}
                 disabled={page === data.totalPages}
-                className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-900 disabled:opacity-30 border border-slate-200 bg-white px-3 py-1.5 rounded-xl transition disabled:pointer-events-none"
+                className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 transition hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30"
               >
                 Next <ChevronRight size={14} className="stroke-[2.5]" />
               </button>
             </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );

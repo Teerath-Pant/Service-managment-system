@@ -1,14 +1,16 @@
 import { authClient } from "@shared/lib/auth-client";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Layers,
-  UserCircle,
-  LogOut,
-  Landmark,
-  Clock3,
-  Map,
+  Briefcase,
   CalendarDays,
+  Clock3,
+  Landmark,
+  Layers,
   LifeBuoy,
+  LogOut,
+  MapPin,
+  Star,
+  UserCircle,
   Wallet,
 } from "lucide-react";
 
@@ -17,247 +19,171 @@ type Props = {
   setSidebarOpen: (open: boolean) => void;
 };
 
+const navLinkBase =
+  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150";
+const navInactive =
+  "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900";
+const navActive =
+  "bg-orange-50/90 text-[#e67300] ring-1 ring-orange-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
+
 export default function ProviderSidebar({
   sidebarOpen,
   setSidebarOpen,
 }: Props) {
   const navigate = useNavigate();
+
   const handleSignOut = async () => {
     await authClient.signOut();
     void navigate({ to: "/login" });
   };
+
+  const closeMobile = () => {
+    setSidebarOpen(false);
+  };
+
   return (
     <>
       {sidebarOpen && (
         <div
           role="presentation"
-          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
-          onClick={() => {setSidebarOpen(false)}}
+          className="fixed inset-0 z-20 bg-slate-900/40 backdrop-blur-xs lg:hidden"
+          onClick={closeMobile}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 w-64 bg-white shadow-md z-30 transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 flex flex-col ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
-        {/* Logo */}
-        <div className="py-4 flex items-center px-6 border-b border-gray-100 flex-col">
-          <h2 className="text-2xl font-extrabold text-[#1f2937] tracking-tight">
-            Premium<span className="text-[#ff8c00]">Serve</span>
-          </h2>
-          <span className="text-sm px-6 w-full text-end md:text-md font-extrabold text-gray-600 tracking-tight">
-            PartnerPanel
-          </span>
+        <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#ff8c00] to-amber-500 text-white shadow-sm shadow-orange-500/25">
+              <Briefcase className="h-4.5 w-4.5" strokeWidth={2.2} />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold leading-none tracking-tight text-slate-900">
+                Premium<span className="text-[#ff8c00]">Serve</span>
+              </h2>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                Partner Panel
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3.5 py-4">
           <Link
             to="/"
             activeOptions={{ exact: true }}
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <UserCircle className="w-5 h-5 mr-3" />
-            Profile
+            <UserCircle className="h-4.5 w-4.5 shrink-0" />
+            <span>Profile</span>
           </Link>
-          {/* <Link
-            to="/profile"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
-          >
-            <UserCircle className="w-5 h-5 mr-3" />
-            Profile
-          </Link> */}
 
           <Link
             to="/bookings"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <CalendarDays className="w-5 h-5 mr-3" />
-            Bookings
-          </Link>
-
-          <Link
-            to="/support"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
-          >
-            <LifeBuoy className="w-5 h-5 mr-3" /> Support
+            <CalendarDays className="h-4.5 w-4.5 shrink-0" />
+            <span>My Jobs</span>
           </Link>
 
           <Link
             to="/services"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Layers className="w-5 h-5 mr-3" />
-            Services
+            <Layers className="h-4.5 w-4.5 shrink-0" />
+            <span>Services</span>
           </Link>
-
-          {/* <Link
-            to="/profile"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
-          >
-            <UserCircle className="w-5 h-5 mr-3" />
-            Profile
-          </Link> */}
-
-          {/* <Link
-            to="/kyc"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
-          >
-            <BadgeCheck className="w-5 h-5 mr-3" />
-            KYC
-          </Link> */}
 
           <Link
             to="/wallet"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Wallet className="w-5 h-5 mr-3" />
-            My Wallet
+            <Wallet className="h-4.5 w-4.5 shrink-0" />
+            <span>My Wallet</span>
           </Link>
 
           <Link
             to="/bank-account"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Landmark className="w-5 h-5 mr-3" />
-            Bank Accounts
+            <Landmark className="h-4.5 w-4.5 shrink-0" />
+            <span>Bank Accounts</span>
           </Link>
 
           <Link
             to="/time-schedule"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Clock3 className="w-5 h-5 mr-3" />
-            Time Schedule
+            <Clock3 className="h-4.5 w-4.5 shrink-0" />
+            <span>Time Schedule</span>
           </Link>
 
           <Link
             to="/address"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Map className="w-5 h-5 mr-3" />
-            Address
+            <MapPin className="h-4.5 w-4.5 shrink-0" />
+            <span>Addresses</span>
           </Link>
 
-          {/* <Link
-            to="/support"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+          <Link
+            to="/reviews"
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <LifeBuoy className="w-5 h-5 mr-3" />
-            Support
-          </Link> */}
+            <Star className="h-4.5 w-4.5 shrink-0" />
+            <span>Reviews</span>
+          </Link>
 
-          {/* <Link
-            to="/settings"
-            className="flex items-center px-4 py-3 rounded-lg transition-colors"
-            inactiveProps={{
-              className:
-                "text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00]",
-            }}
-            activeProps={{
-              className: "bg-orange-50 text-[#ff8c00] font-medium",
-            }}
+          <Link
+            to="/support"
+            onClick={closeMobile}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
           >
-            <Settings className="w-5 h-5 mr-3" />
-            Settings
-          </Link> */}
+            <LifeBuoy className="h-4.5 w-4.5 shrink-0" />
+            <span>Support</span>
+          </Link>
         </nav>
 
-        {/* Logout */}
-        <div className="p-4 border-t border-gray-100">
+        <div className="border-t border-slate-100 p-3.5">
           <button
+            type="button"
             onClick={() => {
               void handleSignOut();
             }}
-            className="flex items-center w-full px-4 py-3 rounded-lg text-gray-600 hover:bg-orange-50 hover:text-[#ff8c00] transition-colors"
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-semibold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
           >
-            <LogOut className="w-5 h-5 mr-3" />
-            Logout
+            <LogOut className="h-4.5 w-4.5 shrink-0" />
+            <span>Logout</span>
           </button>
         </div>
       </aside>
