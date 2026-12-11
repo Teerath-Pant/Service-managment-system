@@ -88,8 +88,8 @@ const CategoriesTable = () => {
           <table className="w-full border-collapse whitespace-nowrap text-left">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/70 text-nowrap">
-                <th className="w-16 px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Icon
+                <th className="w-20 px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Image
                 </th>
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Name
@@ -143,10 +143,18 @@ const CategoriesTable = () => {
                     key={cat.id}
                     className="transition-colors duration-150 hover:bg-slate-50/60"
                   >
-                    <td className="select-none px-6 py-3.5 text-lg">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-slate-50">
-                        {cat.icon ?? "📦"}
-                      </span>
+                    <td className="px-6 py-3.5">
+                      {cat.image !== null && cat.image !== "" ? (
+                        <img
+                          src={cat.image}
+                          alt={cat.name}
+                          className="h-10 w-10 rounded-xl border border-slate-200/80 bg-slate-50 object-cover shadow-xs"
+                        />
+                      ) : (
+                        <span className="inline-flex h-10 w-10 select-none items-center justify-center rounded-xl border border-slate-200/70 bg-slate-50 text-lg">
+                          {cat.icon !== null && cat.icon !== "" ? cat.icon : "📦"}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 font-bold text-slate-800">
                       {cat.name}
@@ -158,23 +166,37 @@ const CategoriesTable = () => {
                       #{cat.sortOrder}
                     </td>
                     <td className="px-4 py-3.5">
-                      <button
-                        type="button"
-                        disabled={toggleMutation.isPending}
-                        onClick={() => {
-                          toggleMutation.mutate({
-                            id: cat.id,
-                            isActive: !cat.isActive,
-                          });
-                        }}
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide transition-all ${
-                          cat.isActive
-                            ? "border-emerald-200/70 bg-emerald-50 text-emerald-700"
-                            : "border-slate-200 bg-slate-100 text-slate-500"
-                        }`}
-                      >
-                        {cat.isActive ? "Active" : "Inactive"}
-                      </button>
+                      <div className="inline-flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={cat.isActive}
+                          aria-label={`Toggle ${cat.name} status`}
+                          disabled={toggleMutation.isPending}
+                          onClick={() => {
+                            toggleMutation.mutate({
+                              id: cat.id,
+                              isActive: !cat.isActive,
+                            });
+                          }}
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 disabled:cursor-not-allowed disabled:opacity-60 ${
+                            cat.isActive ? "bg-emerald-500" : "bg-slate-300"
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition duration-200 ${
+                              cat.isActive ? "translate-x-5" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                        <span
+                          className={`text-xs font-semibold ${
+                            cat.isActive ? "text-emerald-700" : "text-slate-400"
+                          }`}
+                        >
+                          {cat.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-6 py-3.5">
                       <div className="flex items-center justify-end gap-2">
