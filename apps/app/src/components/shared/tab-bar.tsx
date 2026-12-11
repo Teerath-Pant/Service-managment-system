@@ -6,6 +6,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import { BriefcaseBusiness, CalendarCheck, House, Search, UserRound, type LucideIcon } from 'lucide-react-native';
 
 import { useTheme } from '@/lib/shared/use-theme';
+import { common } from '@/constants/colors';
 
 export const TAB_H = 60;
 const INSET = 5;
@@ -28,14 +29,14 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12), backgroundColor: theme.bg }]}>
       <View role="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.bar, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-        {width > 0 ? <Animated.View style={[styles.pill, { backgroundColor: theme.field }, pill]} /> : null}
+        {width > 0 ? <Animated.View style={[styles.pill, { backgroundColor: theme.iconSoft }, pill]} /> : null}
         {state.routes.map((route, index) => {
           const on = state.index === index;
           const { options } = descriptors[route.key];
           const label = options.title ?? route.name;
           const badge = options.tabBarBadge;
           const Icon = ICONS[route.name] ?? House;
-          const color = on ? theme.fg : theme.muted;
+          const color = on ? theme.icon : theme.muted;
 
           const onPress = () => {
             const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -47,8 +48,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
               <View>
                 <Icon size={22} color={color} strokeWidth={on ? 2.3 : 1.9} />
                 {badge ? (
-                  <View style={[styles.badge, { backgroundColor: theme.primary, borderColor: theme.surface }]}>
-                    <Text style={[styles.badgeText, { color: theme.onPrimary }]}>{badge}</Text>
+                  <View style={[styles.badge, { backgroundColor: theme.brand, borderColor: theme.surface }]}>
+                    <Text style={[styles.badgeText, { color: common.white }]}>{badge}</Text>
                   </View>
                 ) : null}
               </View>

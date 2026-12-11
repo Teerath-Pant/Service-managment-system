@@ -14,20 +14,20 @@ export type MenuItem = {
   onPress: () => void;
 };
 
-/** Titled card of tappable rows, like a settings list. */
+/** Titled list of tappable rows, like a settings list; sits straight on the page. */
 export function MenuGroup({ title, items }: { title: string; items: MenuItem[] }) {
   const theme = useTheme();
   return (
     <View>
       <Text style={[styles.heading, { color: theme.muted }]}>{title}</Text>
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+      <View>
         {items.map(({ icon: Icon, title: label, note, value, onPress }, i) => (
           <View key={label}>
             {i > 0 ? <View style={[styles.divider, { backgroundColor: theme.line }]} /> : null}
             <Tap label={note ? `${label}, ${note}` : label} onPress={onPress} to={0.98}>
               <View style={styles.row}>
-                <View style={[styles.icon, { backgroundColor: theme.field }]}>
-                  <Icon size={18} color={theme.fg} strokeWidth={2.1} />
+                <View style={styles.icon}>
+                  <Icon size={22} color={theme.icon} fill={theme.iconSoft} strokeWidth={1.9} />
                 </View>
                 <View style={styles.text}>
                   <Text style={[styles.title, { color: theme.fg }]}>{label}</Text>
@@ -49,8 +49,7 @@ export function MenuGroup({ title, items }: { title: string; items: MenuItem[] }
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 13, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 },
-  card: { borderRadius: 18, borderWidth: 1, paddingHorizontal: 12 },
+  heading: { fontSize: 13, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
   icon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1 },

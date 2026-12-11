@@ -35,7 +35,7 @@ export function SubCategorySection({ sub }: { sub: SubCategory }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  list: { paddingHorizontal: 16, gap: 12 },
+  list: { paddingHorizontal: 16, gap: 18 },
   request: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed' },
   title: { fontSize: 14.5, fontWeight: '700' },
   note: { fontSize: 12.5, marginTop: 2 },

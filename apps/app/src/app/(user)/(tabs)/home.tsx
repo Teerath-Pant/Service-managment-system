@@ -59,6 +59,9 @@ export default function HomeScreen() {
 
   const scrollY = useSharedValue(0);
 
+  // Thick grey strip between home sections, like Urban Company.
+  const band = <View style={[styles.band, { backgroundColor: theme.field }]} />;
+
   const loading = categories.isPending || all.isPending;
   const failed = categories.isError || all.isError;
 
@@ -100,11 +103,9 @@ export default function HomeScreen() {
           </Animated.View>
         ) : (
           <Animated.View key="shelves" entering={FadeIn.duration(260)} exiting={FadeOut.duration(160)}>
-            <Animated.View entering={FadeInDown.delay(70).duration(420)}>
-            </Animated.View>
-
             {homeFeatured.data.map((c, i) => (
               <Animated.View key={c.id} entering={FadeInDown.delay(110 + i * 40).duration(420)}>
+                {band}
                 <SectionHead title={c.name} note="See all" onNote={() => router.push({ pathname: '/category/[id]', params: { id: c.id } })} />
                 {shelfOf(c.packages)}
               </Animated.View>
@@ -112,6 +113,7 @@ export default function HomeScreen() {
 
             {shelf.length ? (
               <Animated.View entering={FadeInDown.delay(140).duration(420)}>
+                {band}
                 <SectionHead title={featured.data.length ? 'Most booked services' : 'Services'} note="One tap to add" />
                 {shelfOf(shelf)}
               </Animated.View>
@@ -120,6 +122,7 @@ export default function HomeScreen() {
             )}
 
             <Animated.View entering={FadeInDown.delay(210).duration(420)}>
+              {band}
               <SectionHead title="All services" note={`${all.data.length}`} />
               <View style={styles.list}>
                 {all.data.map((p) => (
@@ -166,7 +169,7 @@ function Empty({ title, body, action, onAction }: { title: string; body: string;
       <Text style={[styles.emptyBody, { color: theme.muted }]}>{body}</Text>
       {action && onAction ? (
         <Pressable role="button" hitSlop={10} onPress={onAction} style={({ pressed }) => [styles.emptyAction, { opacity: pressed ? 0.55 : 1 }]}>
-          <Text style={[styles.emptyActionLabel, { color: theme.accentInk }]}>{action}</Text>
+          <Text style={[styles.emptyActionLabel, { color: theme.brandInk }]}>{action}</Text>
         </Pressable>
       ) : null}
     </Animated.View>
@@ -176,7 +179,8 @@ function Empty({ title, body, action, onAction }: { title: string; body: string;
 const styles = StyleSheet.create({
   screen: { flex: 1, overflow: 'hidden' },
   shelf: { paddingHorizontal: 16, gap: 12 },
-  list: { paddingHorizontal: 16, gap: 12 },
+  list: { paddingHorizontal: 16, gap: 18 },
+  band: { height: 8, marginTop: 22 },
   loader: { marginTop: 48 },
   empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 24 },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
