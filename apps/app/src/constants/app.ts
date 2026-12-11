@@ -10,3 +10,5 @@ export const ONBOARDED_KEY = 'homeease.onboarded';
 export const SPLASH_SEEN_KEY = 'homeease.splashSeen';
 /** The user's Light / Dark / System choice. */
 export const APPEARANCE_KEY = 'homeease.appearance';
+/** Completed bookings whose feedback prompt the user closed with "Later" (JSON array of ids). */
+export const FEEDBACK_DISMISSED_KEY = 'homeease.feedbackDismissed';

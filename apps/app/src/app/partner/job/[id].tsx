@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, StyleSheet, Text, View } from 'react-native';
+import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
-import { CalendarClock, Camera, ClipboardList, MapPin, Navigation, Phone, StickyNote, UserRound } from 'lucide-react-native';
+import { CalendarClock, Camera, ClipboardList, MapPin, Phone, StickyNote, UserRound } from 'lucide-react-native';
 
+import { DirectionsButton } from '@/components/partner/directions-button';
 import { PhotoViewer } from '@/components/shared/photo-viewer';
 
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
@@ -57,13 +59,10 @@ export default function PartnerJobScreen() {
   // Before photos are locked once the report is sent.
   const canAddPhoto = j.assignment.status === 'accepted' && j.status !== 'cancelled' && (photoType !== 'before' || (!reportSent && beforeCount < MAX_BEFORE_PHOTOS));
   const items = j.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
-  const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
+  const card = [styles.card, { backgroundColor: theme.surface }];
   const addressText = [a.addressLine1, a.addressLine2, a.landmark, a.city, a.postalCode].filter(Boolean).join(', ');
 
-  const directions = () => {
-    const q = a.latitude && a.longitude ? `${a.latitude},${a.longitude}` : encodeURIComponent(addressText);
-    void Linking.openURL(Platform.OS === 'ios' ? `maps:?daddr=${q}` : `geo:0,0?q=${q}`);
-  };
+  const directions = () => router.push({ pathname: '/partner/directions/[id]', params: { id: j.id } });
   const phone = a.phone ?? j.customer.phone;
 
   const addPhoto = async () => {
@@ -76,7 +75,7 @@ export default function PartnerJobScreen() {
       <ScreenHeader title="Job" />
       <FormScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={job.isRefetching} onRefresh={() => void job.refetch()} />}
+        refreshControl={<ThemedRefreshControl refreshing={job.isRefetching} onRefresh={() => void job.refetch()} />}
       >
         <View style={styles.head}>
           <View style={styles.flex}>
@@ -88,8 +87,8 @@ export default function PartnerJobScreen() {
 
         <View style={card}>
           <View style={styles.customer}>
-            <View style={[styles.avatar, { backgroundColor: theme.field }]}>
-              <UserRound size={22} color={theme.fg} strokeWidth={2} />
+            <View style={[styles.avatar, { backgroundColor: theme.iconSoft }]}>
+              <UserRound size={22} color={theme.icon} strokeWidth={2} />
             </View>
             <View style={styles.flex}>
               <Text style={[styles.name, { color: theme.fg }]}>{a.fullName ?? j.customer.name}</Text>
@@ -97,16 +96,12 @@ export default function PartnerJobScreen() {
             </View>
             {phone ? (
               <Tap label={`Call ${j.customer.name}`} onPress={() => void Linking.openURL(`tel:${phone}`)} to={0.9}>
-                <View style={[styles.round, { backgroundColor: theme.field }]}>
-                  <Phone size={18} color={theme.fg} strokeWidth={2.2} />
+                <View style={[styles.round, { backgroundColor: theme.iconSoft }]}>
+                  <Phone size={18} color={theme.icon} strokeWidth={2.2} />
                 </View>
               </Tap>
             ) : null}
-            <Tap label="Get directions" onPress={directions} to={0.9}>
-              <View style={[styles.round, { backgroundColor: theme.primary }]}>
-                <Navigation size={18} color={theme.onPrimary} strokeWidth={2.2} />
-              </View>
-            </Tap>
+            <DirectionsButton onPress={directions} />
           </View>
         </View>
 
@@ -138,7 +133,7 @@ export default function PartnerJobScreen() {
             {canAddPhoto ? (
               <Tap label={`Add a ${photoType} photo`} onPress={() => void addPhoto()} disabled={upload.isPending}>
                 <View style={[styles.addPhoto, { backgroundColor: theme.field }]}>
-                  {upload.isPending ? <ActivityIndicator size="small" color={theme.fg} /> : <Camera size={16} color={theme.fg} strokeWidth={2.2} />}
+                  {upload.isPending ? <ActivityIndicator size="small" color={theme.fg} /> : <Camera size={16} color={theme.icon} strokeWidth={2.2} />}
                   <Text style={[styles.addPhotoText, { color: theme.fg }]}>Add {photoType} photo</Text>
                 </View>
               </Tap>
@@ -161,7 +156,7 @@ export default function PartnerJobScreen() {
         {needsReport ? (
           <View style={[card, styles.report]}>
             <View style={styles.reportHead}>
-              <ClipboardList size={18} color={theme.fg} strokeWidth={2.2} />
+              <ClipboardList size={18} color={theme.icon} fill={theme.iconSoft} strokeWidth={2} />
               <Text style={[styles.name, { color: theme.fg }]}>Report to our team</Text>
             </View>
             <Text style={[styles.placed, { color: theme.muted }]}>
@@ -214,7 +209,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
   id: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   placed: { fontSize: 13, marginTop: 3 },
-  card: { padding: 14, borderRadius: 18, borderWidth: 1 },
+  card: { padding: 14, borderRadius: 18 },
   customer: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 15.5, fontWeight: '700' },

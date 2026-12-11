@@ -27,11 +27,14 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
 const refreshBookings = () => queryClient.invalidateQueries({ queryKey: rpc.bookings.key() });
 
 // ponytail: first 100 bookings only; page with useInfiniteQuery if a customer ever has more.
+// Polls every 30s while a visit is open, so a job the partner just completed shows up (and the feedback prompt opens).
 export const useMyBookings = (enabled = true) =>
-  useQuery({ ...rpc.bookings.getMyBookings.queryOptions({ input: { page: 1, pageSize: 100 } }), enabled });
+  useQuery({
+    ...rpc.bookings.getMyBookings.queryOptions({ input: { page: 1, pageSize: 100 } }),
+    enabled,
+    refetchInterval: (q) => (q.state.data?.items.some((b) => UPCOMING.includes(b.status)) ? 30_000 : false),
+  });
 
-/** "Describe your problem": a booking without packages; the admin picks the partner (server: requests.ts). */
-export const useCreateRequest = () => useMutation(rpc.bookings.createRequest.mutationOptions({ onSuccess: () => void refreshBookings() }));
 /** Books packages directly, without the cart (used by "Book again"). */
 export const useCreateBooking = () => useMutation(rpc.bookings.create.mutationOptions({ onSuccess: () => void refreshBookings() }));
 

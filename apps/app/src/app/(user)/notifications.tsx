@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, ZoomOut } from 'react-native-reanimated';
 import { BadgePercent, BellOff, CalendarCheck, Megaphone, Wallet, type LucideIcon } from 'lucide-react-native';
 
@@ -61,7 +62,7 @@ export default function NotificationsScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} />}
+          refreshControl={<ThemedRefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} />}
         >
           {section('New', fresh, 0)}
           {section('Earlier', earlier, fresh.length)}
