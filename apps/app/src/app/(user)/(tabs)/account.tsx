@@ -35,7 +35,7 @@ export default function AccountScreen() {
     { label: 'Upcoming', value: bookings.filter((b) => UPCOMING.includes(b.status)).length },
     { label: 'Completed', value: bookings.filter((b) => b.status === 'completed').length },
   ];
-  const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
+  const card = styles.card;
 
   return (
     <>
@@ -46,13 +46,13 @@ export default function AccountScreen() {
 
         <Tap label={user ? 'Edit profile' : 'Log in'} role="link" onPress={() => router.push(user ? '/edit-profile' : '/login')} to={0.98}>
           <View style={[card, styles.profile]}>
-            <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
+            <View style={[styles.avatar, { backgroundColor: theme.brandSoft }]}>
               {user?.avatar ? (
                 <Image source={{ uri: user.avatar }} alt="" style={styles.photo} />
               ) : initials ? (
-                <Text style={[styles.initials, { color: theme.onPrimary }]}>{initials}</Text>
+                <Text style={[styles.initials, { color: theme.brandInk }]}>{initials}</Text>
               ) : (
-                <UserRound size={26} color={theme.onPrimary} strokeWidth={2.2} />
+                <UserRound size={26} color={theme.brand} strokeWidth={2.2} />
               )}
             </View>
             <View style={styles.flex}>
@@ -78,7 +78,7 @@ export default function AccountScreen() {
           items={[
             { icon: MapPin, title: 'Saved addresses', note: address ? `Default: ${address.label} · ${address.street}` : 'Add where you want services', value: addresses.length, onPress: () => setAddressSheet(true) },
             ...(user ? [{ icon: Wallet, title: 'Wallet', note: wallet ? `Balance ${money(Number(wallet.balance))}` : 'Refunds and payments', onPress: () => router.push('/wallet') }] : []),
-            { icon: MessageSquareText, title: 'Your reviews', note: 'Services you rated', onPress: () => router.push('/my-reviews') },
+            ...(user ? [{ icon: MessageSquareText, title: 'Your reviews', note: 'Services you rated', onPress: () => router.push('/my-reviews') }] : []),
           ]}
         />
 
@@ -128,7 +128,8 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingBottom: 28, gap: 14 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.9, marginBottom: 2 },
-  card: { padding: 14, borderRadius: 18, borderWidth: 1 },
+  // No border any more, so no inner padding either: content lines up with the page edge.
+  card: { paddingVertical: 6 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   photo: { width: '100%', height: '100%' },

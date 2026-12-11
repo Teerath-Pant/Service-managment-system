@@ -15,9 +15,9 @@ export function ServiceCard({ service, onOpen }: { service: Service; onOpen: () 
       role="link"
       aria-label={`${service.name}, ${money(service.price)}`}
       onPress={onOpen}
-      style={({ pressed }) => [styles.card, { backgroundColor: theme.surface, borderColor: theme.line, opacity: pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [styles.card, { opacity: pressed ? 0.75 : 1 }]}
     >
-      <Cover art={service.art} alt={service.name} width={166} height={112} />
+      <Cover art={service.art} alt={service.name} width={156} height={124} style={styles.photo} />
       <View style={styles.body}>
         <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
           {service.name}
@@ -33,8 +33,10 @@ export function ServiceCard({ service, onOpen }: { service: Service; onOpen: () 
 }
 
 const styles = StyleSheet.create({
-  card: { width: 168, borderRadius: 18, borderWidth: 1, overflow: 'hidden' },
-  body: { padding: 12, paddingTop: 10 },
+  // No card box, like Urban Company: only the photo has a tile, the text sits on the page.
+  card: { width: 156 },
+  photo: { borderRadius: 14 },
+  body: { paddingTop: 9 },
   name: { fontSize: 14.5, fontWeight: '700', letterSpacing: -0.2 },
   from: { fontSize: 12.5, marginTop: 2 },
   price: { fontSize: 15.5, fontWeight: '700', fontVariant: ['tabular-nums'], marginTop: 8 },

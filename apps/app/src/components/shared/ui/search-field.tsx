@@ -1,9 +1,11 @@
-import { useState, type ComponentRef, type RefObject } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
+import { useEffect, useState, type ComponentRef, type RefObject } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutUp, LayoutAnimationConfig, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { Search, X } from 'lucide-react-native';
 
 import { useTheme } from '@/lib/shared/use-theme';
+
+const WORDS = ['AC service', 'home cleaning', 'facial', 'plumber', 'electrician', 'painting'];
 
 type Props = {
   value: string;
@@ -16,25 +18,48 @@ type Props = {
 export function SearchField({ value, onChange, inputRef, onSubmit }: Props) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
+  const [word, setWord] = useState(0);
+  const idle = value.length === 0;
+
+  // While the field is empty, the hint cycles through popular searches.
+  useEffect(() => {
+    if (!idle) return;
+    const t = setInterval(() => setWord((n) => (n + 1) % WORDS.length), 2600);
+    return () => clearInterval(t);
+  }, [idle]);
+
   return (
     <View style={[styles.search, { backgroundColor: theme.field, borderColor: focused ? theme.accent : theme.field }]}>
       <Search size={18} color={focused ? theme.fg : theme.muted} strokeWidth={2.3} />
-      <TextInput
-        ref={inputRef}
-        value={value}
-        onChangeText={onChange}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder="Search for ‘AC service’, ‘facial’…"
-        placeholderTextColor={theme.muted}
-        selectionColor={theme.accent}
-        aria-label="Search services and professionals"
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="search"
-        onSubmitEditing={() => onSubmit?.(value)}
-        style={[styles.input, { color: theme.fg }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
-      />
+      <View style={styles.field}>
+        {idle ? (
+          // A native placeholder can't animate, so this sits over the empty input instead.
+          <View pointerEvents="none" style={styles.hint}>
+            <Text style={[styles.hintText, { color: theme.muted }]}>Search for </Text>
+            <View style={styles.wordBox}>
+              <LayoutAnimationConfig skipEntering>
+                <Animated.Text key={word} entering={FadeInDown.duration(320)} exiting={FadeOutUp.duration(320)} numberOfLines={1} style={[styles.hintText, styles.word, { color: theme.muted }]}>
+                  {WORDS[word]}
+                </Animated.Text>
+              </LayoutAnimationConfig>
+            </View>
+          </View>
+        ) : null}
+        <TextInput
+          ref={inputRef}
+          value={value}
+          onChangeText={onChange}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          selectionColor={theme.accent}
+          aria-label="Search services and professionals"
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          onSubmitEditing={() => onSubmit?.(value)}
+          style={[styles.input, { color: theme.fg }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+        />
+      </View>
       {value.length > 0 && (
         <Animated.View entering={ZoomIn.duration(160)} exiting={ZoomOut.duration(120)}>
           <Pressable
@@ -57,6 +82,12 @@ export function SearchField({ value, onChange, inputRef, onSubmit }: Props) {
 
 const styles = StyleSheet.create({
   search: { height: 48, borderRadius: 14, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', paddingLeft: 13, paddingRight: 9, gap: 9 },
+  field: { flex: 1, height: '100%', justifyContent: 'center' },
   input: { flex: 1, height: '100%', fontSize: 16, paddingVertical: 0 },
+  hint: { ...StyleSheet.absoluteFill, flexDirection: 'row', alignItems: 'center' },
+  hintText: { fontSize: 16, lineHeight: 22 },
+  // The outgoing and incoming words overlap here, so the row never jumps.
+  wordBox: { flex: 1, height: 22, overflow: 'hidden' },
+  word: { position: 'absolute', left: 0, right: 0, top: 0 },
   clear: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
 });

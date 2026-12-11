@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
 
 import { Tap } from '@/components/shared/ui/tap';
-import { common } from '@/constants/colors';
+// The round buttons look the same in both modes, so the badge takes the fixed logo orange.
+import { brand, common } from '@/constants/colors';
 
 type Props = { label: string; onPress?: () => void; badge?: number; children: ReactNode };
 
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
     height: 19,
     borderRadius: 10,
     paddingHorizontal: 4,
-    backgroundColor: common.ink,
+    backgroundColor: brand.smileTo,
     borderWidth: 1.5,
     borderColor: common.white,
     alignItems: 'center',

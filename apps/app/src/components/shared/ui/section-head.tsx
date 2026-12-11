@@ -9,7 +9,7 @@ export function SectionHead({ title, note, onNote }: { title: string; note?: str
     <View style={styles.head}>
       <Text style={[styles.title, { color: theme.fg }]}>{title}</Text>
       {note ? (
-        <Text role={onNote ? 'link' : undefined} onPress={onNote} style={[styles.note, { color: onNote ? theme.fg : theme.muted }, onNote && styles.link]}>
+        <Text role={onNote ? 'link' : undefined} onPress={onNote} style={[styles.note, { color: onNote ? theme.brandInk : theme.muted }, onNote && styles.link]}>
           {note}
         </Text>
       ) : null}

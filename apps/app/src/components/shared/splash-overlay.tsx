@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
-  FadeIn,
   FadeInDown,
   useAnimatedProps,
   useAnimatedStyle,
@@ -12,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { LinearGradient as Gradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
@@ -30,15 +29,15 @@ const HERO = 128;
 // Path lengths in the 100-unit logo box (a touch long is fine), for the draw-on.
 const ROOF_LEN = 74;
 const SMILE_LEN = 40;
-const GLOW = 520;
-const EXIT = 520;
+const EXIT = 480;
 // The splash stays at least this long (full intro / repeat launch), and never longer than MAX_MS even if the session is slow.
-const MIN_FULL = 2350;
-const MIN_SHORT = 1000;
+const MIN_FULL = 2000;
+const MIN_SHORT = 900;
 const MAX_MS = 3000;
 
 const INK = '#FAF6F3';
-const INK_SOFT = 'rgba(250,246,243,0.6)';
+// Warm glow the background fades into at the bottom, like Disney+'s navy-to-blue.
+const GLOW_BOTTOM = '#3A2216';
 const IN_OUT = Easing.bezier(0.65, 0, 0.35, 1);
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 
@@ -46,17 +45,16 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const tick = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 
 /**
- * Brand intro on the logo's dark tile colour, the same colour as the native splash (app.json), so it reads as one scene.
- * The native logo hands over, a warm aurora blooms, the roof and smile draw themselves at hero size (a soft haptic as the
- * smile lands), the name rises in letter by letter with the tagline and a gradient line, then the scene lifts into the app.
- * The first launch plays the full ~2.4s; later launches play it about twice as fast. It leaves only once the login session
- * has loaded (so the first screen opens ready), capped at 3s. Reduce Motion gets a plain fade.
+ * Minimal brand splash, like Netflix or Disney+: the logo and name on a dark background, nothing else.
+ * It starts on the native splash colour (app.json), so the hand-off is seamless; a soft warm gradient rises from the
+ * bottom, the roof and smile draw themselves (a light haptic as the smile lands), the name fades up, then it fades out.
+ * Later launches play about twice as fast. It leaves once the login session has loaded, capped at 3s. Reduce Motion gets a plain fade.
  */
 export function SplashOverlay() {
   const reduced = useReducedMotion();
   const { isPending } = useSessionUser();
   const [visible, setVisible] = useState(true);
-  const [words, setWords] = useState(false);
+  const [named, setNamed] = useState(false);
   const [minDone, setMinDone] = useState(false);
   const [maxDone, setMaxDone] = useState(false);
   const started = useRef(false);
@@ -69,7 +67,6 @@ export function SplashOverlay() {
   const glow = useSharedValue(0);
   const roof = useSharedValue(0);
   const smile = useSharedValue(0);
-  const line = useSharedValue(0);
   const exit = useSharedValue(0);
 
   const done = () => setVisible(false);
@@ -99,37 +96,28 @@ export function SplashOverlay() {
     const run = (ms: number) => ({ duration: ms * k, easing: IN_OUT });
 
     native.set(withTiming(1, { duration: at(320), easing: OUT }));
-    glow.set(withDelay(at(120), withTiming(1, { duration: at(1600), easing: OUT })));
-    roof.set(withDelay(at(260), withTiming(1, run(620))));
+    glow.set(withTiming(1, { duration: at(1400), easing: OUT }));
+    roof.set(withDelay(at(240), withTiming(1, run(600))));
     smile.set(
       withDelay(
-        at(600),
-        withTiming(1, run(560), (finished) => {
+        at(560),
+        withTiming(1, run(540), (finished) => {
           'worklet';
           if (finished) scheduleOnRN(tick);
         }),
       ),
     );
-    line.set(withDelay(at(1300), withTiming(1, { duration: at(800), easing: OUT })));
-    setTimeout(() => setWords(true), at(850));
+    setTimeout(() => setNamed(true), at(800));
     setTimeout(() => setMinDone(true), seen ? MIN_SHORT : MIN_FULL);
     if (!seen) SecureStore.setItem(SPLASH_SEEN_KEY, '1');
   };
 
-  // The native logo's strokes lift and fade as the hero mark takes over.
+  // The native logo's strokes fade as the hero mark takes over.
   const nativeMark = useAnimatedStyle(() => ({ opacity: 1 - native.get(), transform: [{ scale: 1 + 0.15 * native.get() }] }));
-  const aurora = useAnimatedStyle(() => ({
-    opacity: glow.get() * (1 - exit.get()),
-    transform: [{ scale: 0.7 + 0.3 * glow.get() }, { rotate: `${-30 + 60 * glow.get()}deg` }],
-  }));
+  const gradient = useAnimatedStyle(() => ({ opacity: glow.get() }));
   const roofProps = useAnimatedProps(() => ({ strokeDashoffset: ROOF_LEN * (1 - roof.get()) }));
   const smileProps = useAnimatedProps(() => ({ strokeDashoffset: SMILE_LEN * (1 - smile.get()) }));
-  const lineStyle = useAnimatedStyle(() => ({ width: 72 * line.get(), opacity: line.get() }));
-  // Leaves by lifting and softly zooming, like a scene change.
-  const scene = useAnimatedStyle(() => ({
-    opacity: 1 - exit.get(),
-    transform: [{ translateY: -24 * exit.get() }, { scale: 1 + 0.06 * exit.get() }],
-  }));
+  const scene = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.04 * exit.get() }] }));
   const layer = useAnimatedStyle(() => ({ opacity: 1 - exit.get() }));
 
   if (!visible) return null;
@@ -143,26 +131,12 @@ export function SplashOverlay() {
       {/* Dark scene in both themes; light status bar icons read on it. */}
       <StatusBar style="light" />
 
-      {/* Aurora in the smile's colours, turning slowly behind everything. */}
-      <Animated.View style={[styles.aurora, aurora]}>
-        <Svg width={GLOW} height={GLOW}>
-          <Defs>
-            <RadialGradient id="amber" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={brand.smileFrom} stopOpacity={0.55} />
-              <Stop offset="1" stopColor={brand.smileFrom} stopOpacity={0} />
-            </RadialGradient>
-            <RadialGradient id="coral" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={brand.smileTo} stopOpacity={0.5} />
-              <Stop offset="1" stopColor={brand.smileTo} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx={GLOW * 0.38} cy={GLOW * 0.4} r={GLOW * 0.34} fill="url(#amber)" />
-          <Circle cx={GLOW * 0.64} cy={GLOW * 0.62} r={GLOW * 0.32} fill="url(#coral)" />
-        </Svg>
+      <Animated.View style={[StyleSheet.absoluteFill, gradient]}>
+        <Gradient colors={[brand.tile, brand.tile, GLOW_BOTTOM]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
       </Animated.View>
 
       <Animated.View style={[styles.center, scene]}>
-        {/* Same strokes the native splash shows (its tile matches the background), same size and spot. */}
+        {/* Same strokes the native splash shows, same size and spot. */}
         <Animated.View style={[styles.native, nativeMark]}>
           <Mark size={MARK} />
         </Animated.View>
@@ -191,23 +165,11 @@ export function SplashOverlay() {
         </View>
 
         <View style={styles.words}>
-          {words ? (
-            <>
-              <View style={styles.name} aria-label={APP_NAME}>
-                {[...APP_NAME].map((ch, i) => (
-                  <Animated.Text key={i} entering={FadeInDown.delay(i * 38 * k).duration(520 * k).easing(OUT)} style={styles.letter}>
-                    {ch}
-                  </Animated.Text>
-                ))}
-              </View>
-              <Animated.Text entering={FadeIn.delay(380 * k).duration(600 * k)} style={styles.tagline}>
-                Trusted home services, at your door
-              </Animated.Text>
-            </>
+          {named ? (
+            <Animated.Text entering={FadeInDown.duration(560 * k).easing(OUT)} style={styles.name}>
+              {APP_NAME}
+            </Animated.Text>
           ) : null}
-          <Animated.View style={[styles.line, lineStyle]}>
-            <Gradient colors={[brand.smileFrom, brand.smileTo]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-          </Animated.View>
         </View>
       </Animated.View>
     </Animated.View>
@@ -234,14 +196,10 @@ const WORDS_W = 320;
 
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 1000, overflow: 'hidden' },
-  aurora: { position: 'absolute', width: GLOW, height: GLOW, marginTop: -60 },
   center: { width: MARK, height: MARK, alignItems: 'center', justifyContent: 'center' },
   native: { position: 'absolute' },
-  // The hero sits a little above centre so the words fit under it.
-  hero: { position: 'absolute', top: (MARK - HERO) / 2 - 56 },
-  words: { position: 'absolute', top: MARK / 2 + 34, width: WORDS_W, left: (MARK - WORDS_W) / 2, alignItems: 'center' },
-  name: { flexDirection: 'row' },
-  letter: { color: INK, fontSize: 34, fontWeight: '800', letterSpacing: -1 },
-  tagline: { color: INK_SOFT, fontSize: 14.5, fontWeight: '500', marginTop: 8, letterSpacing: 0.1 },
-  line: { height: 3, borderRadius: 2, marginTop: 22, overflow: 'hidden' },
+  // The hero sits a little above centre so the name fits under it, keeping the pair centred.
+  hero: { position: 'absolute', top: (MARK - HERO) / 2 - 30 },
+  words: { position: 'absolute', top: MARK / 2 + 44, width: WORDS_W, left: (MARK - WORDS_W) / 2, alignItems: 'center' },
+  name: { color: INK, fontSize: 32, fontWeight: '800', letterSpacing: -0.8 },
 });
