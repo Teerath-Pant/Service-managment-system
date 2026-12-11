@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlurTargetView } from 'expo-blur';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { ChevronRight, FileText, Headphones, LogOut, MapPin, MessageSquareText, UserRound, Wallet } from 'lucide-react-native';
 
 import { AddressSheet } from '@/components/user/address-sheet';
 import { AppearancePicker } from '@/components/shared/appearance-picker';
+import { BlurHeader } from '@/components/shared/ui/blur-header';
 import { Button } from '@/components/shared/ui/button';
 import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
 import { Tap } from '@/components/shared/ui/tap';
@@ -27,6 +30,8 @@ export default function AccountScreen() {
   const wallet = useWalletBalance().data;
   const [addressSheet, setAddressSheet] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const scrollY = useSharedValue(0);
+  const target = useRef<ComponentRef<typeof View>>(null);
 
   const name = user?.name.trim();
   const initials = name ? name.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join('') : '';
@@ -39,7 +44,8 @@ export default function AccountScreen() {
 
   return (
     <>
-      <PullScrollView style={{ backgroundColor: theme.bg }} contentGap={14} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]} showsVerticalScrollIndicator={false}>
+      <BlurTargetView ref={target} style={[styles.flex, { backgroundColor: theme.bg }]}>
+      <PullScrollView scrollY={scrollY} style={{ backgroundColor: theme.bg }} contentGap={14} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]} showsVerticalScrollIndicator={false}>
         <Text role="heading" style={[styles.title, { color: theme.fg }]}>
           Account
         </Text>
@@ -98,6 +104,9 @@ export default function AccountScreen() {
           {APP_NAME} v{Constants.expoConfig?.version ?? '1.0.0'} · Made in India
         </Text>
       </PullScrollView>
+      </BlurTargetView>
+      {/* After the content, so the blur picks it up as it scrolls under. */}
+      <BlurHeader title="Account" scrollY={scrollY} target={target} />
 
       <AddressSheet
         open={addressSheet}

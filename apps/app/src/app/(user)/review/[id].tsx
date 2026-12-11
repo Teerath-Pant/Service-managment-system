@@ -24,10 +24,11 @@ const ART = { icon: Sparkles, ...tiles.cleaning };
 /** Rate a completed booking once: stars, quick tags and a comment. */
 export default function ReviewScreen() {
   const theme = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `rating`: the star already tapped in the feedback prompt.
+  const { id, rating: picked } = useLocalSearchParams<{ id: string; rating?: string }>();
   const booking = useMyBooking(id);
   const create = useCreateReview();
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState(() => Math.min(5, Math.max(0, Number(picked) || 0)));
   const [tags, setTags] = useState<string[]>([]);
   const [text, setText] = useState('');
   const b = booking.data;

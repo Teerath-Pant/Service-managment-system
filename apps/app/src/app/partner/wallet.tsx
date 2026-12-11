@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 
@@ -29,18 +30,19 @@ export default function PartnerWalletScreen() {
   const [withdrawing, setWithdrawing] = useState(false);
   const w = wallet.data;
   const available = Number(w?.availableBalance ?? 0);
-  const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
+  // Balance card blue like the profile card; history rows on the soft grey field.
+  const card = [styles.card, { backgroundColor: theme.field }];
 
   const refresh = () => void Promise.all([wallet.refetch(), earnings.refetch(), payouts.refetch()]);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Wallet" />
-      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={wallet.isRefetching} onRefresh={refresh} />}>
-        <View style={card}>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={<ThemedRefreshControl refreshing={wallet.isRefetching} onRefresh={refresh} />}>
+        <View style={[styles.card, { backgroundColor: theme.iconSoft }]}>
           <Text style={[styles.note, { color: theme.muted }]}>Available to withdraw</Text>
           <Text style={[styles.balance, { color: theme.fg }]}>{w ? money(available) : ' '}</Text>
-          <View style={[styles.stats, { borderColor: theme.line }]}>
+          <View style={[styles.stats, { borderColor: theme.bg }]}>
             {[
               { label: 'Total earned', value: w?.totalEarned },
               { label: 'Withdrawn', value: w?.totalWithdrawn },
@@ -149,9 +151,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   loading: { marginTop: 24 },
   content: { padding: 16, paddingTop: 4, gap: 12 },
-  card: { borderRadius: 18, borderWidth: 1, padding: 14, gap: 12 },
+  card: { borderRadius: 18, padding: 14, gap: 12 },
   balance: { fontSize: 32, fontWeight: '800', letterSpacing: -1, fontVariant: ['tabular-nums'] },
-  stats: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12 },
+  stats: { flexDirection: 'row', borderTopWidth: 1, paddingTop: 12 },
   stat: { flex: 1, alignItems: 'center' },
   statValue: { fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center' },

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
 import { CalendarClock, CalendarX2, MapPin, StickyNote } from 'lucide-react-native';
@@ -25,6 +26,13 @@ import { StatusTimeline } from '@/components/shared/status-timeline';
 import { OrderLines } from '@/components/shared/order-lines';
 import { InfoCard } from '@/components/shared/info-card';
 import { dayLabel, shortDate, timeLabel } from '@/lib/shared/format';
+
+const PHOTO_GROUPS = [
+  { type: 'issue', label: 'Your photos' },
+  { type: 'before', label: 'Before service' },
+  { type: 'after', label: 'After service' },
+  { type: 'completion', label: 'Job completed' },
+] as const;
 
 export default function BookingScreen() {
   const theme = useTheme();
@@ -80,7 +88,7 @@ export default function BookingScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={booking.isRefetching} onRefresh={() => void booking.refetch()} />}
+        refreshControl={<ThemedRefreshControl refreshing={booking.isRefetching} onRefresh={() => void booking.refetch()} />}
       >
         <View style={styles.head}>
           <View style={styles.headText}>
@@ -120,15 +128,26 @@ export default function BookingScreen() {
           ]}
         />
         {b.images.length ? (
-          <View style={card}>
-            <Text style={[styles.cardTitle, { color: theme.fg }]}>Your photos</Text>
-            <View style={styles.photos}>
-              {b.images.map((img) => (
-                <Tap key={img.id} label="Open photo" onPress={() => setViewing(imageUri(img.imageUrl) ?? null)} to={0.96}>
-                  <Image source={{ uri: imageUri(img.imageUrl) }} alt="Photo of the problem" style={[styles.photo, { backgroundColor: theme.field }]} />
-                </Tap>
-              ))}
-            </View>
+          <View style={[card, styles.photoGroups]}>
+            {/* Like the web: the customer's own photos, then the professional's before / after photos. */}
+            {PHOTO_GROUPS.map(({ type, label }) => {
+              const photos = b.images.filter((img) => img.type === type);
+              if (!photos.length) return null;
+              return (
+                <View key={type}>
+                  <Text style={[styles.cardTitle, { color: theme.fg }]}>
+                    {label} <Text style={{ color: theme.muted }}>{photos.length}</Text>
+                  </Text>
+                  <View style={styles.photos}>
+                    {photos.map((img) => (
+                      <Tap key={img.id} label={`Open photo, ${label}`} onPress={() => setViewing(imageUri(img.imageUrl) ?? null)} to={0.96}>
+                        <Image source={{ uri: imageUri(img.imageUrl) }} alt={label} style={[styles.photo, { backgroundColor: theme.field }]} />
+                      </Tap>
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
           </View>
         ) : null}
         <BillCard bill={bill} count={count} />
@@ -218,6 +237,7 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   reviewed: { fontSize: 13, textAlign: 'center', marginTop: 4 },
   help: { fontWeight: '700', paddingVertical: 8 },
+  photoGroups: { gap: 16 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
   photo: { width: 76, height: 76, borderRadius: 12 },
 });

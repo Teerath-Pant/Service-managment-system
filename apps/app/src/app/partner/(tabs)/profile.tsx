@@ -35,7 +35,7 @@ export default function PartnerProfileScreen() {
     { label: 'Reviews', value: p?.totalReviews ?? 0 },
     { label: 'Jobs done', value: p?.completedJobs ?? 0 },
   ];
-  const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
+  const card = [styles.card, { backgroundColor: theme.iconSoft }];
 
   return (
     <>
@@ -49,7 +49,7 @@ export default function PartnerProfileScreen() {
           <Text style={[styles.note, { color: theme.muted }]}>
             {p ? `${APPROVAL[p.approvalStatus] ?? p.approvalStatus} · ${p.experienceYears} yrs experience` : ' '}
           </Text>
-          <View style={[styles.stats, { borderColor: theme.line }]}>
+          <View style={[styles.stats, { borderColor: theme.bg }]}>
             {stats.map((s) => (
               <View key={s.label} style={styles.stat}>
                 <Text style={[styles.statValue, { color: theme.fg }]}>{s.value}</Text>
@@ -106,10 +106,10 @@ export default function PartnerProfileScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingBottom: 32, gap: 18 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.9 },
-  card: { borderRadius: 18, borderWidth: 1, padding: 16 },
+  card: { borderRadius: 18, padding: 16 },
   name: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   note: { fontSize: 13, marginTop: 3 },
-  stats: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, marginTop: 14, paddingTop: 14 },
+  stats: { flexDirection: 'row', borderTopWidth: 1, marginTop: 14, paddingTop: 14 },
   stat: { flex: 1, alignItems: 'center' },
   statValue: { fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
 });
