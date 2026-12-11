@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 
+import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 
 import { Tap } from './tap';
@@ -14,24 +15,27 @@ type Props = {
   badge?: ReactNode;
   /** Right-hand action; an empty slot keeps the title centred. */
   right?: ReactNode;
+  /** Coloured bar (runs up under the status bar) with white title and back button. */
+  fill?: string;
 };
 
 /** Back when there is a screen behind; otherwise (deep link, reload, replaced stack) go to the start screen, which routes by role. */
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Back button, centred title, optional action. */
-export function ScreenHeader({ title, badge, right }: Props) {
+export function ScreenHeader({ title, badge, right, fill }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const ink = fill ? common.white : theme.fg;
   return (
-    <View style={[styles.bar, { paddingTop: insets.top, height: insets.top + 56 }]}>
+    <View style={[styles.bar, { paddingTop: insets.top, height: insets.top + 56, backgroundColor: fill }]}>
       <Tap label="Go back" onPress={goBack} to={0.88}>
-        <View style={[styles.round, { backgroundColor: theme.field }]}>
-          <ChevronLeft size={21} color={theme.fg} strokeWidth={2.4} />
+        <View style={[styles.round, { backgroundColor: fill ? common.onHeadFill : theme.field }]}>
+          <ChevronLeft size={21} color={ink} strokeWidth={2.4} />
         </View>
       </Tap>
       <View style={styles.titleRow}>
-        <Text role="heading" style={[styles.title, { color: theme.fg }]}>
+        <Text role="heading" style={[styles.title, { color: ink }]}>
           {title}
         </Text>
         {badge}

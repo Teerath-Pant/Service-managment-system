@@ -13,6 +13,8 @@ const INSET = 5;
 
 // Partner tabs: index (Jobs) and profile.
 const ICONS: Record<string, LucideIcon> = { home: House, bookings: CalendarCheck, search: Search, account: UserRound, index: BriefcaseBusiness, profile: UserRound };
+// The active tab's icon is drawn solid. Search stays an outline: a filled lens reads as a blob.
+const SOLID = new Set(['home', 'bookings', 'account', 'index', 'profile']);
 
 /** iOS-style floating capsule tab bar with a sliding highlight behind the active tab. */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
@@ -46,7 +48,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           return (
             <Pressable key={route.key} role="tab" aria-selected={on} aria-label={badge ? `${label} tab, ${badge} new` : `${label} tab`} onPress={onPress} style={styles.tab}>
               <View>
-                <Icon size={22} color={color} strokeWidth={on ? 2.3 : 1.9} />
+                <Icon size={22} color={color} fill={on && SOLID.has(route.name) ? color : 'none'} strokeWidth={on ? 2.3 : 1.9} />
                 {badge ? (
                   <View style={[styles.badge, { backgroundColor: theme.brand, borderColor: theme.surface }]}>
                     <Text style={[styles.badgeText, { color: common.white }]}>{badge}</Text>

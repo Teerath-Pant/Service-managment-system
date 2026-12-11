@@ -1,19 +1,17 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BlurTargetView } from 'expo-blur';
 import Constants from 'expo-constants';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ChevronRight, FileText, Headphones, LogOut, MapPin, MessageSquareText, UserRound, Wallet } from 'lucide-react-native';
+import { Bell, ChevronRight, FileText, Headphones, MapPin, MessageSquareText, UserRound, Wallet } from 'lucide-react-native';
 
 import { AddressSheet } from '@/components/user/address-sheet';
-import { AppearancePicker } from '@/components/shared/appearance-picker';
-import { BlurHeader } from '@/components/shared/ui/blur-header';
 import { Button } from '@/components/shared/ui/button';
-import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
 import { Tap } from '@/components/shared/ui/tap';
 import { APP_NAME } from '@/constants/app';
+import { common } from '@/constants/colors';
+import { useUnreadCount } from '@/lib/shared/notifications';
 import { PullScrollView } from '@/components/user/pull-scroll-view';
 import { useTheme } from '@/lib/shared/use-theme';
 import { UPCOMING, useMyBookings } from '@/lib/shared/bookings';
@@ -25,13 +23,11 @@ import { formatPhone, money } from '@/lib/shared/format';
 export default function AccountScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { user, signOut, address, addresses, setAddressId } = useAppStore();
+  const { user, address, addresses, setAddressId } = useAppStore();
   const bookings = useMyBookings(!!user).data?.items ?? [];
   const wallet = useWalletBalance().data;
+  const unread = useUnreadCount();
   const [addressSheet, setAddressSheet] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-  const scrollY = useSharedValue(0);
-  const target = useRef<ComponentRef<typeof View>>(null);
 
   const name = user?.name.trim();
   const initials = name ? name.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join('') : '';
@@ -43,16 +39,31 @@ export default function AccountScreen() {
   const card = styles.card;
 
   return (
-    <>
-      <BlurTargetView ref={target} style={[styles.flex, { backgroundColor: theme.bg }]}>
-      <PullScrollView scrollY={scrollY} style={{ backgroundColor: theme.bg }} contentGap={14} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]} showsVerticalScrollIndicator={false}>
+    <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
+      {/* Soft orange wash behind the header, fading into the page (same as Search). Stays put; the list scrolls over it. */}
+      <LinearGradient pointerEvents="none" colors={[theme.brandSoft, theme.bg]} style={[styles.wash, { height: insets.top + 200 }]} />
+      <View style={styles.header}>
         <Text role="heading" style={[styles.title, { color: theme.fg }]}>
           Account
         </Text>
+        <Tap label="Help & support" onPress={() => router.push('/help')} to={0.88}>
+          <View style={styles.icon}>
+            <Headphones size={22} color={theme.fg} strokeWidth={2.1} />
+          </View>
+        </Tap>
+        <Tap label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onPress={() => router.push(user ? '/notifications' : '/login')} to={0.88}>
+          <View style={styles.icon}>
+            <Bell size={22} color={theme.fg} strokeWidth={2.1} />
+            {unread ? <View style={[styles.unread, { backgroundColor: common.heart, borderColor: theme.bg }]} /> : null}
+          </View>
+        </Tap>
+      </View>
 
+      <PullScrollView contentGap={14} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Tap label={user ? 'Edit profile' : 'Log in'} role="link" onPress={() => router.push(user ? '/edit-profile' : '/login')} to={0.98}>
           <View style={[card, styles.profile]}>
-            <View style={[styles.avatar, { backgroundColor: theme.brandSoft }]}>
+            {/* White circle so the avatar stands out on the orange wash. */}
+            <View style={[styles.avatar, { backgroundColor: theme.surface }]}>
               {user?.avatar ? (
                 <Image source={{ uri: user.avatar }} alt="" style={styles.photo} />
               ) : initials ? (
@@ -95,18 +106,17 @@ export default function AccountScreen() {
             { icon: FileText, title: 'Privacy & terms', onPress: () => router.push('/legal') },
           ]}
         />
-        <AppearancePicker />
 
-        <View style={styles.action}>
-          {user ? <Button label="Log out" variant="outline" danger onPress={() => setLoggingOut(true)} /> : <Button label="Log in" onPress={() => router.push('/login')} />}
-        </View>
+        {/* Log out lives on the Edit profile page now. */}
+        {!user && (
+          <View style={styles.action}>
+            <Button label="Log in" onPress={() => router.push('/login')} />
+          </View>
+        )}
         <Text style={[styles.version, { color: theme.faint }]}>
           {APP_NAME} v{Constants.expoConfig?.version ?? '1.0.0'} · Made in India
         </Text>
       </PullScrollView>
-      </BlurTargetView>
-      {/* After the content, so the blur picks it up as it scrolls under. */}
-      <BlurHeader title="Account" scrollY={scrollY} target={target} />
 
       <AddressSheet
         open={addressSheet}
@@ -117,26 +127,18 @@ export default function AccountScreen() {
           setAddressSheet(false);
         }}
       />
-      <ConfirmDialog
-        open={loggingOut}
-        onClose={() => setLoggingOut(false)}
-        onConfirm={() => {
-          void signOut().then(() => router.replace('/login'));
-        }}
-        icon={LogOut}
-        title="Log out?"
-        message="Your cart will be cleared. You can log back in with your phone number any time."
-        confirmLabel="Log out"
-        cancelLabel="Stay logged in"
-        danger
-      />
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 16, paddingBottom: 28, gap: 14 },
-  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.9, marginBottom: 2 },
+  screen: { flex: 1 },
+  wash: { position: 'absolute', top: 0, left: 0, right: 0 },
+  header: { height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8 },
+  title: { flex: 1, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
+  icon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  unread: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
+  content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 28, gap: 14 },
   // No border any more, so no inner padding either: content lines up with the page edge.
   card: { paddingVertical: 6 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14 },

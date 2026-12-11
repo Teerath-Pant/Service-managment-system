@@ -6,7 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, Stack } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
-import { Mail, MessageCircle, NotebookPen, Phone, UserRound, UsersRound } from 'lucide-react-native';
+import { LogOut, Mail, MessageCircle, NotebookPen, Phone, UserRound, UsersRound } from 'lucide-react-native';
+
+import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
+import { AppearancePicker } from '@/components/shared/appearance-picker';
 
 import { useTheme } from '@/lib/shared/use-theme';
 import { pickImage } from '@/lib/shared/image';
@@ -49,6 +52,7 @@ function EditProfile({ user }: { user: User }) {
   const [draft, setDraft] = useState<Profile>(saved);
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [photoSheet, setPhotoSheet] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; phone?: boolean }>({});
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -118,30 +122,14 @@ function EditProfile({ user }: { user: User }) {
     if (photo) set('avatar', photo);
   };
 
-  // ponytail: signs out only; call your account deletion API first.
-  const deleteAccount = () =>
-    Alert.alert('Delete account?', 'Your bookings and addresses are removed. This can’t be undone.', [
-      { text: 'Keep account', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          // ponytail: the backend has no delete-account API yet, so this only logs out.
-          void signOut().then(() => {
-            router.dismissAll();
-            router.replace('/login');
-          });
-        },
-      },
-    ]);
-
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.set(e.contentOffset.y);
   });
   const hairline = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.get(), [0, 16], [0, 1], 'clamp') }));
 
-  const card = [styles.card, { borderColor: theme.line, backgroundColor: theme.surface }];
+  // No border: a soft fill groups each card's rows.
+  const card = [styles.card, { backgroundColor: theme.field }];
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.bg }]}>
@@ -219,7 +207,7 @@ function EditProfile({ user }: { user: User }) {
             </View>
             <PreferenceChips value={draft.preference} onChange={(v) => set('preference', v)} />
           </View>
-          <View style={[fieldStyles.divider, { backgroundColor: theme.line }]} />
+          <View style={[fieldStyles.divider, { backgroundColor: theme.bg }]} />
           <Field
             icon={NotebookPen}
             label="Notes for professionals"
@@ -233,8 +221,13 @@ function EditProfile({ user }: { user: User }) {
           />
         </Animated.View>
 
+        {/* Applies at once; not part of the profile Save. */}
+        <Animated.View entering={enter(180)} style={styles.appearance}>
+          <AppearancePicker />
+        </Animated.View>
+
         {/* Updates */}
-        <Animated.View entering={enter(180)} style={[card, styles.next]}>
+        <Animated.View entering={enter(210)} style={[card, styles.next]}>
           <Pressable role="switch" aria-checked={draft.whatsapp} aria-label="Booking updates on WhatsApp" onPress={() => set('whatsapp', !draft.whatsapp)} style={styles.switchRow}>
             <MessageCircle size={20} color={draft.whatsapp ? theme.primary : theme.muted} strokeWidth={2} />
             <View style={styles.flex}>
@@ -249,10 +242,9 @@ function EditProfile({ user }: { user: User }) {
         </Animated.View>
 
         <Animated.View entering={enter(240)} style={styles.delete}>
-          <Pressable role="button" aria-label="Delete account" hitSlop={8} onPress={deleteAccount} style={({ pressed }) => [styles.deleteButton, { opacity: pressed ? 0.5 : 1 }]}>
-            <Text style={[styles.deleteLabel, { color: theme.danger }]}>Delete account</Text>
+          <Pressable role="button" aria-label="Log out" hitSlop={8} onPress={() => setLoggingOut(true)} style={({ pressed }) => [styles.deleteButton, { opacity: pressed ? 0.5 : 1 }]}>
+            <Text style={[styles.deleteLabel, { color: theme.danger }]}>Log out</Text>
           </Pressable>
-          <Text style={[styles.deleteNote, { color: theme.faint }]}>Your bookings and addresses are removed.</Text>
         </Animated.View>
       </Animated.ScrollView>
 
@@ -272,6 +264,22 @@ function EditProfile({ user }: { user: User }) {
         <Animated.View style={[styles.rule, { backgroundColor: theme.line }, hairline]} />
       </View>
 
+      <ConfirmDialog
+        open={loggingOut}
+        onClose={() => setLoggingOut(false)}
+        onConfirm={() => {
+          void signOut().then(() => {
+            router.dismissAll();
+            router.replace('/login');
+          });
+        }}
+        icon={LogOut}
+        title="Log out?"
+        message="Your cart will be cleared. You can log back in with your phone number any time."
+        confirmLabel="Log out"
+        cancelLabel="Stay logged in"
+        danger
+      />
       <PhotoSheet
         open={photoSheet}
         hasPhoto={draft.avatar !== null}
@@ -300,9 +308,11 @@ const styles = StyleSheet.create({
   cancelLabel: { fontSize: 16 },
   rule: { height: StyleSheet.hairlineWidth },
 
-  card: { marginHorizontal: 16, borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
+  card: { marginHorizontal: 16, borderRadius: 20, overflow: 'hidden' },
   first: { marginTop: 16 },
   next: { marginTop: 12 },
+  // Cards here sit 16 in from the edge; the picker has no card, so it gets the same inset.
+  appearance: { marginTop: 24, marginBottom: 12, marginHorizontal: 16 },
 
   smallLabel: { fontSize: 13, fontWeight: '500' },
   prefRow: { paddingLeft: 17, paddingRight: 14, paddingVertical: 14 },
@@ -315,5 +325,4 @@ const styles = StyleSheet.create({
   delete: { alignItems: 'center', marginTop: 12, paddingHorizontal: 48 },
   deleteButton: { paddingVertical: 6, paddingHorizontal: 12 },
   deleteLabel: { fontSize: 15, fontWeight: '600' },
-  deleteNote: { fontSize: 12.5, marginTop: 2, textAlign: 'center' },
 });

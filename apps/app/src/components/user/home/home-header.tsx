@@ -1,8 +1,9 @@
-import { useEffect, type ComponentRef, type RefObject } from 'react';
+import { useCallback, useEffect, type ComponentRef, type RefObject } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn, ZoomOut, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Bell, ChevronDown, MapPin, ShoppingCart } from 'lucide-react-native';
 
 import { SearchField } from '@/components/shared/ui/search-field';
@@ -27,18 +28,28 @@ type Props = {
   inputRef: RefObject<ComponentRef<typeof TextInput> | null>;
 };
 
-/** Opaque header. The address row and switch scroll away; the search field sticks under the status bar. */
+/**
+ * Blue header (white text) whose colour carries on into the page and fades out behind the categories
+ * (the fade is drawn by the home screen). The address row scrolls away; the search field sticks under the status bar.
+ */
 export function HomeHeader({ scrollY, address, sheetOpen, onOpenAddresses, cartCount, query, onQueryChange, inputRef }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
+  // White clock and icons over the blue band while home is on screen.
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setStyle('light');
+      return () => StatusBar.setStyle('auto');
+    }, []),
+  );
+
   const slide = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, Math.min(TOP_H, scrollY.value)) }] }));
   const fadeTop = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [0, TOP_H * 0.7], [1, 0], 'clamp') }));
-  const hairline = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [TOP_H - 12, TOP_H + 8], [0, 1], 'clamp') }));
 
   return (
     <>
-      <Animated.View style={[styles.header, { paddingTop: insets.top, backgroundColor: theme.bg }, slide]}>
+      <Animated.View style={[styles.header, { paddingTop: insets.top, backgroundColor: theme.head }, slide]}>
         <Animated.View style={[styles.top, fadeTop]}>
           <View style={styles.addressRow}>
             <Pressable
@@ -48,33 +59,32 @@ export function HomeHeader({ scrollY, address, sheetOpen, onOpenAddresses, cartC
               onPress={onOpenAddresses}
               style={({ pressed }) => [styles.addressButton, { opacity: pressed ? 0.6 : 1 }]}
             >
-              <View style={[styles.pin, { backgroundColor: theme.brandSoft }]}>
-                <MapPin size={18} color={theme.brand} strokeWidth={2.4} />
+              <View style={[styles.pin, { backgroundColor: common.onHeadFill }]}>
+                <MapPin size={18} color={common.white} strokeWidth={2.4} />
               </View>
               <View style={styles.addressLines}>
-                <Text style={[styles.caption, { color: theme.muted }]}>Service at</Text>
+                <Text style={[styles.caption, { color: common.onHeadMuted }]}>Service at</Text>
                 <View style={styles.addressValue}>
-                  <Animated.Text key={address?.id ?? 'none'} entering={FadeIn.duration(220)} numberOfLines={1} style={[styles.addressName, { color: theme.fg }]}>
+                  <Animated.Text key={address?.id ?? 'none'} entering={FadeIn.duration(220)} numberOfLines={1} style={[styles.addressName, { color: common.white }]}>
                     {address ? `${address.label}, ${address.street}` : 'Add your address'}
                   </Animated.Text>
-                  <ChevronDown size={17} color={theme.fg} strokeWidth={2.6} />
+                  <ChevronDown size={17} color={common.white} strokeWidth={2.6} />
                 </View>
               </View>
             </Pressable>
             <BellButton />
             <Tap label={cartCount ? `Cart, ${cartCount} services` : 'Cart, empty'} onPress={() => router.push('/cart')} to={0.9}>
-              <View style={[styles.cartButton, { backgroundColor: theme.field }]}>
-                <ShoppingCart size={20} color={theme.fg} strokeWidth={2.1} />
+              <View style={styles.cartButton}>
+                <ShoppingCart size={20} color={common.white} strokeWidth={2.1} />
                 {cartCount > 0 ? <CountBadge count={cartCount} /> : null}
               </View>
             </Tap>
           </View>
         </Animated.View>
-        <SearchField value={query} onChange={onQueryChange} inputRef={inputRef} />
-        <Animated.View style={[styles.hairline, { backgroundColor: theme.line }, hairline]} />
+        <SearchField value={query} onChange={onQueryChange} inputRef={inputRef} fill={theme.surface} />
       </Animated.View>
       {/* Keeps the status bar clear while the header slides under it. */}
-      <View pointerEvents="none" style={[styles.statusCover, { height: insets.top, backgroundColor: theme.bg }]} />
+      <View pointerEvents="none" style={[styles.statusCover, { height: insets.top, backgroundColor: theme.head }]} />
     </>
   );
 }
@@ -94,12 +104,12 @@ function BellButton() {
 
   return (
     <Tap label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onPress={() => router.push(user ? '/notifications' : '/login')} to={0.9}>
-      <View style={[styles.cartButton, { backgroundColor: theme.field }]}>
+      <View style={styles.cartButton}>
         <Animated.View style={[styles.bellPivot, style]}>
-          <Bell size={20} color={theme.fg} strokeWidth={2.1} />
+          <Bell size={20} color={common.white} strokeWidth={2.1} />
         </Animated.View>
         {unread ? (
-          <Animated.View entering={ZoomIn.duration(180)} exiting={ZoomOut.duration(140)} style={[styles.unread, { backgroundColor: common.heart, borderColor: theme.field }]} />
+          <Animated.View entering={ZoomIn.duration(180)} exiting={ZoomOut.duration(140)} style={[styles.unread, { backgroundColor: common.heart, borderColor: theme.head }]} />
         ) : null}
       </View>
     </Tap>
@@ -119,7 +129,7 @@ function CountBadge({ count }: { count: number }) {
       pointerEvents="none"
       entering={ZoomIn.duration(180)}
       exiting={ZoomOut.duration(140)}
-      style={[styles.badge, { borderColor: theme.field, backgroundColor: theme.brand }, style]}
+      style={[styles.badge, { borderColor: theme.head, backgroundColor: theme.brand }, style]}
     >
       <Animated.Text key={count} entering={FadeInDown.duration(180)} style={[styles.badgeText, { color: common.white }]}>
         {count}
@@ -129,7 +139,7 @@ function CountBadge({ count }: { count: number }) {
 }
 
 const styles = StyleSheet.create({
-  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16 },
+  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 10 },
   statusCover: { position: 'absolute', top: 0, left: 0, right: 0 },
   top: { height: TOP_H },
   addressRow: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -144,5 +154,4 @@ const styles = StyleSheet.create({
   unread: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   badge: { position: 'absolute', top: -3, right: -3, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 4, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   badgeText: { fontSize: 10.5, fontWeight: '800', lineHeight: 13, fontVariant: ['tabular-nums'] },
-  hairline: { height: StyleSheet.hairlineWidth, marginTop: 10, marginHorizontal: -16 },
 });
