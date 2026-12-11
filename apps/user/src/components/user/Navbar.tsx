@@ -1,5 +1,5 @@
 import { authClient } from "@shared/lib/auth-client";
-import { Link,useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { CalendarCheck, LifeBuoy, ShoppingCart, User } from "lucide-react";
 import { useState } from "react";
 import ProfileMenu from "@/components/profile-menu";
@@ -17,11 +17,11 @@ export const Navbar = () => {
     <header className="sticky top-0 z-50 w-full flex flex-col border-b border-gray-100 bg-white">
       {/* 2. Main Navbar */}
       <nav className="py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4 md:gap-8">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4 md:gap-8">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2 shrink-0">
             <span className="text-xl md:text-2xl font-extrabold text-[#1f2937] tracking-tight">
-              Premium<span className="text-[#ff8c00]">Serve</span>
+              Hov<span className="text-[#ff8c00]">isu</span>
             </span>
           </Link>
 

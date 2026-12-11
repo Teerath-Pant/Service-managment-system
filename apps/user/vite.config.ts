@@ -1,7 +1,7 @@
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
-import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -21,10 +21,8 @@ export default defineConfig({
   plugins: [
     devtools(),
     tailwindcss(),
-    tanstackRouter({
-      target: "react",
-      autoCodeSplitting: true,
-    }),
+    // Renders every page on the server too, so Ctrl+U shows the real HTML.
+    tanstackStart(),
     babel({ presets: [reactCompilerPreset()] }),
     viteReact(),
   ],
