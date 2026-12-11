@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { Layers, Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import Pagination from "@shared/components/pagination";
+import serviceAnim from "@/assets/lottie/service.lottie";
 import ConfirmDialog from "@/components/confirm-dialog";
+import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
 
 const PAGE_SIZE = 10;
 
@@ -57,26 +59,23 @@ const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
 
   if (!isLoading && (!data || data.items.length === 0)) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
-          <Layers size={22} />
-        </div>
-        <p className="text-sm font-bold text-slate-800">No services added yet</p>
-        <p className="mt-1 max-w-xs text-xs font-medium text-slate-400">
-          Add service packages from the catalog so customers can discover and
-          book you.
-        </p>
-        {onAddService !== undefined && (
-          <button
-            type="button"
-            onClick={onAddService}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
-          >
-            <Plus size={14} />
-            <span>Add First Service</span>
-          </button>
-        )}
-      </div>
+      <LottieEmptyState
+        animationData={serviceAnim}
+        title="No services added yet"
+        description="Add service packages from the catalog so customers can discover and book you."
+        action={
+          onAddService === undefined ? undefined : (
+            <button
+              type="button"
+              onClick={onAddService}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+            >
+              <Plus size={14} />
+              <span>Add First Service</span>
+            </button>
+          )
+        }
+      />
     );
   }
 

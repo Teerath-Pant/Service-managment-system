@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { authClient } from "@shared/lib/auth-client";
 import { Loader2, UserCircle } from "lucide-react";
+import noDataAnim from "@/assets/lottie/no-data.lottie";
+import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
 import { PartnerPageHeader } from "@/components/partner/shared/page-header";
 import ProfileHeader from "@/components/partner/profile/profile-header";
 import PersonalDetailsCard from "@/components/partner/profile/personal-details-card";
@@ -33,16 +35,12 @@ function PartnerProfilePage() {
 
   if (!myProfile) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
-          <UserCircle size={22} />
-        </div>
-        <p className="text-sm font-bold text-slate-800">
-          Partner profile not found
-        </p>
-        <p className="mt-1 text-xs font-medium text-slate-400">
-          Your partner workspace details are not initialized yet.
-        </p>
+      <div className="py-12">
+        <LottieEmptyState
+          animationData={noDataAnim}
+          title="Partner profile not found"
+          description="Your partner workspace details are not initialized yet."
+        />
       </div>
     );
   }

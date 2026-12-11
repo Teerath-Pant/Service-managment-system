@@ -300,15 +300,31 @@ export function LottieEmptyState({
   return (
     <div
       className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white text-center ${
-        compact ? "px-4 py-8" : "px-6 py-12"
+        compact ? "px-4 py-7 sm:py-9" : "px-5 py-10 sm:px-8 sm:py-14"
       }`}
     >
-      <div className={compact ? "h-28 w-28" : "h-44 w-44"}>
+      <div
+        className={
+          compact
+            ? "h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40"
+            : "h-40 w-40 sm:h-56 sm:w-56 md:h-64 md:w-64 lg:h-72 lg:w-72"
+        }
+      >
         <LottieCanvas animationData={animationData} />
       </div>
-      <p className="mt-2 text-sm font-bold text-slate-800">{title}</p>
+      <p
+        className={`mt-3 font-bold text-slate-800 ${
+          compact ? "text-sm sm:text-base" : "text-base sm:text-lg"
+        }`}
+      >
+        {title}
+      </p>
       {description !== undefined && (
-        <p className="mt-1 max-w-xs text-xs font-medium text-slate-400">
+        <p
+          className={`mt-1 max-w-sm font-medium text-slate-400 ${
+            compact ? "text-xs" : "text-xs sm:text-sm"
+          }`}
+        >
           {description}
         </p>
       )}

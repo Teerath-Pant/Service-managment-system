@@ -1,6 +1,9 @@
 import { authClient } from "@shared/lib/auth-client";
+import { rpc } from "@shared/lib/rpc";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  Bell,
   Briefcase,
   CalendarDays,
   Clock3,
@@ -31,6 +34,10 @@ export default function ProviderSidebar({
   setSidebarOpen,
 }: Props) {
   const navigate = useNavigate();
+  const unreadQuery = useQuery(
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 10_000 }),
+  );
+  const unreadCount = unreadQuery.data?.count ?? 0;
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -160,6 +167,24 @@ export default function ProviderSidebar({
           >
             <Star className="h-4.5 w-4.5 shrink-0" />
             <span>Reviews</span>
+          </Link>
+
+          <Link
+            to="/notifications"
+            onClick={closeMobile}
+            className={`${navLinkBase} justify-between`}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
+          >
+            <span className="flex items-center gap-3">
+              <Bell className="h-4.5 w-4.5 shrink-0" />
+              <span>Notifications</span>
+            </span>
+            {unreadCount > 0 && (
+              <span className="rounded-full bg-[#ff8c00] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </Link>
 
           <Link
