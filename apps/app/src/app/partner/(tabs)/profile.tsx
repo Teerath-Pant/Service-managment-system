@@ -4,14 +4,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Bell, Clock, Headphones, Landmark, LogOut, MapPinned, Pencil, ShieldCheck, Star, Wallet, Wrench } from 'lucide-react-native';
 
-import { Button } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { useTheme } from '@/hooks/use-theme';
-import { useUnreadCount } from '@/lib/notifications';
+import { Button } from '@/components/shared/ui/button';
+import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
+import { useTheme } from '@/lib/shared/use-theme';
+import { useUnreadCount } from '@/lib/shared/notifications';
 import { KYC_LABEL, useBankAccounts, useKycStatus, useMyPartner, useMyServices, usePartnerLocation, usePartnerWallet } from '@/lib/partner';
-import { money } from '@/utils/format';
-import { MenuGroup } from '@/screens/account/components/menu-group';
-import { useAppStore } from '@/store/app-store';
+import { money } from '@/lib/shared/format';
+import { MenuGroup } from '@/components/shared/menu-group';
+import { AppearancePicker } from '@/components/shared/appearance-picker';
+import { useAppStore } from '@/lib/shared/app-store';
 
 const APPROVAL: Record<string, string> = { pending: 'Under review', approved: 'Approved', rejected: 'Rejected', suspended: 'Suspended' };
 
@@ -83,6 +84,7 @@ export default function PartnerProfileScreen() {
             { icon: Headphones, title: 'Help & support', note: 'Raise a ticket or call us', onPress: () => router.push('/help') },
           ]}
         />
+        <AppearancePicker />
         <Button label="Log out" variant="outline" danger onPress={() => setLoggingOut(true)} />
       </ScrollView>
 

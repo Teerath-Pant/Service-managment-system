@@ -5,16 +5,16 @@ import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { toast } from 'sonner-native';
 
-import { authClient } from '@/lib/auth-client';
+import { authClient } from '@/lib/shared/auth-client';
 
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/text-field';
+import { Button } from '@/components/shared/ui/button';
+import { TextField } from '@/components/shared/ui/text-field';
 import { ART } from '@/data/art';
-import { useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/lib/shared/use-theme';
 
-import { AuthShell } from '@/screens/auth/components/auth-shell';
-import { HeroTiles } from '@/screens/auth/components/hero-tiles';
-import { cleanPhone, isValidEmail, isValidPhone, MIN_PASSWORD } from '@/screens/auth/validation';
+import { AuthShell } from '@/components/shared/auth/auth-shell';
+import { HeroTiles } from '@/components/shared/auth/hero-tiles';
+import { cleanPhone, isValidEmail, isValidPhone, MIN_PASSWORD } from '@/components/shared/auth/validation';
 
 // Placeholder CC0 photos (see assets/images/photos/SOURCES.md).
 const HERO = [

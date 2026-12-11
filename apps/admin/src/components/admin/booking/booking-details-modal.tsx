@@ -1,3 +1,4 @@
+import BookingPhotos from "@shared/components/booking/booking-photos";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
@@ -15,6 +16,7 @@ import BookingStatusHistory from "@/components/admin/booking/booking-status-hist
 import AssignPartnerDialog from "@/components/admin/booking/assign-partner-dialog";
 import RequestAssignDialog from "@/components/admin/booking/request-assign-dialog";
 import CancelBookingDialog from "@/components/admin/booking/cancel-booking-dialog";
+import PartnerProfileDialog from "@/components/admin/booking/partner-profile-dialog";
 import { formatCurrency, formatDateTime } from "@/components/admin/booking/booking-format";
 
 // const TERMINAL_STATUSES: BookingStatus[] = new Set([
@@ -39,6 +41,9 @@ const BookingDetailsModal = ({
   const [showAssign, setShowAssign] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
   const [confirmUnassign, setConfirmUnassign] = useState(false);
+  const [profilePartnerId, setProfilePartnerId] = useState<string | null>(
+    null,
+  );
 
   const queryClient = useQueryClient();
   // Takes the current partner off, then the assign dialog opens to pick another.
@@ -86,7 +91,7 @@ const BookingDetailsModal = ({
         }
         }}
       >
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="flex max-h-[92vh] flex-col gap-3 sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-slate-900 font-bold">
               {booking ? booking.bookingNumber : "Booking Details"}
@@ -104,7 +109,8 @@ const BookingDetailsModal = ({
           )}
 
           {booking && (
-            <div className="space-y-5">
+            // Only this middle part scrolls; header and actions stay on screen.
+            <div className="-mx-4 min-h-0 flex-1 space-y-4 overflow-y-auto px-4">
               <div className="flex items-center justify-between">
                 <BookingStatusBadge status={booking.status} />
                 <span className="text-xs font-semibold text-slate-400">
@@ -112,7 +118,7 @@ const BookingDetailsModal = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 bg-slate-50/60 border border-slate-100 rounded-xl p-4">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 sm:grid-cols-4">
                 <InfoRow
                   label="Subtotal"
                   value={formatCurrency(booking.subtotal)}
@@ -132,21 +138,50 @@ const BookingDetailsModal = ({
                 />
               </div>
 
-              <InfoBlock
-                label="Customer"
-                value={`${booking.customerName} · ${booking.customerPhone ?? "no phone"} · ${booking.addressLine ?? ""}`}
-              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <InfoBlock
+                    label="Customer"
+                    value={`${booking.customerName} · ${booking.customerPhone ?? "no phone"} · ${booking.addressLine ?? ""}`}
+                  />
+                </div>
 
-              {booking.assignedPartnerName !== null &&
-                booking.assignedPartnerName !== undefined && (
-                  <InfoBlock label="Partner" value={booking.assignedPartnerName} />
-                )}
+                {booking.assignedPartnerName !== null &&
+                  booking.assignedPartnerName !== undefined && (
+                    <div>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Partner
+                      </p>
+                      {booking.assignedPartnerId === null ||
+                      booking.assignedPartnerId === undefined ? (
+                        <p className="rounded-lg border border-slate-100 bg-slate-50/60 p-3 text-sm font-medium text-slate-600">
+                          {booking.assignedPartnerName}
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfilePartnerId(booking.assignedPartnerId ?? null);
+                          }}
+                          className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/60 p-3 text-left text-sm font-semibold text-[#e68000] transition hover:border-amber-200 hover:bg-amber-50"
+                        >
+                          <span className="truncate underline decoration-dotted underline-offset-4">
+                            {booking.assignedPartnerName}
+                          </span>
+                          <span className="shrink-0 text-[11px] font-bold text-slate-400">
+                            View profile →
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  )}
 
-              {booking.serviceName !== null &&
-                booking.serviceName !== undefined &&
-                booking.serviceName !== "" && (
-                  <InfoBlock label="Service" value={booking.serviceName} />
-                )}
+                {booking.serviceName !== null &&
+                  booking.serviceName !== undefined &&
+                  booking.serviceName !== "" && (
+                    <InfoBlock label="Service" value={booking.serviceName} />
+                  )}
+              </div>
 
               {booking.notes !== "" && booking.notes !== null && (
                 <InfoBlock
@@ -186,33 +221,10 @@ const BookingDetailsModal = ({
                 </div>
               )}
 
-              {(booking.images ?? []).length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Photos
-                  </p>
-                  <div className="flex flex-wrap gap-2.5">
-                    {(booking.images ?? []).map((img) => (
-                      <a
-                        key={img.id}
-                        href={img.imageUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="relative h-24 w-24 overflow-hidden rounded-xl bg-slate-100"
-                      >
-                        <img
-                          src={img.imageUrl}
-                          alt={`${img.type} attachment`}
-                          className="h-full w-full object-cover"
-                        />
-                        <span className="absolute bottom-1 left-1 rounded-full bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-bold capitalize text-white">
-                          {img.type === "issue" ? "Customer" : img.type}
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <BookingPhotos
+                images={booking.images ?? []}
+                issueLabel="Customer photos"
+              />
 
               <BookingStatusHistory bookingId={booking.id} />
 
@@ -222,8 +234,11 @@ const BookingDetailsModal = ({
                 </p>
               )}
 
-              {(canAssign || canChangePartner || canCancel) && (
-                <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
+            </div>
+          )}
+
+          {booking && (canAssign || canChangePartner || canCancel) && (
+                <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3">
                   {canAssign && (
                     <button
                       onClick={() => {
@@ -284,8 +299,6 @@ const BookingDetailsModal = ({
                     </button>
                   )}
                 </div>
-              )}
-            </div>
           )}
         </DialogContent>
       </Dialog>
@@ -311,6 +324,15 @@ const BookingDetailsModal = ({
             }}
           />
         )}
+
+      {profilePartnerId !== null && (
+        <PartnerProfileDialog
+          partnerId={profilePartnerId}
+          onClose={() => {
+            setProfilePartnerId(null);
+          }}
+        />
+      )}
 
       {showCancel && (
         <CancelBookingDialog

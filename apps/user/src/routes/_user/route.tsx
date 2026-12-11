@@ -1,5 +1,6 @@
 import Footer from "@/components/user/Footer";
 import Navbar from "@/components/user/Navbar";
+import FeedbackPrompt from "@/components/review/feedback-prompt";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
@@ -25,6 +26,7 @@ function RouteComponent() {
         <Outlet />
       </main>
       <Footer />
+      <FeedbackPrompt />
       <Toaster richColors />
       <TanStackRouterDevtools position="bottom-left" />
       <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />

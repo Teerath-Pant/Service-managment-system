@@ -3,16 +3,16 @@ import { StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/text-field';
+import { Button } from '@/components/shared/ui/button';
+import { TextField } from '@/components/shared/ui/text-field';
 import { APP_NAME } from '@/constants/app';
 import { ART } from '@/data/art';
-import { useTheme } from '@/hooks/use-theme';
-import { authClient } from '@/lib/auth-client';
+import { useTheme } from '@/lib/shared/use-theme';
+import { authClient } from '@/lib/shared/auth-client';
 
-import { AuthShell } from '@/screens/auth/components/auth-shell';
-import { HeroTiles } from '@/screens/auth/components/hero-tiles';
-import { isValidEmail, MIN_PASSWORD } from '@/screens/auth/validation';
+import { AuthShell } from '@/components/shared/auth/auth-shell';
+import { HeroTiles } from '@/components/shared/auth/hero-tiles';
+import { isValidEmail, MIN_PASSWORD } from '@/components/shared/auth/validation';
 
 const HERO = [ART.Cleaning, ART['Salon for women'], ART.Plumbing, ART['AC repair']];
 

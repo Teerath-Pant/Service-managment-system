@@ -3,12 +3,12 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { Trash2 } from 'lucide-react-native';
 
-import { BottomSheet } from '@/components/ui/bottom-sheet';
-import { Button } from '@/components/ui/button';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { Tap } from '@/components/ui/tap';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
+import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
+import { Button } from '@/components/shared/ui/button';
+import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { Tap } from '@/components/shared/ui/tap';
+import { TextField } from '@/components/shared/ui/text-field';
+import { useTheme } from '@/lib/shared/use-theme';
 import { useAddBank, useBankAccounts, useRemoveBank, useSetPrimaryBank } from '@/lib/partner';
 
 const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;

@@ -1,102 +1,193 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { Copy } from 'lucide-react-native';
 import { toast } from 'sonner-native';
 
-import { BottomBar } from '@/components/ui/bottom-bar';
-import { Button } from '@/components/ui/button';
-import { ScreenHeader } from '@/components/ui/screen-header';
-import { useTheme } from '@/hooks/use-theme';
-import { DAYS, useAvailability, useSaveAvailability, useSaveDay, type AvailabilitySlot, type DayOfWeek } from '@/lib/partner';
-import { Toggle } from '@/screens/edit-profile/components/toggle';
+import { BottomBar } from '@/components/shared/ui/bottom-bar';
+import { Button } from '@/components/shared/ui/button';
+import { Chips } from '@/components/shared/ui/chips';
+import { ScreenHeader, goBack } from '@/components/shared/ui/screen-header';
+import { WHEEL_H, WheelPicker } from '@/components/shared/ui/wheel-picker';
+import { Toggle } from '@/components/shared/toggle';
+import { useTheme } from '@/lib/shared/use-theme';
+import { timeLabel } from '@/lib/shared/format';
+import { DAYS, useAvailability, useSaveAvailability, type AvailabilitySlot, type DayOfWeek } from '@/lib/partner';
 
-type Row = { dayOfWeek: DayOfWeek; startTime: string; endTime: string; isAvailable: boolean };
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-// Server may send "09:00:00"; the form uses HH:MM.
-const hhmm = (t: string) => t.slice(0, 5);
+// Every half hour of the day as "HH:MM", the format the server stores.
+const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+const LABELS = TIMES.map((t) => timeLabel(new Date(2000, 0, 1, Number(t.slice(0, 2)), Number(t.slice(3)))));
+// Nearest half hour; the server may send "09:00:00" or an old "09:15".
+const toIndex = (t: string) => Math.min(47, Math.round((Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))) / 30));
+const FROM = toIndex('09:00');
+const TO = toIndex('19:00');
+
+const PRESETS = [
+  { key: 'weekdays', label: 'Mon – Fri', days: DAYS.slice(0, 5) },
+  { key: 'six', label: 'Mon – Sat', days: DAYS.slice(0, 6) },
+  { key: 'all', label: 'Every day', days: DAYS },
+];
+
+const EXPAND = { duration: 280, easing: Easing.out(Easing.cubic) };
+// Wheel, its From/To heads and the copy link.
+const OPEN_H = WHEEL_H + 74;
+
+type Row = { day: DayOfWeek; on: boolean; from: number; to: number };
+
+/** One row per day; a day the server doesn't have yet starts off (Mon–Sat on for a new partner). */
 const rowsFrom = (slots: AvailabilitySlot[]): Row[] =>
-  DAYS.map((d) => {
-    const s = slots.find((x) => x.dayOfWeek === d);
-    return s ? { dayOfWeek: d, startTime: hhmm(s.startTime), endTime: hhmm(s.endTime), isAvailable: s.isAvailable } : { dayOfWeek: d, startTime: '09:00', endTime: '19:00', isAvailable: d !== 'sunday' };
+  DAYS.map((day) => {
+    const s = slots.find((x) => x.dayOfWeek === day);
+    if (s) return { day, on: s.isAvailable, from: toIndex(s.startTime), to: toIndex(s.endTime) };
+    return { day, on: !slots.length && day !== 'sunday', from: FROM, to: TO };
   });
 
-/** Weekly working hours, saved in one go (bulkUpsertAvailability). */
+/** Weekly working hours, each day with its own From and To (bulkUpsertAvailability). */
 export default function AvailabilityScreen() {
   const theme = useTheme();
   const slots = useAvailability();
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Working hours" />
-      {slots.data ? <Form initial={rowsFrom(slots.data)} complete={DAYS.every((d) => slots.data.some((s) => s.dayOfWeek === d))} /> : null}
+      {slots.data ? <Form initial={rowsFrom(slots.data)} saved={slots.data.length > 0} /> : null}
     </View>
   );
 }
 
-/** `complete`: the server already has all seven days. */
-function Form({ initial, complete }: { initial: Row[]; complete: boolean }) {
+function Form({ initial, saved }: { initial: Row[]; saved: boolean }) {
   const theme = useTheme();
   const save = useSaveAvailability();
-  const saveDay = useSaveDay();
   const [rows, setRows] = useState(initial);
-  const set = (i: number, patch: Partial<Row>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const bad = (r: Row) => r.isAvailable && (!TIME.test(r.startTime) || !TIME.test(r.endTime) || r.startTime >= r.endTime);
+  const [open, setOpen] = useState<DayOfWeek | null>(null);
+  const set = (day: DayOfWeek, patch: Partial<Row>) => setRows((r) => r.map((x) => (x.day === day ? { ...x, ...patch } : x)));
+  const bad = (r: Row) => r.on && r.to <= r.from;
   const valid = !rows.some(bad);
-  const changed = rows.filter((r, i) => JSON.stringify(r) !== JSON.stringify(initial[i]));
+  const changed = JSON.stringify(rows) !== JSON.stringify(initial);
+  const onDays = rows.filter((r) => r.on).map((r) => r.day);
 
-  const done = {
-    onSuccess: () => {
-      toast.success('Working hours saved');
-      router.back();
-    },
+  const applyPreset = (days: DayOfWeek[]) => setRows((r) => r.map((x) => ({ ...x, on: days.includes(x.day) })));
+  const copyToAll = (src: Row) => {
+    setRows((r) => r.map((x) => (x.on ? { ...x, from: src.from, to: src.to } : x)));
+    toast.success(`${LABELS[src.from]} – ${LABELS[src.to]} set for every working day`);
   };
-  // One day changed and the week is already saved: upsertAvailability; otherwise the whole week (bulkUpsertAvailability).
-  const submit = () => (complete && changed.length === 1 ? saveDay.mutate(changed[0], done) : save.mutate({ slots: rows }, done));
 
-  const time = (value: string, onChange: (v: string) => void, label: string, error: boolean) => (
-    <TextInput
-      aria-label={label}
-      value={value}
-      onChangeText={(v) => {
-        const d = v.replace(/\D/g, '').slice(0, 4);
-        onChange(d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d);
-      }}
-      keyboardType="number-pad"
-      placeholder="09:00"
-      placeholderTextColor={theme.faint}
-      style={[styles.time, { color: theme.fg, backgroundColor: theme.field, borderColor: error ? theme.danger : 'transparent' }]}
-    />
-  );
+  const submit = () =>
+    save.mutate(
+      { slots: rows.map((r) => ({ dayOfWeek: r.day, startTime: TIMES[r.from], endTime: TIMES[r.to], isAvailable: r.on })) },
+      {
+        onSuccess: () => {
+          toast.success('Working hours saved');
+          goBack();
+        },
+      },
+    );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.screen}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <Text style={[styles.note, { color: theme.muted }]}>Customers can only pick you inside these hours. Use 24-hour time.</Text>
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+    <>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={[styles.note, { color: theme.muted }]}>Customers can only book you on these days and hours. Tap a day to change its hours.</Text>
+
+        <Chips
+          options={PRESETS.map((p) => ({ key: p.key, label: p.label }))}
+          value={PRESETS.find((p) => p.days.join() === onDays.join())?.key ?? null}
+          onChange={(k) => applyPreset(PRESETS.find((p) => p.key === k)?.days ?? onDays)}
+        />
+
+        <View>
           {rows.map((r, i) => (
-            <View key={r.dayOfWeek} style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.line }]}>
-              <Pressable role="switch" aria-checked={r.isAvailable} aria-label={`Working on ${r.dayOfWeek}`} onPress={() => set(i, { isAvailable: !r.isAvailable })} style={styles.day}>
-                <Toggle on={r.isAvailable} />
-                <Text style={[styles.dayText, { color: r.isAvailable ? theme.fg : theme.muted }]}>{r.dayOfWeek.slice(0, 3)}</Text>
-              </Pressable>
-              {r.isAvailable ? (
-                <View style={styles.times}>
-                  {time(r.startTime, (v) => set(i, { startTime: v }), `${r.dayOfWeek} start`, bad(r))}
-                  <Text style={{ color: theme.muted }}>to</Text>
-                  {time(r.endTime, (v) => set(i, { endTime: v }), `${r.dayOfWeek} end`, bad(r))}
-                </View>
-              ) : (
-                <Text style={[styles.off, { color: theme.muted }]}>Day off</Text>
-              )}
-            </View>
+            <DayRow
+              key={r.day}
+              row={r}
+              first={i === 0}
+              open={open === r.day && r.on}
+              error={bad(r)}
+              onExpand={() => setOpen(open === r.day ? null : r.day)}
+              onToggle={() => {
+                set(r.day, { on: !r.on });
+                if (!r.on) setOpen(r.day); // switching a day on opens its hours
+              }}
+              onChange={(patch) => set(r.day, patch)}
+              onCopy={() => copyToAll(r)}
+            />
           ))}
         </View>
+        {!onDays.length ? <Text style={[styles.note, styles.center, { color: theme.muted }]}>No working days. Customers can’t book you.</Text> : null}
       </ScrollView>
       <BottomBar>
         <View style={styles.screen}>
-          <Button label="Save" onPress={submit} disabled={!valid || (complete && !changed.length)} loading={save.isPending || saveDay.isPending} />
+          <Button label={valid ? 'Save' : 'Fix the hours'} onPress={submit} disabled={!valid || (saved && !changed)} loading={save.isPending} />
         </View>
       </BottomBar>
-    </KeyboardAvoidingView>
+    </>
+  );
+}
+
+type DayRowProps = {
+  row: Row;
+  first: boolean;
+  open: boolean;
+  error: boolean;
+  onExpand: () => void;
+  onToggle: () => void;
+  onChange: (patch: Partial<Row>) => void;
+  onCopy: () => void;
+};
+
+/** Day name and hours (tap to open the wheels), plus its on/off switch. */
+function DayRow({ row: r, first, open, error, onExpand, onToggle, onChange, onCopy }: DayRowProps) {
+  const theme = useTheme();
+  // The wheels are ~100 animated rows: built on first open, then kept.
+  const [built, setBuilt] = useState(open);
+  if (open && !built) setBuilt(true);
+  const body = useAnimatedStyle(() => ({ height: withTiming(open ? OPEN_H : 0, EXPAND), opacity: withTiming(open ? 1 : 0, EXPAND) }));
+  const hours = `${LABELS[r.from]} – ${LABELS[r.to]}`;
+
+  return (
+    <View style={!first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.line }}>
+      <View style={styles.row}>
+        <Pressable
+          role="button"
+          aria-label={r.on ? `${r.day}, ${hours}. ${open ? 'Close' : 'Change hours'}` : `${r.day}, day off`}
+          aria-expanded={open}
+          disabled={!r.on}
+          onPress={onExpand}
+          style={({ pressed }) => [styles.dayText, { opacity: pressed ? 0.6 : 1 }]}
+        >
+          <Text style={[styles.dayName, { color: r.on ? theme.fg : theme.muted }]}>{r.day}</Text>
+          {r.on ? (
+            // Underlined like a link, so it reads as tappable.
+            <Text style={[styles.hours, styles.link, { color: error ? theme.danger : open ? theme.fg : theme.muted }]}>{error ? 'End must be after start' : hours}</Text>
+          ) : (
+            <Text style={[styles.hours, { color: theme.faint }]}>Day off</Text>
+          )}
+        </Pressable>
+        <Pressable role="switch" aria-checked={r.on} aria-label={`Working on ${r.day}`} onPress={onToggle} hitSlop={8}>
+          <Toggle on={r.on} />
+        </Pressable>
+      </View>
+
+      {/* Closed wheels are clipped and hidden from touch and screen readers. */}
+      <Animated.View style={[styles.body, body]} pointerEvents={open ? 'auto' : 'none'} aria-hidden={!open}>
+        {built ? (
+          <>
+            <View style={styles.heads}>
+              <Text style={[styles.head, { color: theme.muted }]}>From</Text>
+              <Text style={[styles.head, { color: theme.muted }]}>To</Text>
+            </View>
+            <WheelPicker
+              columns={[
+                { key: 'from', label: `${r.day} from`, items: LABELS, index: r.from, onChange: (i) => onChange({ from: i }) },
+                { key: 'to', label: `${r.day} to`, items: LABELS, index: r.to, onChange: (i) => onChange({ to: i }), disabled: (i) => i <= r.from },
+              ]}
+            />
+            <Pressable role="button" onPress={onCopy} disabled={error} style={({ pressed }) => [styles.copy, { opacity: error ? 0.4 : pressed ? 0.55 : 1 }]}>
+              <Copy size={14} color={theme.accentInk} strokeWidth={2.4} />
+              <Text style={[styles.copyText, { color: theme.accentInk }]}>Use these hours for every working day</Text>
+            </Pressable>
+          </>
+        ) : null}
+      </Animated.View>
+    </View>
   );
 }
 
@@ -104,11 +195,15 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: 16, paddingTop: 4, gap: 12 },
   note: { fontSize: 13.5, lineHeight: 19 },
-  card: { borderRadius: 18, borderWidth: 1, paddingHorizontal: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 60 },
-  day: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dayText: { fontSize: 15, fontWeight: '700', textTransform: 'capitalize', width: 40 },
-  times: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  time: { width: 70, height: 40, borderRadius: 10, borderWidth: 1.5, textAlign: 'center', fontSize: 15, fontVariant: ['tabular-nums'] },
-  off: { fontSize: 14 },
+  center: { textAlign: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 62 },
+  dayText: { flex: 1, gap: 3, justifyContent: 'center', alignSelf: 'stretch' },
+  dayName: { fontSize: 15, fontWeight: '700', textTransform: 'capitalize' },
+  link: { alignSelf: 'flex-start', textDecorationLine: 'underline' },
+  hours: { fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  body: { overflow: 'hidden' },
+  heads: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 4 },
+  head: { flex: 1, textAlign: 'center', fontSize: 12.5, fontWeight: '700' },
+  copy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44 },
+  copyText: { fontSize: 13.5, fontWeight: '700' },
 });

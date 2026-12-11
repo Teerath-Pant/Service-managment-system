@@ -1587,15 +1587,12 @@ export const BookingService = {
       columns: { id: true },
     });
 
+    // The customer's own problem photos plus the partner's before/after
+    // photos of the job.
     const images = await db
       .select()
       .from(bookingImages)
-      .where(
-        and(
-          eq(bookingImages.bookingId, bookingId),
-          eq(bookingImages.type, "issue")
-        )
-      )
+      .where(eq(bookingImages.bookingId, bookingId))
       .orderBy(asc(bookingImages.createdAt));
 
     return {
@@ -1973,7 +1970,7 @@ export const BookingService = {
     });
 
     const [current] = await db
-      .select({ name: partnerProfiles.fullName })
+      .select({ id: partnerProfiles.id, name: partnerProfiles.fullName })
       .from(bookingAssignments)
       .innerJoin(
         partnerProfiles,
@@ -1991,6 +1988,7 @@ export const BookingService = {
       ...row.bookings,
       ...(await bookingContext([bookingId])).get(bookingId),
       assignedPartnerName: current?.name ?? null,
+      assignedPartnerId: current?.id ?? null,
       hasReview: Boolean(reviewRow),
       customerName: row.users.name,
       customerEmail: row.users.email,

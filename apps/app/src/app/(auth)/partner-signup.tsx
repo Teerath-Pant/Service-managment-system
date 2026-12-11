@@ -3,13 +3,13 @@ import { StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
-import { authClient } from '@/lib/auth-client';
-import { client } from '@/lib/rpc';
-import { AuthShell } from '@/screens/auth/components/auth-shell';
-import { cleanPhone, isValidEmail, isValidPhone, MIN_PASSWORD } from '@/screens/auth/validation';
+import { Button } from '@/components/shared/ui/button';
+import { TextField } from '@/components/shared/ui/text-field';
+import { useTheme } from '@/lib/shared/use-theme';
+import { authClient } from '@/lib/shared/auth-client';
+import { client } from '@/lib/shared/rpc';
+import { AuthShell } from '@/components/shared/auth/auth-shell';
+import { cleanPhone, isValidEmail, isValidPhone, MIN_PASSWORD } from '@/components/shared/auth/validation';
 
 /** New partner account (partners.profile.register), then log in. The admin approves it before jobs come in. */
 export default function PartnerSignupScreen() {

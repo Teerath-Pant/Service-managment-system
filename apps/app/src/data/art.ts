@@ -1,7 +1,7 @@
 // Local tiles for the auth screens' hero art (no server data there).
 import { AirVent, Flower2, Hammer, PaintRoller, Sparkles, Wrench } from 'lucide-react-native';
 
-import type { Art } from '@/components/ui/cover';
+import type { Art } from '@/components/shared/ui/cover';
 import { tiles } from '@/constants/colors';
 import { PHOTOS } from '@/data/photos';
 

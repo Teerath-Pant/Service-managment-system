@@ -12,7 +12,7 @@ import type {
   PartnerReviewOutput,
   ReviewOutput,
 } from "@repo/schemas/review";
-import { BookingStatus } from "@repo/shared/enums";
+import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
 import { count, desc, eq } from "drizzle-orm";
 
 import { imageUploader } from "@/utils/image-uploader";
@@ -46,8 +46,14 @@ export const ReviewService = {
             });
           }
 
+          // The partner who did the job: after a partner change the booking
+          // also has the old, removed assignment, which must not get the rating.
           const assignment = await tx.query.bookingAssignments.findFirst({
-            where: { bookingId: booking.id },
+            where: {
+              bookingId: booking.id,
+              status: BookingAssignmentStatus.accepted,
+            },
+            orderBy: { assignedAt: "desc" },
             with: { partner: true },
           });
 
