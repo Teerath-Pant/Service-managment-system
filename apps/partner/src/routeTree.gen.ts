@@ -20,6 +20,7 @@ import { Route as PanelAddressRouteImport } from './routes/_panel/address'
 import { Route as PanelBankAccountRouteImport } from './routes/_panel/bank-account'
 import { Route as PanelBookingsRouteImport } from './routes/_panel/bookings'
 import { Route as PanelKycRouteImport } from './routes/_panel/kyc'
+import { Route as PanelNotificationsRouteImport } from './routes/_panel/notifications'
 import { Route as PanelProfileRouteImport } from './routes/_panel/profile'
 import { Route as PanelReviewsRouteImport } from './routes/_panel/reviews'
 import { Route as PanelServicesRouteImport } from './routes/_panel/services'
@@ -80,6 +81,11 @@ const PanelKycRoute = PanelKycRouteImport.update({
   path: '/kyc',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelNotificationsRoute = PanelNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 const PanelProfileRoute = PanelProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/bank-account': typeof PanelBankAccountRoute
   '/bookings': typeof PanelBookingsRoute
   '/kyc': typeof PanelKycRoute
+  '/notifications': typeof PanelNotificationsRoute
   '/profile': typeof PanelProfileRoute
   '/reviews': typeof PanelReviewsRoute
   '/services': typeof PanelServicesRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/bank-account': typeof PanelBankAccountRoute
   '/bookings': typeof PanelBookingsRoute
   '/kyc': typeof PanelKycRoute
+  '/notifications': typeof PanelNotificationsRoute
   '/profile': typeof PanelProfileRoute
   '/reviews': typeof PanelReviewsRoute
   '/services': typeof PanelServicesRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/_panel/bank-account': typeof PanelBankAccountRoute
   '/_panel/bookings': typeof PanelBookingsRoute
   '/_panel/kyc': typeof PanelKycRoute
+  '/_panel/notifications': typeof PanelNotificationsRoute
   '/_panel/profile': typeof PanelProfileRoute
   '/_panel/reviews': typeof PanelReviewsRoute
   '/_panel/services': typeof PanelServicesRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/bank-account'
     | '/bookings'
     | '/kyc'
+    | '/notifications'
     | '/profile'
     | '/reviews'
     | '/services'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/bank-account'
     | '/bookings'
     | '/kyc'
+    | '/notifications'
     | '/profile'
     | '/reviews'
     | '/services'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/_panel/bank-account'
     | '/_panel/bookings'
     | '/_panel/kyc'
+    | '/_panel/notifications'
     | '/_panel/profile'
     | '/_panel/reviews'
     | '/_panel/services'
@@ -305,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelKycRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/notifications': {
+      id: '/_panel/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof PanelNotificationsRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
     '/_panel/profile': {
       id: '/_panel/profile'
       path: '/profile'
@@ -373,6 +392,7 @@ interface PanelRouteRouteChildren {
   PanelBankAccountRoute: typeof PanelBankAccountRoute
   PanelBookingsRoute: typeof PanelBookingsRoute
   PanelKycRoute: typeof PanelKycRoute
+  PanelNotificationsRoute: typeof PanelNotificationsRoute
   PanelProfileRoute: typeof PanelProfileRoute
   PanelReviewsRoute: typeof PanelReviewsRoute
   PanelServicesRoute: typeof PanelServicesRoute
@@ -387,6 +407,7 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelBankAccountRoute: PanelBankAccountRoute,
   PanelBookingsRoute: PanelBookingsRoute,
   PanelKycRoute: PanelKycRoute,
+  PanelNotificationsRoute: PanelNotificationsRoute,
   PanelProfileRoute: PanelProfileRoute,
   PanelReviewsRoute: PanelReviewsRoute,
   PanelServicesRoute: PanelServicesRoute,
