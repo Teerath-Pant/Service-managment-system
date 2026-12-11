@@ -6,7 +6,7 @@ import { useTheme } from '@/lib/shared/use-theme';
 import { useWalletBalance, useWalletHistory } from '@/lib/user/wallet';
 import { money, shortDate } from '@/lib/shared/format';
 
-/** Customer wallet: balance and every credit (refunds) and debit (request visiting charges). */
+/** Customer wallet: balance and every credit (refunds) and debit. */
 export default function WalletScreen() {
   const theme = useTheme();
   const balance = useWalletBalance();
@@ -28,7 +28,7 @@ export default function WalletScreen() {
           <View style={[styles.info, { backgroundColor: theme.field }]}>
             <Info size={16} color={theme.fg} strokeWidth={2.2} />
             <Text style={[styles.infoText, { color: theme.fg }]}>
-              Refunds are added here. The visiting charge for a service request is paid from it when the balance covers it. Wallet money can’t be withdrawn.
+              Refunds are added here and can be used on your next booking. Wallet money can’t be withdrawn.
             </Text>
           </View>
         </View>

@@ -56,8 +56,9 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
         {assignment.booking.serviceName !== null && (
           <>
             <p className="font-bold text-slate-800">
-              {assignment.booking.serviceName} · Visiting charge ₹
-              {assignment.booking.totalAmount}
+              {assignment.booking.serviceName}
+              {Number(assignment.booking.totalAmount) > 0 &&
+                ` · ₹${assignment.booking.totalAmount}`}
             </p>
             <p className="text-slate-600 wrap-break-word">
               Problem: {assignment.booking.problem}

@@ -9,7 +9,6 @@ import {
 } from "@repo/db/schema";
 import { NotificationType } from "@repo/shared/enums";
 import type { BookingStatus } from "@repo/shared/enums";
-import { VISITING_CHARGE } from "@repo/shared/service-area";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { logger } from "@/lib/logger";
@@ -135,7 +134,7 @@ export const NotificationEvents = {
       await notify({
         userId: b.customerId,
         title: "Your order is approved",
-        message: `Order ${b.number} is approved. A service partner will visit on ${when(b.scheduledAt)}. Visiting charge: ₹${VISITING_CHARGE} only.`,
+        message: `Order ${b.number} is approved. A service partner will visit on ${when(b.scheduledAt)}.`,
         email: true,
       });
       if (partnerUserId !== null) {

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
-import { VISITING_CHARGE } from "@repo/shared/service-area";
 import { rpc } from "@shared/lib/rpc";
 import {
   Dialog,
@@ -51,8 +50,7 @@ const RequestAssignDialog = ({ bookingId, onClose }: Props) => {
             Choose a service partner
           </DialogTitle>
           <DialogDescription className="text-slate-400 text-sm">
-            The order is approved as soon as you assign. Visiting charge ₹
-            {VISITING_CHARGE}.
+            The order is approved as soon as you assign.
           </DialogDescription>
         </DialogHeader>
 
