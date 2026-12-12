@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { CalendarDays, Loader2 } from "lucide-react";
+import { CalendarDays, ChevronDown, Loader2, SlidersHorizontal } from "lucide-react";
 import { BookingAssignmentStatus } from "@repo/shared/enums";
 import Pagination from "@shared/components/pagination";
 import waitingPartnerAnim from "@/assets/lottie/waiting-partner.lottie";
@@ -16,16 +16,17 @@ const STATUS_FILTERS: {
   label: string;
   value: BookingAssignmentStatus | "all";
 }[] = [
-  { label: "All", value: "all" },
-  { label: "New Requests", value: BookingAssignmentStatus.assigned },
   { label: "Accepted", value: BookingAssignmentStatus.accepted },
   { label: "Rejected", value: BookingAssignmentStatus.rejected },
   { label: "Expired", value: BookingAssignmentStatus.expired },
+  { label: "All", value: "all" },
 ];
 
 const AssignmentsList = () => {
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<BookingAssignmentStatus | "all">("all");
+  const [status, setStatus] = useState<BookingAssignmentStatus | "all">(
+    BookingAssignmentStatus.accepted,
+  );
   const [manageBookingId, setManageBookingId] = useState<string | null>(null);
 
   const listQuery = rpc.bookings.getMyAssignments.queryOptions({
@@ -53,7 +54,45 @@ const AssignmentsList = () => {
         }
       />
 
-      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] w-fit">
+      {/* Mobile Dropdown Filter */}
+      <div className="sm:hidden">
+        <label htmlFor="jobs-status-filter" className="sr-only">
+          Filter jobs by status
+        </label>
+        <div className="relative flex items-center rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <SlidersHorizontal
+            size={15}
+            className="pointer-events-none absolute left-3.5 text-[#ff8c00]"
+          />
+          <select
+            id="jobs-status-filter"
+            value={status}
+            onChange={(e) => {
+              const selected = STATUS_FILTERS.find(
+                (f) => f.value === e.target.value,
+              );
+              if (selected !== undefined) {
+                setStatus(selected.value);
+                setPage(1);
+              }
+            }}
+            className="w-full appearance-none rounded-2xl bg-transparent py-2.5 pr-9 pl-10 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+          >
+            {STATUS_FILTERS.map((filter) => (
+              <option key={filter.value} value={filter.value}>
+                Status: {filter.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={15}
+            className="pointer-events-none absolute right-3.5 text-slate-400"
+          />
+        </div>
+      </div>
+
+      {/* Desktop / Tablet Single-Row Filter Pills */}
+      <div className="hidden w-fit flex-nowrap gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:inline-flex">
         {STATUS_FILTERS.map((filter) => (
           <button
             key={filter.value}
@@ -107,7 +146,7 @@ const AssignmentsList = () => {
       )}
 
       {!isLoading && data && data.items.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {data.items.map((assignment) => (
             <AssignmentCard
               key={assignment.id}

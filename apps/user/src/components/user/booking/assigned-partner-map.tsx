@@ -1,10 +1,32 @@
+import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { KycVerifiedBadge } from "@shared/components/kyc-badge";
-import MapView from "@/components/map/map-view";
+import type MapViewType from "@/components/map/map-view";
+
+type MapViewComponent = ComponentType<Parameters<typeof MapViewType>[0]>;
 
 // Exact partner base point; server only returns it once the partner accepted.
 const AssignedPartnerMap = ({ bookingId }: { bookingId: string }) => {
+  const [MapComponent, setMapComponent] = useState<MapViewComponent | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const mod = await import("@/components/map/map-view");
+      if (active) {
+        setMapComponent(() => mod.default);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const { data } = useQuery(
     rpc.bookings.getAssignedPartnerLocation.queryOptions({
       input: { id: bookingId },
@@ -15,10 +37,10 @@ const AssignedPartnerMap = ({ bookingId }: { bookingId: string }) => {
   }
   return (
     <div>
-      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
         Your partner
       </p>
-      <p className="text-sm font-bold text-slate-800 mb-2">
+      <p className="mb-2 text-sm font-bold text-slate-800">
         {data.partnerName}
         {data.kycVerified && (
           <span className="ml-2 align-middle">
@@ -31,18 +53,24 @@ const AssignedPartnerMap = ({ bookingId }: { bookingId: string }) => {
           </span>
         )}
       </p>
-      <MapView
-        className="h-44"
-        markers={[
-          {
-            id: "partner",
-            lat: Number(data.latitude),
-            lng: Number(data.longitude),
-            pin: "green",
-            label: data.partnerName,
-          },
-        ]}
-      />
+      {MapComponent === null ? (
+        <div className="flex h-44 w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-400">
+          Loading map…
+        </div>
+      ) : (
+        <MapComponent
+          className="h-44"
+          markers={[
+            {
+              id: "partner",
+              lat: Number(data.latitude),
+              lng: Number(data.longitude),
+              pin: "green",
+              label: data.partnerName,
+            },
+          ]}
+        />
+      )}
     </div>
   );
 };

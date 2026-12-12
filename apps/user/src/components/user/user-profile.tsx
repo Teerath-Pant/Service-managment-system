@@ -1,14 +1,22 @@
 import { rpc } from "@shared/lib/rpc";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
-  User,
+  ArrowRight,
   Calendar,
-  ShieldCheck,
+  CalendarCheck,
   Clock,
+  Mail,
+  PenLine,
+  Phone,
   Save,
-  X,
   ShieldAlert,
+  ShieldCheck,
+  User,
+  UserCircle2,
+  Wallet,
+  X,
 } from "lucide-react";
 import type { Gender } from "@repo/shared/enums";
 import { authClient } from "@shared/lib/auth-client";
@@ -18,8 +26,10 @@ const formatGender = (gender: string | null) => {
   if (gender === null) {
     return "Not Specified";
   }
-    return gender.split("_").map((word) => word.charAt(0).toUpperCase()+ word.slice(1)).join(" ");
-  
+  return gender
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 };
 
 function isGender(value: string): value is Gender {
@@ -30,6 +40,14 @@ function isGender(value: string): value is Gender {
     value === "prefer_not_to_say"
   );
 }
+
+const getInitial = (name: string | undefined): string => {
+  if (name === undefined || name.trim() === "") {
+    return "";
+  }
+  return name.trim().charAt(0).toUpperCase();
+};
+
 const UserProfile = () => {
   const queryClient = useQueryClient();
   const { data } = authClient.useSession();
@@ -88,81 +106,117 @@ const UserProfile = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#ff8f00]"></div>
+      <div className="min-h-[70vh] bg-slate-50/70 flex items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-200 border-t-[#ff8c00]" />
       </div>
     );
   }
 
   if (!myProfile) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-sm text-center max-w-sm border border-slate-100">
-          <p className="text-slate-500 font-medium">No profile data found.</p>
+      <div className="min-h-[70vh] bg-slate-50/70 flex items-center justify-center p-4">
+        <div className="max-w-sm rounded-3xl border border-slate-200/80 bg-white p-8 text-center shadow-xs">
+          <p className="text-sm font-semibold text-slate-500">
+            No profile data found.
+          </p>
         </div>
       </div>
     );
   }
 
+  const userName = data?.user.name ?? "My Profile";
+  const userImage = data?.user.image;
+  const hasImage =
+    userImage !== null && userImage !== undefined && userImage !== "";
+  const isVerified =
+    data?.user.emailVerified !== null && data?.user.emailVerified !== undefined;
+  const isAccountActive = data?.user.isActive === true;
+  const userEmail = data?.user.email;
+  const userPhone = data?.user.phone;
+  const avatarInitial = getInitial(data?.user.name);
+
+  const avatarContent = (() => {
+    if (hasImage) {
+      return (
+        <img
+          src={userImage}
+          alt={userName}
+          className="h-full w-full object-cover"
+        />
+      );
+    }
+    if (avatarInitial === "") {
+      return <User size={36} strokeWidth={1.6} />;
+    }
+    return (
+      <span className="text-3xl font-extrabold tracking-tight">
+        {avatarInitial}
+      </span>
+    );
+  })();
+
   return (
-    <div className="min-h-screen bg-slate-50/50 py-10 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Top Header Card / Banner */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-6 md:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full blur-3xl -z-10" />
+    <div className="min-h-screen bg-slate-50/60 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 font-sans">
+      <div className="mx-auto max-w-5xl space-y-6">
+        {/* Hero Profile Banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-[#111820] p-6 sm:p-8 text-white shadow-xl">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#ff8c00]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -bottom-24 h-56 w-56 rounded-full bg-orange-400/10 blur-3xl" />
 
-          <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-            <div className="w-20 h-20 relative bg-orange-50 border-2 border-orange-100 rounded-full flex items-center justify-center text-[#ff8f00] shadow-inner">
-              {data?.user.image !== null &&
-              data?.user.image !== "" &&
-              data?.user.image !== undefined ? (
-                <img
-                  src={data.user.image ?? "/user.jpg"}
-                  alt=""
-                  className="w-full h-full object-cover rounded-full"
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+              <div className="relative shrink-0">
+                <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#ff8c00] to-[#e67300] text-white ring-4 ring-white/10 shadow-lg">
+                  {avatarContent}
+                </div>
+                <span
+                  title={isAccountActive ? "Active account" : "Inactive account"}
+                  className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-[#111820] ${
+                    isAccountActive ? "bg-emerald-400" : "bg-rose-500"
+                  }`}
                 />
-              ) : (
-                <User size={36} strokeWidth={1.5} />
-              )}
-              <span
-                className={`absolute w-4 h-4 bottom-1 right-1 rounded-full ${
-                  data?.user.isActive === true &&
-                  data?.user.isActive !== undefined
-                    ? "bg-emerald-400"
-                    : "bg-rose-500"
-                }`}
-              />
-            </div>
+              </div>
 
-            <div className="space-y-1.5">
-              <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2">
-                <h1 className="text-2xl font-bold text-slate-900">
-                  {data?.user.name ?? "My Profile"}
-                </h1>
-                {data?.user.emailVerified !== null &&
-                data?.user.emailVerified !== undefined ? (
-                  <span className="bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 border border-emerald-100">
-                    <ShieldCheck size={12} /> Verified Account
-                  </span>
-                ) : (
-                  <span className="bg-rose-50 text-rose-700 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 border border-emerald-100">
-                    <ShieldAlert size={12} /> Unverified Account
-                  </span>
-                )}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    {userName}
+                  </h1>
+                  {isVerified ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
+                      <ShieldCheck size={13} /> Verified Account
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-300 ring-1 ring-rose-400/30">
+                      <ShieldAlert size={13} /> Unverified Account
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs sm:text-sm text-slate-300">
+                  Manage your personal details, saved addresses, and account preferences
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                  {userEmail !== null &&
+                    userEmail !== undefined &&
+                    userEmail !== "" && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-xs font-medium text-slate-200 ring-1 ring-white/10">
+                        <Mail size={12} className="text-[#ff8c00]" />
+                        {userEmail}
+                      </span>
+                    )}
+                  {userPhone !== null &&
+                    userPhone !== undefined &&
+                    userPhone !== "" && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-xs font-medium text-slate-200 ring-1 ring-white/10">
+                        <Phone size={12} className="text-[#ff8c00]" />
+                        {userPhone}
+                      </span>
+                    )}
+                </div>
               </div>
-              <div>
-                {data?.user.email !== null && (
-                  <p className="text-xs text-slate-500">{data?.user.email}</p>
-                )}
-                {data?.user.phone !== null && (
-                  <p className="text-xs text-slate-500">{data?.user.phone}</p>
-                )}
-              </div>
-              <p className="text-sm text-slate-500 mt-1">
-                Manage your personal details and preferences
-              </p>
             </div>
-          </div>
 
           {isEditing ? (
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -212,17 +266,15 @@ const UserProfile = () => {
                     value={gender ?? ""}
                     onChange={(e) => {
                       const { value } = e.target;
-
                       if (value === "") {
                         setGender(null);
                         return;
                       }
-
                       if (isGender(value)) {
                         setGender(value);
                       }
                     }}
-                    className="w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#ff8c00] focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/20"
                   >
                     <option value="">Select Gender</option>
                     <option value="male">Male</option>
@@ -231,16 +283,15 @@ const UserProfile = () => {
                     <option value="prefer_not_to_say">Prefer Not To Say</option>
                   </select>
                 ) : (
-                  <p className="text-base font-medium text-slate-800 py-1">
+                  <p className="text-base font-bold text-slate-800">
                     {formatGender(myProfile.gender)}
                   </p>
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Calendar size={14} className="text-slate-400" /> Date of
-                  Birth
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 space-y-2">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <Calendar size={13} className="text-[#ff8c00]" /> Date of Birth
                 </span>
                 {isEditing ? (
                   <input
@@ -249,10 +300,10 @@ const UserProfile = () => {
                     onChange={(e) => {
                       setDob(e.target.value);
                     }}
-                    className="w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#ff8c00] focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/20"
                   />
                 ) : (
-                  <p className="text-base font-medium text-slate-800 py-1">
+                  <p className="text-base font-bold text-slate-800">
                     {myProfile.dob === null
                       ? "Not Added"
                       : new Date(myProfile.dob).toLocaleDateString("en-US", {
@@ -266,16 +317,22 @@ const UserProfile = () => {
             </div>
           </div>
 
-          {/* Right Side: Meta Details */}
-          <div className="space-y-6">
-            <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-3.5">
-              <div className="flex items-start gap-3">
-                <Clock size={16} className="text-slate-400 mt-0.5" />
+          {/* Right Side: Account Metadata + Quick Links */}
+          <div className="space-y-4">
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Account Overview
+              </h3>
+
+              <div className="flex items-center gap-3 rounded-2xl bg-slate-50/80 p-3.5 border border-slate-100">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#ff8c00] shadow-2xs ring-1 ring-slate-200/70">
+                  <Calendar size={16} />
+                </div>
                 <div>
-                  <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wide">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                     Member Since
                   </p>
-                  <p className="text-xs font-medium text-slate-700">
+                  <p className="text-sm font-bold text-slate-800">
                     {new Date(myProfile.createdAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -285,13 +342,15 @@ const UserProfile = () => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 border-t border-slate-50 pt-3">
-                <Clock size={16} className="text-slate-400 mt-0.5" />
+              <div className="flex items-center gap-3 rounded-2xl bg-slate-50/80 p-3.5 border border-slate-100">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-600 shadow-2xs ring-1 ring-slate-200/70">
+                  <Clock size={16} />
+                </div>
                 <div>
-                  <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wide">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                     Last Updated
                   </p>
-                  <p className="text-xs font-medium text-slate-700">
+                  <p className="text-sm font-bold text-slate-800">
                     {new Date(myProfile.updatedAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -302,6 +361,36 @@ const UserProfile = () => {
                   </p>
                 </div>
               </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                to="/booking"
+                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-orange-200 hover:bg-orange-50/40"
+              >
+                <div className="space-y-1">
+                  <CalendarCheck size={18} className="text-[#ff8c00]" />
+                  <p className="text-xs font-bold text-slate-800">Bookings</p>
+                </div>
+                <ArrowRight
+                  size={14}
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                />
+              </Link>
+
+              <Link
+                to="/wallet"
+                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-orange-200 hover:bg-orange-50/40"
+              >
+                <div className="space-y-1">
+                  <Wallet size={18} className="text-[#ff8c00]" />
+                  <p className="text-xs font-bold text-slate-800">My Wallet</p>
+                </div>
+                <ArrowRight
+                  size={14}
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                />
+              </Link>
             </div>
           </div>
         </div>

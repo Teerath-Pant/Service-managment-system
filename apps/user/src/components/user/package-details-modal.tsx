@@ -1,9 +1,9 @@
 import {
+  CalendarCheck,
   Clock,
   IndianRupee,
   PackageSearch,
   Percent,
-  ShoppingBag,
 } from "lucide-react";
 
 export interface PackageDetailsData {
@@ -19,17 +19,13 @@ export interface PackageDetailsData {
 interface PackageDetailsModalProps {
   pkg: PackageDetailsData;
   imageSrc?: string | null;
-  quantity: number;
-  onAdd: () => void;
-  onDecrease: () => void;
+  onBook: () => void;
 }
 
 const PackageDetailsModal = ({
   pkg,
   imageSrc,
-  quantity,
-  onAdd,
-  onDecrease,
+  onBook,
 }: PackageDetailsModalProps) => {
   const price = Number(pkg.discountPrice ?? pkg.basePrice);
   const hasDiscount = pkg.discountPrice !== null && pkg.discountPrice !== "";
@@ -85,30 +81,13 @@ const PackageDetailsModal = ({
       </div>
 
       <div className="pt-2 border-t border-slate-100">
-        {quantity > 0 ? (
-          <div className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2">
-            <button
-              onClick={onDecrease}
-              className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-[#ff8c00] font-bold hover:bg-slate-100"
-            >
-              -
-            </button>
-            <span className="font-bold text-slate-800">{quantity} in cart</span>
-            <button
-              onClick={onAdd}
-              className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-[#ff8c00] font-bold hover:bg-slate-100"
-            >
-              +
-            </button>
-          </div>
-        ) : (
-          <button
-            onClick={onAdd}
-            className="w-full flex items-center justify-center gap-2 bg-[#ff8c00] hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-all active:scale-[0.98]"
-          >
-            <ShoppingBag size={16} /> Add to Cart
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onBook}
+          className="w-full flex items-center justify-center gap-2 bg-[#ff8c00] hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-all active:scale-[0.98]"
+        >
+          <CalendarCheck size={16} /> Book Now
+        </button>
       </div>
     </div>
   );

@@ -60,7 +60,7 @@ const CancelBookingDialog = ({
         }
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="w-[calc(100%-1.5rem)] max-h-[85dvh] overflow-y-auto overflow-x-hidden rounded-2xl p-4 sm:max-w-md sm:p-6">
         <DialogHeader>
           <DialogTitle className="text-slate-900 font-bold">
             Cancel Booking
