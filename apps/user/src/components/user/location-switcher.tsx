@@ -5,6 +5,7 @@ import { isInServiceArea, SERVICE_AREA } from "@repo/shared/service-area";
 import AddressForm from "@shared/components/address/address-form";
 import { rpc } from "@shared/lib/rpc";
 import ModalWrapper from "@/components/user/Modal";
+import ConfirmDeleteAddressDialog from "@/components/address/confirm-delete-address-dialog";
 
 // "Where do you want the service?" in the navbar. The chosen address is the
 // default one, which the service request uses.
@@ -12,6 +13,10 @@ const LocationSwitcher = () => {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<{
+    id: string;
+    label?: string | null;
+  } | null>(null);
 
   const { data, isLoading } = useQuery(
     rpc.addresses.list.queryOptions({ input: { page: 1, pageSize: 50 } }),
@@ -35,13 +40,17 @@ const LocationSwitcher = () => {
   const remove = useMutation(
     rpc.addresses.delete.mutationOptions({
       meta: { successMessage: "Address deleted" },
-      onSuccess: refresh,
+      onSuccess: async () => {
+        await refresh();
+        setPendingDelete(null);
+      },
     }),
   );
 
   const close = () => {
     setOpen(false);
     setAdding(false);
+    setPendingDelete(null);
   };
 
   return (
@@ -65,9 +74,16 @@ const LocationSwitcher = () => {
         <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
       </button>
 
-      <ModalWrapper isOpen={open} onClose={close}>
+      <ModalWrapper
+        isOpen={open}
+        onClose={close}
+        title={adding ? "Add New Address" : "Where do you need the service?"}
+        subtitle={
+          adding ? undefined : `We serve ${SERVICE_AREA.city} only for now.`
+        }
+      >
         {adding ? (
-          <div className="w-full max-w-lg">
+          <div className="w-full [&_form>div:first-child]:hidden">
             <AddressForm
               onSuccess={() => {
                 void refresh();
@@ -80,78 +96,94 @@ const LocationSwitcher = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">
-                Where do you need the service?
-              </h3>
-              <p className="text-xs text-slate-400">
-                We serve {SERVICE_AREA.city} only for now.
-              </p>
-            </div>
-
             {addresses.length === 0 && (
               <p className="rounded-xl border border-dashed border-slate-200 py-6 text-center text-sm text-slate-400">
                 No saved address yet.
               </p>
             )}
 
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {addresses.map((a) => {
                 const served = isInServiceArea(a);
                 const selected = a.id === current?.id;
                 return (
-                  <li key={a.id} className="flex items-stretch gap-2">
-                    <button
-                      type="button"
-                      disabled={choose.isPending}
-                      onClick={() => {
-                        if (selected) {
-                          setOpen(false);
-                        } else {
-                          choose.mutate({ id: a.id, isDefault: true });
-                        }
-                      }}
-                      className={`flex min-w-0 flex-1 items-start gap-3 rounded-xl border p-3 text-left transition ${
-                        selected
-                          ? "border-[#ff8f00] bg-orange-50/50"
-                          : "border-slate-200 hover:border-[#ff8f00]/40"
-                      }`}
-                    >
-                      <MapPin
-                        size={18}
-                        className={`mt-0.5 shrink-0 ${selected ? "text-[#ff8f00]" : "text-slate-400"}`}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold text-slate-800 capitalize">
-                          {a.label ?? "Home"}
-                          <span className="ml-2 text-xs font-medium text-slate-400 normal-case">
-                            {a.fullName}
+                  <li
+                    key={a.id}
+                    className={`rounded-2xl border p-3 transition ${
+                      selected
+                        ? "border-[#ff8f00] bg-orange-50/60"
+                        : "border-slate-200 bg-white hover:border-[#ff8f00]/40"
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <button
+                        type="button"
+                        disabled={choose.isPending}
+                        onClick={() => {
+                          if (selected) {
+                            setOpen(false);
+                          } else {
+                            choose.mutate({ id: a.id, isDefault: true });
+                          }
+                        }}
+                        className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                      >
+                        <span
+                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                            selected
+                              ? "bg-[#ff8f00] text-white"
+                              : "bg-slate-100 text-slate-500"
+                          }`}
+                        >
+                          <MapPin size={15} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <span className="text-sm font-bold text-slate-900 capitalize">
+                              {a.label ?? "Home"}
+                            </span>
+                            <span className="truncate text-xs font-medium text-slate-400">
+                              {a.fullName}
+                            </span>
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-relaxed text-slate-600 wrap-break-word">
+                            {a.addressLine1}, {a.city}
                           </span>
                         </span>
-                        <span className="block text-xs text-slate-500">
-                          {a.addressLine1}, {a.city}
-                        </span>
-                        {!served && (
-                          <span className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-700">
-                            <TriangleAlert size={12} /> Outside {SERVICE_AREA.city}: service not available here
+                      </button>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        {selected && (
+                          <span
+                            aria-label="Selected"
+                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-[#e68000]"
+                          >
+                            <Check size={15} />
                           </span>
                         )}
-                      </span>
-                      {selected && <Check size={18} className="shrink-0 text-[#ff8f00]" />}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Delete ${a.label ?? "Home"} address`}
-                      disabled={remove.isPending}
-                      onClick={() => {
-                        if (window.confirm(`Delete "${a.label ?? "Home"}" address?`)) {
-                          remove.mutate({ id: a.id });
-                        }
-                      }}
-                      className="shrink-0 rounded-xl border border-slate-200 px-3 text-slate-400 hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${a.label ?? "Home"} address`}
+                          disabled={remove.isPending}
+                          onClick={() => {
+                            remove.reset();
+                            setPendingDelete({ id: a.id, label: a.label });
+                          }}
+                          className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {!served && (
+                      <p className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
+                        <TriangleAlert size={13} className="shrink-0" />
+                        <span>
+                          Outside {SERVICE_AREA.city}: service not available here
+                        </span>
+                      </p>
+                    )}
                   </li>
                 );
               })}
@@ -175,6 +207,22 @@ const LocationSwitcher = () => {
           </div>
         )}
       </ModalWrapper>
+
+      <ConfirmDeleteAddressDialog
+        open={pendingDelete !== null}
+        label={pendingDelete?.label}
+        isPending={remove.isPending}
+        errorMessage={remove.isError ? remove.error.message : null}
+        onConfirm={() => {
+          if (pendingDelete !== null) {
+            remove.mutate({ id: pendingDelete.id });
+          }
+        }}
+        onClose={() => {
+          remove.reset();
+          setPendingDelete(null);
+        }}
+      />
     </>
   );
 };

@@ -7,14 +7,13 @@ import {
   Loader2,
   PackageSearch,
   ShieldCheck,
-  ShoppingBag,
 } from "lucide-react";
 import { useState } from "react";
 import ModalWrapper from "@/components/user/Modal";
 import AllSubCategories from "@/components/user/all-sub-categories";
 import PackageDetailsModal from "@/components/user/package-details-modal";
 import type { PackageDetailsData } from "@/components/user/package-details-modal";
-import { useCart } from "@/hooks/use-cart";
+import ServiceRequest from "@/components/user/service-request";
 
 
 export const Route = createFileRoute("/_user/service")({
@@ -47,11 +46,9 @@ const getSubCategorySearch = (
 };
 
 function ServiceDetailsPage() {
-  const { session } = Route.useRouteContext();
-  const cart = useCart(session);
-
   const [selectedPackage, setSelectedPackage] =
     useState<PackageDetailsData | null>(null);
+  const [bookingPackageId, setBookingPackageId] = useState<string | null>(null);
 
   const { id, slug } = Route.useSearch();
   // const subCategorySearch =
@@ -120,7 +117,6 @@ function ServiceDetailsPage() {
     packagesContent = (
       <div className="divide-y divide-slate-100">
         {activePackages.map((pkg) => {
-          const quantity = cart.getQuantity(pkg.id);
           const price = Number(pkg.discountPrice ?? pkg.basePrice);
           const hasDiscount = Boolean(pkg.discountPrice);
 
@@ -197,36 +193,15 @@ function ServiceDetailsPage() {
                 </div>
 
                 <div className="relative sm:-mt-4 z-10 w-28 sm:w-24 flex justify-center">
-                  {quantity > 0 ? (
-                    <div className="w-full bg-white text-[#ff8c00] font-bold py-1.5 px-3 border border-slate-200 rounded-lg shadow-sm text-sm flex items-center justify-between">
-                      <button
-                        onClick={() => {
-                          cart.setQuantity(pkg, quantity - 1);
-                        }}
-                        className="px-2 hover:bg-slate-100 rounded"
-                      >
-                        -
-                      </button>
-                      <span>{quantity}</span>
-                      <button
-                        onClick={() => {
-                          cart.setQuantity(pkg, quantity + 1);
-                        }}
-                        className="px-2 hover:bg-slate-100 rounded"
-                      >
-                        +
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        cart.setQuantity(pkg, 1);
-                      }}
-                      className="w-full bg-white text-[#ff8c00] font-bold py-1.5 px-3 border border-slate-200 rounded-lg shadow-sm text-sm hover:bg-slate-50 hover:border-slate-300 transition-all text-center"
-                    >
-                      Add
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBookingPackageId(pkg.id);
+                    }}
+                    className="w-full bg-white text-[#ff8c00] font-bold py-1.5 px-3 border border-slate-200 rounded-lg shadow-sm text-sm hover:bg-slate-50 hover:border-slate-300 transition-all text-center"
+                  >
+                    Book Now
+                  </button>
                 </div>
               </div>
             </div>
@@ -317,39 +292,6 @@ function ServiceDetailsPage() {
                 ))}
               </ul>
             </div>
-
-            <div className="bg-white border border-slate-100 rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center text-center min-h-45">
-              {cart.totalCount === 0 ? (
-                <>
-                  <div className="p-4 bg-slate-50 rounded-full text-slate-300 relative">
-                    <ShoppingBag className="w-8 h-8" />
-                    <span className="absolute bottom-3 right-3 flex h-2 w-2 rounded-full bg-[#ff8c00]"></span>
-                  </div>
-                  <p className="text-sm font-semibold text-slate-400 mt-4">
-                    No items in your cart
-                  </p>
-                </>
-              ) : (
-                <div className="space-y-3 w-full">
-                  <div className="p-3 bg-orange-50 rounded-full text-[#ff8c00] w-fit mx-auto">
-                    <ShoppingBag className="w-6 h-6" />
-                  </div>
-                  <p className="text-sm font-bold text-slate-800">
-                    You have {cart.totalCount} service
-                    {cart.totalCount > 1 ? "s" : ""} added!
-                  </p>
-                  <p className="text-sm font-bold text-[#ff8c00]">
-                    Total: ₹{cart.totalAmount}
-                  </p>
-                  <Link
-                    to="/cart"
-                    className="w-full bg-[#ff8c00] text-white text-xs font-bold py-2 rounded-lg shadow-sm flex justify-center hover:bg-orange-600 transition-colors"
-                  >
-                    View Cart
-                  </Link>
-                </div>
-              )}
-            </div>
           </div>
         </div>
       </div>
@@ -364,18 +306,28 @@ function ServiceDetailsPage() {
           <PackageDetailsModal
             pkg={selectedPackage}
             imageSrc={subCategory.image}
-            quantity={cart.getQuantity(selectedPackage.id)}
-            onAdd={() => {
-              cart.setQuantity(
-                selectedPackage,
-                cart.getQuantity(selectedPackage.id) + 1,
-              );
+            onBook={() => {
+              const packageId = selectedPackage.id;
+              setSelectedPackage(null);
+              setBookingPackageId(packageId);
             }}
-            onDecrease={() => {
-              cart.setQuantity(
-                selectedPackage,
-                cart.getQuantity(selectedPackage.id) - 1,
-              );
+          />
+        )}
+      </ModalWrapper>
+
+      <ModalWrapper
+        isOpen={bookingPackageId !== null}
+        onClose={() => {
+          setBookingPackageId(null);
+        }}
+      >
+        {bookingPackageId !== null && (
+          <ServiceRequest
+            subCategoryId={subCategory.id}
+            subCategoryName={subCategory.name}
+            initialPackageId={bookingPackageId}
+            onBack={() => {
+              setBookingPackageId(null);
             }}
           />
         )}

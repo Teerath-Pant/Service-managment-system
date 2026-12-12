@@ -62,6 +62,7 @@ type Props = {
   subCategoryId: string;
   subCategoryName: string;
   onBack: () => void;
+  initialPackageId?: string | null;
 };
 
 // Describe the problem and send it to our team, who pick the partner.
@@ -69,6 +70,7 @@ const ServiceRequest = ({
   subCategoryId,
   subCategoryName,
   onBack,
+  initialPackageId = null,
 }: Props) => {
   const { data: session, isPending: sessionLoading } = authClient.useSession();
   const navigate = useNavigate();
@@ -79,7 +81,7 @@ const ServiceRequest = ({
   const [slot, setSlot] = useState<Date | null>(null);
   // Adding an address swaps the view but keeps this component (and what was typed) mounted.
   const [adding, setAdding] = useState(false);
-  const [packageId, setPackageId] = useState<string | null>(null);
+  const [packageId, setPackageId] = useState<string | null>(initialPackageId);
 
   const packagesQuery = useQuery(
     rpc.services.packages.list.queryOptions({
@@ -142,11 +144,13 @@ const ServiceRequest = ({
   }
 
   const header = (
-    <div className="flex items-center gap-3 pr-8">
+    <div className="sticky -top-4 sm:-top-6 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 flex items-center gap-3 border-b border-slate-100 bg-white px-4 py-3.5 pr-12 sm:px-6 sm:py-4">
       <button type="button" onClick={onBack} aria-label="Back">
         <ArrowLeft size={20} />
       </button>
-      <h2 className="text-xl font-bold">{subCategoryName}</h2>
+      <h2 className="text-base sm:text-lg font-bold text-slate-900">
+        {subCategoryName}
+      </h2>
     </div>
   );
 
