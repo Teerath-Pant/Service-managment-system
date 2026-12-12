@@ -1,12 +1,6 @@
 import { partnerUrl } from "@shared/lib/urls";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Mail,
-  MapPin,
-  Phone,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { FooterServices } from "@/components/user/footer-services";
 
 export default function Footer() {
@@ -26,8 +20,7 @@ export default function Footer() {
       <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-orange-500/[0.06] blur-[100px]" />
       <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-orange-500/[0.04] blur-[100px]" />
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-
+      <div className="relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
         {/* Top brand and CTA area */}
         <div className="flex flex-col gap-8 border-b border-white/10 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
           <div className="max-w-xl">
@@ -41,8 +34,8 @@ export default function Footer() {
 
             <p className="mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
               Hovisu helps you book verified professionals for AC repair,
-              plumbing, electrical work, cleaning, painting and pest control
-              in <span className="text-slate-200">[City]</span>. You see the
+              plumbing, electrical work, cleaning, painting and pest control in{" "}
+              <span className="text-slate-200">Your City</span>. You see the
               price before you confirm.
             </p>
           </div>
@@ -61,7 +54,7 @@ export default function Footer() {
             </Link>
 
             <Link
-              to="/become-partner"
+              to="/partner"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:border-orange-400/50 hover:bg-white/[0.08]"
             >
               Become a Partner
@@ -71,82 +64,79 @@ export default function Footer() {
         </div>
 
         {/* Footer links */}
-        
-<div className="grid grid-cols-2 gap-x-8 gap-y-10 py-10 sm:grid-cols-3 sm:gap-x-10 lg:gap-x-16 lg:py-14">
 
-  {/* Company */}
-  <div>
-    <h3 className={headingClass}>Company</h3>
-    <ul className="space-y-3">
-      <li>
-        <Link to="/about-us" className={footerLinkClass}>
-          About Us
-        </Link>
-      </li>
-      <li>
-        <Link to="/contact-us" className={footerLinkClass}>
-          Contact Us
-        </Link>
-      </li>
-      <li>
-        <Link to="/services-page" className={footerLinkClass}>
-          Services
-        </Link>
-      </li>
-    </ul>
-  </div>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 py-10 sm:grid-cols-3 sm:gap-x-10 lg:gap-x-16 lg:py-14">
+          {/* Company */}
+          <div>
+            <h3 className={headingClass}>Company</h3>
+            <ul className="space-y-3">
+              <li>
+                <Link to="/about-us" className={footerLinkClass}>
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact-us" className={footerLinkClass}>
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/services-page" className={footerLinkClass}>
+                  Services
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-  {/* For Professionals */}
-  <div>
-    <h3 className={headingClass}>For Professionals</h3>
-    <ul className="space-y-3">
-      <li>
-        <Link to="/become-partner" className={footerLinkClass}>
-          Become a Partner
-        </Link>
-      </li>
-      <li>
+          {/* For Professionals */}
+          <div>
+            <h3 className={headingClass}>For Professionals</h3>
+            <ul className="space-y-3">
+              <li>
+                <Link to="/partner" className={footerLinkClass}>
+                  Become a Partner
+                </Link>
+              </li>
+              {/* <li>
         <a href="/field-service-management" className={footerLinkClass}>
           Field Service Management Software
         </a>
-      </li>
-      <li>
-        <a href={partnerLoginUrl} className={footerLinkClass}>
-          Partner Login
-        </a>
-      </li>
-    </ul>
-  </div>
+      </li> */}
+              <li>
+                <a href={partnerLoginUrl} className={footerLinkClass}>
+                  Partner Login
+                </a>
+              </li>
+            </ul>
+          </div>
 
-  {/* Help */}
-  <div className="col-span-2 sm:col-span-1">
-    <h3 className={headingClass}>Help</h3>
-    <ul className="space-y-3">
-      <li>
-        <Link to="/about-us" hash="faq" className={footerLinkClass}>
-          FAQs
-        </Link>
-      </li>
-      <li>
-        <a href="/cancellation-policy" className={footerLinkClass}>
-          Cancellation Policy
-        </a>
-      </li>
-      <li>
-        <a href="/terms-of-service" className={footerLinkClass}>
-          Terms of Service
-        </a>
-      </li>
-      <li>
-        <a href="/privacy-policy" className={footerLinkClass}>
-          Privacy Policy
-        </a>
-      </li>
-    </ul>
-  </div>
-
-</div>
-
+          {/* Help */}
+          <div className="col-span-2 sm:col-span-1">
+            <h3 className={headingClass}>Help</h3>
+            <ul className="space-y-3">
+              <li>
+                <Link to="/about-us" hash="faq" className={footerLinkClass}>
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <a href="/cancellation-policy" className={footerLinkClass}>
+                  Cancellation Policy
+                </a>
+              </li>
+              <li>
+                <a href="/terms-and-conditions" className={footerLinkClass}>
+                  Terms of Service
+                </a>
+              </li>
+              <li>
+                <a href="/privacy-policy" className={footerLinkClass}>
+                  Privacy Policy
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
 
         {/* Contact information */}
         <div className="grid gap-6 border-t border-white/10 py-9 sm:grid-cols-2 lg:grid-cols-3">
