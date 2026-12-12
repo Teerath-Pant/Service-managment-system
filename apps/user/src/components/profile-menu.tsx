@@ -1,74 +1,65 @@
 import { authClient } from "@shared/lib/auth-client";
 import type { Session } from "@repo/auth";
 import { useNavigate } from "@tanstack/react-router";
-import { SquareArrowOutUpRight } from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 
-interface props {
+interface ProfileMenuProps {
   setProfileMenuOpen: () => void;
   data: Session;
 }
 
-const ProfileMenu = ({ setProfileMenuOpen, data }: props) => {
+const ProfileMenu = ({ setProfileMenuOpen, data }: ProfileMenuProps) => {
   const navigate = useNavigate();
+
   const handleSignOut = async () => {
     await authClient.signOut();
     void navigate({ to: "/" });
   };
+
   return (
     <>
       {/* Invisible overlay to detect outside click */}
-      <div
-        role="presentation"
-        className="fixed inset-0 z-40"
-        onClick={() => {setProfileMenuOpen()}}
+      <button
+        type="button"
+        aria-label="Close profile menu"
+        className="fixed inset-0 z-40 cursor-default"
+        onClick={() => {
+          setProfileMenuOpen();
+        }}
       />
-      <div className="absolute -right-8 top-full mt-3 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50">
-        <div className="px-4 py-2 border-b border-gray-100 relative">
-          <p className="text-sm font-semibold text-[#1f2937] truncate">
+      <div className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-slate-100 bg-white py-1.5 shadow-xl z-50">
+        <div className="border-b border-slate-100 px-4 py-2.5">
+          <p className="truncate text-sm font-bold text-slate-900">
             {data.user.name}
           </p>
-          <p className="text-xs text-gray-500 truncate">{data.user.email}</p>
-          {data.user.role !== "admin" && (
-            <SquareArrowOutUpRight
-              onClick={() => {
-                void navigate({ to: "/profile" });
-                setProfileMenuOpen();
-              }}
-              className="absolute top-3 right-3 w-4 h-4 text-gray-400"
-            />
-          )}
+          <p className="truncate text-xs text-slate-400">{data.user.email}</p>
         </div>
+
         <ul className="py-1">
           <li>
             <button
+              type="button"
               onClick={() => {
-                void navigate({ to: "/wallet" });
+                void navigate({ to: "/booking" });
                 setProfileMenuOpen();
               }}
-              className="w-full text-left px-4 py-2 text-sm text-[#1f2937] hover:bg-gray-50 hover:text-[#ff8c00] transition-colors cursor-pointer"
+              className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-orange-50/70 hover:text-[#ff8c00]"
             >
-              My Wallet
+              <LayoutDashboard size={15} />
+              <span>Dashboard</span>
             </button>
           </li>
-          {/* {isDashboardVisible!=="" && (
-            <li>
-              <button
-                onClick={handleDashboard}
-                className="block px-4 py-2 text-sm text-[#1f2937] hover:bg-gray-50 hover:text-[#ff8c00] transition-colors"
-              >
-                Dashboard
-              </button>
-            </li>
-          )} */}
           <li>
             <button
+              type="button"
               onClick={() => {
                 setProfileMenuOpen();
                 void handleSignOut();
               }}
-              className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+              className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
             >
-              Logout
+              <LogOut size={15} />
+              <span>Logout</span>
             </button>
           </li>
         </ul>

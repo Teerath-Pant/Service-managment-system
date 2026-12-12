@@ -16,15 +16,17 @@ import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as UserIndexRouteImport } from './routes/_user/index'
+import { Route as UserDashboardRouteRouteImport } from './routes/_user/_dashboard/route'
 import { Route as UserAboutUsRouteImport } from './routes/_user/about-us'
 import { Route as UserBecomePartnerRouteImport } from './routes/_user/become-partner'
-import { Route as UserBookingRouteImport } from './routes/_user/booking'
 import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
-import { Route as UserProfileRouteImport } from './routes/_user/profile'
+import { Route as UserDashboardRouteImport } from './routes/_user/dashboard'
 import { Route as UserServiceRouteImport } from './routes/_user/service'
 import { Route as UserServicesPageRouteImport } from './routes/_user/services-page'
-import { Route as UserSupportRouteImport } from './routes/_user/support'
-import { Route as UserWalletRouteImport } from './routes/_user/wallet'
+import { Route as UserDashboardBookingRouteImport } from './routes/_user/_dashboard/booking'
+import { Route as UserDashboardProfileRouteImport } from './routes/_user/_dashboard/profile'
+import { Route as UserDashboardSupportRouteImport } from './routes/_user/_dashboard/support'
+import { Route as UserDashboardWalletRouteImport } from './routes/_user/_dashboard/wallet'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -59,6 +61,10 @@ const UserIndexRoute = UserIndexRouteImport.update({
   path: '/',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserDashboardRouteRoute = UserDashboardRouteRouteImport.update({
+  id: '/_dashboard',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const UserAboutUsRoute = UserAboutUsRouteImport.update({
   id: '/about-us',
   path: '/about-us',
@@ -69,19 +75,14 @@ const UserBecomePartnerRoute = UserBecomePartnerRouteImport.update({
   path: '/become-partner',
   getParentRoute: () => UserRouteRoute,
 } as any)
-const UserBookingRoute = UserBookingRouteImport.update({
-  id: '/booking',
-  path: '/booking',
-  getParentRoute: () => UserRouteRoute,
-} as any)
 const UserContactUsRoute = UserContactUsRouteImport.update({
   id: '/contact-us',
   path: '/contact-us',
   getParentRoute: () => UserRouteRoute,
 } as any)
-const UserProfileRoute = UserProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+const UserDashboardRoute = UserDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => UserRouteRoute,
 } as any)
 const UserServiceRoute = UserServiceRouteImport.update({
@@ -94,15 +95,25 @@ const UserServicesPageRoute = UserServicesPageRouteImport.update({
   path: '/services-page',
   getParentRoute: () => UserRouteRoute,
 } as any)
-const UserSupportRoute = UserSupportRouteImport.update({
+const UserDashboardBookingRoute = UserDashboardBookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
+  getParentRoute: () => UserDashboardRouteRoute,
+} as any)
+const UserDashboardProfileRoute = UserDashboardProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => UserDashboardRouteRoute,
+} as any)
+const UserDashboardSupportRoute = UserDashboardSupportRouteImport.update({
   id: '/support',
   path: '/support',
-  getParentRoute: () => UserRouteRoute,
+  getParentRoute: () => UserDashboardRouteRoute,
 } as any)
-const UserWalletRoute = UserWalletRouteImport.update({
+const UserDashboardWalletRoute = UserDashboardWalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
-  getParentRoute: () => UserRouteRoute,
+  getParentRoute: () => UserDashboardRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -113,13 +124,14 @@ export interface FileRoutesByFullPath {
   '/signup': typeof AuthSignupRoute
   '/about-us': typeof UserAboutUsRoute
   '/become-partner': typeof UserBecomePartnerRoute
-  '/booking': typeof UserBookingRoute
   '/contact-us': typeof UserContactUsRoute
-  '/profile': typeof UserProfileRoute
+  '/dashboard': typeof UserDashboardRoute
   '/service': typeof UserServiceRoute
   '/services-page': typeof UserServicesPageRoute
-  '/support': typeof UserSupportRoute
-  '/wallet': typeof UserWalletRoute
+  '/booking': typeof UserDashboardBookingRoute
+  '/profile': typeof UserDashboardProfileRoute
+  '/support': typeof UserDashboardSupportRoute
+  '/wallet': typeof UserDashboardWalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof UserIndexRoute
@@ -129,32 +141,35 @@ export interface FileRoutesByTo {
   '/signup': typeof AuthSignupRoute
   '/about-us': typeof UserAboutUsRoute
   '/become-partner': typeof UserBecomePartnerRoute
-  '/booking': typeof UserBookingRoute
   '/contact-us': typeof UserContactUsRoute
-  '/profile': typeof UserProfileRoute
+  '/dashboard': typeof UserDashboardRoute
   '/service': typeof UserServiceRoute
   '/services-page': typeof UserServicesPageRoute
-  '/support': typeof UserSupportRoute
-  '/wallet': typeof UserWalletRoute
+  '/booking': typeof UserDashboardBookingRoute
+  '/profile': typeof UserDashboardProfileRoute
+  '/support': typeof UserDashboardSupportRoute
+  '/wallet': typeof UserDashboardWalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_user': typeof UserRouteRouteWithChildren
+  '/_user/_dashboard': typeof UserDashboardRouteRouteWithChildren
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_user/about-us': typeof UserAboutUsRoute
   '/_user/become-partner': typeof UserBecomePartnerRoute
-  '/_user/booking': typeof UserBookingRoute
   '/_user/contact-us': typeof UserContactUsRoute
-  '/_user/profile': typeof UserProfileRoute
+  '/_user/dashboard': typeof UserDashboardRoute
   '/_user/service': typeof UserServiceRoute
   '/_user/services-page': typeof UserServicesPageRoute
-  '/_user/support': typeof UserSupportRoute
-  '/_user/wallet': typeof UserWalletRoute
   '/_user/': typeof UserIndexRoute
+  '/_user/_dashboard/booking': typeof UserDashboardBookingRoute
+  '/_user/_dashboard/profile': typeof UserDashboardProfileRoute
+  '/_user/_dashboard/support': typeof UserDashboardSupportRoute
+  '/_user/_dashboard/wallet': typeof UserDashboardWalletRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,11 +181,12 @@ export interface FileRouteTypes {
     | '/signup'
     | '/about-us'
     | '/become-partner'
-    | '/booking'
     | '/contact-us'
-    | '/profile'
+    | '/dashboard'
     | '/service'
     | '/services-page'
+    | '/booking'
+    | '/profile'
     | '/support'
     | '/wallet'
   fileRoutesByTo: FileRoutesByTo
@@ -182,31 +198,34 @@ export interface FileRouteTypes {
     | '/signup'
     | '/about-us'
     | '/become-partner'
-    | '/booking'
     | '/contact-us'
-    | '/profile'
+    | '/dashboard'
     | '/service'
     | '/services-page'
+    | '/booking'
+    | '/profile'
     | '/support'
     | '/wallet'
   id:
     | '__root__'
     | '/_auth'
     | '/_user'
+    | '/_user/_dashboard'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/reset-password'
     | '/_auth/signup'
     | '/_user/about-us'
     | '/_user/become-partner'
-    | '/_user/booking'
     | '/_user/contact-us'
-    | '/_user/profile'
+    | '/_user/dashboard'
     | '/_user/service'
     | '/_user/services-page'
-    | '/_user/support'
-    | '/_user/wallet'
     | '/_user/'
+    | '/_user/_dashboard/booking'
+    | '/_user/_dashboard/profile'
+    | '/_user/_dashboard/support'
+    | '/_user/_dashboard/wallet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -265,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserIndexRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/_user/_dashboard': {
+      id: '/_user/_dashboard'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof UserDashboardRouteRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/_user/about-us': {
       id: '/_user/about-us'
       path: '/about-us'
@@ -279,13 +305,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserBecomePartnerRouteImport
       parentRoute: typeof UserRouteRoute
     }
-    '/_user/booking': {
-      id: '/_user/booking'
-      path: '/booking'
-      fullPath: '/booking'
-      preLoaderRoute: typeof UserBookingRouteImport
-      parentRoute: typeof UserRouteRoute
-    }
     '/_user/contact-us': {
       id: '/_user/contact-us'
       path: '/contact-us'
@@ -293,11 +312,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserContactUsRouteImport
       parentRoute: typeof UserRouteRoute
     }
-    '/_user/profile': {
-      id: '/_user/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof UserProfileRouteImport
+    '/_user/dashboard': {
+      id: '/_user/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof UserDashboardRouteImport
       parentRoute: typeof UserRouteRoute
     }
     '/_user/service': {
@@ -314,19 +333,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserServicesPageRouteImport
       parentRoute: typeof UserRouteRoute
     }
-    '/_user/support': {
-      id: '/_user/support'
+    '/_user/_dashboard/booking': {
+      id: '/_user/_dashboard/booking'
+      path: '/booking'
+      fullPath: '/booking'
+      preLoaderRoute: typeof UserDashboardBookingRouteImport
+      parentRoute: typeof UserDashboardRouteRoute
+    }
+    '/_user/_dashboard/profile': {
+      id: '/_user/_dashboard/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof UserDashboardProfileRouteImport
+      parentRoute: typeof UserDashboardRouteRoute
+    }
+    '/_user/_dashboard/support': {
+      id: '/_user/_dashboard/support'
       path: '/support'
       fullPath: '/support'
-      preLoaderRoute: typeof UserSupportRouteImport
-      parentRoute: typeof UserRouteRoute
+      preLoaderRoute: typeof UserDashboardSupportRouteImport
+      parentRoute: typeof UserDashboardRouteRoute
     }
-    '/_user/wallet': {
-      id: '/_user/wallet'
+    '/_user/_dashboard/wallet': {
+      id: '/_user/_dashboard/wallet'
       path: '/wallet'
       fullPath: '/wallet'
-      preLoaderRoute: typeof UserWalletRouteImport
-      parentRoute: typeof UserRouteRoute
+      preLoaderRoute: typeof UserDashboardWalletRouteImport
+      parentRoute: typeof UserDashboardRouteRoute
     }
   }
 }
@@ -349,29 +382,42 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
+interface UserDashboardRouteRouteChildren {
+  UserDashboardBookingRoute: typeof UserDashboardBookingRoute
+  UserDashboardProfileRoute: typeof UserDashboardProfileRoute
+  UserDashboardSupportRoute: typeof UserDashboardSupportRoute
+  UserDashboardWalletRoute: typeof UserDashboardWalletRoute
+}
+
+const UserDashboardRouteRouteChildren: UserDashboardRouteRouteChildren = {
+  UserDashboardBookingRoute: UserDashboardBookingRoute,
+  UserDashboardProfileRoute: UserDashboardProfileRoute,
+  UserDashboardSupportRoute: UserDashboardSupportRoute,
+  UserDashboardWalletRoute: UserDashboardWalletRoute,
+}
+
+const UserDashboardRouteRouteWithChildren =
+  UserDashboardRouteRoute._addFileChildren(UserDashboardRouteRouteChildren)
+
 interface UserRouteRouteChildren {
+  UserDashboardRouteRoute: typeof UserDashboardRouteRouteWithChildren
   UserAboutUsRoute: typeof UserAboutUsRoute
   UserBecomePartnerRoute: typeof UserBecomePartnerRoute
-  UserBookingRoute: typeof UserBookingRoute
   UserContactUsRoute: typeof UserContactUsRoute
-  UserProfileRoute: typeof UserProfileRoute
+  UserDashboardRoute: typeof UserDashboardRoute
   UserServiceRoute: typeof UserServiceRoute
   UserServicesPageRoute: typeof UserServicesPageRoute
-  UserSupportRoute: typeof UserSupportRoute
-  UserWalletRoute: typeof UserWalletRoute
   UserIndexRoute: typeof UserIndexRoute
 }
 
 const UserRouteRouteChildren: UserRouteRouteChildren = {
+  UserDashboardRouteRoute: UserDashboardRouteRouteWithChildren,
   UserAboutUsRoute: UserAboutUsRoute,
   UserBecomePartnerRoute: UserBecomePartnerRoute,
-  UserBookingRoute: UserBookingRoute,
   UserContactUsRoute: UserContactUsRoute,
-  UserProfileRoute: UserProfileRoute,
+  UserDashboardRoute: UserDashboardRoute,
   UserServiceRoute: UserServiceRoute,
   UserServicesPageRoute: UserServicesPageRoute,
-  UserSupportRoute: UserSupportRoute,
-  UserWalletRoute: UserWalletRoute,
   UserIndexRoute: UserIndexRoute,
 }
 

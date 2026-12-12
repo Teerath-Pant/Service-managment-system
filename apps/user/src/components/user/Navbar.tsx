@@ -1,10 +1,14 @@
 import { authClient } from "@shared/lib/auth-client";
 import { Link, useLocation } from "@tanstack/react-router";
-import { CalendarCheck, LifeBuoy, User } from "lucide-react";
+import { User } from "lucide-react";
 import { useState } from "react";
 import ProfileMenu from "@/components/profile-menu";
 import NotificationBell from "@shared/components/notification-bell";
 import LocationSwitcher from "@/components/user/location-switcher";
+import {
+  DashboardDesktopNav,
+  isDashboardPath,
+} from "@/components/user/dashboard-nav";
 
 export const Navbar = () => {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -44,15 +48,21 @@ export const Navbar = () => {
               </Link>
             )}
 
+            {data && <NotificationBell />}
+
             {data && (
               <div className="relative">
                 <button
+                  type="button"
+                  aria-label="Open profile menu"
                   onClick={() => {
                     setProfileMenuOpen(!profileMenuOpen);
                   }}
-                  className="text-[#1f2937] hover:text-[#ff8c00] hover:cursor-pointer transition-colors"
+                  className="text-[#1f2937] hover:text-[#ff8c00] hover:cursor-pointer transition-colors flex items-center"
                 >
-                  {data.user.image !== null && data.user.image !== undefined ? (
+                  {data.user.image !== null &&
+                  data.user.image !== undefined &&
+                  data.user.image !== "" ? (
                     <img
                       src={data.user.image}
                       alt={data.user.name}
@@ -76,31 +86,11 @@ export const Navbar = () => {
                 )}
               </div>
             )}
-
-            {data && <NotificationBell />}
-
-            <Link
-              to="/booking"
-              className="text-[#1f2937] hover:text-[#ff8c00] transition-colors relative"
-              activeProps={{ className: "text-[#ff8c00]" }}
-            >
-              <div className="flex flex-col items-center justify-center">
-                <div className="relative">
-                  <CalendarCheck className="h-5 w-5 sm:h-6 sm:w-6" />
-                </div>
-              </div>
-            </Link>
-            <Link
-              to="/support"
-              aria-label="Help & support"
-              className="text-[#1f2937] hover:text-[#ff8c00] transition-colors"
-              activeProps={{ className: "text-[#ff8c00]" }}
-            >
-              <LifeBuoy className="h-5 w-5 sm:h-6 sm:w-6" />
-            </Link>
           </div>
         </div>
       </nav>
+
+      {data && isDashboardPath(location.pathname) && <DashboardDesktopNav />}
 
       {/* Mobile Search Drawer */}
       {/* {isSearchOpen && (
