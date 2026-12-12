@@ -38,7 +38,7 @@ const BookingDetailsModal = ({
         }
       }}
     >
-      <DialogContent className="flex flex-col w-[calc(100%-1.5rem)] max-w-lg max-h-[85dvh] sm:max-h-[90vh] overflow-hidden rounded-2xl p-0 gap-0 bg-white border border-slate-100 shadow-2xl">
+      <DialogContent className="flex flex-col w-[calc(100%-1.5rem)] sm:max-w-lg max-h-[85dvh] sm:max-h-[90vh] overflow-hidden rounded-2xl p-0 gap-0 bg-white border border-slate-100 shadow-2xl">
         <DialogHeader className="shrink-0 border-b border-slate-100 bg-white px-4 py-4 pr-12 text-left sm:px-6">
           <DialogTitle className="text-base sm:text-lg text-slate-900 font-bold break-all">
             {booking ? booking.bookingNumber : "Booking Details"}
