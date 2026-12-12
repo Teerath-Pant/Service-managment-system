@@ -218,64 +218,48 @@ const UserProfile = () => {
               </div>
             </div>
 
-            <div className="shrink-0">
-              {isEditing ? (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    disabled={updateProfileMutation.isPending}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/20 disabled:opacity-50"
-                  >
-                    <X size={16} /> Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={updateProfileMutation.isPending}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-[#e67300] active:scale-[0.98] disabled:opacity-50"
-                  >
-                    <Save size={16} />
-                    {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsEditing(true);
-                  }}
-                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-[#e67300] active:scale-[0.98]"
-                >
-                  <PenLine size={15} /> Edit Profile
-                </button>
-              )}
+          {isEditing ? (
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button
+                onClick={handleCancel}
+                disabled={updateProfileMutation.isPending}
+                className="flex items-center justify-center gap-1.5 w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition-all duration-200 text-sm disabled:opacity-50"
+              >
+                <X size={16} /> Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={updateProfileMutation.isPending}
+                className="flex items-center justify-center gap-1.5 w-full sm:w-auto bg-[#ff8f00] hover:bg-[#e68000] text-white font-semibold px-4 py-2.5 rounded-xl transition-all duration-200 shadow-md shadow-orange-500/10 active:scale-95 text-sm disabled:opacity-50"
+              >
+                <Save size={16} />
+                {updateProfileMutation.isPending ? "Saving..." : "Save"}
+              </button>
             </div>
-          </div>
-        </section>
+          ) : (
+            <button
+              onClick={() => {
+                setIsEditing(true);
+              }}
+              className="w-full sm:w-auto bg-[#ff8f00] hover:bg-[#e68000] text-white font-semibold px-6 py-2.5 rounded-xl transition-all duration-200 shadow-md shadow-orange-500/10 hover:shadow-orange-500/20 active:scale-95 text-sm"
+            >
+              Edit Profile
+            </button>
+          )}
+        </div>
 
-        {/* Main Info Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Personal Information Card */}
-          <div className="lg:col-span-2 rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-xs space-y-5">
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
-                <UserCircle2 size={20} />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                  Personal Information
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Your basic profile details
-                </p>
-              </div>
-            </div>
+        {/* Grid Container for details */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Left Side: Profile Info */}
+          <div className="md:col-span-2 bg-white border border-slate-100 rounded-2xl p-6 shadow-sm space-y-6">
+            <h3 className="text-lg font-bold text-slate-800 border-b border-slate-100 pb-3">
+              Personal Information
+            </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 space-y-2">
-                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <User size={13} className="text-[#ff8c00]" /> Gender
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="space-y-1.5">
+                <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                  Gender
                 </span>
                 {isEditing ? (
                   <select

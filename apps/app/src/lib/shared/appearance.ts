@@ -6,9 +6,10 @@ import { APPEARANCE_KEY } from '@/constants/app';
 
 export type AppearanceChoice = 'system' | 'light' | 'dark';
 
+// Light until the user picks something else (System or Dark) in Edit profile.
 const saved = (): AppearanceChoice => {
   const v = SecureStore.getItem(APPEARANCE_KEY);
-  return v === 'light' || v === 'dark' ? v : 'system';
+  return v === 'system' || v === 'dark' ? v : 'light';
 };
 
 // Overrides the scheme useColorScheme() reports, so useTheme() and every screen follow it with no other change.

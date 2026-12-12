@@ -51,9 +51,6 @@ function ServiceDetailsPage() {
   const [bookingPackageId, setBookingPackageId] = useState<string | null>(null);
 
   const { id, slug } = Route.useSearch();
-  // const subCategorySearch =
-  //   id === undefined ? (slug === undefined ? undefined : { slug }) : { id };
-
   const subCategorySearch = getSubCategorySearch(id, slug);
 
   const { data: subCategory, isLoading: subCategoryLoading } = useQuery(

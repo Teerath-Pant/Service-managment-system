@@ -1,6 +1,4 @@
-// import { authClient } from "@shared/lib/auth-client";
 import { useNavigate } from "@tanstack/react-router";
-import { Bug, Paintbrush, Sparkles, Wind, Wrench, Zap } from "lucide-react";
 
 const handleClick = () => {
   document.querySelector("#our-services")?.scrollIntoView({
@@ -8,15 +6,6 @@ const handleClick = () => {
     block: "start",
   });
 };
-
-const categories = [
-  { label: "AC repair and service", icon: Wind },
-  { label: "Plumber", icon: Wrench },
-  { label: "Electrician", icon: Zap },
-  { label: "Home deep cleaning", icon: Sparkles },
-  { label: "Painting", icon: Paintbrush },
-  { label: "Pest control", icon: Bug },
-];
 
 const stats = [
   { k: "4.8", v: "Average rating of service" },
@@ -49,9 +38,6 @@ const collage = [
 
 export default function HeroBanner() {
   const navigate = useNavigate();
-
-  // const { data, isPending } = authClient.useSession();
-  // const hideBecomePartner = ["partner","admin"].includes(data?.user.role ?? "");
 
   const handleBecomePartnerClick = () => {
     void navigate({

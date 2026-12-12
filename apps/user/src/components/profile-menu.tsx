@@ -14,17 +14,6 @@ const ProfileMenu = ({ setProfileMenuOpen, data }: props) => {
     await authClient.signOut();
     void navigate({ to: "/" });
   };
-  // const isDashboardVisible =
-  //   data.user.role && ["admin", "partner"].includes(data.user.role);
-
-  // const handleDashboard = () => {
-  //   setProfileMenuOpen();
-  //   if (data.user.role === "admin") {
-  //     void navigate({ to: "/admin" });
-  //   } else {
-  //     void navigate({ to: "/partner" });
-  //   }
-  // };
   return (
     <>
       {/* Invisible overlay to detect outside click */}

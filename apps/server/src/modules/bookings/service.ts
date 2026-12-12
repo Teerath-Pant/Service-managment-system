@@ -68,7 +68,16 @@ import {
   PartnerStatus,
   Role,
 } from "@repo/shared/enums";
-import { and, asc, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  inArray,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 import { WalletService } from "@/modules/wallet/service";
@@ -1510,10 +1519,39 @@ export const BookingService = {
 
     const details = await bookingContext(bookingIds);
 
+    // What each booking is for, for the customer's booking list: the package
+    // names in order, and the first package photo as the thumbnail.
+    const itemRows =
+      bookingIds.length > 0
+        ? await db
+            .select({
+              bookingId: bookingItems.bookingId,
+              name: servicePackages.name,
+              image: servicePackages.image,
+            })
+            .from(bookingItems)
+            .innerJoin(
+              servicePackages,
+              eq(bookingItems.packageId, servicePackages.id)
+            )
+            .where(inArray(bookingItems.bookingId, bookingIds))
+            .orderBy(asc(bookingItems.createdAt))
+        : [];
+    const names = new Map<string, string[]>();
+    const covers = new Map<string, string>();
+    for (const item of itemRows) {
+      names.set(item.bookingId, [...(names.get(item.bookingId) ?? []), item.name]);
+      if (item.image && !covers.has(item.bookingId)) {
+        covers.set(item.bookingId, item.image);
+      }
+    }
+
     const items: BookingOutput[] = rows.map((r) => ({
       ...r,
       hasReview: reviewedBookingIdSet.has(r.id),
       serviceName: details.get(r.id)?.serviceName ?? null,
+      packageNames: names.get(r.id) ?? [],
+      coverImage: covers.get(r.id) ?? null,
     }));
 
     return {

@@ -33,6 +33,10 @@ const light = {
   // Menu and tab icons, Flipkart-style: blue strokes with a soft blue fill (duotone).
   icon: '#2874F0',
   iconSoft: '#E3EEFF',
+  /** Home header: a blue band that fades into the page below it. White text on it. */
+  head: '#2874F0',
+  /** Booking page header: deep charcoal, pairs with the black main button and lets status colours pop. White text on it. */
+  live: '#1C1C1E',
 
   // Accent fills, and the text and icons drawn on them
   accent: '#111111',
@@ -90,6 +94,10 @@ const dark: Theme = {
   // Dark mode keeps icons monochrome.
   icon: '#FAF6F3',
   iconSoft: 'rgba(255,255,255,0.08)',
+  // Deep navy: blue identity without a glaring band at night.
+  head: '#1B2C4D',
+  // A step above `bg`, so the bar still reads as a bar at night.
+  live: '#26221F',
 
   // Inverted on dark: a near-black accent would vanish into the background.
   accent: '#FAF6F3',
@@ -130,6 +138,9 @@ export const common = {
   ink: '#111111',
   shadow: '#000000',
   plateRing: 'rgba(255,255,255,0.9)',
+  /** Secondary text and round button fills on the coloured home header. */
+  onHeadMuted: 'rgba(255,255,255,0.8)',
+  onHeadFill: 'rgba(255,255,255,0.18)',
   /** In-app navigation: the route line, its darker edge (also the turn banner), and the partner's dot. */
   route: '#2F7BF5',
   routeEdge: '#1A56C4',

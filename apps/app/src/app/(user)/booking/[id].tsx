@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { toast } from 'sonner-native';
 import { CalendarClock, CalendarX2, MapPin, StickyNote } from 'lucide-react-native';
 
@@ -26,6 +27,8 @@ import { StatusTimeline } from '@/components/shared/status-timeline';
 import { OrderLines } from '@/components/shared/order-lines';
 import { InfoCard } from '@/components/shared/info-card';
 import { dayLabel, shortDate, timeLabel } from '@/lib/shared/format';
+import { useMyTickets } from '@/lib/shared/support';
+import { SupportCard } from '@/components/user/bookings/support-card';
 
 const PHOTO_GROUPS = [
   { type: 'issue', label: 'Your photos' },
@@ -45,12 +48,22 @@ export default function BookingScreen() {
   const [rebooking, setRebooking] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const b = booking.data;
+  // Support tickets raised about this booking.
+  const tickets = (useMyTickets().data?.items ?? []).filter((t) => t.bookingId === id);
+
+  // White clock and icons over the green header while this page is on screen.
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setStyle('light');
+      return () => StatusBar.setStyle('auto');
+    }, []),
+  );
 
   if (booking.isError) return <Redirect href="/bookings" />;
   if (!b) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-        <ScreenHeader title="Booking" />
+        <ScreenHeader title="Booking" fill={theme.live} />
         <ActivityIndicator style={styles.loading} color={theme.muted} />
       </View>
     );
@@ -84,7 +97,7 @@ export default function BookingScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader title="Booking" />
+      <ScreenHeader title="Booking" fill={theme.live} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -117,7 +130,8 @@ export default function BookingScreen() {
         {PARTNER_ON_JOB.includes(b.status) ? <PartnerLocationCard bookingId={b.id} /> : null}
 
         <StatusTimeline status={b.status} placed={shortDate(new Date(b.createdAt).getTime())} slot={slot} partner={b.partner?.name} cancelReason={b.cancelReason} />
-        <View style={card}>
+        {/* No border here: a soft fill sets the services apart. */}
+        <View style={[styles.card, { backgroundColor: theme.field, borderWidth: 0 }]}>
           <OrderLines items={items} />
         </View>
         <InfoCard
@@ -152,25 +166,19 @@ export default function BookingScreen() {
         ) : null}
         <BillCard bill={bill} count={count} />
         {b.status === 'completed' && b.hasReview ? <Text style={[styles.reviewed, { color: theme.muted }]}>Thanks, you rated this service.</Text> : null}
-        <Text
-          role="link"
-          onPress={() => router.push({ pathname: '/support/new', params: { bookingId: b.id, booking: b.bookingNumber } })}
-          style={[styles.reviewed, styles.help, { color: theme.fg }]}
-        >
-          Need help with this booking?
-        </Text>
+        <SupportCard bookingId={b.id} bookingNumber={b.bookingNumber} tickets={tickets} />
       </ScrollView>
 
       {canCancel || canReschedule ? (
         <BottomBar>
           {canCancel ? (
             <View style={styles.half}>
-              <Button label="Cancel" variant="outline" danger onPress={() => setCancelling(true)} />
+              <Button label="Cancel" variant="outline" danger small onPress={() => setCancelling(true)} />
             </View>
           ) : null}
           {canReschedule ? (
             <View style={styles.half}>
-              <Button label="Reschedule" onPress={() => setPicking(true)} />
+              <Button label="Reschedule" small onPress={() => setPicking(true)} />
             </View>
           ) : null}
         </BottomBar>
@@ -178,12 +186,12 @@ export default function BookingScreen() {
         <BottomBar>
           {canBookAgain ? (
             <View style={styles.half}>
-              <Button label="Book again" variant={b.hasReview || b.status !== 'completed' ? 'primary' : 'outline'} onPress={() => setRebooking(true)} />
+              <Button label="Book again" variant={b.hasReview || b.status !== 'completed' ? 'primary' : 'outline'} fill={theme.live} onPress={() => setRebooking(true)} />
             </View>
           ) : null}
           {b.status === 'completed' && !b.hasReview ? (
             <View style={styles.half}>
-              <Button label="Rate service" onPress={() => router.push({ pathname: '/review/[id]', params: { id: b.id } })} />
+              <Button label="Rate service" fill={theme.live} onPress={() => router.push({ pathname: '/review/[id]', params: { id: b.id } })} />
             </View>
           ) : null}
         </BottomBar>
@@ -236,7 +244,6 @@ const styles = StyleSheet.create({
   cardNote: { fontSize: 13, marginTop: 4 },
   half: { flex: 1 },
   reviewed: { fontSize: 13, textAlign: 'center', marginTop: 4 },
-  help: { fontWeight: '700', paddingVertical: 8 },
   photoGroups: { gap: 16 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
   photo: { width: 76, height: 76, borderRadius: 12 },

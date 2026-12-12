@@ -1,30 +1,3 @@
-// import { useRef } from "react";
-
-// export function useHorizontalScroll() {
-//   const containerRef = useRef<HTMLDivElement>(null);
-
-//   const scroll = (dir: "l" | "r") => {
-//     const el = containerRef.current;
-//     if (!el) {return;}
-//     const { scrollLeft, scrollWidth, clientWidth } = el;
-//     const amt = clientWidth;
-//     el.scrollTo({
-//       left:
-//         dir === "l"
-//           ? (scrollLeft <= 20
-//             ? scrollWidth - clientWidth
-//             : scrollLeft - amt)
-//           : (scrollLeft + clientWidth >= scrollWidth - 20
-//             ? 0
-//             : scrollLeft + amt),
-//       behavior: "smooth",
-//     });
-//   };
-
-//   return { containerRef, scroll };
-// }
-
-
 import { useRef } from "react";
 
 export function useHorizontalScroll() {

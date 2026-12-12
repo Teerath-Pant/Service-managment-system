@@ -35,6 +35,9 @@ export const env = createEnv({
     BREVO_API_KEY: z.string().optional(),
     MAIL_FROM_EMAIL: z.email().optional(),
     MAIL_FROM_NAME: z.string().default("Field Service"),
+    // Redis for the short-lived cache (e.g. redis://localhost:6379). Khaali ho to
+    // cache server ki memory mein chalta hai, Redis band ho to bina cache ke DB se.
+    REDIS_URL: z.string().optional(),
     // Partner ko itne minute mein assignment accept/reject karna hai, warna expire.
     ASSIGNMENT_EXPIRY_MINUTES: z.coerce.number().int().min(1).default(30),
   },

@@ -98,7 +98,8 @@ export function Field({ icon: Icon, label, value, onChangeText, prefix, trailing
           {footer}
         </View>
       </View>
-      {divider ? <View style={[styles.divider, { backgroundColor: theme.line }]} /> : null}
+      {/* Page-colour line: reads as a gap between rows on the card's soft fill. */}
+      {divider ? <View style={[styles.divider, { backgroundColor: theme.bg }]} /> : null}
     </View>
   );
 }
@@ -110,7 +111,7 @@ export function EditedDot() {
 }
 
 export const fieldStyles = StyleSheet.create({
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 52 },
+  divider: { height: 1, marginLeft: 52 },
 });
 
 const styles = StyleSheet.create({

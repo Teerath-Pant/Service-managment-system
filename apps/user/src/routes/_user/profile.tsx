@@ -1,4 +1,3 @@
-// import PartnerProfile from "@/components/partner/PartnerProfile";
 import UserProfile from "@/components/user/user-profile";
 import { authClient } from "@shared/lib/auth-client";
 import { createFileRoute, redirect } from "@tanstack/react-router";

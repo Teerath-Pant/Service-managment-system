@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Clock, SearchX, X } from 'lucide-react-native';
 
@@ -41,9 +42,8 @@ export default function SearchScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
-      <Text role="heading" style={[styles.title, { color: theme.fg }]}>
-        Search
-      </Text>
+      {/* Soft orange wash behind the search bar, fading into the page. */}
+      <LinearGradient pointerEvents="none" colors={[theme.brandSoft, theme.bg]} style={[styles.wash, { height: insets.top + 200 }]} />
       <View style={styles.field}>
         <SearchField value={query} onChange={setQuery} inputRef={inputRef} onSubmit={remember} />
       </View>
@@ -136,8 +136,8 @@ const styles = StyleSheet.create({
   tileArt: { borderRadius: 16 },
   tileText: { fontSize: 12.5, fontWeight: '600', textAlign: 'center' },
   screen: { flex: 1 },
-  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.9, paddingHorizontal: 16, paddingTop: 12 },
-  field: { paddingHorizontal: 16, paddingTop: 14 },
+  wash: { position: 'absolute', top: 0, left: 0, right: 0 },
+  field: { paddingHorizontal: 16, paddingTop: 12 },
   content: { padding: 16, gap: 14 },
   label: { fontSize: 15, fontWeight: '700' },
   empty: { alignItems: 'center', paddingTop: 60 },
