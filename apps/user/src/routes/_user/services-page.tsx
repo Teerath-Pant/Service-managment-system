@@ -1,24 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
+  Bug,
+  CalendarDays,
   CheckCircle2,
-  Clock3,
-  Home,
-  Wrench,
-  Refrigerator,
-  Sparkles,
-  Paintbrush,
-  Scissors,
-  CalendarCheck,
-  ShieldCheck,
-  Hammer,
-  Sofa,
-  Zap,
+  ChevronDown,
   ChevronRight,
+  Clock3,
+  HelpCircle,
+  Paintbrush,
+  Plug,
+  Search,
+  ShieldCheck,
+  Snowflake,
+  Sparkles,
   Star,
-  Headphones,
+  Users,
+  Wrench,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_user/services-page")({
@@ -26,373 +25,444 @@ export const Route = createFileRoute("/_user/services-page")({
   head: () => ({
     meta: [
       {
-        title: "Home Services | Appliance Repair, Home Upgrades & More | Hovisu",
+        title:
+          "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | Hovisu",
       },
       {
         name: "description",
         content:
-          "Explore Hovisu home services, including appliance repair, signature home upgrades, home repairs, spa and salon services. Find the right service for your home.",
+          "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. Verified professionals, prices shown before you book.",
       },
       {
         name: "keywords",
         content:
-          "home services, appliance repair, home improvement, home upgrades, home repair services, spa and salon services, home service provider",
+          "home services near me, AC repair, plumber near me, electrician near me, home deep cleaning, house painting, pest control, verified professionals",
       },
       { name: "robots", content: "index, follow" },
+      { property: "og:title", content: "Home Services Near You | Hovisu" },
+      {
+        property: "og:description",
+        content:
+          "Book verified home service professionals. See the price before you confirm with Hovisu.",
+      },
+      { property: "og:url", content: "https://hovisu.com/services-page" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: "http://hovisu.com/services-page" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(jsonLd),
+      },
     ],
   }),
 });
 
-/* -------------------------------------------------- */
-/* Images                                              */
-/* -------------------------------------------------- */
-
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85",
-  appliance:
-    "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=1000&q=85",
-  upgrades:
-    "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85",
-  repairs:
-    "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=85",
-  salon:
-    "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1000&q=85",
-  professional:
-    "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1200&q=85",
-  home:
-    "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85",
-  interior:
-    "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1200&q=85",
-};
-
-/* -------------------------------------------------- */
-/* Service categories                                  */
-/* -------------------------------------------------- */
-
 const services = [
   {
-    number: "01",
-    title: "Appliance Repair",
+    id: "ac",
+    title: "AC repair and service in Your City",
+    shortTitle: "AC Repair",
     description:
-      "Keep your everyday essentials running smoothly with professional appliance repair and maintenance services.",
-    image: IMG.appliance,
-    icon: Refrigerator,
-    items: [
-      "Refrigerator and freezer repair",
-      "Washing machine repair",
-      "Air conditioning services",
-      "Kitchen appliance repair",
-    ],
+      "An AC that cools weakly, drips indoors or trips the power usually has a simple cause, like a clogged filter, low gas or a worn capacitor. Our technicians find the fault and fix it, often in one visit. Book a regular AC service before the hot months to keep the cooling strong and catch small problems early.",
+    tasks: ["AC repair for split and window units", "AC service with filter and coil cleaning", "AC gas refilling", "AC installation and uninstallation"],
+    price: "Starting from ₹[price]",
+    icon: Snowflake,
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStoDAPt7rUL2sqyx8jJTWC8I-33b-C8rWssxMEynqPGw&s=10",
+    cta: "Book AC Service",
+    details: "View AC repair details →",
   },
   {
-    number: "02",
-    title: "Signature Home Upgrades",
+    id: "plumbing",
+    title: "Plumber in Your City",
+    shortTitle: "Plumbing",
     description:
-      "Give your living spaces a fresh look with thoughtful upgrades that bring comfort, functionality and style together.",
-    image: IMG.upgrades,
-    icon: Sparkles,
-    items: [
-      "Interior improvements",
-      "Home styling and upgrades",
-      "Space enhancement",
-      "Custom home improvements",
-    ],
-  },
-  {
-    number: "03",
-    title: "Home Repairs & Upgrades",
-    description:
-      "From everyday fixes to larger home improvements, get help keeping your home comfortable and well maintained.",
-    image: IMG.repairs,
-    icon: Hammer,
-    items: [
-      "General home repairs",
-      "Electrical maintenance",
-      "Plumbing assistance",
-      "Painting and finishing",
-    ],
-  },
-  {
-    number: "04",
-    title: "Spa & Salon",
-    description:
-      "Make time for yourself with convenient personal care, beauty and wellness services.",
-    image: IMG.salon,
-    icon: Scissors,
-    items: [
-      "Beauty and grooming",
-      "Hair care and styling",
-      "Personal care services",
-      "Relaxation and wellness",
-    ],
-  },
-];
-
-const panels = [
-  {
-    id: "appliance",
-    image: IMG.appliance,
-    alt: "Modern home appliance",
-    status: "Appliance care",
-  },
-  {
-    id: "upgrades",
-    image: IMG.upgrades,
-    alt: "Beautiful upgraded home interior",
-    status: "Home upgrades",
-  },
-  {
-    id: "repairs",
-    image: IMG.professional,
-    alt: "Professional home maintenance",
-    status: "Home repairs",
-  },
-  {
-    id: "salon",
-    image: IMG.salon,
-    alt: "Modern spa and salon interior",
-    status: "Personal care",
-  },
-];
-
-const processSteps = [
-  {
-    number: "01",
-    title: "Explore the services",
-    description:
-      "Browse our range of home services and find the solution that matches your needs.",
-    icon: Home,
-  },
-  {
-    number: "02",
-    title: "Choose what you need",
-    description:
-      "Select your preferred service and share the details of the work you want done.",
-    icon: CalendarCheck,
-  },
-  {
-    number: "03",
-    title: "Connect with a professional",
-    description:
-      "Get connected with a suitable service professional for your requirements.",
+      "A small leak under the sink can quietly ruin a cabinet, and a slow drain tends to get worse. Book a plumber for tap repair, leakage repair, blocked drain cleaning, pipe fitting, or installing taps, showers and toilets. If water is spreading, pick the earliest slot and turn off the main valve while you wait.",
+    tasks: ["Tap and mixer repair or replacement", "Leakage repair in pipes and fittings", "Blocked drain and toilet cleaning", "Bathroom and kitchen fitting installation"],
+    price: "Starting from ₹[price]",
     icon: Wrench,
+    image:
+      "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=900&q=85",
+    cta: "Book a Plumber",
+    details: "View plumbing details →",
+  },
+  {
+    id: "electrical",
+    title: "Electrician in Your City",
+    shortTitle: "Electrical",
+    description:
+      "Our electricians handle fan installation, light fittings, switchboard repair, socket replacement and wiring repair. They can also trace why your MCB keeps tripping. Sparks, a burning smell or a hot switch are signs to stop using that point and book an electrician soon.",
+    tasks: ["Fan, light and geyser point installation", "Switch, socket and switchboard repair", "Wiring repair and fault finding", "MCB and inverter connection checks"],
+    price: "Starting from ₹[price]",
+    icon: Plug,
+    image:
+      "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=85",
+    cta: "Book an Electrician",
+    details: "View electrical details →",
+  },
+  {
+    id: "cleaning",
+    title: "Home deep cleaning in Your City",
+    shortTitle: "Deep Cleaning",
+    description:
+      "A deep clean reaches the grease on kitchen tiles, the hard-water stains in the bathroom and the dust on top of cupboards. Book a full home deep clean, or just the room that needs it most. People often book one before a festival, after renovation work or before moving into a new home.",
+    tasks: ["Full home deep cleaning", "Bathroom cleaning", "Kitchen cleaning", "Sofa and carpet cleaning", "Move-in and move-out cleaning"],
+    price: "Starting from ₹[price]",
+    icon: Sparkles,
+    image:
+      "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=900&q=85",
+    cta: "Book Deep Cleaning",
+    details: "View cleaning details →",
+  },
+  {
+    id: "painting",
+    title: "House painting in Your City",
+    shortTitle: "Painting",
+    description:
+      "Whether it's one bedroom or the whole house, our painters handle interior and exterior painting. They cover your furniture, fix small cracks, prepare the walls and clean up afterwards. You get a quote before work begins, so the wall painting cost is agreed up front.",
+    tasks: ["Interior painting for rooms or the full home", "Exterior painting", "Single wall or texture painting", "Wall putty and crack repair before painting"],
+    price: "Starting from ₹[price] or [free site visit for a quote]",
+    icon: Paintbrush,
+    image:
+      "https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=900&q=85",
+    cta: "Get a Painting Quote",
+    details: "View painting details →",
+  },
+  {
+    id: "pest",
+    title: "Pest control in Your City",
+    shortTitle: "Pest Control",
+    description:
+      "Cockroaches, termites and bed bugs each need a different treatment, and a general spray rarely clears them for good. Our pest control professionals pick the treatment that fits the pest and the size of your home. Book termite treatment as soon as you see mud tubes or hollow-sounding wood.",
+    tasks: ["Cockroach control", "Termite treatment", "Bed bug treatment", "General pest control"],
+    price: "Starting from ₹[price]",
+    icon: Bug,
+    image:
+      "https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?auto=format&fit=crop&w=900&q=85",
+    cta: "Book Pest Control",
+    details: "View pest control details →",
+  },
+];
+
+const reasons = [
+  {
+    icon: ShieldCheck,
+    description:
+      "Each pro is vetted before their first booking so you know who’s coming in your home.",
+  },
+  {
+    icon: CheckCircle2,
+    description:
+      "You get the price for each service before you confirm it, so no new numbers appear once the job begins.",
+  },
+  {
+    icon: Clock3,
+    description:
+      "You can schedule urgent jobs for the same day and monitor each booking from request to final payment.",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    description:
+      "Choose your service and see price.",
+    icon: Search,
+  },
+  {
+    number: "02",
+    description:
+      "Pick a time and date or same day slot for urgent work.",
+    icon: CalendarDays,
+  },
+  {
+    number: "03",
+    description:
+      "A certified pro comes to your house and gets it done.",
+    icon: ShieldCheck,
   },
   {
     number: "04",
-    title: "Enjoy your refreshed home",
     description:
-      "Get your home service completed and enjoy a more comfortable living space.",
+      "Keep an eye on the booking in your account until it's paid and closed.",
     icon: CheckCircle2,
   },
 ];
 
 const faqs = [
   {
-    question: "What types of home services does Hovisu offer?",
+    question: "How long does an AC service take?",
     answer:
-      "Hovisu offers a range of home services, including appliance repair, signature home upgrades, general home repairs and upgrades, and spa and salon services. More service categories can be explored as they become available.",
+      "A standard service on one split AC usually takes about an hour. Gas refilling or a repair can add more time, depending on the fault.",
   },
   {
-    question: "Can I book appliance repair services?",
+    question: "Why is my AC running but not cooling?",
     answer:
-      "Yes. You can explore appliance repair services for household appliances and select the service that matches your requirements.",
+      "The most common causes are a dirty filter, low refrigerant gas or a blocked outdoor unit. Clean the filter first; if the cooling is still weak, book an AC repair so a technician can check the gas and the compressor.",
   },
   {
-    question: "What are Signature Home Upgrades?",
+    question: "What should I do while I wait for a plumber to fix a leak?",
     answer:
-      "Signature Home Upgrades focus on improving the appearance, comfort and functionality of your living spaces through home enhancement and improvement services.",
+      "Turn off the main water valve or the valve under the leaking fitting, move anything that could get wet, and put a bucket under the drip. Then book the earliest plumber slot.",
   },
   {
-    question: "Can I find home repair professionals through Hovisu?",
+    question: "Why does my MCB keep tripping?",
     answer:
-      "Hovisu helps customers explore home repair and maintenance services for different household requirements, including general repairs and home improvements.",
+      "An MCB usually trips because a circuit is overloaded, there is a short circuit, or an appliance is leaking current to earth. Unplug heavy appliances and reset it once; if it trips again, book an electrician instead of forcing it back on.",
   },
   {
-    question: "Does Hovisu offer spa and salon services?",
+    question: "How long does home deep cleaning take?",
     answer:
-      "Yes. Spa and salon services are part of the service categories offered through Hovisu, covering personal care, beauty and wellness requirements.",
+      "It depends on the size of your home: a single room can take an hour or two, while a full home can take most of a day.",
   },
   {
-    question: "How do I get started?",
+    question: "Do I need to be home during the service?",
     answer:
-      "Start by exploring the available service categories, select the service you need and follow the booking process to submit your requirements.",
+      "Yes, someone should be home to let the professional in, show them the problem and check the work before the booking is closed.",
+  },
+  {
+    question: "How do I know if my home has termites?",
+    answer:
+      "Look for thin mud tubes on walls, wood that sounds hollow when tapped, or small piles of what looks like sawdust. If you see any of these, book a termite treatment soon, as the damage spreads out of sight.",
+  },
+  {
+    question: "How often should I get pest control done?",
+    answer:
+      "Most homes book general pest control for cockroaches every few months, and termite treatment when signs appear or as the professional advises. Kitchens and older buildings may need it more often.",
+  },
+  {
+    question: "Is pest control safe for children and pets?",
+    answer:
+      "Ask about the products being used when you book, and follow the professional's advice on how long to keep children and pets away from treated rooms.",
+  },
+  {
+    question: "How do I get a quote for house painting?",
+    answer:
+      "Book a painting quote on Hovisu and a professional will come out and measure the walls / give you a price based on your room sizes. You get the full price before any work begins.",
   },
 ];
 
-/* -------------------------------------------------- */
-/* Shared styles                                       */
-/* -------------------------------------------------- */
-
-const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-[#ff8c00] px-6 py-3.5 font-bold text-[#0e2238] shadow-[0_3px_0_#b85f00] transition hover:bg-[#ffa126] active:translate-y-[2px] active:shadow-[0_1px_0_#b85f00]";
-
-const inlineLink =
-  "inline-flex items-center gap-2 font-bold text-[#b85f00] underline decoration-2 underline-offset-4 transition hover:text-[#8f4800]";
-
-/* -------------------------------------------------- */
-/* Page                                                */
-/* -------------------------------------------------- */
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://hovisu.com/#organization",
+      name: "Hovisu",
+      url: "https://hovisu.com/",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://hovisu.com/logo.png",
+      },
+      description:
+        "Hovisu connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "support@hovisu.com",
+        url: "https://hovisu.com/contact-us",
+        areaServed: "IN",
+        availableLanguage: ["English"],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://hovisu.com/#website",
+      url: "https://hovisu.com/",
+      name: "Hovisu",
+      publisher: { "@id": "https://hovisu.com/#organization" },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://hovisu.com/#webpage",
+      url: "https://hovisu.com/",
+      name: "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | Hovisu",
+      description:
+        "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. Verified professionals, prices shown before you book.",
+      isPartOf: { "@id": "https://hovisu.com/#website" },
+      about: { "@id": "https://hovisu.com/#organization" },
+      mainEntity: { "@id": "https://hovisu.com/#services" },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://hovisu.com/#services",
+      name: "Home Services Available on Hovisu",
+      numberOfItems: 6,
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      itemListElement: services.map((service, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Service",
+          name: service.title,
+          description: service.description,
+          provider: { "@id": "https://hovisu.com/#organization" },
+          areaServed: {
+            "@type": "City",
+            name: "Rudrapur",
+            containedInPlace: {
+              "@type": "State",
+              name: "Uttarakhand",
+            },
+          },
+        },
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://hovisu.com/#faq",
+      isPartOf: { "@id": "https://hovisu.com/#webpage" },
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+  ],
+};
 
 function ServicesPage() {
-  const [active, setActive] = useState(0);
+  const [search, setSearch] = useState("");
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  useEffect(() => {
-    const elements = [
-      ...document.querySelectorAll<HTMLElement>("[data-panel]"),
-    ];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(Number((entry.target as HTMLElement).dataset.panel));
-          }
-        }
-      },
-      {
-        rootMargin: "-40% 0px -50% 0px",
-      },
+  const filteredServices = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return services;
+    return services.filter((service) =>
+      [service.title, service.description, service.cta, ...service.tasks]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
     );
-
-    elements.forEach((element) => observer.observe(element));
-
-    return () => observer.disconnect();
-  }, []);
+  }, [search]);
 
   return (
     <main
-      className="min-h-screen overflow-hidden bg-[#f3f6f9] text-[#0e2238] antialiased"
-      style={{ fontFamily: "'Figtree', system-ui, sans-serif" }}
+      className="min-h-screen overflow-hidden bg-[#fffaf4] text-[#202a35] antialiased"
+      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap');
-
-        .ps-head {
-          font-family: 'Bricolage Grotesque', 'Figtree', sans-serif;
-          letter-spacing: -0.035em;
-        }
-
-        .ps-grid {
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .hovisu-heading { letter-spacing: -0.045em; }
+        .hovisu-grid {
           background-image:
-            linear-gradient(to right, rgba(14,34,56,.045) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(14,34,56,.045) 1px, transparent 1px);
-          background-size: 36px 36px;
+            linear-gradient(to right, rgba(126, 82, 37, .045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(126, 82, 37, .045) 1px, transparent 1px);
+          background-size: 38px 38px;
         }
-
-        .service-card img {
-          transition: transform .7s cubic-bezier(.2,.7,.2,1);
-        }
-
-        .service-card:hover img {
-          transform: scale(1.055);
-        }
-
-        .service-card .service-arrow {
-          transition: transform .3s ease, background .3s ease;
-        }
-
-        .service-card:hover .service-arrow {
-          transform: translate(3px,-3px);
-          background: #ff8c00;
-        }
-
-        .service-line {
-          transform-origin: left;
-          animation: service-line 1s ease-out both;
-        }
-
-        @keyframes service-line {
-          from { transform: scaleX(0); }
-          to { transform: scaleX(1); }
-        }
-
+        .hovisu-card-image { transition: transform .65s cubic-bezier(.2,.7,.2,1); }
+        .hovisu-card:hover .hovisu-card-image { transform: scale(1.05); }
         @media (prefers-reduced-motion: reduce) {
-          *, *::before, *::after {
-            scroll-behavior: auto !important;
-            animation-duration: .01ms !important;
-            transition-duration: .01ms !important;
-          }
+          *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
         }
       `}</style>
 
-      {/* -------------------------------------------------- */}
       {/* HERO */}
-      {/* -------------------------------------------------- */}
-
-      <section className="ps-grid relative border-b border-[#d5dee8]">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
+      <section className="hovisu-grid relative border-b border-orange-100">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.04fr_.96fr] lg:gap-16 lg:px-8 lg:py-24">
           <div className="relative z-10">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#d5dee8] bg-white px-4 py-2 text-sm font-bold text-[#53677e]">
-              <span className="h-2 w-2 rounded-full bg-[#ff8c00]" />
-              Your home, taken care of
-            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-orange-800 shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-[#f28a20]" />
+              Home services made simpler
+            </span>
 
-            <h1 className="ps-head max-w-2xl text-4xl font-extrabold leading-[1.06] sm:text-5xl lg:text-[3.8rem]">
-              Everything your home needs,{" "}
-              <span className="relative inline-block text-[#b85f00]">
-                all in one place.
-                <span className="service-line absolute -bottom-2 left-0 h-1 w-full rounded-full bg-[#ff8c00]" />
-              </span>
+            <h1 className="hovisu-heading mt-6 max-w-2xl text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.7rem]">
+              Home repair and cleaning services{" "}
+              <span className="text-[#e87916]">in Your City</span>
             </h1>
 
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#53677e] sm:text-xl">
-              From appliance repairs and home improvements to personal care
-              services, Hovisu makes it easier to find the services that make
-              everyday living better.
+            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+              AC repair, plumbers, electricians, deep cleaning, painting and pest control, all from verified professionals. Click on a service to view the price before booking.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-5">
-              <a href="#services" className={primaryBtn}>
-                Explore Our Services
-                <ArrowRight className="h-4 w-4" />
-              </a>
-
-              <a href="#how-it-works" className={inlineLink}>
-                How it works
+            <div className="mt-8 max-w-xl">
+              <label
+                htmlFor="service-search"
+                className="mb-2 block text-sm font-bold text-slate-700"
+              >
+                What do you need cleaned or repaired today?
+              </label>
+              <div className="flex flex-col gap-3 rounded-2xl border border-orange-100 bg-white p-2 shadow-[0_14px_40px_rgba(110,70,30,.09)] sm:flex-row">
+                <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
+                  <Search className="h-5 w-5 shrink-0 text-orange-600" />
+                  <input
+                    id="service-search"
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Try AC repair, plumbing, cleaning..."
+                    className="h-12 w-full min-w-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                  />
+                </div>
+                <a
+                  href="#services"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#f28a20] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#df7410]"
+                >
+                  Book a Service
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+              <Link
+                to="/partner"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-slate-700 transition hover:text-orange-700"
+              >
+                Are you a pro? Partner up
                 <ChevronRight className="h-4 w-4" />
-              </a>
+              </Link>
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 text-sm font-semibold text-[#53677e]">
-              <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#b85f00]" />
-                Multiple service categories
-              </span>
-              <span className="flex items-center gap-2">
-                <Home className="h-4 w-4 text-[#b85f00]" />
-                Everyday home solutions
-              </span>
+            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4 border-t border-orange-100 pt-6">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                <span>
+                  <strong className="text-slate-900">4.8</strong> average
+                  service rating
+                </span>
+              </div>
+              <div className="text-sm font-semibold text-slate-600">
+                <strong className="text-slate-900">10K+</strong> happy
+                customers
+              </div>
+              <div className="text-sm font-semibold text-slate-600">
+                <strong className="text-slate-900">500+</strong> verified
+                professionals
+              </div>
             </div>
           </div>
 
           <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-            <div className="absolute -right-5 -top-5 h-32 w-32 rounded-full bg-[#ffb455]/30 blur-3xl" />
-
-            <div className="relative overflow-hidden rounded-[1.5rem] bg-[#dce4ec] shadow-[0_25px_65px_rgba(14,34,56,.14)]">
+            <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-orange-200/70 blur-3xl" />
+            <div className="relative overflow-hidden rounded-[2rem] bg-orange-100 shadow-[0_28px_70px_rgba(103,66,31,.16)]">
               <img
-                src={IMG.hero}
-                alt="Beautiful and comfortable modern home interior"
-                className="h-[370px] w-full object-cover sm:h-[480px]"
+                src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85"
+                alt="Bright, comfortable modern home interior"
+                className="h-[360px] w-full object-cover sm:h-[480px]"
               />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0e2238]/70 via-transparent to-transparent" />
-
-              <div className="absolute bottom-5 left-5 right-5 rounded-xl border border-white/30 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#fff0dc] text-[#b85f00]">
-                    <Home className="h-6 w-6" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/70 bg-white/95 p-4 shadow-xl backdrop-blur sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                    <ShieldCheck className="h-6 w-6" />
                   </div>
-
-                  <div className="min-w-0">
-                    <p className="ps-head text-lg font-extrabold">
-                      A better home starts here.
+                  <div>
+                    <p className="font-extrabold text-slate-900">
+                      Know the price. Know who's coming.
                     </p>
-                    <p className="mt-1 text-sm text-[#64748b]">
-                      Discover services for every corner of life.
+                    <p className="mt-1 text-sm text-slate-500">
+                      Book home services with more clarity.
                     </p>
                   </div>
-
-                  <ArrowUpRight className="ml-auto h-6 w-6 shrink-0 text-[#b85f00]" />
                 </div>
               </div>
             </div>
@@ -400,462 +470,223 @@ function ServicesPage() {
         </div>
       </section>
 
-      {/* -------------------------------------------------- */}
-      {/* SERVICE INTRO */}
-      {/* -------------------------------------------------- */}
-
-      <section id="services" className="scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <span className="text-sm font-extrabold uppercase tracking-[.18em] text-[#b85f00]">
-                What we offer
-              </span>
-
-              <h2 className="ps-head mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-                The right service for every part of your home.
-              </h2>
+      {/* INTRO */}
+      <section className="px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-[.75fr_1.25fr] md:items-center">
+          <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
+            A better way to get things done
+          </span>
+          <div>
+            <p className="text-base leading-8 text-slate-600 sm:text-lg">
+              If something is broken, not cooling anymore or needs a good clean you can book someone for it here. Every professional on Hovisu is verified before they take a booking, and every service shows its price up front. Choose a slot that suits you, or a same-day slot if it can't wait.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {services.map((service) => (
+                <a
+                  key={service.id}
+                  href={`#${service.id}`}
+                  className="rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-orange-800 shadow-sm transition hover:bg-orange-50"
+                >
+                  {service.shortTitle}
+                </a>
+              ))}
             </div>
+          </div>
+        </div>
+      </section>
 
-            <p className="max-w-md text-lg leading-relaxed text-[#53677e]">
-              From essential household fixes to meaningful home improvements
-              and personal care, explore our range of services.
+      {/* SERVICES */}
+      <section
+        id="services"
+        className="scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
+              What we do
+            </span>
+            <h2 className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
+              Home services we provide in Your City
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
+              Pick a service to see its price and the slots available in your
+              area.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service) => {
-              const Icon = service.icon;
+          {search && (
+            <div className="mt-8 flex items-center justify-between gap-3 rounded-xl bg-orange-50 px-4 py-3 text-sm text-slate-700">
+              <span>
+                Showing {filteredServices.length} service
+                {filteredServices.length === 1 ? "" : "s"} for “{search}”
+              </span>
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="font-bold text-orange-700 hover:text-orange-900"
+              >
+                Clear search
+              </button>
+            </div>
+          )}
 
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredServices.map((service, index) => {
+              const Icon = service.icon;
               return (
-                <a
-                  key={service.number}
-                  href="#service-details"
-                  className="service-card group flex flex-col overflow-hidden rounded-2xl border border-[#dce3eb] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#f1b86e] hover:shadow-[0_20px_45px_rgba(14,34,56,.09)]"
+                <article
+                  key={service.id}
+                  className="hovisu-card group scroll-mt-24 flex h-full flex-col overflow-hidden rounded-2xl border border-orange-100 bg-[#fffdf9] transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_20px_50px_rgba(111,70,31,.10)]"
                 >
-                  <div className="relative h-56 overflow-hidden bg-[#e7edf2]">
+                  <div className="relative h-52 overflow-hidden bg-orange-50">
                     <img
                       src={service.image}
                       alt={service.title}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="hovisu-card-image h-full w-full object-cover"
                     />
-
-                    <div className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#b85f00] shadow-md">
+                    <div className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-orange-700 shadow-md">
                       <Icon className="h-5 w-5" />
                     </div>
-
-                    <span className="absolute bottom-4 right-4 rounded-md bg-[#0e2238]/85 px-3 py-1.5 text-xs font-bold text-white backdrop-blur">
-                      {service.number}
+                    <span className="absolute right-4 top-4 rounded-full bg-slate-900/75 px-3 py-1.5 text-xs font-bold text-white">
+                      0{index + 1}
                     </span>
                   </div>
-
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <h3 className="ps-head text-xl font-extrabold leading-snug">
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="text-xl font-extrabold tracking-tight text-slate-900">
                       {service.title}
                     </h3>
-
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-[#64748b]">
+                    <p className="mt-3 flex-1 text-sm leading-7 text-slate-600">
                       {service.description}
                     </p>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-[#e6ebf0] pt-4">
-                      <span className="text-sm font-bold text-[#b85f00]">
-                        Explore services
-                      </span>
-
-                      <span className="service-arrow flex h-9 w-9 items-center justify-center rounded-full bg-[#fff0dc] text-[#b85f00]">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
+                    <p className="mt-5 text-xs font-extrabold uppercase tracking-wide text-slate-500">
+                      What you can book:
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {service.tasks.map((task) => (
+                        <span
+                          key={task}
+                          className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-900"
+                        >
+                          {task}
+                        </span>
+                      ))}
                     </div>
+                   
                   </div>
-                </a>
+                </article>
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* -------------------------------------------------- */}
-      {/* STICKY STORY SECTION */}
-      {/* -------------------------------------------------- */}
-
-      <section
-        id="service-details"
-        className="border-y border-[#d5dee8] bg-white"
-      >
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:px-8">
-
-          {/* Sticky image */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-8 h-[calc(100vh-5rem)] py-8">
-              <div className="relative h-full overflow-hidden rounded-2xl bg-[#0e2238] shadow-xl">
-                {panels.map((panel, index) => (
-                  <img
-                    key={panel.id}
-                    src={panel.image}
-                    alt={panel.alt}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                      active === index ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                ))}
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0e2238]/70 via-transparent to-transparent" />
-
-                <div className="absolute bottom-6 left-6 right-6 rounded-xl bg-white/95 p-5 shadow-xl backdrop-blur">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="ps-head text-lg font-extrabold">
-                      Explore Hovisu
-                    </span>
-
-                    <span className="rounded-full bg-[#0e2238] px-3 py-1.5 text-xs font-bold text-white">
-                      {panels[active].status}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-4 gap-2">
-                    {panels.map((panel, index) => (
-                      <span
-                        key={panel.id}
-                        className={`h-1.5 rounded-full transition-colors duration-500 ${
-                          index <= active
-                            ? "bg-[#ff8c00]"
-                            : "bg-[#d5dee8]"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
+          {filteredServices.length === 0 && (
+            <div className="mt-8 rounded-2xl border border-dashed border-orange-200 bg-orange-50/60 px-6 py-12 text-center">
+              <p className="text-lg font-extrabold text-slate-900">
+                Can't find that service?
+              </p>
+              <p className="mt-2 text-slate-600">
+                Tell us what you need and our team can help you find the right
+                professional.
+              </p>
+              <Link
+                to="/contact-us"
+                className="mt-5 inline-flex items-center gap-2 font-extrabold text-orange-700"
+              >
+                Tell us the job <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-          </aside>
+          )}
 
-          {/* Scrolling content */}
-          <div>
-            {/* Appliance repair */}
-            <article
-              data-panel="0"
-              className="border-b border-[#d5dee8] py-16 lg:py-24"
+          <p className="mt-10 text-center text-sm text-slate-600">
+            Need something not listed here?{" "}
+            <Link
+              to="/contact-us"
+              className="font-extrabold text-orange-700 hover:text-orange-900"
             >
-              <img
-                src={IMG.appliance}
-                alt="Household appliance repair"
-                className="mb-7 h-64 w-full rounded-2xl object-cover lg:hidden"
-                loading="lazy"
-              />
-
-              <span className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-[#b85f00]">
-                <Refrigerator className="h-4 w-4" />
-                01 / Appliance repair
-              </span>
-
-              <h2 className="ps-head mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">
-                Keep your home running, one repair at a time.
-              </h2>
-
-              <div className="mt-6 space-y-5 text-lg leading-relaxed text-[#53677e]">
-                <p>
-                  Household appliances are part of everyday life. When
-                  something stops working, even simple routines can become
-                  difficult.
-                </p>
-
-                <p>
-                  Find appliance repair services that help you get your
-                  essential household equipment back in working order.
-                </p>
-              </div>
-
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {services[0].items.map((item) => (
-                  <li key={item} className="flex items-center gap-3 text-sm font-semibold text-[#334a62]">
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#b85f00]" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <a href="#booking" className={`${inlineLink} mt-9`}>
-                Explore appliance services
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </article>
-
-            {/* Signature upgrades */}
-            <article
-              data-panel="1"
-              className="border-b border-[#d5dee8] py-16 lg:py-24"
-            >
-              <img
-                src={IMG.upgrades}
-                alt="Beautiful home interior upgrades"
-                className="mb-7 h-64 w-full rounded-2xl object-cover lg:hidden"
-                loading="lazy"
-              />
-
-              <span className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-[#b85f00]">
-                <Sparkles className="h-4 w-4" />
-                02 / Signature home upgrades
-              </span>
-
-              <h2 className="ps-head mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">
-                Make your space feel more like you.
-              </h2>
-
-              <div className="mt-6 space-y-5 text-lg leading-relaxed text-[#53677e]">
-                <p>
-                  Your home should reflect your lifestyle. Sometimes a few
-                  thoughtful improvements can completely change how a space
-                  looks and feels.
-                </p>
-
-                <p>
-                  Discover signature home upgrade services designed to help
-                  enhance your interiors, refresh your surroundings and
-                  improve everyday comfort.
-                </p>
-              </div>
-
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {services[1].items.map((item) => (
-                  <li key={item} className="flex items-center gap-3 text-sm font-semibold text-[#334a62]">
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#b85f00]" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <a href="#booking" className={`${inlineLink} mt-9`}>
-                Explore home upgrades
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </article>
-
-            {/* Home repairs */}
-            <article
-              data-panel="2"
-              className="border-b border-[#d5dee8] py-16 lg:py-24"
-            >
-              <img
-                src={IMG.repairs}
-                alt="Home repair and maintenance professional"
-                className="mb-7 h-64 w-full rounded-2xl object-cover lg:hidden"
-                loading="lazy"
-              />
-
-              <span className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-[#b85f00]">
-                <Hammer className="h-4 w-4" />
-                03 / Home repairs & upgrades
-              </span>
-
-              <h2 className="ps-head mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">
-                Little fixes. Bigger improvements. Better living.
-              </h2>
-
-              <div className="mt-6 space-y-5 text-lg leading-relaxed text-[#53677e]">
-                <p>
-                  Every home needs attention from time to time. From small
-                  maintenance jobs to improvements that make a difference,
-                  getting the right help matters.
-                </p>
-
-                <p>
-                  Explore home repair and upgrade services to keep your
-                  living space functional, comfortable and looking its best.
-                </p>
-              </div>
-
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {services[2].items.map((item) => (
-                  <li key={item} className="flex items-center gap-3 text-sm font-semibold text-[#334a62]">
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#b85f00]" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <a href="#booking" className={`${inlineLink} mt-9`}>
-                Explore repair services
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </article>
-
-            {/* Spa and salon */}
-            <article
-              data-panel="3"
-              className="py-16 lg:py-24"
-            >
-              <img
-                src={IMG.salon}
-                alt="Modern spa and salon interior"
-                className="mb-7 h-64 w-full rounded-2xl object-cover lg:hidden"
-                loading="lazy"
-              />
-
-              <span className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-[#b85f00]">
-                <Scissors className="h-4 w-4" />
-                04 / Spa & salon
-              </span>
-
-              <h2 className="ps-head mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">
-                A little time for yourself goes a long way.
-              </h2>
-
-              <div className="mt-6 space-y-5 text-lg leading-relaxed text-[#53677e]">
-                <p>
-                  Taking care of yourself should feel simple and convenient.
-                  Make room in your routine for the personal care and
-                  wellness services you enjoy.
-                </p>
-
-                <p>
-                  Explore spa and salon services that bring beauty, grooming
-                  and personal care closer to your everyday lifestyle.
-                </p>
-              </div>
-
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {services[3].items.map((item) => (
-                  <li key={item} className="flex items-center gap-3 text-sm font-semibold text-[#334a62]">
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#b85f00]" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <a href="#booking" className={`${inlineLink} mt-9`}>
-                Explore personal care
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </article>
-          </div>
+              Tell us about the job <span aria-hidden="true">→</span>
+            </Link>{" "}
+            and we'll find a professional who can help.
+          </p>
         </div>
       </section>
 
-      {/* -------------------------------------------------- */}
       {/* WHY HOVISU */}
-      {/* -------------------------------------------------- */}
-
-      <section className="ps-grid px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <section className="hovisu-grid px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-[#b85f00]">
+            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
               The Hovisu difference
             </span>
-
-            <h2 className="ps-head mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Home services should feel simple.
+            <h2 className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
+              Why book home services on Hovisu
             </h2>
-
-            <p className="mt-5 text-lg leading-relaxed text-[#53677e]">
-              Finding the right service shouldn't be another household task.
-              Hovisu brings different service needs together in one convenient
-              place.
-            </p>
           </div>
-
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                icon: Sparkles,
-                title: "Services in one place",
-                description:
-                  "Explore different home and personal care categories without jumping between multiple platforms.",
-              },
-              {
-                icon: Clock3,
-                title: "Convenient discovery",
-                description:
-                  "Find services that match your requirements and make it easier to get started.",
-              },
-              {
-                icon: Headphones,
-                title: "A simpler experience",
-                description:
-                  "Move from exploring a service to sharing your requirements through a straightforward experience.",
-              },
-            ].map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="rounded-2xl border border-[#dce3eb] bg-white p-7 transition hover:-translate-y-1 hover:shadow-lg sm:p-8"
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {reasons.map(({ icon: Icon, description }) => (
+              <article
+                key={description}
+                className="rounded-2xl border border-orange-100 bg-white p-6 shadow-[0_8px_28px_rgba(100,65,30,.04)]"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fff0dc] text-[#b85f00]">
-                  <Icon className="h-7 w-7" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                  <Icon className="h-6 w-6" />
                 </div>
-
-                <h3 className="ps-head mt-7 text-xl font-extrabold">
-                  {title}
-                </h3>
-
-                <p className="mt-3 leading-relaxed text-[#64748b]">
+                <p className="mt-5 text-base leading-7 text-slate-700">
                   {description}
                 </p>
-              </div>
+              </article>
             ))}
+          </div>
+          <div className="mt-10 text-center">
+            <a
+              href="#services"
+              className="inline-flex items-center gap-2 rounded-full bg-[#f28a20] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/10 transition hover:bg-[#df7410]"
+            >
+              View Services/Pricing <ArrowRight className="h-4 w-4" />
+            </a>
           </div>
         </div>
       </section>
 
-      {/* -------------------------------------------------- */}
-      {/* HOW IT WORKS */}
-      {/* -------------------------------------------------- */}
-
+      {/* HOW TO BOOK */}
       <section
         id="how-it-works"
-        className="border-y border-[#d5dee8] bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
+        className="bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-12 lg:grid-cols-[.85fr_1.15fr] lg:gap-20">
+          <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
             <div>
-              <span className="text-sm font-extrabold uppercase tracking-[.18em] text-[#b85f00]">
-                Simple process
+              <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
+                Simple booking
               </span>
-
-              <h2 className="ps-head mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-                Getting the help you need is easier than you think.
+              <h2 className="hovisu-heading mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+                Reservations
               </h2>
-
-              <p className="mt-6 text-lg leading-relaxed text-[#53677e]">
-                Whether you need a quick repair, a home improvement or a
-                personal care service, getting started is simple.
-              </p>
-
-              <a href="#booking" className={`${primaryBtn} mt-8`}>
-                Find Your Service
-                <ArrowRight className="h-4 w-4" />
+              <a
+                href="#services"
+                className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#f28a20] px-6 py-3.5 font-extrabold text-white transition hover:bg-[#df7410]"
+              >
+                Book a service <ArrowRight className="h-4 w-4" />
               </a>
             </div>
-
             <div className="space-y-0">
-              {processSteps.map((step, index) => {
+              {steps.map((step, index) => {
                 const Icon = step.icon;
-
                 return (
                   <div
                     key={step.number}
-                    className="relative flex gap-5 border-b border-[#dce3eb] py-7 first:pt-0 last:border-0 last:pb-0 sm:gap-7"
+                    className="relative flex gap-5 border-b border-orange-100 py-7 first:pt-0 last:border-0 last:pb-0 sm:gap-7"
                   >
-                    {index !== processSteps.length - 1 && (
-                      <span className="absolute bottom-0 left-[23px] top-16 w-px bg-[#d5dee8]" />
+                    {index !== steps.length - 1 && (
+                      <span className="absolute bottom-0 left-6 top-16 w-px bg-orange-200" />
                     )}
-
-                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#fff0dc] text-[#b85f00]">
+                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
                       <Icon className="h-5 w-5" />
                     </div>
-
-                    <div className="flex-1">
-                      <div className="mb-2 flex items-center gap-3">
-                        <span className="text-xs font-extrabold tracking-widest text-[#b85f00]">
-                          STEP {step.number}
-                        </span>
-                      </div>
-
-                      <h3 className="ps-head text-xl font-extrabold sm:text-2xl">
-                        {step.title}
-                      </h3>
-
-                      <p className="mt-2 max-w-lg leading-relaxed text-[#64748b]">
+                    <div>
+                      <span className="text-xs font-extrabold tracking-widest text-orange-700">
+                        STEP {step.number}
+                      </span>
+                      <p className="mt-2 max-w-lg leading-7 text-slate-600">
                         {step.description}
                       </p>
                     </div>
@@ -867,153 +698,99 @@ function ServicesPage() {
         </div>
       </section>
 
-      {/* -------------------------------------------------- */}
-      {/* SECONDARY IMAGE BANNER */}
-      {/* -------------------------------------------------- */}
-
-      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#0e2238]">
-          <img
-            src={IMG.home}
-            alt="Comfortable modern home"
-            className="absolute inset-0 h-full w-full object-cover opacity-35"
-            loading="lazy"
-          />
-
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0e2238] via-[#0e2238]/90 to-[#0e2238]/40" />
-
-          <div className="relative max-w-2xl px-7 py-16 sm:px-12 sm:py-20 lg:px-16 lg:py-24">
-            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-[#ffb455]">
-              More than just home repairs
-            </span>
-
-            <h2 className="ps-head mt-5 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-              Your home deserves care in every little detail.
-            </h2>
-
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#c4d0dd]">
-              From keeping your appliances in shape to creating a space
-              you'll love coming home to, discover services that support
-              the way you live.
-            </p>
-
-            <a
-              href="#services"
-              className="mt-9 inline-flex items-center gap-2 rounded-lg bg-[#ff8c00] px-6 py-3.5 font-bold text-[#0e2238] transition hover:bg-[#ffa126]"
-            >
-              Discover All Services
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------- */}
       {/* FAQ */}
-      {/* -------------------------------------------------- */}
+      <section className="relative overflow-hidden bg-[#fffaf4] py-20 sm:py-24 lg:py-28">
+            {/* Background decoration */}
+            <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
+            <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
+      
+            <div className="relative mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8">
+              {/* Section heading */}
+              <div className="mb-8 max-w-4xl">
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
+                  <HelpCircle size={16} />
+                  Got questions?
+                </div>
+      
+                <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                  Questions about our home services
+                </h2>
+              </div>
+      
+              {/* FAQ accordion */}
+              <div className="mx-auto max-w-[1500px] space-y-4">
+                {faqs.map((faq, index) => {
+                  const isOpen = openIndex === index;
+      
+                  return (
+                    <div
+                      key={faq.question}
+                      className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
+                        isOpen
+                          ? "border-orange-200 shadow-[0_12px_35px_rgba(234,120,22,0.09)]"
+                          : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-orange-200 hover:shadow-md"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenIndex(isOpen ? null : index)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-5 px-5 py-5 text-left sm:px-7 sm:py-6"
+                      >
+                        <span className="flex items-center gap-4">
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors ${
+                              isOpen
+                                ? "bg-orange-500 text-white"
+                                : "bg-orange-50 text-[#d97706]"
+                            }`}
+                          >
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+      
+                          <span
+                            className={`text-base font-bold leading-7 sm:text-lg ${
+                              isOpen ? "text-[#c96a16]" : "text-slate-800"
+                            }`}
+                          >
+                            {faq.question}
+                          </span>
+                        </span>
+      
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                            isOpen
+                              ? "rotate-180 bg-orange-100 text-orange-600"
+                              : "bg-slate-100 text-slate-500"
+                          }`}
+                        >
+                          <ChevronDown size={19} />
+                        </span>
+                      </button>
+      
+                      <div
+                        className={`grid transition-all duration-300 ease-in-out ${
+                          isOpen
+                            ? "grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="ml-[4.25rem] mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-[5.25rem] sm:mr-7">
+                            <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+                              {faq.answer}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+      
+            </div>
+          </section>
 
-      <section
-        id="faq"
-        className="border-y border-[#d5dee8] bg-white py-20 lg:py-24"
-      >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              mainEntity: faqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.question,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: faq.answer,
-                },
-              })),
-            }),
-          }}
-        />
-
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:px-8">
-          <div>
-            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-[#b85f00]">
-              Need to know more?
-            </span>
-
-            <h2 className="ps-head mt-4 text-3xl font-extrabold leading-tight sm:text-4xl">
-              Frequently asked questions.
-            </h2>
-
-            <p className="mt-5 max-w-sm text-lg leading-relaxed text-[#53677e]">
-              Have questions about our home services? Find answers to some
-              of the most common questions.
-            </p>
-
-            <a href="#booking" className={`${inlineLink} mt-7`}>
-              Get in touch
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-
-          <div className="divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="group py-5 [&_summary::-webkit-details-marker]:hidden"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5">
-                  <h3 className="ps-head text-lg font-extrabold leading-snug">
-                    {faq.question}
-                  </h3>
-
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff0dc] text-xl text-[#b85f00] transition-transform duration-300 group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-4 max-w-2xl leading-relaxed text-[#64748b]">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------- */}
-      {/* FINAL CTA */}
-      {/* -------------------------------------------------- */}
-
-      <section
-        id="booking"
-        className="relative overflow-hidden bg-[#0e2238] px-4 py-20 text-white sm:px-6 lg:px-8 lg:py-24"
-      >
-        <div className="absolute -right-32 -top-40 h-96 w-96 rounded-full bg-[#ff8c00]/10 blur-[100px]" />
-
-        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-10 md:flex-row md:items-center">
-          <div className="max-w-2xl">
-            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-[#ffb455]">
-              Let's make home better
-            </span>
-
-            <h2 className="ps-head mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-              Whatever your home needs, start with Hovisu.
-            </h2>
-
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#b9c8d8]">
-              Explore our services and find the right help for your home,
-              your lifestyle and your everyday needs.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap gap-4">
-            <Link to="/" className={primaryBtn}>
-              Explore Services
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }
