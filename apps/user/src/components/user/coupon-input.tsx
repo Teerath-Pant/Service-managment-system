@@ -29,10 +29,6 @@ const CouponInput = ({
   const validateMutation = useMutation(
     rpc.coupons.validate.mutationOptions({
       onSuccess: (data) => {
-        // if (!data.valid || !data.couponId || !data.discountAmount) {
-        //   setError(data.message ?? "This coupon is not valid");
-        //   return;
-        // }
         if (
           !data.valid ||
           data.couponId === undefined ||

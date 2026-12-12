@@ -13,8 +13,12 @@ import type {
 import { NotificationType, Role } from "@repo/shared/enums";
 import { and, count, desc, eq } from "drizzle-orm";
 
+import { cached, invalidateCache } from "@/lib/cache";
 import { logger } from "@/lib/logger";
 import { paginate } from "@/utils/pagination";
+
+const UNREAD_TTL_SECONDS = 5;
+const unreadKey = (userId: string) => `notifications:unread:${userId}`;
 
 type NotifyArgs = {
   userId: string;
@@ -44,6 +48,7 @@ async function notify({
       .insert(notifications)
       .values({ userId, title, message, type })
       .returning({ id: notifications.id });
+    await invalidateCache(unreadKey(userId));
 
     if (!email || !row) {
       return;
@@ -121,21 +126,24 @@ export const NotificationService = {
     });
   },
 
-  unreadCount: async (userId: string) => {
-    const [row] = await db
-      .select({ value: count() })
-      .from(notifications)
-      .where(
-        and(eq(notifications.userId, userId), eq(notifications.isRead, false))
-      );
-    return { count: row?.value ?? 0 };
-  },
+  // Polled every few seconds by every open app, so kept for a few seconds.
+  unreadCount: async (userId: string) =>
+    await cached(unreadKey(userId), UNREAD_TTL_SECONDS, async () => {
+      const [row] = await db
+        .select({ value: count() })
+        .from(notifications)
+        .where(
+          and(eq(notifications.userId, userId), eq(notifications.isRead, false))
+        );
+      return { count: row?.value ?? 0 };
+    }),
 
   markRead: async (id: string, userId: string) => {
     await db
       .update(notifications)
       .set({ isRead: true, readAt: new Date() })
       .where(and(eq(notifications.id, id), eq(notifications.userId, userId)));
+    await invalidateCache(unreadKey(userId));
     return { ok: true as const };
   },
 
@@ -146,6 +154,7 @@ export const NotificationService = {
       .where(
         and(eq(notifications.userId, userId), eq(notifications.isRead, false))
       );
+    await invalidateCache(unreadKey(userId));
     return { ok: true as const };
   },
 };

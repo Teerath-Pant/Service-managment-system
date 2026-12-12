@@ -12,19 +12,6 @@ declare module "@tanstack/react-query" {
   }
 }
 
-// function renderValidationErrors(
-//   formErrors: string[],
-//   fieldErrors: Record<string, string[] | undefined>
-// ): string {
-//   const messages = formErrors.length
-//     ? formErrors
-//     : Object.values(fieldErrors)
-//         .flat()
-//         .filter((v): v is string => typeof v === "string");
-
-//   return messages.join("\n");
-// }
-
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error) => {
@@ -62,14 +49,6 @@ export const queryClient = new QueryClient({
         toast.error(mutation.meta.errorMessage);
         return;
       }
-
-      // Fix: handling the validation errors here.
-      // if (isDefinedError<ORPCClientError>(_error)) {
-      //   console.log({ _error });
-      //   // const { formErrors, fieldErrors } = _error.data;
-      //   // toast.error(renderValidationErrors(formErrors, fieldErrors));
-      //   return;
-      // }
 
       toast.error(_error.message);
     },

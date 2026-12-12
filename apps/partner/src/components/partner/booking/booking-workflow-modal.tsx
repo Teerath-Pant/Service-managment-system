@@ -17,7 +17,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@shared/components/ui/dialog";
-import { fileToBase64, truncateId } from "@/components/partner/booking/booking-format";
+import { fileToBase64 } from "@shared/lib/file-to-base64";
+import { truncateId } from "@/components/partner/booking/booking-format";
 
 const MIN_BEFORE_PHOTOS = 1;
 const MAX_BEFORE_PHOTOS = 10;

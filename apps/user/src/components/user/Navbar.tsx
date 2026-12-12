@@ -8,7 +8,6 @@ import LocationSwitcher from "@/components/user/location-switcher";
 import { useCart } from "@/hooks/use-cart";
 
 export const Navbar = () => {
-  // const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const { data, isPending } = authClient.useSession();
   const { totalCount } = useCart(data);
@@ -27,28 +26,7 @@ export const Navbar = () => {
 
           {data && <LocationSwitcher />}
 
-          {/* Search Bar Container */}
-          {/* <div className="flex-1 max-w-xl mx-auto relative hidden sm:block">
-            <input
-              type="text"
-              placeholder="Search for Water Purifier, AC Repair..."
-              className="w-full border-2 border-gray-200 rounded-full py-2.5 px-6 pr-12 focus:outline-none focus:border-[#ff8c00] transition-colors text-sm text-[#1f2937]"
-            />
-            <button className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#ff8c00] text-white p-2 rounded-full hover:bg-orange-600 transition-colors">
-              <Search className="h-5 w-5" />
-            </button>
-          </div> */}
-
           <div className="flex items-center space-x-3 sm:space-x-6 shrink-0">
-            {/* <button
-              onClick={() => {
-                setIsSearchOpen(true);
-              }}
-              className="sm:hidden bg-[#ff8c00] text-white p-2 rounded-full hover:bg-orange-600 transition-colors"
-            >
-              <Search className="h-5 w-5 sm:h-6 sm:w-6" />
-            </button> */}
-
             {!isPending && !data && (
               <Link
                 to="/login"
@@ -58,7 +36,6 @@ export const Navbar = () => {
                 activeProps={{ className: "text-[#ff8c00]" }}
               >
                 <div className="flex flex-col items-center justify-center">
-                  {/* <User className="h-5 w-5 sm:h-6 sm:w-6" /> */}
                   <span className="text-[10px] bg-transparent text-[#ff8c00] hover:bg-[#ff8c00] hover:text-white border-2 border-[#ff8c00] px-3 py-2 rounded-full  hidden sm:block sm:text-xs font-bold mt-1">
                     Login
                   </span>
@@ -127,9 +104,6 @@ export const Navbar = () => {
               <div className="flex flex-col items-center justify-center">
                 <div className="relative">
                   <CalendarCheck className="h-5 w-5 sm:h-6 sm:w-6" />
-                  {/* <span className="absolute -top-1.5 -right-2 bg-[#ff8c00] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
-                    0
-                  </span> */}
                 </div>
               </div>
             </Link>

@@ -42,7 +42,6 @@ export const useSeeAllNavigate = (category: HomeFeaturedCategory) => {
   return () => {
     if (category.packages.length === 0) {return;}
     const [firstPackage] = category.packages;
-    // if (!firstPackage) return;
     void navigate({
       to: "/service",
       search: { city: "default", id: firstPackage.subcategoryId },

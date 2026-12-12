@@ -203,24 +203,6 @@ const UserProfile = () => {
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {/* <div className="space-y-1.5">
-                <span className="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <UserCheck size={14} className="text-slate-400" /> Customer ID
-                </span>
-                <p className="text-sm font-semibold text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 font-mono overflow-x-auto select-all">
-                  {myProfile.id}
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <User size={14} className="text-slate-400" /> User ID
-                </span>
-                <p className="text-sm font-semibold text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 font-mono overflow-x-auto select-all">
-                  {myProfile.userId}
-                </p>
-              </div> */}
-
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Gender
@@ -228,11 +210,6 @@ const UserProfile = () => {
                 {isEditing ? (
                   <select
                     value={gender ?? ""}
-                    // onChange={(e) => {
-                    //   setGender(
-                    //     e.target.value ? (e.target.value as Gender) : null,
-                    //   );
-                    // }}
                     onChange={(e) => {
                       const { value } = e.target;
 
