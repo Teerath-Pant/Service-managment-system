@@ -7,8 +7,6 @@
     "check-types": "tsc -b",
     "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "tsx watch src/index.ts",
-    "seed:dummy": "tsx scripts/seed-dummy-accounts.ts",
-    "seed:partners": "tsx scripts/seed-partners.ts",
     "start": "node dist/index.mjs"
   },
   "dependencies": {
@@ -27,6 +25,7 @@
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
+    "ioredis": "^6.1.1",
     "sharp": "^0.35.2",
     "zod": "catalog:"
   },

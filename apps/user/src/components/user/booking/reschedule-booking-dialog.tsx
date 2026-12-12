@@ -121,35 +121,6 @@ const RescheduleBookingDialog = ({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* <div className="space-y-2">
-            <Label className="text-xs font-bold text-slate-600">
-              Select Date
-            </Label>
-            <div className="flex flex-wrap gap-2">
-              {days.map((day) => {
-                const active = selectedDate && isSameDay(day, selectedDate);
-                return (
-                  <button
-                    key={day.toISOString()}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDate(day);
-                    }}
-                    className={`flex flex-col items-center justify-center w-12 py-2 rounded-xl border transition-all ${
-                      active === null
-                        ? "bg-white border-slate-200 text-slate-600 hover:border-[#ff8f00]/40"
-                        : "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                    }`}
-                  >
-                    <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
-                      {day.toLocaleDateString("en-IN", { weekday: "short" })}
-                    </span>
-                    <span className="text-sm font-black">{day.getDate()}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div> */}
           <div className="space-y-2">
             <Label className="text-xs font-bold text-slate-600">
               Select Date

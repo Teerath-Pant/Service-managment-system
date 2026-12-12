@@ -112,11 +112,6 @@ const AddCategoryModal = ({ initialData, onClose }: AddCategoryModalProps) => {
     }
   };
 
-  // const buttonLabel = isPending
-  //   ? "Saving..."
-  //   : isEdit
-  //     ? "Update Category"
-  //     : "Create Category";
   let buttonLabel: string;
   if (isPending) {
     buttonLabel = "Saving...";

@@ -74,40 +74,6 @@ const OffersCarousel: React.FC = () => {
   const { data: session } = authClient.useSession();
   const isCustomer = session?.user.role === "customer";
 
-  // const handleScroll = (direction: 'left' | 'right') => {
-  //   if (scrollContainerRef.current) {
-  //     const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-  //     const scrollAmount = clientWidth;
-
-  //     if (direction === 'left') {
-  //       // Agar pehle page par hain, toh aakhri page par jump karega
-  //       if (scrollLeft <= 20) {
-  //         scrollContainerRef.current.scrollTo({
-  //           left: scrollWidth - clientWidth,
-  //           behavior: 'smooth',
-  //         });
-  //       } else {
-  //         scrollContainerRef.current.scrollTo({
-  //           left: scrollLeft - scrollAmount,
-  //           behavior: 'smooth',
-  //         });
-  //       }
-  //     } else {
-  //       if (scrollLeft + clientWidth >= scrollWidth - 20) {
-  //         scrollContainerRef.current.scrollTo({
-  //           left: 0,
-  //           behavior: 'smooth',
-  //         });
-  //       } else {
-  //         scrollContainerRef.current.scrollTo({
-  //           left: scrollLeft + scrollAmount,
-  //           behavior: 'smooth',
-  //         });
-  //       }
-  //     }
-  //   }
-  // };
-
   const handleScroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } =

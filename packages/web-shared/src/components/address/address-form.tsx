@@ -143,10 +143,6 @@ const AddressForm = ({
 
     const result = addressFormSchema.safeParse(form);
     if (!result.success) {
-      // const errObj: Record<string, string> = {};
-      // result.error.issues.forEach((issue) => {
-      //   errObj[String(issue.path[0])] = issue.message;
-      // });
       const errObj: Record<string, string> = {};
       for (const issue of result.error.issues) {
         errObj[String(issue.path[0])] = issue.message;

@@ -90,10 +90,6 @@ export default function HomeAboutSection() {
               Pick a service to see its price and slots available in your area.
             </p>
           </div>
-
-          {/* <div className="relative mx-auto w-full max-w-4xl aspect-10/9">
-            <img src="/about.png" alt="Illustration of a home with its AC unit" className="w-full h-full object-contain" />
-          </div> */}
         </div>
 
         {/* ---- Services ---- */}

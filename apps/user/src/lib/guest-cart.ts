@@ -8,18 +8,6 @@ export type GuestCartItem = {
   quantity: number;
 };
 
-// const isGuestCartItem = (value: unknown): value is GuestCartItem => {
-//   if (typeof value !== "object" || value === null) {return false;}
-//   const item = value as Record<string, unknown>;
-//   return (
-//     typeof item.packageId === "string" &&
-//     typeof item.packageName === "string" &&
-//     typeof item.basePrice === "string" &&
-//     (item.discountPrice === null || typeof item.discountPrice === "string") &&
-//     typeof item.quantity === "number"
-//   );
-// };
-
 const hasProperty = <K extends string>(
   obj: object,
   key: K,
@@ -57,7 +45,6 @@ export const getGuestCart = (): GuestCartItem[] => {
       return [];
     }
     return parsed.filter(isGuestCartItem);
-    // return raw!==null ? (JSON.parse(raw) as GuestCartItem[]) : [];
   } catch {
     return [];
   }

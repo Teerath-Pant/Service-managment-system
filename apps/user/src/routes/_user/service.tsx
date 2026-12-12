@@ -54,9 +54,6 @@ function ServiceDetailsPage() {
     useState<PackageDetailsData | null>(null);
 
   const { id, slug } = Route.useSearch();
-  // const subCategorySearch =
-  //   id === undefined ? (slug === undefined ? undefined : { slug }) : { id };
-
   const subCategorySearch = getSubCategorySearch(id, slug);
 
   const { data: subCategory, isLoading: subCategoryLoading } = useQuery(

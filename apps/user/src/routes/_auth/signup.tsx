@@ -40,11 +40,6 @@ function Signup() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      // setErrors((prev) => {
-      //   const newErrors = { ...prev };
-      //   delete newErrors[name];
-      //   return newErrors;
-      // });
       setErrors((prev) => {
         const { [name]: _removedField, ...newErrors } = prev;
         return newErrors;

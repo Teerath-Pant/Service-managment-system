@@ -39,6 +39,7 @@
     "db:generate": "turbo -F @repo/db db:generate",
     "db:migrate": "turbo -F @repo/db db:migrate",
     "db:seed": "pnpm -F @repo/db db:seed",
+    "db:reset": "pnpm -F @repo/db db:reset",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "docker:down:clean": "docker compose down --volumes --remove-orphans",

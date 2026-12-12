@@ -53,31 +53,6 @@ export function useCart(session: unknown) {
     isLoggedIn ? [] : getGuestCart(),
   );
 
-  // useEffect(() => {
-  //   if (!isLoggedIn || syncedRef.current) {
-  //     return;
-  //   }
-  //   syncedRef.current = true;
-
-  //   const pending = getGuestCart();
-  //   if (pending.length === 0) {
-  //     return;
-  //   }
-
-  //   void (async () => {
-  //     for (const item of pending) {
-  //       await addItemMutation.mutateAsync({
-  //         packageId: item.packageId,
-  //         quantity: item.quantity,
-  //       });
-  //     }
-  //     clearGuestCart();
-  //     setGuestItems([]);
-  //     await invalidateCart();
-  //   })();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [isLoggedIn]);
-
   useEffect(() => {
     if (!isLoggedIn || syncedRef.current) {
       return;

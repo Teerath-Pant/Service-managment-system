@@ -20,11 +20,6 @@ import CancelBookingDialog from "@/components/admin/booking/cancel-booking-dialo
 import PartnerProfileDialog from "@/components/admin/booking/partner-profile-dialog";
 import { formatCurrency, formatDateTime } from "@/components/admin/booking/booking-format";
 
-// const TERMINAL_STATUSES: BookingStatus[] = new Set([
-//   BookingStatus.cancelled,
-//   BookingStatus.refunded,
-// ]);
-
 const TERMINAL_STATUSES = new Set<BookingStatus>([
   BookingStatus.cancelled,
   BookingStatus.refunded,
@@ -78,7 +73,6 @@ const BookingDetailsModal = ({
   const canChangePartner =
     booking?.status === BookingStatus.assigned ||
     booking?.status === BookingStatus.accepted;
-  // const canCancel = booking && !TERMINAL_STATUSES.has(booking.status);
   const canCancel = booking ? !TERMINAL_STATUSES.has(booking.status) : false;
 
   return (

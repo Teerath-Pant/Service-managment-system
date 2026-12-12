@@ -85,9 +85,6 @@ export default function LoginPage({ redirect, prompt }: Props) {
     }));
     if (errors[key]) {
       setErrors((prev) => {
-        // const updatedErrors = { ...prev };
-        // delete updatedErrors[key];
-        // return updatedErrors;
         const { [key]: _removed, ...updatedErrors } = prev;
         return updatedErrors;
       });
