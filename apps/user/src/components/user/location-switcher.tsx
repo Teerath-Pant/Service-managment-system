@@ -1,11 +1,73 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, MapPin, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  Check,
+  ChevronDown,
+  Loader2,
+  LocateFixed,
+  MapPin,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
+import { z } from "zod";
+import { authClient } from "@shared/lib/auth-client";
 import { isInServiceArea, SERVICE_AREA } from "@repo/shared/service-area";
 import AddressForm from "@shared/components/address/address-form";
 import { rpc } from "@shared/lib/rpc";
 import ModalWrapper from "@/components/user/Modal";
 import ConfirmDeleteAddressDialog from "@/components/address/confirm-delete-address-dialog";
+
+const CURRENT_LOCATION_LABEL = "Current location";
+
+const reverseSchema = z.object({
+  address: z
+    .object({
+      house_number: z.string().optional(),
+      road: z.string().optional(),
+      neighbourhood: z.string().optional(),
+      suburb: z.string().optional(),
+      postcode: z.string().optional(),
+    })
+    .optional(),
+});
+
+const getPosition = async () =>
+  // oxlint-disable-next-line promise/avoid-new -- the geolocation API is callback based
+  await new Promise<GeolocationPosition>((resolve, reject) => {
+    if (!("geolocation" in navigator)) {
+      reject(new Error("This browser can't share your location."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(resolve, () => {
+      reject(
+        new Error("Location permission is off. Allow it in your browser."),
+      );
+    }, { enableHighAccuracy: true, timeout: 15_000 });
+  });
+
+// Street and postcode for a point, best effort: the address is still saved
+// (with a generic line) if this fails.
+const lookupAddress = async (latitude: number, longitude: number) => {
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`,
+    );
+    const parsed = reverseSchema.parse(await response.json());
+    const a = parsed.address;
+    const line = [
+      a?.house_number,
+      a?.road,
+      a?.neighbourhood ?? a?.suburb,
+    ]
+      .filter((part) => part !== undefined && part !== "")
+      .join(", ");
+    return { line, postcode: a?.postcode };
+  } catch {
+    return { line: "", postcode: undefined };
+  }
+};
 
 // "Where do you want the service?" in the navbar. The chosen address is the
 // default one, which the service request uses.
@@ -18,6 +80,7 @@ const LocationSwitcher = () => {
     label?: string | null;
   } | null>(null);
 
+  const { data: session } = authClient.useSession();
   const { data, isLoading } = useQuery(
     rpc.addresses.list.queryOptions({ input: { page: 1, pageSize: 50 } }),
   );
@@ -36,6 +99,55 @@ const LocationSwitcher = () => {
       },
     }),
   );
+
+  // Saves the phone's GPS position as an address ("Current location") and
+  // makes it the chosen one. The profile phone number is used for contact, so
+  // it must be filled in first.
+  const phone = session?.user.phone;
+  const hasPhone = phone !== undefined && phone !== null && phone !== "";
+  const useCurrent = useMutation({
+    mutationFn: async () => {
+      if (!session || !hasPhone) {
+        throw new Error("Add your phone number in your profile first.");
+      }
+      const position = await getPosition();
+      const { latitude, longitude } = position.coords;
+      if (!isInServiceArea({ latitude, longitude })) {
+        throw new Error(
+          `You are outside ${SERVICE_AREA.city}. We don't serve this location yet.`,
+        );
+      }
+      const place = await lookupAddress(latitude, longitude);
+      const fields = {
+        addressLine1: place.line === "" ? "Near my current location" : place.line,
+        latitude: latitude.toFixed(7),
+        longitude: longitude.toFixed(7),
+        isDefault: true,
+      };
+      const existing = addresses.find((a) => a.label === CURRENT_LOCATION_LABEL);
+      if (existing) {
+        await rpc.addresses.update.call({ id: existing.id, ...fields, phone });
+        return;
+      }
+      await rpc.addresses.create.call({
+        ...fields,
+        label: CURRENT_LOCATION_LABEL,
+        fullName: session.user.name,
+        phone,
+        addressLine2: null,
+        landmark: null,
+        city: SERVICE_AREA.city,
+        state: "Uttarakhand",
+        country: "India",
+        postalCode: place.postcode ?? "263153",
+      });
+    },
+    meta: { successMessage: "Using your current location" },
+    onSuccess: async () => {
+      await refresh();
+      setOpen(false);
+    },
+  });
 
   const remove = useMutation(
     rpc.addresses.delete.mutationOptions({
@@ -192,6 +304,41 @@ const LocationSwitcher = () => {
             {choose.isError && (
               <p className="text-xs font-semibold text-red-600">
                 {choose.error.message}
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={useCurrent.isPending || !hasPhone}
+              onClick={() => {
+                useCurrent.reset();
+                useCurrent.mutate();
+              }}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#ff8f00] py-2.5 text-sm font-bold text-white hover:bg-[#e68000] disabled:opacity-50"
+            >
+              {useCurrent.isPending ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <LocateFixed size={16} />
+              )}
+              Use my current location
+            </button>
+            {session && !hasPhone && (
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                Add your phone number in your{" "}
+                <Link
+                  to="/profile"
+                  onClick={close}
+                  className="underline"
+                >
+                  profile
+                </Link>{" "}
+                to use your current location.
+              </p>
+            )}
+            {useCurrent.isError && (
+              <p className="text-xs font-semibold text-red-600">
+                {useCurrent.error.message}
               </p>
             )}
 
