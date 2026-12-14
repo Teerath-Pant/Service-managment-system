@@ -44,7 +44,8 @@ export const ServiceSubCategoryService = {
         }
 
         return serviceSubCategory;
-      }
+      },
+      slugify(input.name)
     ),
 
   update: async (
@@ -58,6 +59,7 @@ export const ServiceSubCategoryService = {
       image: input.image,
       existingImage: existing.image,
       folder: "service-sub-categories",
+      slug: slugify(rest.name ?? existing.name),
       callback: async (newImageUrl) => {
         const [updated] = await db
           .update(serviceSubCategories)

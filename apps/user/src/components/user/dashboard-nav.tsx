@@ -21,7 +21,7 @@ export const DashboardDesktopNav = () => {
 
   return (
     <div className="hidden md:block border-t border-slate-100 bg-white">
-      <div className="relative max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+      <div className="relative max-w-375 mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
         <nav
           aria-label="Dashboard navigation"
           className="flex items-center justify-center gap-6"

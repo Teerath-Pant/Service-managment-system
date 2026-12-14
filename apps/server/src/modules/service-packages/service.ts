@@ -1,6 +1,7 @@
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import { servicePackages, serviceSubCategories } from "@repo/db/schema";
+import { slugify } from "@repo/shared/utils/slug";
 import type { IdInputParsed, IdOrSlugInputParsed } from "@repo/schemas/global";
 import type {
   OffsetPaginationParsed,
@@ -46,7 +47,8 @@ export const ServicePackageService = {
         }
 
         return created;
-      }
+      },
+      slugify(input.name)
     ),
 
   update: async (
@@ -60,6 +62,7 @@ export const ServicePackageService = {
       image: input.image,
       existingImage: existing.image,
       folder: "service-packages",
+      slug: slugify(rest.name ?? existing.name),
       callback: async (newImageUrl) => {
         const [updated] = await db
           .update(servicePackages)

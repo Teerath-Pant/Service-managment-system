@@ -63,7 +63,7 @@ const renderServiceCards = (duplicate: boolean) => (
       return (
         <article
           key={`${duplicate ? "dup" : "main"}-${service.title}`}
-          className="group relative w-[290px] sm:w-[340px] shrink-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-lg shadow-slate-200/40 transition duration-300 hover:-translate-y-1 hover:border-[#ff8c00]/45 hover:shadow-xl hover:shadow-orange-900/5 flex flex-col"
+          className="group relative w-72.5 sm:w-85 shrink-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-lg shadow-slate-200/40 transition duration-300 hover:-translate-y-1 hover:border-[#ff8c00]/45 hover:shadow-xl hover:shadow-orange-900/5 flex flex-col"
         >
           <div
             className={`absolute inset-x-0 top-0 h-1 bg-linear-to-r ${service.accent} opacity-85`}
@@ -106,7 +106,7 @@ export default function HomeAboutSection() {
           }}
         />
 
-        <div className="relative z-10 max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-375 mx-auto px-4 sm:px-6 lg:px-8">
           {/* ---- Intro ---- */}
           <div className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
@@ -119,8 +119,8 @@ export default function HomeAboutSection() {
           </div>
 
           {/* ---- Auto-sliding Services Marquee (right to left) ---- */}
-          <div className="mt-10 relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
-            <div className="flex w-max py-3 animate-[hovisu-marquee_42s_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none">
+          <div className="mt-10 relative overflow-hidden mask-[linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+            <div className="flex w-max py-3 animate-[hovisu-marquee_42s_linear_infinite] hover:paused motion-reduce:animate-none">
               {renderServiceCards(false)}
               <div className="contents motion-reduce:hidden">
                 {renderServiceCards(true)}

@@ -72,6 +72,18 @@ export const storage = {
     return typeof folder === "string" ? `${folder}/${key}` : key;
   },
 
+  generateSlugKey(slug: string, extension: string, folder?: string) {
+    const safeSlug = slug
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9-]+/gu, "-")
+      .replaceAll(/^-+|-+$/gu, "");
+    const shortId = randomUUID().slice(0, 8);
+    const fileName = safeSlug
+      ? `${safeSlug}-${shortId}.${extension}`
+      : `${randomUUID()}.${extension}`;
+    return typeof folder === "string" ? `${folder}/${fileName}` : fileName;
+  },
+
   getPrivateUrl,
 
   async exists(key: string, bucket: "public" | "private") {
