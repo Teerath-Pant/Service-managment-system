@@ -99,7 +99,7 @@ const WalletPage = () => {
               </p>
               <Link
                 to="/service"
-                search={{ city: "default" }}
+                search={{ city: "rudrapur" }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:brightness-105 active:scale-[0.98]"
               >
                 Book a Service <ArrowRight size={14} />

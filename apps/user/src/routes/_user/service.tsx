@@ -1,4 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useNavigate,
+} from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import {
@@ -25,10 +30,21 @@ import { useActiveCategories } from "@/components/user/home-service-page";
 
 export const Route = createFileRoute("/_user/service")({
   validateSearch: (search): { city: string; id?: string; slug?: string } => ({
-    city: typeof search.city === "string" ? search.city : "default",
+    city: typeof search.city === "string" ? search.city : "rudrapur",
     id: typeof search.id === "string" ? search.id : undefined,
     slug: typeof search.slug === "string" ? search.slug : undefined,
   }),
+  // Old links and bookmarks still say city=default: send them to rudrapur.
+  beforeLoad: ({ search }) => {
+    if (search.city !== "rudrapur") {
+      // oxlint-disable-next-line typescript/only-throw-error
+      throw redirect({
+        to: "/service",
+        search: { ...search, city: "rudrapur" },
+        replace: true,
+      });
+    }
+  },
   component: ServiceDetailsPage,
 });
 
@@ -599,7 +615,7 @@ function ServiceDetailsPage() {
                       <Link
                         key={tab.id}
                         to="/service"
-                        search={{ city: "default", id: tab.id }}
+                        search={{ city: "rudrapur", id: tab.id }}
                         className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-sm font-semibold transition ${
                           active
                             ? "border-[#ff8c00]/60 bg-orange-50 text-slate-900"

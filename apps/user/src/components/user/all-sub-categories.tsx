@@ -65,7 +65,7 @@ export default function AllSubCategories() {
                 <Link
                   key={sub.id}
                   to="/service"
-                  search={{ city: "default", id: sub.id }}
+                  search={{ city: "rudrapur", id: sub.id }}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
                 >
                   <div className="flex aspect-4/3 items-center justify-center overflow-hidden bg-slate-50">
