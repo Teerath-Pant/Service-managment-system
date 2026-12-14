@@ -48,7 +48,13 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           return (
             <Pressable key={route.key} role="tab" aria-selected={on} aria-label={badge ? `${label} tab, ${badge} new` : `${label} tab`} onPress={onPress} style={styles.tab}>
               <View>
-                <Icon size={22} color={color} fill={on && SOLID.has(route.name) ? color : 'none'} strokeWidth={on ? 2.3 : 1.9} />
+                {on && SOLID.has(route.name) ? (
+                  // Solid shape with lines in the bar's colour: the outline melts into the bar and the
+                  // inner details (door, tick) show as cut-outs.
+                  <Icon size={23} color={theme.surface} fill={color} strokeWidth={1.8} />
+                ) : (
+                  <Icon size={22} color={color} strokeWidth={on ? 2.3 : 1.9} />
+                )}
                 {badge ? (
                   <View style={[styles.badge, { backgroundColor: theme.brand, borderColor: theme.surface }]}>
                     <Text style={[styles.badgeText, { color: common.white }]}>{badge}</Text>

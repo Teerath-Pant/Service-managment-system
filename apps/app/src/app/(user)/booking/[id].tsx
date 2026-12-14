@@ -17,7 +17,8 @@ import { PhotoViewer } from '@/components/shared/photo-viewer';
 import { tiles } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { imageUri } from '@/lib/shared/catalog';
-import { CANCELLABLE, PARTNER_ON_JOB, RESCHEDULABLE, UPCOMING, useCancelBooking, useMyBooking, useRescheduleBooking } from '@/lib/shared/bookings';
+import { CANCELLABLE, PARTNER_ON_JOB, RESCHEDULABLE, UPCOMING, useCancelBooking, useMyBooking, useMyReviews, useRescheduleBooking } from '@/lib/shared/bookings';
+import { ReviewCard } from '@/components/user/bookings/review-card';
 import { BookAgainSheet } from '@/components/user/bookings/book-again-sheet';
 import { PartnerLocationCard } from '@/components/user/bookings/partner-location-card';
 import { ProAssignedCard } from '@/components/user/bookings/pro-assigned-card';
@@ -50,6 +51,8 @@ export default function BookingScreen() {
   const b = booking.data;
   // Support tickets raised about this booking.
   const tickets = (useMyTickets().data?.items ?? []).filter((t) => t.bookingId === id);
+  // The customer's own rating for this booking, if they left one.
+  const myReview = useMyReviews().data?.items.find((r) => r.bookingId === id);
 
   // White clock and icons over the green header while this page is on screen.
   useFocusEffect(
@@ -101,7 +104,7 @@ export default function BookingScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
-        refreshControl={<ThemedRefreshControl refreshing={booking.isRefetching} onRefresh={() => void booking.refetch()} />}
+        refreshControl={<ThemedRefreshControl onRefresh={booking.refetch} />}
       >
         <View style={styles.head}>
           <View style={styles.headText}>
@@ -165,7 +168,14 @@ export default function BookingScreen() {
           </View>
         ) : null}
         <BillCard bill={bill} count={count} />
-        {b.status === 'completed' && b.hasReview ? <Text style={[styles.reviewed, { color: theme.muted }]}>Thanks, you rated this service.</Text> : null}
+        {b.hasReview ? (
+          myReview ? (
+            <ReviewCard rating={myReview.rating} review={myReview.review} createdAt={myReview.createdAt} />
+          ) : (
+            // ponytail: review list is the latest 50; older ones fall back to this line.
+            <Text style={[styles.reviewed, { color: theme.muted }]}>Thanks, you rated this service.</Text>
+          )
+        ) : null}
         <SupportCard bookingId={b.id} bookingNumber={b.bookingNumber} tickets={tickets} />
       </ScrollView>
 
