@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import AddressForm from "@shared/components/address/address-form";
 import { rpc } from "@shared/lib/rpc";
 import CouponInput from "@/components/user/coupon-input";
-import { Loader2, MapPin, PackageSearch, PlusCircle, Tag } from "lucide-react";
+import ChooseAddressModal, {
+  ChooseAddressButton,
+} from "@/components/address/choose-address-modal";
+import type { SelectableAddress } from "@/components/address/choose-address-modal";
+import { Loader2, PackageSearch, Tag } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -77,9 +80,9 @@ const CreateBookingDialog = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [addressId, setAddressId] = useState<string | null>(null);
-  // Adding an address swaps the dialog body but keeps the chosen slot/coupon.
-  const [adding, setAdding] = useState(false);
+  const [selectedAddress, setSelectedAddress] =
+    useState<SelectableAddress | null>(null);
+  const [choosingAddress, setChoosingAddress] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [couponData, setCouponData] = useState<{
@@ -89,12 +92,6 @@ const CreateBookingDialog = ({
   } | null>(null);
 
   const days = buildNextDays();
-
-  const addressesQuery = rpc.addresses.list.queryOptions({
-    input: { page: 1, pageSize: 50 },
-  });
-  const { data: addressesData, isLoading: addressesLoading } =
-    useQuery(addressesQuery);
 
   const createMutation = useMutation(
     rpc.bookings.create.mutationOptions({
@@ -110,7 +107,7 @@ const CreateBookingDialog = ({
   );
 
   const canSubmit =
-    addressId !== null && selectedDate !== null && selectedTime !== null;
+    selectedAddress !== null && selectedDate !== null && selectedTime !== null;
   const finalTotal = couponData
     ? Math.max(0, cartTotal - couponData.discountAmount)
     : cartTotal;
@@ -119,7 +116,7 @@ const CreateBookingDialog = ({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (
-      addressId === null ||
+      selectedAddress === null ||
       selectedDate === null ||
       selectedTime === null ||
       selectedTime === ""
@@ -132,7 +129,7 @@ const CreateBookingDialog = ({
     scheduledAt.setHours(hour, minute, 0, 0);
 
     createMutation.mutate({
-      addressId,
+      addressId: selectedAddress.id,
       scheduledAt,
       items,
       ...(couponData ? { couponCode: couponData.code } : {}),
@@ -140,243 +137,191 @@ const CreateBookingDialog = ({
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        // !open && onClose();
-        if (!open) {
-          onClose();
-        }
-      }}
-    >
-      <DialogContent className="w-[calc(100%-2rem)] sm:max-w-lg max-h-[85vh] overflow-y-auto overflow-x-hidden rounded-2xl p-4 sm:p-6">
-        {adding && (
-          <AddressForm
-            onSuccess={() => {
-              void queryClient.invalidateQueries({
-                queryKey: rpc.addresses.key(),
-              });
-              setAdding(false);
-            }}
-            onCancel={() => {
-              setAdding(false);
-            }}
-          />
-        )}
-        {!adding && (
-        <>
-        <DialogHeader>
-          <DialogTitle className="text-slate-900 font-bold">
-            Confirm Booking
-          </DialogTitle>
-          <DialogDescription className="text-slate-400 text-sm">
-            Pick an address and a time slot to finish booking
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open && !choosingAddress) {
+            onClose();
+          }
+        }}
+      >
+        <DialogContent className="w-[calc(100%-2rem)] sm:max-w-3xl lg:max-w-4xl max-h-[88vh] overflow-y-auto overflow-x-hidden rounded-2xl p-4 sm:p-6">
+          <DialogHeader>
+            <DialogTitle className="text-slate-900 font-extrabold text-lg">
+              Confirm Booking
+            </DialogTitle>
+            <DialogDescription className="text-slate-500 text-sm">
+              Pick an address and a time slot to finish booking
+            </DialogDescription>
+          </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <Label className="text-xs font-bold text-slate-600">
-              Service Address
-            </Label>
-
-            {addressesLoading && (
-              <div className="flex items-center gap-2 text-slate-400 py-3">
-                <Loader2 size={14} className="animate-spin stroke-2" />
-                <span className="text-xs font-medium">
-                  Loading addresses...
-                </span>
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start"
+          >
+            {/* Left Column: Address + Date + Time */}
+            <div className="md:col-span-7 space-y-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-slate-700">
+                  Service Address
+                </Label>
+                <ChooseAddressButton
+                  selectedAddress={selectedAddress}
+                  onClick={() => {
+                    setChoosingAddress(true);
+                  }}
+                />
               </div>
-            )}
 
-            {!addressesLoading &&
-              (!addressesData || addressesData.items.length === 0) && (
-                <div className="flex flex-col items-center gap-2 py-6 text-slate-400 border border-dashed border-slate-200 rounded-xl">
-                  <MapPin size={20} className="stroke-[1.5]" />
-                  <p className="text-xs font-medium">No saved addresses yet.</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAdding(true);
-                    }}
-                    className="flex items-center gap-1 text-xs font-bold text-[#ff8f00] hover:text-[#e68000]"
-                  >
-                    <PlusCircle size={13} />
-                    Add new address
-                  </button>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold text-slate-700">
+                  Select Date
+                </Label>
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                  {days.map((day) => {
+                    const active =
+                      selectedDate !== null && isSameDay(day, selectedDate);
+                    return (
+                      <button
+                        key={day.toISOString()}
+                        type="button"
+                        onClick={() => {
+                          setSelectedDate(day);
+                        }}
+                        className={`flex flex-col items-center justify-center py-2 rounded-xl border transition-all cursor-pointer ${
+                          active
+                            ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
+                            : "bg-white border-slate-200 text-slate-700 hover:border-[#ff8f00]/50"
+                        }`}
+                      >
+                        <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
+                          {day.toLocaleDateString("en-IN", { weekday: "short" })}
+                        </span>
+                        <span className="text-sm font-black">
+                          {day.getDate()}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
 
-            {!addressesLoading &&
-              addressesData &&
-              addressesData.items.length > 0 && (
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                  {addressesData.items.map((address) => (
+              <div className="space-y-2">
+                <Label className="text-xs font-bold text-slate-700">
+                  Select Time Slot
+                </Label>
+                <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5">
+                  {TIME_SLOTS.map((time) => (
                     <button
-                      key={address.id}
+                      key={time}
                       type="button"
                       onClick={() => {
-                        setAddressId(address.id);
+                        setSelectedTime(time);
                       }}
-                      className={`w-full text-left p-3 rounded-xl border transition-all ${
-                        addressId === address.id
-                          ? "bg-[#ff8f00]/5 border-[#ff8f00]"
-                          : "bg-white border-slate-200 hover:border-[#ff8f00]/40"
+                      className={`text-[11px] sm:text-xs font-bold py-2 rounded-lg border transition-all cursor-pointer ${
+                        selectedTime === time
+                          ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
+                          : "bg-white border-slate-200 text-slate-700 hover:border-[#ff8f00]/50"
                       }`}
                     >
-                      <p className="text-sm font-bold text-slate-800 wrap-break-words">
-                        {address.label ?? "Address"} — {address.fullName}
-                      </p>
-                      <p className="text-xs font-medium text-slate-500 mt-0.5 wrap-break-words">
-                        {address.addressLine1}, {address.city}, {address.state}{" "}
-                        {address.postalCode}
-                      </p>
+                      {formatTimeLabel(time)}
                     </button>
                   ))}
                 </div>
-              )}
-
-            {!addressesLoading &&
-              addressesData &&
-              addressesData.items.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAdding(true);
-                  }}
-                  className="flex items-center gap-1 text-xs font-bold text-[#ff8f00] hover:text-[#e68000]"
-                >
-                  <PlusCircle size={13} />
-                  Add new address
-                </button>
-              )}
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-xs font-bold text-slate-600">
-              Select Date
-            </Label>
-            <div className="flex flex-wrap gap-2">
-              {days.map((day) => {
-                const active =
-                  selectedDate !== null && isSameDay(day, selectedDate);
-                return (
-                  <button
-                    key={day.toISOString()}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDate(day);
-                    }}
-                    className={`flex flex-col items-center justify-center w-12 py-2 rounded-xl border transition-all ${
-                      active
-                        ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                        : "bg-white border-slate-200 text-slate-600 hover:border-[#ff8f00]/40"
-                    }`}
-                  >
-                    <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
-                      {day.toLocaleDateString("en-IN", { weekday: "short" })}
-                    </span>
-                    <span className="text-sm font-black">{day.getDate()}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-xs font-bold text-slate-600">
-              Select Time Slot
-            </Label>
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-              {TIME_SLOTS.map((time) => (
-                <button
-                  key={time}
-                  type="button"
-                  onClick={() => {
-                    setSelectedTime(time);
-                  }}
-                  className={`text-[11px] sm:text-xs font-bold py-2 rounded-lg border transition-all ${
-                    selectedTime === time
-                      ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                      : "bg-white border-slate-200 text-slate-600 hover:border-[#ff8f00]/40"
-                  }`}
-                >
-                  {formatTimeLabel(time)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
-              <Tag size={12} /> Coupon Code (optional)
-            </Label>
-            <CouponInput
-              orderAmount={cartTotal}
-              onApplied={setCouponData}
-              onRemoved={() => {
-                setCouponData(null);
-              }}
-            />
-          </div>
-
-          {/* Price summary — shows discount once a coupon is applied */}
-          <div className="space-y-1 border-t border-slate-100 pt-3">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Subtotal</span>
-              <span>₹{cartTotal}</span>
-            </div>
-            {couponData && (
-              <div className="flex items-center justify-between text-xs font-medium text-emerald-600">
-                <span>Coupon discount</span>
-                <span>-₹{couponData.discountAmount}</span>
               </div>
-            )}
-            <div className="flex items-center justify-between text-sm font-bold text-slate-900 pt-1">
-              <span>Total</span>
-              <span>₹{finalTotal}</span>
             </div>
-          </div>
 
-          {items.length === 0 && (
-            <div className="flex items-center gap-2 text-amber-600 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs font-semibold">
-              <PackageSearch size={14} />
-              No packages selected.
-            </div>
-          )}
+            {/* Right Column: Coupon + Price Summary + Confirm */}
+            <div className="md:col-span-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <Tag size={12} className="text-[#ff8f00]" /> Coupon Code
+                  (optional)
+                </Label>
+                <CouponInput
+                  orderAmount={cartTotal}
+                  onApplied={setCouponData}
+                  onRemoved={() => {
+                    setCouponData(null);
+                  }}
+                />
+              </div>
 
-          {createMutation.isError && (
-            <p className="text-xs font-semibold text-red-600">
-              {createMutation.error.message}
-            </p>
-          )}
+              {/* Price summary — shows discount once a coupon is applied */}
+              <div className="space-y-1.5 border-t border-slate-200/80 pt-3">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+                  <span>Subtotal</span>
+                  <span className="tabular-nums font-semibold text-slate-900">
+                    ₹{cartTotal}
+                  </span>
+                </div>
+                {couponData && (
+                  <div className="flex items-center justify-between text-xs font-medium text-emerald-600">
+                    <span>Coupon discount</span>
+                    <span className="tabular-nums font-bold">
+                      -₹{couponData.discountAmount}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-base font-extrabold text-slate-900 pt-1">
+                  <span>Total</span>
+                  <span className="tabular-nums">₹{finalTotal}</span>
+                </div>
+              </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 mt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-xs font-bold text-slate-500 hover:text-slate-700 px-4 py-2.5 rounded-xl transition-all"
-            >
-              Back
-            </button>
-            <button
-              type="submit"
-              disabled={
-                !canSubmit || items.length === 0 || createMutation.isPending
-              }
-              className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all"
-            >
-              {createMutation.isPending && (
-                <Loader2 size={13} className="animate-spin" />
+              {items.length === 0 && (
+                <div className="flex items-center gap-2 text-amber-700 bg-amber-50 border border-amber-200/70 rounded-xl p-3 text-xs font-semibold">
+                  <PackageSearch size={14} />
+                  No packages selected.
+                </div>
               )}
-              <span>Confirm Booking</span>
-            </button>
-          </div>
-        </form>
-        </>
-        )}
-      </DialogContent>
-    </Dialog>
+
+              {createMutation.isError && (
+                <p className="text-xs font-semibold text-red-600">
+                  {createMutation.error.message}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/80">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="text-xs font-bold text-slate-600 hover:bg-slate-200/70 px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    !canSubmit || items.length === 0 || createMutation.isPending
+                  }
+                  className="flex flex-1 items-center justify-center gap-1.5 text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  {createMutation.isPending && (
+                    <Loader2 size={13} className="animate-spin" />
+                  )}
+                  <span>Confirm Booking</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ChooseAddressModal
+        open={choosingAddress}
+        selectedId={selectedAddress?.id ?? null}
+        confirmLabel="Confirm"
+        onConfirm={(address) => {
+          setSelectedAddress(address);
+          setChoosingAddress(false);
+        }}
+        onClose={() => {
+          setChoosingAddress(false);
+        }}
+      />
+    </>
   );
 };
 

@@ -82,7 +82,7 @@ export function CategoriesGrid({
   }
 
   return (
-    <div className="flex flex-wrap items-stretch justify-center gap-4 sm:gap-5">
+    <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-stretch sm:justify-center gap-2.5 sm:gap-5">
       {categories.map((category) => (
         <button
           type="button"
@@ -90,19 +90,19 @@ export function CategoriesGrid({
           onClick={() => {
             onSelect(category);
           }}
-          className={`group relative w-34 sm:w-48 p-3 rounded-2xl flex flex-col items-center text-center gap-3 transition-shadow duration-300 shrink-0 cursor-pointer ${
+          className={`group relative w-full sm:w-48 p-2.5 sm:p-3 rounded-2xl flex flex-col items-center text-center gap-2 sm:gap-3 transition-shadow duration-300 sm:shrink-0 cursor-pointer ${
             isDark
               ? "bg-white/6 hover:shadow-lg hover:shadow-black/30"
               : "bg-slate-100/70 hover:shadow-lg hover:shadow-slate-900/10"
           }`}
         >
-          <div className="h-24 w-24 sm:h-42 sm:w-42 flex items-center justify-center rounded-xl overflow-hidden">
+          <div className="h-20 w-20 sm:h-42 sm:w-42 flex items-center justify-center rounded-xl overflow-hidden">
             <div className="w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
               <CategoryVisual category={category} />
             </div>
           </div>
           <span
-            className={`text-sm font-bold text-center capitalize transition-colors ${
+            className={`text-xs sm:text-sm font-bold text-center capitalize leading-snug transition-colors ${
               isDark ? "text-white" : "text-slate-900"
             }`}
           >

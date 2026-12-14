@@ -1,7 +1,7 @@
 import BookingPhotos from "@shared/components/booking/booking-photos";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { Loader2 } from "lucide-react";
+import { Loader2, PackageSearch } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,10 @@ import {
   DialogDescription,
 } from "@shared/components/ui/dialog";
 import BookingStatusBadge from "@/components/user/booking/booking-status-badge";
-import { formatCurrency, formatDateTime } from "@/components/user/booking/booking-format";
+import {
+  formatCurrency,
+  formatDateTime,
+} from "@/components/user/booking/booking-format";
 import AssignedPartnerMap from "@/components/user/booking/assigned-partner-map";
 import { bookingGstLabel } from "@repo/shared/gst";
 
@@ -28,11 +31,37 @@ const BookingDetailsModal = ({
   });
   const { data: booking, isLoading } = useQuery(bookingQuery);
 
+  const items = booking?.items ?? [];
+  const packageQueries = useQueries({
+    queries: items.map((item) => ({
+      ...rpc.services.packages.get.queryOptions({
+        input: { id: item.packageId },
+      }),
+      staleTime: 5 * 60_000,
+    })),
+  });
+
+  const subCategoryId = booking?.serviceSubCategoryId ?? null;
+  const { data: subCategory } = useQuery({
+    ...rpc.services.subCategories.get.queryOptions({
+      input: { id: subCategoryId ?? "" },
+    }),
+    enabled: subCategoryId !== null && items.length === 0,
+    staleTime: 5 * 60_000,
+  });
+
+  const packageImageById = new Map<string, string | null>();
+  for (const [index, item] of items.entries()) {
+    const pkg = packageQueries[index]?.data;
+    if (pkg) {
+      packageImageById.set(item.packageId, pkg.image ?? null);
+    }
+  }
+
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        // !open && onClose();
         if (!open) {
           onClose();
         }
@@ -43,7 +72,7 @@ const BookingDetailsModal = ({
           <DialogTitle className="text-base sm:text-lg text-slate-900 font-bold break-all">
             {booking ? booking.bookingNumber : "Booking Details"}
           </DialogTitle>
-          <DialogDescription className="text-slate-400 text-xs sm:text-sm">
+          <DialogDescription className="text-slate-500 text-xs sm:text-sm">
             Everything about this booking
           </DialogDescription>
         </DialogHeader>
@@ -60,10 +89,78 @@ const BookingDetailsModal = ({
             <div className="space-y-4 sm:space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
                 <BookingStatusBadge status={booking.status} />
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-xs font-semibold text-slate-600">
                   Scheduled: {formatDateTime(booking.scheduledAt)}
                 </span>
               </div>
+
+              {/* Booked Services with Image */}
+              {(items.length > 0 || booking.serviceName !== null) && (
+                <div className="space-y-2">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    Booked Service{items.length > 1 ? "s" : ""}
+                  </p>
+                  {items.length > 0 ? (
+                    <div className="space-y-2">
+                      {items.map((item) => {
+                        const imgSrc =
+                          packageImageById.get(item.packageId) ?? null;
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-2.5 sm:p-3"
+                          >
+                            <div className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+                              {imgSrc !== null && imgSrc !== "" ? (
+                                <img
+                                  src={imgSrc}
+                                  alt={item.packageName}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <PackageSearch className="h-6 w-6 text-slate-300" />
+                              )}
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-bold text-slate-900 wrap-break-words">
+                                {item.packageName}
+                              </p>
+                              <p className="mt-0.5 text-xs font-medium text-slate-500">
+                                Qty {item.quantity} ·{" "}
+                                {formatCurrency(item.unitPrice)} each
+                              </p>
+                            </div>
+
+                            <p className="shrink-0 text-sm font-extrabold tabular-nums text-slate-900">
+                              {formatCurrency(item.totalPrice)}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-3">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+                        {subCategory?.image !== null &&
+                        subCategory?.image !== undefined &&
+                        subCategory.image !== "" ? (
+                          <img
+                            src={subCategory.image}
+                            alt={booking.serviceName ?? "Service"}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <PackageSearch className="h-6 w-6 text-slate-300" />
+                        )}
+                      </div>
+                      <p className="min-w-0 flex-1 text-sm font-bold text-slate-900 capitalize">
+                        {booking.serviceName}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-3 bg-slate-50/60 border border-slate-100 rounded-xl p-3.5 sm:p-4">
                 <InfoRow
@@ -119,7 +216,7 @@ const InfoRow = ({
   emphasize?: boolean;
 }) => (
   <div>
-    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
       {label}
     </p>
     <p
@@ -132,10 +229,10 @@ const InfoRow = ({
 
 const InfoBlock = ({ label, value }: { label: string; value: string }) => (
   <div>
-    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
       {label}
     </p>
-    <p className="text-sm font-medium text-slate-600 bg-slate-50/60 border border-slate-100 rounded-lg p-3 wrap-break-word">
+    <p className="text-sm font-medium text-slate-700 bg-slate-50/60 border border-slate-100 rounded-lg p-3 wrap-break-word">
       {value}
     </p>
   </div>

@@ -24,6 +24,7 @@ import ModalWrapper from "@/components/user/Modal";
 import AllSubCategories from "@/components/user/all-sub-categories";
 import PackageDetailsModal from "@/components/user/package-details-modal";
 import type { PackageDetailsData } from "@/components/user/package-details-modal";
+import { authClient } from "@shared/lib/auth-client";
 import { useCart } from "@/hooks/use-cart";
 import type { CartAddon } from "@/hooks/use-cart";
 import { useActiveCategories } from "@/components/user/home-service-page";
@@ -324,7 +325,9 @@ const HowItWorks = () => (
 );
 
 function ServiceDetailsPage() {
-  const { session } = Route.useRouteContext();
+  const { data: sessionData } = authClient.useSession();
+  const session =
+    sessionData?.user.role === "customer" ? sessionData : null;
   const cart = useCart(session);
 
   const [selectedPackage, setSelectedPackage] =
@@ -731,7 +734,9 @@ function ServiceDetailsPage() {
         {selectedPackage && (
           <PackageDetailsModal
             pkg={selectedPackage}
-            imageSrc={subCategory.image}
+            imageSrc={selectedPackage.image ?? subCategory.image}
+            categoryName={category?.name}
+            subCategoryName={subCategory.name}
             quantity={cart.getQuantity(selectedPackage.id)}
             selectedAddonIds={addonsFor(selectedPackage.id).map(
               (a) => a.addonId,

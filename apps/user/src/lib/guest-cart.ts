@@ -11,6 +11,7 @@ export type GuestCartItem = {
   packageName: string;
   basePrice: string;
   discountPrice: string | null;
+  image?: string | null;
   quantity: number;
   addons: GuestCartAddon[];
 };
@@ -52,6 +53,7 @@ const toGuestCartItem = (value: unknown): GuestCartItem | null => {
     packageName: value.packageName,
     basePrice: value.basePrice,
     discountPrice: value.discountPrice,
+    image: typeof value.image === "string" ? value.image : null,
     quantity: value.quantity,
     addons,
   };
@@ -77,6 +79,9 @@ export const getGuestCart = (): GuestCartItem[] => {
 
 const saveGuestCart = (items: GuestCartItem[]): GuestCartItem[] => {
   localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("guest-cart-change"));
+  }
   return items;
 };
 
