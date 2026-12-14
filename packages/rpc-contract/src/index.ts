@@ -4,6 +4,7 @@ import { healthCheckOutputSchema } from "@repo/schemas/health-check";
 
 import { addressesContract } from "./addresses";
 import { auditContract } from "./audit";
+import { bannersContract } from "./banners";
 import { bookingsContract } from "./bookings";
 import { cartContract } from "./cart";
 import { couponsContract } from "./coupons";
@@ -40,6 +41,7 @@ export const rpcContract = {
     profile: partnerProfilesContract,
     services: partnerServicesContract,
   },
+  banners: bannersContract,
   bookings: bookingsContract,
   reviews: reviewsContract,
   coupons: couponsContract,

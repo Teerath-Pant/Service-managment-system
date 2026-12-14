@@ -18,6 +18,50 @@ import { PageHeader } from "@/components/admin/shared/page-header";
 
 const PAGE_SIZE = 10;
 
+const headCell =
+  "px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400";
+
+/**
+ * Price columns of a sub-category row. Reads the same package the edit form
+ * shows (the query is shared with it), so both always agree.
+ */
+const PriceCells = ({ subCategoryId }: { subCategoryId: string }) => {
+  const { data, isLoading } = useQuery(
+    rpc.services.packages.list.queryOptions({
+      input: { page: 1, pageSize: 100, subCategory: { id: subCategoryId } },
+    }),
+  );
+  const pkg = data?.items[0];
+
+  if (pkg === undefined) {
+    return (
+      <td
+        colSpan={4}
+        className="px-4 py-3.5 text-xs font-medium text-slate-400"
+      >
+        {isLoading ? "Loading…" : "No price set"}
+      </td>
+    );
+  }
+
+  return (
+    <>
+      <td className="px-4 py-3.5 text-xs font-semibold text-slate-600">
+        {pkg.durationMinutes} min
+      </td>
+      <td className="px-4 py-3.5 text-xs font-bold text-slate-800">
+        ₹{pkg.basePrice}
+      </td>
+      <td className="px-4 py-3.5 text-xs font-semibold text-slate-600">
+        {pkg.discountPrice === null ? "—" : `₹${pkg.discountPrice}`}
+      </td>
+      <td className="px-4 py-3.5 text-xs font-semibold text-slate-600">
+        {pkg.taxPercentage}%
+      </td>
+    </>
+  );
+};
+
 interface SubcategoriesTableProps {
   categoryId: string;
 }
@@ -109,6 +153,10 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Description
                 </th>
+                <th className={headCell}>Duration</th>
+                <th className={headCell}>Base price</th>
+                <th className={headCell}>Discount price</th>
+                <th className={headCell}>GST (incl.)</th>
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Status
                 </th>
@@ -121,7 +169,7 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
               {isLoading && (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={9}
                     className="py-12 text-center text-xs font-medium text-slate-400"
                   >
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -138,7 +186,7 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
               {!isLoading && (!data || data.items.length === 0) && (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={9}
                     className="py-12 text-center text-xs font-bold tracking-wide text-slate-400"
                   >
                     No registered sub-categories found.
@@ -161,6 +209,7 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
                     <td className="max-w-xs truncate px-4 py-3.5 text-xs font-medium text-slate-500">
                       {sub.description ?? "—"}
                     </td>
+                    <PriceCells subCategoryId={sub.id} />
                     <td className="px-4 py-3.5">
                       <button
                         type="button"
@@ -204,6 +253,14 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
                         >
                           <Trash2 size={14} className="stroke-[2.2]" />
                         </button>
+                        <Link
+                          to="/subcategory/$id"
+                          params={{ id: sub.id }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-orange-100"
+                        >
+                          <span>Packages</span>
+                          <ChevronRight size={13} className="stroke-[2.5]" />
+                        </Link>
                       </div>
                     </td>
                   </tr>
