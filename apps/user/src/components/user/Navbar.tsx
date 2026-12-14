@@ -1,10 +1,11 @@
 import { authClient } from "@shared/lib/auth-client";
 import { Link, useLocation } from "@tanstack/react-router";
-import { User } from "lucide-react";
+import { ShoppingCart, User } from "lucide-react";
 import { useState } from "react";
 import ProfileMenu from "@/components/profile-menu";
 import NotificationBell from "@shared/components/notification-bell";
 import LocationSwitcher from "@/components/user/location-switcher";
+import { useCart } from "@/hooks/use-cart";
 import {
   DashboardDesktopNav,
   isDashboardPath,
@@ -13,6 +14,7 @@ import {
 export const Navbar = () => {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const { data, isPending } = authClient.useSession();
+  const { totalCount } = useCart(data);
   const location = useLocation();
   return (
     <header className="sticky top-0 z-50 w-full flex flex-col border-b border-gray-100 bg-white">
@@ -49,6 +51,22 @@ export const Navbar = () => {
             )}
 
             {data && <NotificationBell />}
+
+            <Link
+              to="/cart"
+              aria-label="Cart"
+              className="text-[#1f2937] hover:text-[#ff8c00] transition-colors relative"
+              activeProps={{ className: "text-[#ff8c00]" }}
+            >
+              <div className="relative">
+                <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6" />
+                {totalCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 bg-[#ff8c00] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
+                    {totalCount}
+                  </span>
+                )}
+              </div>
+            </Link>
 
             {data && (
               <div className="relative">

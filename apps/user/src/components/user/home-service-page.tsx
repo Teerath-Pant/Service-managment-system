@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
+import { useNavigate } from "@tanstack/react-router";
 import { PackageSearch, Loader2 } from "lucide-react";
 import ModalWrapper from "@/components/user/Modal";
-import ServiceRequest from "@/components/user/service-request";
 
 interface Category {
   id: string;
@@ -160,14 +160,7 @@ export function CategoryModal({
   category: SelectedCategory | null;
   onClose: () => void;
 }) {
-  const [selectedSub, setSelectedSub] = useState<SubCategory | null>(null);
-
-  // Start at the sub-category list each time a category opens.
-  const [shownCategoryId, setShownCategoryId] = useState(category?.id);
-  if (category?.id !== shownCategoryId) {
-    setShownCategoryId(category?.id);
-    setSelectedSub(null);
-  }
+  const navigate = useNavigate();
 
   // Fetch sub-categories only for the currently selected category
   const { data: subCategoriesData, isLoading: subCategoriesLoading } = useQuery(
@@ -188,24 +181,20 @@ export function CategoryModal({
 
   return (
     <ModalWrapper isOpen={category !== null} onClose={onClose}>
-      {category && selectedSub && (
-        <ServiceRequest
-          subCategoryId={selectedSub.id}
-          subCategoryName={selectedSub.name}
-          onBack={() => {
-            setSelectedSub(null);
-          }}
-        />
-      )}
-
-      {category && !selectedSub && (
+      {category && (
         <div className="space-y-6">
           <h1 className="text-3xl font-bold">{category.name}</h1>
 
           <SubCategoriesGrid
             isLoading={subCategoriesLoading}
             subCategories={activeSubCategories}
-            onSelect={setSelectedSub}
+            onSelect={(sub) => {
+              // The packages for the picked sub-category open on /service.
+              void navigate({
+                to: "/service",
+                search: { city: "default", id: sub.id },
+              });
+            }}
           />
         </div>
       )}

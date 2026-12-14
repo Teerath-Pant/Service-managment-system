@@ -13,6 +13,16 @@ declare module "@tanstack/react-query" {
 }
 
 export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Data counts as fresh for 30 s: going back to a page or re-mounting a
+      // component shows what we have instead of asking the server again.
+      // Queries with their own refetchInterval (live lists) still poll.
+      staleTime: 30_000,
+      // Coming back to the tab should not re-send every active query.
+      refetchOnWindowFocus: false,
+    },
+  },
   queryCache: new QueryCache({
     onError: (error) => {
       toast.error(error.message, {

@@ -19,6 +19,7 @@ import { Route as UserIndexRouteImport } from './routes/_user/index'
 import { Route as UserDashboardRouteRouteImport } from './routes/_user/_dashboard/route'
 import { Route as UserAboutUsRouteImport } from './routes/_user/about-us'
 import { Route as UserBecomePartnerRouteImport } from './routes/_user/become-partner'
+import { Route as UserCartRouteImport } from './routes/_user/cart'
 import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
 import { Route as UserDashboardRouteImport } from './routes/_user/dashboard'
 import { Route as UserServiceRouteImport } from './routes/_user/service'
@@ -75,6 +76,11 @@ const UserBecomePartnerRoute = UserBecomePartnerRouteImport.update({
   path: '/become-partner',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserCartRoute = UserCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const UserContactUsRoute = UserContactUsRouteImport.update({
   id: '/contact-us',
   path: '/contact-us',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof AuthSignupRoute
   '/about-us': typeof UserAboutUsRoute
   '/become-partner': typeof UserBecomePartnerRoute
+  '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
   '/service': typeof UserServiceRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/signup': typeof AuthSignupRoute
   '/about-us': typeof UserAboutUsRoute
   '/become-partner': typeof UserBecomePartnerRoute
+  '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
   '/service': typeof UserServiceRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/_auth/signup': typeof AuthSignupRoute
   '/_user/about-us': typeof UserAboutUsRoute
   '/_user/become-partner': typeof UserBecomePartnerRoute
+  '/_user/cart': typeof UserCartRoute
   '/_user/contact-us': typeof UserContactUsRoute
   '/_user/dashboard': typeof UserDashboardRoute
   '/_user/service': typeof UserServiceRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/about-us'
     | '/become-partner'
+    | '/cart'
     | '/contact-us'
     | '/dashboard'
     | '/service'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/about-us'
     | '/become-partner'
+    | '/cart'
     | '/contact-us'
     | '/dashboard'
     | '/service'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/_auth/signup'
     | '/_user/about-us'
     | '/_user/become-partner'
+    | '/_user/cart'
     | '/_user/contact-us'
     | '/_user/dashboard'
     | '/_user/service'
@@ -303,6 +315,13 @@ declare module '@tanstack/react-router' {
       path: '/become-partner'
       fullPath: '/become-partner'
       preLoaderRoute: typeof UserBecomePartnerRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/_user/cart': {
+      id: '/_user/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof UserCartRouteImport
       parentRoute: typeof UserRouteRoute
     }
     '/_user/contact-us': {
@@ -403,6 +422,7 @@ interface UserRouteRouteChildren {
   UserDashboardRouteRoute: typeof UserDashboardRouteRouteWithChildren
   UserAboutUsRoute: typeof UserAboutUsRoute
   UserBecomePartnerRoute: typeof UserBecomePartnerRoute
+  UserCartRoute: typeof UserCartRoute
   UserContactUsRoute: typeof UserContactUsRoute
   UserDashboardRoute: typeof UserDashboardRoute
   UserServiceRoute: typeof UserServiceRoute
@@ -414,6 +434,7 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserDashboardRouteRoute: UserDashboardRouteRouteWithChildren,
   UserAboutUsRoute: UserAboutUsRoute,
   UserBecomePartnerRoute: UserBecomePartnerRoute,
+  UserCartRoute: UserCartRoute,
   UserContactUsRoute: UserContactUsRoute,
   UserDashboardRoute: UserDashboardRoute,
   UserServiceRoute: UserServiceRoute,
