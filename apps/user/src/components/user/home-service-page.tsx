@@ -5,7 +5,7 @@ import { PackageSearch, Loader2 } from "lucide-react";
 import ModalWrapper from "@/components/user/Modal";
 import ServiceRequest from "@/components/user/service-request";
 
-interface Category {
+export interface HomeCategory {
   id: string;
   name: string;
   slug: string;
@@ -20,7 +20,7 @@ interface SubCategory {
   image?: string | null;
 }
 
-export function CategoryVisual({ category }: { category: Category }) {
+export function CategoryVisual({ category }: { category: HomeCategory }) {
   if (category.image !== null && category.image !== undefined) {
     return (
       <img
@@ -44,33 +44,45 @@ export function CategoryVisual({ category }: { category: Category }) {
   );
 }
 
-function CategoriesGrid({
+export function CategoriesGrid({
   isLoading,
   categories,
   onSelect,
+  variant = "light",
 }: {
   isLoading: boolean;
-  categories: Category[];
-  onSelect: (category: Category) => void;
+  categories: HomeCategory[];
+  onSelect: (category: HomeCategory) => void;
+  variant?: "light" | "dark";
 }) {
+  const isDark = variant === "dark";
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-slate-400 text-sm">
-        <Loader2 size={18} className="animate-spin" /> Loading categories...
+      <div
+        className={`flex items-center justify-center gap-2 py-10 text-sm ${
+          isDark ? "text-slate-300" : "text-slate-400"
+        }`}
+      >
+        <Loader2 size={18} className="animate-spin text-[#ff8c00]" /> Loading categories...
       </div>
     );
   }
 
   if (categories.length === 0) {
     return (
-      <p className="text-center text-sm text-slate-400 py-10">
+      <p
+        className={`text-center text-sm py-10 ${
+          isDark ? "text-slate-300" : "text-slate-400"
+        }`}
+      >
         No services available right now.
       </p>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+    <div className="flex flex-wrap items-stretch justify-center gap-4 sm:gap-5">
       {categories.map((category) => (
         <button
           type="button"
@@ -78,12 +90,30 @@ function CategoriesGrid({
           onClick={() => {
             onSelect(category);
           }}
-          className="group relative p-2 rounded-2xl mx-auto flex flex-col items-center text-center gap-3 hover:-translate-y-1 shrink-0 cursor-pointer bg-transparent border-0"
+          className={`group relative w-34 sm:w-40 p-3 rounded-2xl flex flex-col items-center text-center gap-3 transition duration-300 hover:-translate-y-1 shrink-0 cursor-pointer border ${
+            isDark
+              ? "border-white/10 bg-white/[0.06] hover:border-[#ff8c00]/60 hover:bg-white/[0.11] hover:shadow-lg hover:shadow-orange-950/30"
+              : "border-slate-100 bg-slate-50/70 hover:border-[#ff8c00]/50 hover:bg-orange-50/40 hover:shadow-md hover:shadow-orange-900/5"
+          }`}
         >
-          <div className="h-30 w-30 bg-[#F8FAFC] flex items-center justify-center rounded-xl overflow-hidden">
+          <div
+            className={`h-24 w-24 sm:h-28 sm:w-28 flex items-center justify-center rounded-xl overflow-hidden transition duration-300 group-hover:scale-[1.03] ${
+              isDark
+                ? "bg-white/95 ring-1 ring-white/15 shadow-inner"
+                : "bg-white ring-1 ring-slate-200/70 shadow-2xs"
+            }`}
+          >
             <CategoryVisual category={category} />
           </div>
-          <h1 className="text-sm font-semibold text-center">{category.name}</h1>
+          <span
+            className={`text-sm font-bold text-center capitalize transition-colors ${
+              isDark
+                ? "text-white group-hover:text-orange-300"
+                : "text-slate-900 group-hover:text-[#ff8c00]"
+            }`}
+          >
+            {category.name}
+          </span>
         </button>
       ))}
     </div>
