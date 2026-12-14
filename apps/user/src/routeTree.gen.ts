@@ -22,8 +22,11 @@ import { Route as UserBecomePartnerRouteImport } from './routes/_user/become-par
 import { Route as UserCartRouteImport } from './routes/_user/cart'
 import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
 import { Route as UserDashboardRouteImport } from './routes/_user/dashboard'
+import { Route as UserPartnerRouteImport } from './routes/_user/partner'
+import { Route as UserPrivacyPolicyRouteImport } from './routes/_user/privacy-policy'
 import { Route as UserServiceRouteImport } from './routes/_user/service'
 import { Route as UserServicesPageRouteImport } from './routes/_user/services-page'
+import { Route as UserTermsAndConditionsRouteImport } from './routes/_user/terms-and-conditions'
 import { Route as UserDashboardBookingRouteImport } from './routes/_user/_dashboard/booking'
 import { Route as UserDashboardProfileRouteImport } from './routes/_user/_dashboard/profile'
 import { Route as UserDashboardSupportRouteImport } from './routes/_user/_dashboard/support'
@@ -91,6 +94,16 @@ const UserDashboardRoute = UserDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserPartnerRoute = UserPartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserPrivacyPolicyRoute = UserPrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const UserServiceRoute = UserServiceRouteImport.update({
   id: '/service',
   path: '/service',
@@ -99,6 +112,11 @@ const UserServiceRoute = UserServiceRouteImport.update({
 const UserServicesPageRoute = UserServicesPageRouteImport.update({
   id: '/services-page',
   path: '/services-page',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserTermsAndConditionsRoute = UserTermsAndConditionsRouteImport.update({
+  id: '/terms-and-conditions',
+  path: '/terms-and-conditions',
   getParentRoute: () => UserRouteRoute,
 } as any)
 const UserDashboardBookingRoute = UserDashboardBookingRouteImport.update({
@@ -133,8 +151,11 @@ export interface FileRoutesByFullPath {
   '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
+  '/partner': typeof UserPartnerRoute
+  '/privacy-policy': typeof UserPrivacyPolicyRoute
   '/service': typeof UserServiceRoute
   '/services-page': typeof UserServicesPageRoute
+  '/terms-and-conditions': typeof UserTermsAndConditionsRoute
   '/booking': typeof UserDashboardBookingRoute
   '/profile': typeof UserDashboardProfileRoute
   '/support': typeof UserDashboardSupportRoute
@@ -151,8 +172,11 @@ export interface FileRoutesByTo {
   '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
+  '/partner': typeof UserPartnerRoute
+  '/privacy-policy': typeof UserPrivacyPolicyRoute
   '/service': typeof UserServiceRoute
   '/services-page': typeof UserServicesPageRoute
+  '/terms-and-conditions': typeof UserTermsAndConditionsRoute
   '/booking': typeof UserDashboardBookingRoute
   '/profile': typeof UserDashboardProfileRoute
   '/support': typeof UserDashboardSupportRoute
@@ -172,8 +196,11 @@ export interface FileRoutesById {
   '/_user/cart': typeof UserCartRoute
   '/_user/contact-us': typeof UserContactUsRoute
   '/_user/dashboard': typeof UserDashboardRoute
+  '/_user/partner': typeof UserPartnerRoute
+  '/_user/privacy-policy': typeof UserPrivacyPolicyRoute
   '/_user/service': typeof UserServiceRoute
   '/_user/services-page': typeof UserServicesPageRoute
+  '/_user/terms-and-conditions': typeof UserTermsAndConditionsRoute
   '/_user/': typeof UserIndexRoute
   '/_user/_dashboard/booking': typeof UserDashboardBookingRoute
   '/_user/_dashboard/profile': typeof UserDashboardProfileRoute
@@ -193,8 +220,11 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact-us'
     | '/dashboard'
+    | '/partner'
+    | '/privacy-policy'
     | '/service'
     | '/services-page'
+    | '/terms-and-conditions'
     | '/booking'
     | '/profile'
     | '/support'
@@ -211,8 +241,11 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact-us'
     | '/dashboard'
+    | '/partner'
+    | '/privacy-policy'
     | '/service'
     | '/services-page'
+    | '/terms-and-conditions'
     | '/booking'
     | '/profile'
     | '/support'
@@ -231,8 +264,11 @@ export interface FileRouteTypes {
     | '/_user/cart'
     | '/_user/contact-us'
     | '/_user/dashboard'
+    | '/_user/partner'
+    | '/_user/privacy-policy'
     | '/_user/service'
     | '/_user/services-page'
+    | '/_user/terms-and-conditions'
     | '/_user/'
     | '/_user/_dashboard/booking'
     | '/_user/_dashboard/profile'
@@ -338,6 +374,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserDashboardRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/_user/partner': {
+      id: '/_user/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof UserPartnerRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/_user/privacy-policy': {
+      id: '/_user/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof UserPrivacyPolicyRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/_user/service': {
       id: '/_user/service'
       path: '/service'
@@ -350,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/services-page'
       fullPath: '/services-page'
       preLoaderRoute: typeof UserServicesPageRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/_user/terms-and-conditions': {
+      id: '/_user/terms-and-conditions'
+      path: '/terms-and-conditions'
+      fullPath: '/terms-and-conditions'
+      preLoaderRoute: typeof UserTermsAndConditionsRouteImport
       parentRoute: typeof UserRouteRoute
     }
     '/_user/_dashboard/booking': {
@@ -425,8 +482,11 @@ interface UserRouteRouteChildren {
   UserCartRoute: typeof UserCartRoute
   UserContactUsRoute: typeof UserContactUsRoute
   UserDashboardRoute: typeof UserDashboardRoute
+  UserPartnerRoute: typeof UserPartnerRoute
+  UserPrivacyPolicyRoute: typeof UserPrivacyPolicyRoute
   UserServiceRoute: typeof UserServiceRoute
   UserServicesPageRoute: typeof UserServicesPageRoute
+  UserTermsAndConditionsRoute: typeof UserTermsAndConditionsRoute
   UserIndexRoute: typeof UserIndexRoute
 }
 
@@ -437,8 +497,11 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserCartRoute: UserCartRoute,
   UserContactUsRoute: UserContactUsRoute,
   UserDashboardRoute: UserDashboardRoute,
+  UserPartnerRoute: UserPartnerRoute,
+  UserPrivacyPolicyRoute: UserPrivacyPolicyRoute,
   UserServiceRoute: UserServiceRoute,
   UserServicesPageRoute: UserServicesPageRoute,
+  UserTermsAndConditionsRoute: UserTermsAndConditionsRoute,
   UserIndexRoute: UserIndexRoute,
 }
 

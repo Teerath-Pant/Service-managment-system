@@ -18,6 +18,7 @@ const MetricsCard = ({ myProfile }: MetricsCardProps) => (
       badge="Quality"
       icon={Star}
       tone="amber"
+      to="/reviews"
     />
     <PartnerStatCard
       label="Completed Jobs"
@@ -26,6 +27,7 @@ const MetricsCard = ({ myProfile }: MetricsCardProps) => (
       badge="Track Record"
       icon={CheckCircle2}
       tone="emerald"
+      to="/bookings"
     />
     <PartnerStatCard
       label="Platform Commission"
@@ -34,6 +36,7 @@ const MetricsCard = ({ myProfile }: MetricsCardProps) => (
       badge="Fee Rate"
       icon={Percent}
       tone="blue"
+      to="/wallet"
     />
   </div>
 );

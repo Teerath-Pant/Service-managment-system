@@ -1,31 +1,72 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+// import { createPageSeoHead } from "@/lib/seo";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BarChart3,
   CalendarCheck,
   CheckCircle2,
-  FileText,
-  Receipt,
-  Route as RouteIcon,
-  Smartphone,
+  ChevronDown,
+  HelpCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_user/about-us")({
+  component: AboutUsPage,
   head: () => ({
     meta: [
       {
         title:
-          "About PremiumServe | Field Service Management Software for Service Businesses",
+          "Home Services in Your City: AC Repair, Plumber, Electrician | Hovisu",
       },
       {
         name: "description",
         content:
-          "PremiumServe is field service management software for HVAC, plumbing, electrical and cleaning teams. Scheduling, dispatching, quoting, invoicing and payments in one place.",
+          "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. See the price before you confirm. Same-day slots available.",
+      },
+      {
+        name: "keywords",
+        content:
+          "field service management software, FSM software, job scheduling software, dispatch software, technician scheduling app, work order management, estimates and invoicing software, HVAC software, plumbing software, electrical software, cleaning software",
+      },
+      { name: "robots", content: "index, follow" },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Hovisu" },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:url", content: "http://hovisu.com/" },
+      { property: "og:image", content: "http://hovisu.com/about.png" },
+      {
+        property: "og:title",
+        content: "Field Service Management Software | About Hovisu",
+      },
+      {
+        property: "og:description",
+        content:
+          "Field service management software for HVAC, plumbing, electrical and cleaning teams. Schedule, dispatch, quote, invoice and get paid from one app.",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "http://hovisu.com/about.png" },
+      {
+        name: "twitter:image:alt",
+        content: "Hovisu verified home service professionals at your doorstep",
+      },
+      {
+        name: "twitter:title",
+        content: "Field Service Management Software | About Hovisu",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Field service management software for HVAC, plumbing, electrical and cleaning teams. Schedule, dispatch, quote, invoice and get paid from one app.",
+      },
+    ],
+    links: [{ rel: "canonical", href: "http://hovisu.com/about-us" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(aboutJsonLd),
       },
     ],
   }),
-  component: AboutUsPage,
 });
 
 /* ------------------------------------------------------------------ */
@@ -40,115 +81,412 @@ const IMG = {
 
 // The sticky panel follows one work order through four stages as you scroll.
 const panels = [
-  { id: "story", img: IMG.story, alt: "Service crew planning a job on site", status: "Requested" },
-  { id: "features", img: IMG.hero, alt: "Technician checking equipment on site", status: "Scheduled" },
-  { id: "how-it-works", img: IMG.team, alt: "Technician preparing tools for a service call", status: "On site" },
-  { id: "switching", img: IMG.story, alt: "Crew finishing a job and signing off", status: "Paid" },
+  {
+    id: "story",
+    img: IMG.story,
+    alt: "Service crew planning a job on site",
+    status: "Requested",
+  },
+  {
+    id: "features",
+    img: IMG.hero,
+    alt: "Technician checking equipment on site",
+    status: "Scheduled",
+  },
+  {
+    id: "how-it-works",
+    img: IMG.team,
+    alt: "Technician preparing tools for a service call",
+    status: "On site",
+  },
+  {
+    id: "switching",
+    img: IMG.story,
+    alt: "Crew finishing a job and signing off",
+    status: "Paid",
+  },
 ];
 
 const aboutFaqs = [
   {
-    question: "What is field service management software?",
+    question: "What is Hovisu?",
     answer:
-      "Field service management software helps companies that send technicians to customer sites operate their daily activities. It does job scheduling and dispatching, quotes, invoices, payments and customer records all in one system. So office staff and field crews are working off the same current information.",
+      "Hovisu is a home services platform based in Your City where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
   },
   {
-    question: "What does PremiumServe do?",
+    question: "Is Hovisu safe to use?",
     answer:
-      "PremiumServe is field service management software designed for HVAC, plumbing, electrical, cleaning and other on-site service businesses. It helps you schedule jobs, assign technicians, track field operations, create estimates, manage payment and monitor business performance via a central dashboard and mobile app.",
+      "Yes. Every professional is verified before they can take bookings, you see who is coming before the visit, and every job is logged against the professional who did it.",
   },
   {
-    question: "Who is PremiumServe built for?",
-    answer:"PremiumServe is designed for independent professionals, small businesses and growing service companies managing approximately 1 to 100 technicians. It supports HVAC, plumbing, electrical, appliance repair, pest control, landscaping and cleaning businesses looking to replace spreadsheets, paperwork and scattered communication with a more organised system.",
+    question: "How does Hovisu check its professionals?",
+    answer:
+      "Hovisu checks the ID, background and skills of every professional before they can take bookings. Customer ratings after each job then show us who keeps doing good work.",
   },
   {
-    question: "How is PremiumServe different from ServiceTitan, Jobber or Housecall Pro?",
+    question: "Does Hovisu charge hidden fees?",
     answer:
-      "PremiumServe is dedicated to making field service management simple, effective and accessible. It’s easy to onboard and transparent pricing with a user-friendly dispatch board allows businesses to run their day-to-day operations without cumbersome workflows. Book a demo to experience its features and compare the options available.",
+      "No. Every service shows its price before you confirm the booking.",
   },
   {
-    question: "Can I move from another field service app without losing data?",
+    question:
+      "How is Hovisu different from calling a local plumber or electrician?",
     answer:
-      "Yeah PremiumServe can import data from existing systems such as customer information, job history, price lists and recurring service agreements by CSV exports. We can help you organize your information and move it to a new platform with minimal disruption.",
+      "With Hovisu, you see the price and the professional's name before you book, and the professional has been verified. You can also follow the job from request to payment instead of chasing someone by phone.",
   },
   {
-    question: "Does PremiumServe integrate with QuickBooks?",
+    question: "How many professionals work with Hovisu?",
     answer:
-      "PremiumServe is designed to make financial management easy, keeping customer records, invoices and payment information organized. Accounting integrations and supported payment methods can reduce manual data entry and make financial tracking easier.",
+      "More than 500 verified professionals take bookings on Hovisu, and they hold an average service rating of 4.8.",
   },
   {
-    question: "Do my technicians require a different app?",
-    answer:
-      "Using the PremiumServe mobile app on Android and iOS devices, technicians can access their assigned jobs, view customer information, manage their schedules and upload job photos, add notes, prepare estimates and collect customer signatures and payments. Mobile access lets technicians stay connected to the office while at the customer site.",
+    question: "Where is Hovisu based and which cities does it serve?",
+    answer: "Your City. Currently Hovisu is serving Rudrapur, Uttrakhand.",
   },
   {
-    question: "What is the PremiumServe cost?",
+    question: "Can a service business use Hovisu?",
     answer:
-      "PremiumServe pricing is determined by your business requirements and team size. Price: It is determined by the plan and the number of users. Get in touch with our team for a personalized quote and more information on the features included in each plan.",
+      "Yes. AC technicians, plumbers, electricians, cleaning companies and painting contractors can join as partners to get bookings from customers nearby and manage their jobs with Hovisu's field service management tools.",
+  },
+  {
+    question: "How do I contact Hovisu?",
+    answer: "Use the Contact Us page, email [support@hovisu.com].",
   },
 ];
+
+const aboutJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    // 1. Hovisu organization
+    {
+      "@type": "Organization",
+      "@id": "https://hovisu.com/#organization",
+      name: "Hovisu",
+      url: "https://hovisu.com/",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://hovisu.com/logo.png", // Replace with your actual logo path
+      },
+      description:
+        "Hovisu is a home services and field service management platform that connects customers with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control, while helping service businesses manage bookings, technicians and payments.",
+      foundingDate: "2026",
+      areaServed: {
+        "@type": "City",
+        name: "Rudrapur",
+        containedInPlace: {
+          "@type": "State",
+          name: "Uttarakhand",
+        },
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "support@hovisu.com",
+        url: "https://hovisu.com/contact-us",
+        areaServed: "IN",
+        availableLanguage: ["English"],
+      },
+      // Add only your actual social profile URLs:
+      // sameAs: [
+      //   "https://www.linkedin.com/company/hovisu",
+      //   "https://www.instagram.com/hovisu",
+      // ],
+    },
+
+    // 2. Website
+    {
+      "@type": "WebSite",
+      "@id": "https://hovisu.com/#website",
+      url: "https://hovisu.com/",
+      name: "Hovisu",
+      publisher: {
+        "@id": "https://hovisu.com/#organization",
+      },
+      inLanguage: "en-IN",
+    },
+
+    // 3. About Us page
+    {
+      "@type": "AboutPage",
+      "@id": "https://hovisu.com/about-us#webpage",
+      url: "https://hovisu.com/about-us",
+      name: "About Hovisu | Trusted Home Services in Rudrapur",
+      description:
+        "Learn about Hovisu, a home services platform connecting customers in Rudrapur with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. Hovisu also helps service businesses manage bookings, technicians and payments.",
+      isPartOf: {
+        "@id": "https://hovisu.com/#website",
+      },
+      about: {
+        "@id": "https://hovisu.com/#organization",
+      },
+      mainEntity: {
+        "@id": "https://hovisu.com/#software",
+      },
+      breadcrumb: {
+        "@id": "https://hovisu.com/about-us#breadcrumb",
+      },
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: "https://hovisu.com/about.png", // Replace with your actual About page image
+      },
+      inLanguage: "en-IN",
+    },
+
+    // 4. Breadcrumbs
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://hovisu.com/about-us#breadcrumb",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://hovisu.com/",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "About Us",
+          item: "https://hovisu.com/about-us",
+        },
+      ],
+    },
+
+    // 5. Hovisu platform
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://hovisu.com/#software",
+      name: "Hovisu",
+      alternateName:
+        "Hovisu Home Services and Field Service Management Platform",
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory:
+        "Home Services Booking and Field Service Management",
+      operatingSystem: "Web, Android, iOS",
+      url: "https://hovisu.com/",
+      image: "https://hovisu.com/about.png",
+      description:
+        "Hovisu connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, house painting and pest control. It also provides service businesses with tools to manage bookings, technicians, jobs and payments.",
+      publisher: {
+        "@id": "https://hovisu.com/#organization",
+      },
+      audience: [
+        {
+          "@type": "PeopleAudience",
+          audienceType:
+            "Homeowners and customers looking for home maintenance and repair services",
+        },
+        {
+          "@type": "BusinessAudience",
+          audienceType:
+            "AC repair, plumbing, electrical, cleaning, painting and pest control service businesses",
+        },
+      ],
+      featureList: [
+        "Book verified home service professionals",
+        "AC repair and servicing bookings",
+        "Plumbing and leakage repair bookings",
+        "Electrical repair and installation bookings",
+        "Home deep cleaning bookings",
+        "House painting bookings",
+        "Pest control bookings",
+        "Upfront service pricing",
+        "Professional details before booking",
+        "Job tracking and booking management",
+        "Technician management for service businesses",
+        "Payment management for service businesses",
+      ],
+    },
+
+    // 6. Home services offered
+    {
+      "@type": "ItemList",
+      "@id": "https://hovisu.com/about-us#services",
+      name: "Home Services Available on Hovisu",
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      numberOfItems: 6,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          item: {
+            "@type": "Service",
+            name: "AC Repair and Service",
+            serviceType:
+              "Air conditioning repair, servicing, gas refilling and installation",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: "Rudrapur, Uttarakhand",
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          item: {
+            "@type": "Service",
+            name: "Plumbing Services",
+            serviceType:
+              "Tap repair, leakage repair, blocked drains and bathroom fittings",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: "Rudrapur, Uttarakhand",
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          item: {
+            "@type": "Service",
+            name: "Electrical Services",
+            serviceType:
+              "Fan and light installation, switchboard repairs and wiring faults",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: "Rudrapur, Uttarakhand",
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          item: {
+            "@type": "Service",
+            name: "Home Deep Cleaning",
+            serviceType: "Full home, kitchen, bathroom and sofa cleaning",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: "Rudrapur, Uttarakhand",
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 5,
+          item: {
+            "@type": "Service",
+            name: "House Painting",
+            serviceType: "Interior and exterior house painting",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: "Rudrapur, Uttarakhand",
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 6,
+          item: {
+            "@type": "Service",
+            name: "Pest Control",
+            serviceType: "Cockroach, termite and bed bug control",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: "Rudrapur, Uttarakhand",
+          },
+        },
+      ],
+    },
+
+    // 7. FAQs - generated from the same FAQ content displayed on the page
+    {
+      "@type": "FAQPage",
+      "@id": "https://hovisu.com/about-us#faq",
+      isPartOf: {
+        "@id": "https://hovisu.com/about-us#webpage",
+      },
+      mainEntity: aboutFaqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer,
+        },
+      })),
+    },
+  ],
+};
 
 const features = [
   {
     icon: CalendarCheck,
-    title: "Scheduling and dispatching",
-    body: "Drag a job onto a technician's day, see who's free, and send it. Recurring jobs and service agreements fill in on their own.",
-  },
-  {
-    icon: RouteIcon,
-    title: "GPS tracking and route optimization",
-    body: "See where every van is. Route suggestions cut drive time, and customers get an arrival window instead of a vague 'sometime today'.",
-  },
-  {
-    icon: Smartphone,
-    title: "Mobile app for technicians",
-    body: "Job details, customer history, photos, checklists and signatures in the technician's pocket. No more calling the office for an address.",
-  },
-  {
-    icon: FileText,
-    title: "Estimates and work orders",
-    body: "Build good-better-best quotes on site from your price book. When the customer says yes, the quote turns into a work order.",
-  },
-  {
-    icon: Receipt,
-    title: "Invoicing and payments",
-    body: "Invoice from the driveway and take a card or UPI payment before the van leaves. Late payments get reminders without anyone chasing.",
+    title: "For homes in Your City",
+    body: "You can book AC repair and servicing, a plumber, an electrician, home deep cleaning, house painting or pest control from one place. Each service shows its price before you confirm. You see who is coming, pick a time that suits you, and follow the job until it's finished. For urgent jobs like a leaking pipe or a tripped circuit, look for a same-day slot.",
+    links: [{ label: "Book a Service", to: "/", hash: "our-services" }],
   },
   {
     icon: BarChart3,
-    title: "Reporting",
-    body: "Revenue per technician, first-time fix rate, job costing and repeat customers. The numbers you'd otherwise dig out of five spreadsheets.",
+    title: "For service businesses",
+    body: "If you run an AC repair, plumbing, electrical, cleaning or painting business, Hovisu brings you bookings from customers near you. The field service management tools keep your jobs, technicians and payments together, so nothing slips through a missed call. It suits a single technician and a growing team alike.",
+    links: [
+      { label: "Become a Partner", to: "/partner" },
+      { label: "Talk to Our Team", to: "/contact-us" },
+    ],
   },
+];
+
+const services = [
+  {
+    title: "AC repair and service",
+    jobs: "Cooling problems, gas refilling, servicing, installation",
+  },
+  {
+    title: "Plumber",
+    jobs: "Tap repair, leakage repair, blocked drains, bathroom fittings",
+  },
+  {
+    title: "Electrician",
+    jobs: "Fan and light installation, switchboards, wiring faults",
+  },
+  { title: "Home deep cleaning", jobs: "Full home, kitchen, bathroom, sofa" },
+  { title: "House painting", jobs: "Interior and exterior walls" },
+  { title: "Pest control", jobs: "Cockroaches, termites, bed bugs" },
 ];
 
 const steps = [
   {
-    title: "A customer calls or books online",
-    body: "The request lands in one inbox with the customer's history already attached.",
+    title: "ID verification",
+    body: "[for example, Aadhaar and PAN checked against the professional's details]",
   },
   {
-    title: "You assign the best technician",
-    body: "Skills, location and availability are on screen. One drag, and the job is on their phone.",
+    title: "Background check",
+    body: "[for example, a police verification or a third-party background check]",
   },
   {
-    title: "They do the work and quote on site",
-    body: "Photos, notes, parts used and the customer's signature get saved to the job.",
+    title: "Skill check",
+    body: "[for example, a trade test, proof of past work or a trial job]",
   },
   {
-    title: "Invoice goes out, payment comes in",
-    body: "The invoice is sent before the van pulls away, and the books stay in sync.",
+    title: "Training",
+    body: "[for example, a session on customer conduct, safety and how Hovisu bookings work]",
   },
 ];
 
-const industries =
-  "HVAC, plumbing, electrical, appliance repair, cleaning, pest control, landscaping, solar installation, pool service and garage doors";
+const expectations = [
+  {
+    title: "A price you see before you confirm",
+    body: "Every service shows its price up front, so the number on your screen is the number you agreed to. If the professional finds more work, they show you the added cost and wait for your approval.",
+  },
+  {
+    title: "Someone you can identify",
+    body: "You see the professional's name before the visit, and we keep a record of who did the work.",
+  },
+  {
+    title: "On time, or told in time",
+    body: "Urgent jobs can go into a same-day slot. If your professional is running late, you'll hear about it before the slot starts. [Confirm that this is how your app handles delays.]",
+  },
+  {
+    title: "If something isn't right",
+    body: '[Write your real policy here, for example: "Tell us within 7 days and we\'ll send a professional back to fix it at no cost." A specific remedy with a time limit builds far more trust than a general promise.]',
+  },
+];
 
-// Replace with real figures before publishing.
 const numbers = [
-  { k: "10,000+", v: "jobs completed every month" },
-  { k: "500+", v: "verified technicians" },
-  { k: "4.8 / 5", v: "average customer rating" },
-  { k: "50+", v: "service types supported" },
+  { k: "4.8", v: "average service rating" },
+  { k: "10K+", v: "happy customers" },
+  { k: "500+", v: "verified professionals" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -182,6 +520,8 @@ function AboutUsPage() {
       io.disconnect();
     };
   }, []);
+
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <div
@@ -218,36 +558,40 @@ function AboutUsPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
           <div>
             <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
-              Field service management software that keeps the office and the van on the same page
+              About Hovisu: home services you can trust in Your City
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
-              PremiumServe gives HVAC, plumbing, electrical and cleaning teams one place to schedule jobs,
-              dispatch technicians, send quotes and get paid. No whiteboards, no sticky notes, no 9 p.m. texts
-              asking who's going where.
+              We help homes in Your City book verified professionals for
+              repairs, cleaning and maintenance, and we help service businesses
+              run their work in one place.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link to="/" className={primaryBtn}>
-                Book a free demo
+              <Link to="/" hash="our-services" className={primaryBtn}>
+                Book a Service
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href="#how-it-works" className={inlineLink}>
-                See how one job flows
-              </a>
+              <Link to="/partner" className={inlineLink}>
+                Become a Partner
+              </Link>
             </div>
-            <p className="mt-5 text-sm text-[#5b7089]">
-              No setup fee. No long contract. Most teams are booking jobs within a day.
-            </p>
           </div>
 
           {/* Job ticket with a stamp that lands once */}
           <div className="relative mx-auto w-full max-w-full">
-            <img src="/about_us.png" alt="Technician checking equipment on site" className="rounded-2xl " />
+            <img
+              src="/about_us.png"
+              alt="Technician checking equipment on site"
+              className="rounded-2xl "
+            />
           </div>
         </div>
 
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 border-t border-[#d5dee8] px-4 sm:px-6 md:grid-cols-4 lg:px-8">
+        <dl className="mx-auto grid max-w-7xl grid-cols-3 border-t border-[#d5dee8] px-4 sm:px-6 lg:px-8">
           {numbers.map((n, i) => (
-            <div key={n.v} className={`py-6 ${i > 0 ? "md:border-l md:pl-8" : ""} border-[#d5dee8]`}>
+            <div
+              key={n.v}
+              className={`py-6 ${i > 0 ? "md:border-l md:pl-8" : ""} border-[#d5dee8]`}
+            >
               <dt className="ps-head text-3xl font-extrabold">{n.k}</dt>
               <dd className="mt-1 text-sm text-[#5b7089]">{n.v}</dd>
             </div>
@@ -270,8 +614,8 @@ function AboutUsPage() {
                   alt={p.alt}
                   loading={i === 0 ? "eager" : "lazy"}
                   onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
+                    e.currentTarget.style.display = "none";
+                  }}
                   className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
                     active === i ? "opacity-100" : "opacity-0"
                   }`}
@@ -279,12 +623,20 @@ function AboutUsPage() {
               ))}
               <div className="absolute inset-x-5 bottom-5 rounded-xl bg-white/95 p-4 shadow-xl backdrop-blur">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="ps-head font-extrabold">Work order #1042</span>
-                  <span className="rounded-full bg-[#0e2238] px-3 py-1 text-xs font-bold text-white" aria-live="polite">
+                  <span className="ps-head font-extrabold">
+                    Work order #1042
+                  </span>
+                  <span
+                    className="rounded-full bg-[#0e2238] px-3 py-1 text-xs font-bold text-white"
+                    aria-live="polite"
+                  >
                     {panels[active].status}
                   </span>
                 </div>
-                <div className="mt-3 grid grid-cols-4 gap-1.5" aria-hidden="true">
+                <div
+                  className="mt-3 grid grid-cols-4 gap-1.5"
+                  aria-hidden="true"
+                >
                   {panels.map((p, i) => (
                     <span
                       key={p.id}
@@ -313,34 +665,44 @@ function AboutUsPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              We started because the office and the field never agreed
+              Why we started Hovisu
             </h2>
             <div className="mt-6 max-w-xl space-y-5 text-lg leading-relaxed text-[#3d5168]">
               <p>
-                Service businesses lose hours every week to the same small problems. The address was wrong. The
-                technician didn't know about the gate code. The quote was on a notepad and the invoice went out
-                nine days later. None of it is hard to fix, but it's hard to fix with five different tools.
+                Most of us have spent a morning calling one plumber after
+                another, hoping someone picks up. Then the person who finally
+                turns up quotes a price you've never heard before, and you have
+                no idea who they are or whether the fix will last.
               </p>
               <p>
-                PremiumServe is a single <strong className="text-[#0e2238]">field service management platform</strong>{" "}
-                that handles <strong className="text-[#0e2238]">job scheduling and dispatching</strong>,{" "}
-                <strong className="text-[#0e2238]">work order management</strong>,{" "}
-                <strong className="text-[#0e2238]">estimates and invoicing</strong> and{" "}
-                <strong className="text-[#0e2238]">online payments</strong>. Your dispatcher, your technicians and
-                your customers all see the same thing, at the same time.
+                The professionals have their own version of this problem. A good
+                electrician or AC technician often runs the whole business from
+                a phone and a notebook. Jobs get missed, payments get chased,
+                and the work that should be growing the business stays stuck in
+                someone's call log.
               </p>
               <p>
-                Run a small crew and want to see it with your own jobs?{" "}
-                <Link to="/" className={inlineLink}>
-                  Book a 20-minute demo
-                </Link>{" "}
-                and we'll set up a sample day using your services and prices.
+                We started Hovisu in 2026 in Your City to fix both problems.
+                Customers get verified home service professionals and a clear
+                price before they book. Service businesses get bookings from
+                people nearby and the tools to manage every job, technician and
+                payment.
+              </p>
+              <p>
+                Need something fixed this week?{" "}
+                <Link to="/" hash="our-services" className={inlineLink}>
+                  Book a verified professional →
+                </Link>
               </p>
             </div>
           </section>
 
           {/* Features */}
-          <section data-panel="1" id="features" className="border-t border-[#d5dee8] py-16 lg:py-28">
+          <section
+            data-panel="1"
+            id="features"
+            className="border-t border-[#d5dee8] py-16 lg:py-28"
+          >
             <img
               src={IMG.hero}
               alt="Technician checking equipment on site"
@@ -351,34 +713,56 @@ function AboutUsPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Everything a service business runs on, in one app
+              One platform for homes and the people who look after them
             </h2>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d5168]">
-              If you've looked at ServiceTitan, Jobber, Housecall Pro, Workiz or FieldPulse, this list will look
-              familiar. The difference is in how little effort it takes to use.
-            </p>
             <ul className="mt-10 divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
-              {features.map(({ icon: Icon, title, body }) => (
+              {features.map(({ icon: Icon, title, body, links }) => (
                 <li key={title} className="flex gap-4 py-5">
-                  <Icon className="mt-1 h-6 w-6 shrink-0 text-[#b85f00]" aria-hidden="true" />
+                  <Icon
+                    className="mt-1 h-6 w-6 shrink-0 text-[#b85f00]"
+                    aria-hidden="true"
+                  />
                   <div>
                     <h3 className="ps-head text-lg font-extrabold">{title}</h3>
-                    <p className="mt-1 max-w-lg leading-relaxed text-[#3d5168]">{body}</p>
+                    <p className="mt-1 max-w-lg leading-relaxed text-[#3d5168]">
+                      {body}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                      {links.map((l) => (
+                        <Link key={l.label} to={l.to} className={inlineLink}>
+                          {l.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-8 text-lg">
-              Want to see the dispatch board and mobile app working together?{" "}
-              <Link to="/" className={inlineLink}>
-                Start your free trial
-              </Link>
-              .
-            </p>
+            <h3 className="ps-head mt-10 text-xl font-extrabold">
+              Services you can book
+            </h3>
+            <div className="mt-4 flex justify-between gap-4 text-sm font-semibold text-[#5b7089]">
+              <span>Service</span>
+              <span>Common jobs</span>
+            </div>
+            <ul className="mt-2 divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
+              {services.map((sv) => (
+                <li key={sv.title} className="flex justify-between gap-4 py-4">
+                  <span className="ps-head font-extrabold">{sv.title}</span>
+                  <span className="max-w-[55%] text-right leading-relaxed text-[#3d5168]">
+                    {sv.jobs}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
 
           {/* How it works (a real sequence) */}
-          <section data-panel="2" id="how-it-works" className="scroll-mt-4 border-t border-[#d5dee8] py-16 lg:py-28">
+          <section
+            data-panel="2"
+            id="how-it-works"
+            className="scroll-mt-4 border-t border-[#d5dee8] py-16 lg:py-28"
+          >
             <img
               src={IMG.team}
               alt="Technician preparing tools for a service call"
@@ -388,31 +772,53 @@ function AboutUsPage() {
                 e.currentTarget.style.display = "none";
               }}
             />
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">One job, from first call to final payment</h2>
+            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
+              How we check every professional before they reach your door
+            </h2>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
+              Anyone who wants to take bookings on Hovisu goes through our
+              checks first. Fill in the steps you actually follow, and remove
+              any you don't:
+            </p>
             <ol className="mt-10 space-y-0">
               {steps.map((s, i) => (
-                <li key={s.title} className="relative flex gap-5 pb-9 last:pb-0">
+                <li
+                  key={s.title}
+                  className="relative flex gap-5 pb-9 last:pb-0"
+                >
                   {i < steps.length - 1 && (
-                    <span className="absolute left-4.25 top-10 h-[calc(100%-2.5rem)] w-px bg-[#c5d2e0]" aria-hidden="true" />
+                    <span
+                      className="absolute left-4.25 top-10 h-[calc(100%-2.5rem)] w-px bg-[#c5d2e0]"
+                      aria-hidden="true"
+                    />
                   )}
                   <span className="ps-head z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e2238] font-extrabold text-white">
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="ps-head text-lg font-extrabold">{s.title}</h3>
-                    <p className="mt-1 max-w-md leading-relaxed text-[#3d5168]">{s.body}</p>
+                    <h3 className="ps-head text-lg font-extrabold">
+                      {s.title}
+                    </h3>
+                    <p className="mt-1 max-w-md leading-relaxed text-[#3d5168]">
+                      {s.body}
+                    </p>
                   </div>
                 </li>
               ))}
             </ol>
             <p className="mt-10 max-w-xl text-[#3d5168]">
-              Built for {industries}. Not on the list? <Link to="/" className={inlineLink}>Tell us your trade</Link> and
-              we'll show you how a job looks in your world.
+              Once a professional is on the platform, every job they do is
+              logged against their name. Customer ratings after each visit tell
+              us who is doing good work and who needs another look.
             </p>
           </section>
 
           {/* Switching */}
-          <section data-panel="3" id="switching" className="border-t border-[#d5dee8] py-16 lg:py-28">
+          <section
+            data-panel="3"
+            id="switching"
+            className="border-t border-[#d5dee8] py-16 lg:py-28"
+          >
             <img
               src={IMG.story}
               alt="Crew finishing a job and signing off"
@@ -423,36 +829,30 @@ function AboutUsPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Looking for a ServiceTitan, Jobber or Housecall Pro alternative?
+              What you can expect when you book with Hovisu
             </h2>
-            <div className="mt-6 max-w-xl space-y-5 text-lg leading-relaxed text-[#3d5168]">
-              <p>
-                Plenty of our customers came to us after trying one of the big names. The usual reasons are the
-                same: it was more software than they needed, pricing crept up, or the crew never really used the
-                mobile app.
-              </p>
-              <p>
-                We'd rather you pick the right tool than ours, so here's what we'll do. Tell us what you use today.
-                We'll import your customers, price book and job history, and show you your own work running in
-                PremiumServe before you pay anything.
-              </p>
-            </div>
-            <ul className="mt-6 space-y-2">
-              {[
-                "Customer, job and price book import from CSV",
-                "Run both systems side by side while you switch",
-                "Onboarding by a person, not a help article",
-              ].map((t) => (
-                <li key={t} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#137a3a]" aria-hidden="true" />
-                  {t}
+            <ul className="mt-6 max-w-xl space-y-5">
+              {expectations.map((e) => (
+                <li key={e.title} className="flex items-start gap-2">
+                  <CheckCircle2
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[#137a3a]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h3 className="ps-head text-lg font-extrabold">
+                      {e.title}
+                    </h3>
+                    <p className="mt-1 leading-relaxed text-[#3d5168]">
+                      {e.body}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-8">
-              <Link to="/" className={primaryBtn}>
-                Talk to us about switching
-                <ArrowRight className="h-4 w-4" />
+            <p className="mt-8 text-lg">
+              Ready to try it?{" "}
+              <Link to="/" hash="our-services" className={inlineLink}>
+                See prices and book a service →
               </Link>
             </p>
           </section>
@@ -462,78 +862,94 @@ function AboutUsPage() {
       {/* ---------------------------------------------------------- */}
       {/* FAQ (AEO)                                                   */}
       {/* ---------------------------------------------------------- */}
-      <section id="faq" className="border-y border-[#d5dee8] bg-white py-16 lg:py-24">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              mainEntity: aboutFaqs.map((f) => ({
-                "@type": "Question",
-                name: f.question,
-                acceptedAnswer: { "@type": "Answer", text: f.answer },
-              })),
-            }),
-          }}
-        />
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[5fr_7fr] lg:px-8">
-          <div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Field service management questions, answered
+      <section className="relative overflow-hidden bg-[#fffaf4] py-20 sm:py-24 lg:py-28">
+        {/* Background decoration */}
+        <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
+        <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
+
+        <div className="relative mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8">
+          {/* Section heading */}
+          <div className="mb-8 max-w-3xl">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
+              <HelpCircle size={16} />
+              Got questions?
+            </div>
+
+            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+              Questions people ask{" "}
+              <span className="text-[#e87916]">about Hovisu</span>
             </h2>
-            <p className="mt-4 max-w-sm text-lg leading-relaxed text-[#3d5168]">
-              Short answers first. If you want to see any of it live, we're one{" "}
-              <Link to="/" className={inlineLink}>
-                demo booking
-              </Link>{" "}
-              away.
-            </p>
           </div>
 
-          <div className="divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
-            {aboutFaqs.map((faq) => (
-              <details key={faq.question} className="group py-5 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff8c00]">
-                  <h3 className="ps-head text-lg font-extrabold">{faq.question}</h3>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#eef2f6] text-xl leading-none text-[#b85f00] transition-transform duration-300 group-open:rotate-45"
+          {/* FAQ accordion */}
+          <div className="mx-auto max-w-[1500px] space-y-4">
+            {aboutFaqs.map((faq, index) => {
+              const isOpen = openIndex === index;
+
+              return (
+                <div
+                  key={faq.question}
+                  className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
+                    isOpen
+                      ? "border-orange-200 shadow-[0_12px_35px_rgba(234,120,22,0.09)]"
+                      : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-orange-200 hover:shadow-md"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-5 px-5 py-5 text-left sm:px-7 sm:py-6"
                   >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 max-w-2xl leading-relaxed text-[#3d5168]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+                    <span className="flex items-center gap-4">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors ${
+                          isOpen
+                            ? "bg-orange-500 text-white"
+                            : "bg-orange-50 text-[#d97706]"
+                        }`}
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
 
-      {/* ---------------------------------------------------------- */}
-      {/* CLOSING CTA                                                 */}
-      {/* ---------------------------------------------------------- */}
-      <section className="bg-[#0e2238] px-4 py-20 text-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 sm:px-6 md:flex-row md:items-center lg:px-8">
-          <div>
-            <h2 className="ps-head max-w-xl text-3xl font-extrabold md:text-4xl">
-              Give your dispatcher their evenings back
-            </h2>
-            <p className="mt-3 max-w-lg text-lg text-[#b9c8d8]">
-              Setup takes about a day. If it isn't a better way to run your jobs, you've lost nothing.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Link to="/" className={primaryBtn}>
-              Book a free demo
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
-              href="#faq"
-              className="font-semibold text-white underline decoration-2 underline-offset-4 hover:text-[#ffb455] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              Read the FAQ
-            </a>
+                      <span
+                        className={`text-base font-bold leading-7 sm:text-lg ${
+                          isOpen ? "text-[#c96a16]" : "text-slate-800"
+                        }`}
+                      >
+                        {faq.question}
+                      </span>
+                    </span>
+
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                        isOpen
+                          ? "rotate-180 bg-orange-100 text-orange-600"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      <ChevronDown size={19} />
+                    </span>
+                  </button>
+
+                  <div
+                    className={`grid transition-all duration-300 ease-in-out ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="ml-[4.25rem] mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-[5.25rem] sm:mr-7">
+                        <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

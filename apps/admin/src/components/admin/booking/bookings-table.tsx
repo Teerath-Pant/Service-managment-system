@@ -41,14 +41,19 @@ const isStatusFilter = (value: string): value is BookingStatus | "all" =>
 type BookingsTableProps = {
   customerId?: string;
   customerName?: string;
+  initialStatus?: BookingStatus | "all";
 };
 
-const BookingsTable = ({ customerId, customerName }: BookingsTableProps) => {
+const BookingsTable = ({
+  customerId,
+  customerName,
+  initialStatus,
+}: BookingsTableProps) => {
   const navigate = useNavigate();
   const hasCustomerFilter = customerId !== undefined && customerId !== "";
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<BookingStatus | "all">(
-    hasCustomerFilter ? "all" : BookingStatus.pending,
+    initialStatus ?? (hasCustomerFilter ? "all" : BookingStatus.pending),
   );
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
     null,

@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import type { LinkProps } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -64,6 +66,7 @@ type PartnerStatCardProps = {
   icon: LucideIcon;
   tone?: PartnerStatTone;
   featured?: boolean;
+  to?: LinkProps["to"];
 };
 
 export function PartnerStatCard({
@@ -74,43 +77,40 @@ export function PartnerStatCard({
   icon: Icon,
   tone = "orange",
   featured = false,
+  to,
 }: PartnerStatCardProps) {
   const styles = TONE_MAP[tone];
 
-  if (featured) {
-    return (
-      <div className="group relative overflow-hidden rounded-2xl bg-linear-to-br from-[#ff8c00] via-orange-500 to-amber-500 p-5 text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.55)] transition-all duration-200 hover:-translate-y-0.5">
-        <Icon
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 -rotate-12 text-white/15 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
-          strokeWidth={1.5}
-        />
-        <div className="relative z-10 flex items-start justify-between gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/18 ring-1 ring-white/25 backdrop-blur-xs">
-            <Icon className="h-5 w-5 text-white" strokeWidth={2.2} />
-          </div>
-          {badge !== undefined && (
-            <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-              {badge}
-            </span>
-          )}
+  const content = featured ? (
+    <div className="group relative overflow-hidden rounded-2xl bg-linear-to-br from-[#ff8c00] via-orange-500 to-amber-500 p-5 text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.55)] transition-all duration-200 hover:-translate-y-0.5">
+      <Icon
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 -rotate-12 text-white/15 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
+        strokeWidth={1.5}
+      />
+      <div className="relative z-10 flex items-start justify-between gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/18 ring-1 ring-white/25 backdrop-blur-xs">
+          <Icon className="h-5 w-5 text-white" strokeWidth={2.2} />
         </div>
-        <div className="relative z-10 mt-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-white/85">
-            {label}
-          </p>
-          <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
-            {value}
-          </p>
-          {note !== undefined && (
-            <p className="mt-1.5 text-xs font-medium text-white/85">{note}</p>
-          )}
-        </div>
+        {badge !== undefined && (
+          <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            {badge}
+          </span>
+        )}
       </div>
-    );
-  }
-
-  return (
+      <div className="relative z-10 mt-4">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-white/85">
+          {label}
+        </p>
+        <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
+          {value}
+        </p>
+        {note !== undefined && (
+          <p className="mt-1.5 text-xs font-medium text-white/85">{note}</p>
+        )}
+      </div>
+    </div>
+  ) : (
     <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300/90 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.12)]">
       <div
         className={`absolute inset-x-0 top-0 h-0.5 bg-linear-to-r ${styles.accentBar} opacity-75`}
@@ -149,4 +149,17 @@ export function PartnerStatCard({
       </div>
     </div>
   );
+
+  if (to !== undefined) {
+    return (
+      <Link
+        to={to}
+        className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff8c00]/40"
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }

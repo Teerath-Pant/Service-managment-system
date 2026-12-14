@@ -8,10 +8,11 @@ import WhyHovisuSection from "@/components/user/why-us";
 import { FAQSection } from "@/components/user/faq-section";
 
 
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    // 1. Your company
+    // 1. Hovisu organization
     {
       "@type": "Organization",
       "@id": "https://hovisu.com/#organization",
@@ -19,58 +20,65 @@ const jsonLd = {
       url: "https://hovisu.com/",
       logo: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/logo.png", // change to your real logo path
+        url: "https://hovisu.com/logo.png", // Replace with your actual logo path
       },
       description:
-        "Hovisu connects customers with verified home service professionals for AC repair, plumbing, electrical work, cleaning, painting and pest control, and gives service businesses field service management in one place.",
+        "Hovisu is a home services platform connecting customers with verified professionals for AC repair, plumbing, electrical work, deep cleaning, house painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
+        email: "support@hovisu.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
-        availableLanguage: ["en"],
+        availableLanguage: ["English"],
       },
-      // Uncomment and add your real social profile links:
-      // sameAs: [
-      //   "https://www.instagram.com/hovisu",
-      //   "https://www.facebook.com/hovisu",
-      //   "https://www.linkedin.com/company/hovisu",
-      // ],
     },
 
-    // 2. The website
+    // 2. Website
     {
       "@type": "WebSite",
       "@id": "https://hovisu.com/#website",
       url: "https://hovisu.com/",
       name: "Hovisu",
-      publisher: { "@id": "https://hovisu.com/#organization" },
+      publisher: {
+        "@id": "https://hovisu.com/#organization",
+      },
       inLanguage: "en-IN",
     },
 
-    // 3. This page
+    // 3. Homepage
     {
       "@type": "WebPage",
       "@id": "https://hovisu.com/#webpage",
       url: "https://hovisu.com/",
-      name: "Book AC Repair, Plumbers & Cleaning Near You | Hovisu",
+      name: "Home Services Near You | AC Repair, Plumbers & Cleaning | Hovisu",
       description:
-        "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control at your doorstep. See the price before you confirm.",
-      isPartOf: { "@id": "https://hovisu.com/#website" },
-      about: { "@id": "https://hovisu.com/#organization" },
+        "Book verified home service professionals with Hovisu. Get AC repair, plumbing, electrical services, deep cleaning, house painting and pest control with prices shown before booking.",
+      isPartOf: {
+        "@id": "https://hovisu.com/#website",
+      },
+      about: {
+        "@id": "https://hovisu.com/#organization",
+      },
       primaryImageOfPage: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/about.png",
+        url: "https://hovisu.com/about.png", // Replace with your actual homepage image
       },
-      mainEntity: { "@id": "https://hovisu.com/#services" },
+      mainEntity: {
+        "@id": "https://hovisu.com/#services",
+      },
       inLanguage: "en-IN",
     },
 
-    // 4. The services listed on the page
+    // 4. Home services available on Hovisu
     {
       "@type": "ItemList",
       "@id": "https://hovisu.com/#services",
-      name: "Home services available on Hovisu",
+      name: "Home Services Available on Hovisu",
+      description:
+        "Book verified professionals for home repair, maintenance, cleaning and pest control services.",
+      numberOfItems: 6,
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
       itemListElement: [
         {
           "@type": "ListItem",
@@ -78,11 +86,16 @@ const jsonLd = {
           item: {
             "@type": "Service",
             name: "AC Repair and Service",
-            serviceType: "AC Repair",
+            serviceType: "Air Conditioning Repair and Maintenance",
             description:
-              "AC repair, gas refilling, installation and routine servicing by verified technicians.",
-            provider: { "@id": "https://hovisu.com/#organization" },
-            areaServed: { "@type": "Country", name: "India" },
+              "AC repair, routine servicing, gas refilling and installation for split and window air conditioners.",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: {
+              "@type": "Country",
+              name: "India",
+            },
           },
         },
         {
@@ -90,12 +103,17 @@ const jsonLd = {
           position: 2,
           item: {
             "@type": "Service",
-            name: "Plumber",
-            serviceType: "Plumbing",
+            name: "Plumbing Services",
+            serviceType: "Plumbing and Pipe Repair",
             description:
-              "Leak repairs, tap and fitting replacement, blockages and bathroom plumbing work.",
-            provider: { "@id": "https://hovisu.com/#organization" },
-            areaServed: { "@type": "Country", name: "India" },
+              "Tap repair, leakage repair, blocked drain cleaning, pipe fitting and bathroom fittings.",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: {
+              "@type": "Country",
+              name: "India",
+            },
           },
         },
         {
@@ -103,12 +121,17 @@ const jsonLd = {
           position: 3,
           item: {
             "@type": "Service",
-            name: "Electrician",
-            serviceType: "Electrical Services",
+            name: "Electrician Services",
+            serviceType: "Electrical Repair and Installation",
             description:
-              "Wiring, switchboard, fan and light installation and electrical fault repairs.",
-            provider: { "@id": "https://hovisu.com/#organization" },
-            areaServed: { "@type": "Country", name: "India" },
+              "Fan, light and switch installation, faulty socket replacement, switchboard repairs and wiring fault diagnosis.",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: {
+              "@type": "Country",
+              name: "India",
+            },
           },
         },
         {
@@ -117,11 +140,16 @@ const jsonLd = {
           item: {
             "@type": "Service",
             name: "Home Deep Cleaning",
-            serviceType: "House Cleaning",
+            serviceType: "Residential Deep Cleaning",
             description:
-              "Full home, kitchen and bathroom deep cleaning by trained professionals.",
-            provider: { "@id": "https://hovisu.com/#organization" },
-            areaServed: { "@type": "Country", name: "India" },
+              "Full home, kitchen, bathroom and sofa deep cleaning services.",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: {
+              "@type": "Country",
+              name: "India",
+            },
           },
         },
         {
@@ -129,11 +157,17 @@ const jsonLd = {
           position: 5,
           item: {
             "@type": "Service",
-            name: "Painting",
-            serviceType: "House Painting",
-            description: "Interior and exterior home painting with transparent pricing.",
-            provider: { "@id": "https://hovisu.com/#organization" },
-            areaServed: { "@type": "Country", name: "India" },
+            name: "House Painting",
+            serviceType: "Interior and Exterior House Painting",
+            description:
+              "Interior and exterior home painting, including wall preparation and painting work.",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: {
+              "@type": "Country",
+              name: "India",
+            },
           },
         },
         {
@@ -142,11 +176,133 @@ const jsonLd = {
           item: {
             "@type": "Service",
             name: "Pest Control",
-            serviceType: "Pest Control",
+            serviceType: "Residential Pest Control",
             description:
-              "Treatment for cockroaches, termites, mosquitoes, bed bugs and other pests.",
-            provider: { "@id": "https://hovisu.com/#organization" },
-            areaServed: { "@type": "Country", name: "India" },
+              "Pest treatment services for cockroaches, termites, bed bugs and other common household pests.",
+            provider: {
+              "@id": "https://hovisu.com/#organization",
+            },
+            areaServed: {
+              "@type": "Country",
+              name: "India",
+            },
+          },
+        },
+      ],
+    },
+
+    // 5. Hovisu booking and business management platform
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://hovisu.com/#software",
+      name: "Hovisu",
+      alternateName: "Hovisu Home Services Platform",
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory:
+        "Home Services Booking and Field Service Management",
+      operatingSystem: "Web, Android, iOS",
+      url: "https://hovisu.com/",
+      description:
+        "Hovisu helps customers discover and book verified home service professionals with upfront pricing and available time slots. It also provides service businesses with tools to manage bookings, jobs, technicians and payments.",
+      publisher: {
+        "@id": "https://hovisu.com/#organization",
+      },
+      featureList: [
+        "Online home service booking",
+        "AC repair and servicing",
+        "Plumbing services",
+        "Electrical repair and installation",
+        "Home deep cleaning",
+        "House painting",
+        "Pest control",
+        "Upfront service pricing",
+        "Professional details before booking",
+        "Available booking time slots",
+        "Booking and job tracking",
+        "Technician and payment management for service businesses",
+      ],
+    },
+
+    // 6. Homepage FAQs
+    {
+      "@type": "FAQPage",
+      "@id": "https://hovisu.com/#faq",
+      url: "https://hovisu.com/#faq",
+      name: "Frequently Asked Questions About Hovisu Home Services",
+      isPartOf: {
+        "@id": "https://hovisu.com/#webpage",
+      },
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "What is Hovisu?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Hovisu is a home services platform where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. You see the price before you confirm, and you can follow the job until it's done.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Which home services can I book on Hovisu?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "You can book AC repair and servicing, plumbers, electricians, home deep cleaning, house painting and pest control. Each service lists its own tasks, such as AC gas refilling, tap repair, fan installation or sofa cleaning.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How do I book a home service on Hovisu?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Pick the service, check the price, and choose a time slot. A verified professional is assigned to your booking, and you can follow it from the request to the final payment.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Will I get the price before the professional arrives?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Yes. You see the price for all services before confirming the booking. If additional parts or labor are necessary, the professional will provide you with the additional cost for your approval.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Can I book a plumber or electrician on the same day?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Yes, we can offer same-day slots for urgent jobs such as a burst pipe, leak or power fault. Availability depends on how many professionals are available in your area at that time.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How often should I get my AC serviced?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Most homes should service their AC at least once a year, ideally before summer starts. If you run it for long hours every day, a service every three to four months keeps it cooling well and helps catch problems early.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "What does home deep cleaning include?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Our deep cleaning services can include kitchen degreasing, bathroom descaling, fan and light dusting, floor scrubbing, and cleaning inside cupboards and windows. You can book a full home deep clean or only the rooms you need.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Where does Hovisu operate?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Hovisu serves selected cities and areas. When you book, enter your location to see the services and time slots available in your area.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How do I become a service professional at Hovisu?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Click Become a Partner and enter your details. Once you are verified, you can start receiving bookings from customers in your area and manage your jobs through the Hovisu app.",
           },
         },
       ],
@@ -154,12 +310,13 @@ const jsonLd = {
   ],
 };
 
+
 export const Route = createFileRoute("/_user/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Book AC Repair, Plumbers & Cleaning Near You | Hovisu" },
-      { name: "description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control at your doorstep. See the price before you confirm." },
+      { title: "Home Services in Your City: AC Repair, Plumber, Electrician | Hovisu" },
+      { name: "description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. See the price before you confirm. Same-day slots available." },
       { name: "robots", content: "index, follow" },
 
       // Open Graph (WhatsApp, Facebook, LinkedIn)
@@ -179,7 +336,7 @@ export const Route = createFileRoute("/_user/")({
       { name: "twitter:title", content: "Book AC Repair, Plumbers & Cleaning Near You | Hovisu" },
       { name: "twitter:description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control at your doorstep. See the price before you confirm." },
       { name: "twitter:image", content: "http://hovisu.com/about.png" },
-      { name: "twitter:image:alt", content: "Home - Hovisu" },
+      { name: "twitter:image:alt", content: "Hovisu verified home service professionals at your doorstep" },
     ],
     links: [{ rel: "canonical", href: "http://hovisu.com/" }],
     scripts: [
