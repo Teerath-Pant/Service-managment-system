@@ -4,7 +4,6 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { ScrollView } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeInDown, FadeOut, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { SearchX } from 'lucide-react-native';
 
@@ -13,6 +12,7 @@ import { PackageRow } from '@/components/user/package-row';
 import { SubCategorySection } from '@/components/user/sub-category-section';
 import { SectionHead } from '@/components/shared/ui/section-head';
 import { PullScrollView } from '@/components/user/pull-scroll-view';
+import { PromoBanners } from '@/components/user/home/promo-banners';
 import { useTheme } from '@/lib/shared/use-theme';
 import { toService, useCategories, useHomeFeatured, usePackages, useSubCategories, type Package } from '@/lib/shared/catalog';
 import { CartBar } from '@/components/user/home/cart-bar';
@@ -21,9 +21,6 @@ import { HomeHeader } from '@/components/user/home/home-header';
 import { ServiceCard } from '@/components/user/home/service-card';
 import { CART_H, HEADER_H } from '@/components/user/home/constants';
 import { useAppStore } from '@/lib/shared/app-store';
-
-/** How far below the header the blue takes to fade into the page. */
-const FADE = 150;
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -77,16 +74,11 @@ export default function HomeScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: insets.top + HEADER_H, paddingBottom: 24 + (count > 0 ? CART_H + 12 : 0) }}
       >
-        {/* The header's blue carries on below it and fades out behind the categories; scrolls with the page. */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={[theme.head, theme.head, theme.bg]}
-          locations={[0, (insets.top + HEADER_H) / (insets.top + HEADER_H + FADE), 1]}
-          style={[styles.wash, { height: insets.top + HEADER_H + FADE }]}
-        />
         <Animated.View entering={FadeInDown.duration(400)}>
           <CategoryChips categories={categories.data} selected={categoryId} onSelect={setCategoryId} />
         </Animated.View>
+        {/* Offers only while browsing; a category or a search hides them. */}
+        {!categoryId && !query.trim() ? <PromoBanners /> : null}
 
         {loading ? (
           <ActivityIndicator style={styles.loader} color={theme.muted} />
@@ -193,7 +185,6 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: 16, gap: 18 },
   band: { height: 24 },
   // Behind the pull-to-refresh spinner too.
-  wash: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: -1 },
   loader: { marginTop: 48 },
   empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 24 },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },

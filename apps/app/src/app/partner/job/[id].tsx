@@ -75,7 +75,7 @@ export default function PartnerJobScreen() {
       <ScreenHeader title="Job" />
       <FormScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<ThemedRefreshControl refreshing={job.isRefetching} onRefresh={() => void job.refetch()} />}
+        refreshControl={<ThemedRefreshControl onRefresh={job.refetch} />}
       >
         <View style={styles.head}>
           <View style={styles.flex}>
