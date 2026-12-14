@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   Eye,
   FileText,
+  PackageSearch,
   RotateCcw,
   Wrench,
   XCircle,
@@ -42,136 +43,136 @@ const BookingCard = ({
       ? booking.serviceName
       : "Service Booking";
   const hasNotes = booking.notes !== null && booking.notes.trim() !== "";
+  const hasCoverImage =
+    booking.coverImage !== null &&
+    booking.coverImage !== undefined &&
+    booking.coverImage !== "";
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      {/* Dark Header */}
-      <div className="relative overflow-hidden bg-[#111820] px-5 py-4 text-white">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#ff8c00]/20 blur-2xl" />
-
-        <div className="relative flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-slate-200 ring-1 ring-white/10">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#ff8c00]" />
-            {booking.bookingNumber}
-          </span>
-          <BookingStatusBadge status={booking.status} />
+    <article className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs transition hover:border-slate-300/80 hover:shadow-md">
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
+        {/* Left: Large Service Image */}
+        <div className="flex h-44 w-full sm:h-36 sm:w-36 md:h-40 md:w-40 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">
+          {hasCoverImage ? (
+            <img
+              src={booking.coverImage ?? ""}
+              alt={serviceTitle}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <PackageSearch className="h-10 w-10 text-slate-300" />
+          )}
         </div>
 
-        <div className="relative mt-3.5 flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300/90">
-              Service
-            </p>
-            <h3 className="mt-0.5 truncate text-base sm:text-lg font-extrabold capitalize text-white">
-              {serviceTitle}
-            </h3>
-          </div>
+        {/* Right: Top details + Bottom CTA buttons */}
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
+          <div className="space-y-3">
+            {/* Top row: Booking ID, status, service name & amount */}
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-slate-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#ff8c00]" />
+                    {booking.bookingNumber}
+                  </span>
+                  <BookingStatusBadge status={booking.status} />
+                </div>
 
-          <div className="shrink-0 text-right">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Amount
-            </p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-white">
-              {formatCurrency(booking.totalAmount)}
-            </p>
-          </div>
-        </div>
-      </div>
+                <h3 className="mt-2 text-base sm:text-lg font-extrabold capitalize text-slate-900 wrap-break-words">
+                  {serviceTitle}
+                </h3>
 
-      {/* Card Body */}
-      <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-        <div className="space-y-3">
-          {/* Scheduled Visit Box */}
-          <div className="flex items-center gap-3 rounded-2xl border border-orange-100/80 bg-orange-50/45 px-3.5 py-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#ff8c00] shadow-2xs ring-1 ring-orange-100">
-              <Calendar size={16} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {isRequest ? "Scheduled Visit" : "Booking Slot"}
-              </p>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-800">
-                {formatDateTime(booking.scheduledAt)}
-              </p>
-            </div>
-          </div>
-
-          {/* Customer Issue / Notes */}
-          {hasNotes && (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/75 px-3.5 py-2.5">
-              <FileText size={14} className="mt-0.5 shrink-0 text-slate-400" />
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Issue Note
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                  <Calendar size={13} className="shrink-0 text-[#ff8c00]" />
+                  <span>
+                    {isRequest ? "Scheduled Visit:" : "Booking Slot:"}{" "}
+                    {formatDateTime(booking.scheduledAt)}
+                  </span>
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-xs font-medium text-slate-600 wrap-break-word">
-                  {booking.notes}
+              </div>
+
+              <div className="shrink-0 text-right">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Total
+                </p>
+                <p className="text-lg sm:text-xl font-black tabular-nums text-slate-900">
+                  {formatCurrency(booking.totalAmount)}
                 </p>
               </div>
             </div>
-          )}
 
-          {/* Contextual Status Notes */}
-          {booking.status === "pending" && (
-            <p className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
-              <Wrench size={13} className="shrink-0 text-amber-600" />
-              Waiting for our team to assign a partner
-            </p>
-          )}
+            {/* Customer Issue / Notes */}
+            {hasNotes && (
+              <div className="flex items-start gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2">
+                <FileText size={13} className="mt-0.5 shrink-0 text-slate-400" />
+                <p className="line-clamp-2 text-xs font-medium text-slate-600 wrap-break-words">
+                  {booking.notes}
+                </p>
+              </div>
+            )}
 
-          {isRequest && booking.status === "accepted" && (
-            <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
-              <CalendarCheck size={13} className="shrink-0 text-emerald-600" />
-              Order approved. A service partner will visit at this time.
-            </p>
-          )}
+            {/* Contextual Status Notes */}
+            {booking.status === "pending" && (
+              <p className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                <Wrench size={13} className="shrink-0 text-amber-600" />
+                Waiting for our team to assign a partner
+              </p>
+            )}
 
-          {canReview && (
-            <div className="flex items-center justify-between rounded-xl border border-orange-100 bg-orange-50/40 px-3.5 py-2.5">
-              <span className="text-xs font-medium text-slate-600">
-                How was the service?
-              </span>
-              <LeaveReviewButton bookingId={booking.id} />
-            </div>
-          )}
-        </div>
+            {isRequest && booking.status === "accepted" && (
+              <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                <CalendarCheck size={13} className="shrink-0 text-emerald-600" />
+                Order approved. A service partner will visit at this time.
+              </p>
+            )}
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 border-t border-slate-100 pt-3.5">
-          <button
-            type="button"
-            onClick={onView}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/15 transition hover:bg-[#e67300] active:scale-[0.98]"
-          >
-            <Eye size={14} />
-            <span>View Details</span>
-          </button>
+            {canReview && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-100 bg-orange-50/40 px-3.5 py-2">
+                <span className="text-xs font-medium text-slate-700">
+                  How was the service?
+                </span>
+                <LeaveReviewButton bookingId={booking.id} />
+              </div>
+            )}
+          </div>
 
-          {canReschedule && (
+          {/* Bottom CTA Buttons */}
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+            {canReschedule && (
+              <button
+                type="button"
+                onClick={onReschedule}
+                title="Reschedule booking"
+                aria-label="Reschedule booking"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#ff8c00] cursor-pointer"
+              >
+                <RotateCcw size={14} />
+                <span>Reschedule</span>
+              </button>
+            )}
+
+            {canCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                title="Cancel booking"
+                aria-label="Cancel booking"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+              >
+                <XCircle size={14} />
+                <span>Cancel</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={onReschedule}
-              title="Reschedule booking"
-              aria-label="Reschedule booking"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#ff8c00]"
+              onClick={onView}
+              className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-[#ff8c00] px-5 py-2 text-xs font-bold text-white shadow-sm shadow-orange-500/15 transition hover:bg-[#e67300] active:scale-[0.98] cursor-pointer"
             >
-              <RotateCcw size={14} />
-              <span className="hidden sm:inline">Reschedule</span>
+              <Eye size={14} />
+              <span>View Details</span>
             </button>
-          )}
-
-          {canCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              title="Cancel booking"
-              aria-label="Cancel booking"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-            >
-              <XCircle size={14} />
-              <span className="hidden sm:inline">Cancel</span>
-            </button>
-          )}
+          </div>
         </div>
       </div>
     </article>

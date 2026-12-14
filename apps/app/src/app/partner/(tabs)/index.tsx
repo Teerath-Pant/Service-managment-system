@@ -94,7 +94,7 @@ export default function JobsScreen() {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
-          refreshControl={<ThemedRefreshControl refreshing={jobs.isRefetching} onRefresh={() => void jobs.refetch()} />}
+          refreshControl={<ThemedRefreshControl onRefresh={jobs.refetch} />}
         >
           {shown.map((a, i) => (
             <Animated.View key={a.id} entering={FadeInDown.delay(i * 60).duration(350)}>
