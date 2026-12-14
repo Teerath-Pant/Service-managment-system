@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { Loader2 } from "lucide-react";
-import { PartnerApprovalStatus } from "@repo/shared/enums";
 import {
   Dialog,
   DialogContent,
@@ -24,18 +23,13 @@ const AssignPartnerDialog = ({
   const queryClient = useQueryClient();
   const [partnerId, setPartnerId] = useState<string | null>(null);
 
-  // Only approved, active partners can be assigned — matches the backend's rules.
+  // Approved, active partners who offer every package in this booking.
   const partnersQuery = useQuery(
-    rpc.partners.profile.listAll.queryOptions({
-      input: {
-        page: 1,
-        pageSize: 100,
-        approvalStatus: PartnerApprovalStatus.approved,
-        status: "active",
-      },
+    rpc.bookings.listPartnersForRequest.queryOptions({
+      input: { id: bookingId },
     }),
   );
-  const partners = partnersQuery.data?.items;
+  const partners = partnersQuery.data;
 
   const assignMutation = useMutation(
     rpc.bookings.assign.mutationOptions({
@@ -83,26 +77,26 @@ const AssignPartnerDialog = ({
         )}
         {partners?.length === 0 && (
           <p className="text-sm text-slate-500">
-            No approved partners available to assign.
+            No approved partner offers every package in this booking.
           </p>
         )}
 
         <ul className="space-y-2">
           {partners?.map((p) => (
-            <li key={p.id}>
+            <li key={p.partnerId}>
               <button
                 type="button"
                 onClick={() => {
-                  setPartnerId(p.id);
+                  setPartnerId(p.partnerId);
                 }}
                 className={`w-full text-left border rounded-xl p-3 ${
-                  partnerId === p.id
+                  partnerId === p.partnerId
                     ? "border-[#ff8f00] bg-orange-50/50"
                     : "border-slate-200"
                 }`}
               >
                 <span className="block text-sm font-bold text-slate-900">
-                  {p.fullName || p.name}
+                  {p.fullName}
                   {p.onlineStatus && (
                     <span className="ml-2 text-[10px] text-emerald-600">
                       ● Online
@@ -119,8 +113,7 @@ const AssignPartnerDialog = ({
         </ul>
 
         <p className="text-[11px] text-slate-400">
-          Only approved partners are shown. The server still checks that the
-          partner offers every package in this booking.
+          Only approved partners who offer every package are shown.
         </p>
 
         {assignMutation.isError && (

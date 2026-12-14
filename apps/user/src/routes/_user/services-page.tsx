@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import CategoriesBlock from "@/components/user/categories-block";
 import {
   ArrowRight,
   Bug,
@@ -494,6 +495,8 @@ function ServicesPage() {
           </div>
         </div>
       </section>
+
+      <CategoriesBlock />
 
       {/* SERVICES */}
       <section

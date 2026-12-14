@@ -26,9 +26,7 @@ import {
   partnerLocations,
   partnerProfiles,
   partnerServices,
-  serviceCategories,
   servicePackages,
-  serviceSubCategories,
   users,
 } from "./schema";
 
@@ -312,14 +310,50 @@ const customers = [
   { name: "Priya Verma", email: "priya@premiumserve.test", phone: "9876500002", line1: "45, Transit Camp", lat: "28.9702", lng: "79.3885" },
 ];
 
-// `categories`: slugs of the categories whose packages the partner offers.
 const partners = [
-  { name: "Amit Kumar", email: "amit.partner@premiumserve.test", phone: "9876500101", years: 6, bio: "AC and electrical expert", lat: "28.9800", lng: "79.3950", categories: ["ac-appliance-care", "electrician-plumbing-carpentry"] },
-  { name: "Suresh Singh", email: "suresh.partner@premiumserve.test", phone: "9876500102", years: 4, bio: "Plumbing and home cleaning", lat: "28.9720", lng: "79.4050", categories: ["electrician-plumbing-carpentry", "home-deep-cleaning", "bathroom-sanitization"] },
-  { name: "Neha Joshi", email: "neha.partner@premiumserve.test", phone: "9876500103", years: 3, bio: "Home care and upholstery specialist", lat: "28.9690", lng: "79.3900", categories: ["quick-home-help", "sofa-upholstery-care", "daily-home-helper"] },
+  { name: "Amit Kumar", email: "amit.partner@premiumserve.test", phone: "9876500101", years: 6, bio: "AC and electrical expert", lat: "28.9800", lng: "79.3950" },
+  { name: "Suresh Singh", email: "suresh.partner@premiumserve.test", phone: "9876500102", years: 4, bio: "Plumbing and home cleaning", lat: "28.9720", lng: "79.4050" },
+  { name: "Neha Joshi", email: "neha.partner@premiumserve.test", phone: "9876500103", years: 3, bio: "Home care and upholstery specialist", lat: "28.9690", lng: "79.3900" },
 ];
 
 const WORK_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
+
+/**
+ * Lists every package with the seeded partners at random: each partner gets
+ * about 60% of them, and a package nobody got goes to one random partner, so
+ * none is left unserved. Safe to re-run: existing links are kept, only
+ * missing ones are added.
+ */
+async function seedPartnerServices() {
+  const partnerRows = await db
+    .select({ id: partnerProfiles.id })
+    .from(partnerProfiles)
+    .innerJoin(users, eq(users.id, partnerProfiles.userId))
+    .where(inArray(users.email, partners.map((p) => p.email)));
+  if (partnerRows.length === 0) return 0;
+
+  const packageRows = await db.select({ id: servicePackages.id }).from(servicePackages);
+  const existing = await db
+    .select({ partnerId: partnerServices.partnerId, packageId: partnerServices.packageId })
+    .from(partnerServices);
+  const linked = new Set(existing.map((e) => `${e.partnerId}:${e.packageId}`));
+  const covered = new Set(existing.map((e) => e.packageId));
+
+  const rows: { partnerId: string; packageId: string }[] = [];
+  for (const pkg of packageRows) {
+    const chosen = partnerRows.filter(() => Math.random() < 0.6);
+    if (chosen.length === 0 && !covered.has(pkg.id)) {
+      chosen.push(partnerRows[Math.floor(Math.random() * partnerRows.length)]!);
+    }
+    for (const partner of chosen) {
+      if (!linked.has(`${partner.id}:${pkg.id}`)) rows.push({ partnerId: partner.id, packageId: pkg.id });
+    }
+  }
+  for (let i = 0; i < rows.length; i += 500) {
+    await db.insert(partnerServices).values(rows.slice(i, i + 500));
+  }
+  return rows.length;
+}
 
 /** A user with an email/password login (as better-auth stores it); null if the email is taken. */
 async function insertLoginUser(u: { name: string; email: string; phone: string; role: "customer" | "partner" | "admin" }, passwordHash: string) {
@@ -361,15 +395,6 @@ async function seedAccounts() {
     await db.insert(partnerLocations).values({ partnerId, latitude: p.lat, longitude: p.lng, serviceRadiusKm: 15 });
     await db.insert(partnerAvailability).values(WORK_DAYS.map((dayOfWeek) => ({ partnerId, dayOfWeek, startTime: "09:00", endTime: "19:00" })));
 
-    const offered = await db
-      .select({ id: servicePackages.id })
-      .from(servicePackages)
-      .innerJoin(serviceSubCategories, eq(serviceSubCategories.id, servicePackages.subcategoryId))
-      .innerJoin(serviceCategories, eq(serviceCategories.id, serviceSubCategories.categoryId))
-      .where(inArray(serviceCategories.slug, p.categories));
-    if (offered.length) {
-      await db.insert(partnerServices).values(offered.map((pkg) => ({ partnerId, packageId: pkg.id })));
-    }
     created++;
   }
 
@@ -394,6 +419,8 @@ async function main() {
 
   // After the catalog, so partners can list its packages.
   const accountsCreated = await seedAccounts();
+  const serviceLinks = await seedPartnerServices();
+  if (serviceLinks) console.log(`Linked ${serviceLinks} package(s) to partners.`);
 
   console.log(
     created || accountsCreated
