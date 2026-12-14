@@ -29,14 +29,18 @@ type UploadResult = { url: string; key: string };
 async function uploadImage(
   image: string,
   folder: string,
-  visibility: "public" | "private"
+  visibility: "public" | "private",
+  slug?: string
 ): Promise<UploadResult> {
   const result = await validateBase64Image(image);
   if (!result.ok) {
     throw new ImageUploadError(result.reason, "INVALID_IMAGE");
   }
 
-  const key = storage.generateKey("", folder);
+  const key =
+    typeof slug === "string" && slug.trim().length > 0
+      ? storage.generateSlugKey(slug, result.type, folder)
+      : storage.generateKey("", folder);
 
   try {
     const uploaded =
@@ -116,21 +120,23 @@ async function uploadWithRollback<T, F extends PublicFolder | PrivateFolder>(
 }
 
 export const imageUploader = {
-  public: async (image: string, folder: PublicFolder) =>
-    await uploadImage(image, folder, "public"),
+  public: async (image: string, folder: PublicFolder, slug?: string) =>
+    await uploadImage(image, folder, "public", slug),
   private: async (image: string, folder: PrivateFolder) =>
     await uploadImage(image, folder, "private"),
 
   publicWithRollback: async <T>(
     images: string[],
     folder: PublicFolder,
-    callback: (uploadedImage: UploadResult[]) => Promise<T>
+    callback: (uploadedImage: UploadResult[]) => Promise<T>,
+    slug?: string
   ): Promise<T> =>
     await uploadWithRollback(
       images,
       folder,
       "public",
-      imageUploader.public,
+      async (image, targetFolder) =>
+        await imageUploader.public(image, targetFolder, slug),
       callback
     ),
 
@@ -151,9 +157,10 @@ export const imageUploader = {
     image?: string | null;
     existingImage: string | null;
     folder: PublicFolder;
+    slug?: string;
     callback: (resolvedImage: string | null | undefined) => Promise<T>;
   }): Promise<T> => {
-    const { image, existingImage, folder, callback } = options;
+    const { image, existingImage, folder, slug, callback } = options;
 
     if (image === undefined) {
       // oxlint-disable-next-line unicorn/no-useless-undefined
@@ -171,7 +178,7 @@ export const imageUploader = {
       return result;
     }
 
-    const uploaded = await uploadImage(image, folder, "public");
+    const uploaded = await uploadImage(image, folder, "public", slug);
 
     try {
       const result = await callback(uploaded.url);

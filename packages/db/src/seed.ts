@@ -16,13 +16,12 @@ import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
+import { seedCatalog } from "./catalog-seed";
 import {
   accounts,
   addresses,
   coupons,
   customerProfiles,
-  packageAddons,
-  packageFeatures,
   partnerAvailability,
   partnerLocations,
   partnerProfiles,
@@ -315,9 +314,9 @@ const customers = [
 
 // `categories`: slugs of the categories whose packages the partner offers.
 const partners = [
-  { name: "Amit Kumar", email: "amit.partner@premiumserve.test", phone: "9876500101", years: 6, bio: "AC and electrical expert", lat: "28.9800", lng: "79.3950", categories: ["ac-repair", "electrician"] },
-  { name: "Suresh Singh", email: "suresh.partner@premiumserve.test", phone: "9876500102", years: 4, bio: "Plumbing and home cleaning", lat: "28.9720", lng: "79.4050", categories: ["plumbing", "cleaning"] },
-  { name: "Neha Joshi", email: "neha.partner@premiumserve.test", phone: "9876500103", years: 3, bio: "Salon and grooming at home", lat: "28.9690", lng: "79.3900", categories: ["salon-at-home", "cleaning"] },
+  { name: "Amit Kumar", email: "amit.partner@premiumserve.test", phone: "9876500101", years: 6, bio: "AC and electrical expert", lat: "28.9800", lng: "79.3950", categories: ["ac-appliance-care", "electrician-plumbing-carpentry"] },
+  { name: "Suresh Singh", email: "suresh.partner@premiumserve.test", phone: "9876500102", years: 4, bio: "Plumbing and home cleaning", lat: "28.9720", lng: "79.4050", categories: ["electrician-plumbing-carpentry", "home-deep-cleaning", "bathroom-sanitization"] },
+  { name: "Neha Joshi", email: "neha.partner@premiumserve.test", phone: "9876500103", years: 3, bio: "Home care and upholstery specialist", lat: "28.9690", lng: "79.3900", categories: ["quick-home-help", "sofa-upholstery-care", "daily-home-helper"] },
 ];
 
 const WORK_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
@@ -377,73 +376,9 @@ async function seedAccounts() {
   return created;
 }
 
-async function getOrInsert<T extends { id: string }>(
-  find: () => Promise<T[]>,
-  insert: () => Promise<T[]>
-): Promise<{ row: T; created: boolean }> {
-  const [existing] = await find();
-  if (existing) return { row: existing, created: false };
-  const [row] = await insert();
-  return { row: row!, created: true };
-}
-
 async function main() {
-  let created = 0;
-
-  for (const [i, cat] of catalog.entries()) {
-    const c = await getOrInsert(
-      () => db.select().from(serviceCategories).where(eq(serviceCategories.slug, cat.slug)),
-      () =>
-        db
-          .insert(serviceCategories)
-          .values({ name: cat.name, slug: cat.slug, icon: cat.icon, isFeatured: cat.isFeatured ?? false, sortOrder: i })
-          .returning()
-    );
-    if (c.created) created++;
-
-    for (const sub of cat.subs) {
-      const s = await getOrInsert(
-        () => db.select().from(serviceSubCategories).where(eq(serviceSubCategories.slug, sub.slug)),
-        () =>
-          db
-            .insert(serviceSubCategories)
-            .values({ categoryId: c.row.id, name: sub.name, slug: sub.slug, description: sub.description })
-            .returning()
-      );
-      if (s.created) created++;
-
-      for (const pkg of sub.packages) {
-        const existing = await db
-          .select()
-          .from(servicePackages)
-          .where(eq(servicePackages.subcategoryId, s.row.id));
-        if (existing.some((p) => p.name === pkg.name)) continue;
-
-        const [p] = await db
-          .insert(servicePackages)
-          .values({
-            subcategoryId: s.row.id,
-            name: pkg.name,
-            description: pkg.description,
-            durationMinutes: pkg.durationMinutes,
-            basePrice: pkg.basePrice,
-            discountPrice: pkg.discountPrice ?? null,
-            isFeatured: pkg.isFeatured ?? false,
-          })
-          .returning();
-        created++;
-
-        await db
-          .insert(packageFeatures)
-          .values(pkg.features.map((title, displayOrder) => ({ packageId: p!.id, title, displayOrder })));
-        if (pkg.addons?.length) {
-          await db
-            .insert(packageAddons)
-            .values(pkg.addons.map(([name, price]) => ({ packageId: p!.id, name, price })));
-        }
-      }
-    }
-  }
+  const { totalCreated } = await seedCatalog(db);
+  let created = totalCreated;
 
   const now = new Date();
   const inOneYear = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
