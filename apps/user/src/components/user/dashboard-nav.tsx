@@ -32,7 +32,7 @@ export const DashboardDesktopNav = () => {
               <Link
                 key={to}
                 to={to}
-                className={`inline-flex items-center gap-2 border-b-2 px-1 py-3 text-xs font-bold transition-colors ${
+                className={`inline-flex items-center gap-2 border-b-2 px-1 py-3 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#ff8c00]/30 transition-colors ${
                   active
                     ? "border-[#ff8c00] text-[#ff8c00]"
                     : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900"

@@ -28,7 +28,7 @@ export const Navbar = () => {
     <header className="sticky top-0 z-50 w-full flex flex-col border-b border-gray-100 bg-white">
       {/* Main Navbar */}
       <nav className="py-3.5 sm:py-4">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-3 sm:gap-5">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-3 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             {/* Logo */}
             <Link
@@ -67,7 +67,7 @@ export const Navbar = () => {
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+          <div className="flex items-center justify-self-end gap-2.5 sm:gap-4 shrink-0">
             {!isPending && !data && (
               <Link
                 to="/login"

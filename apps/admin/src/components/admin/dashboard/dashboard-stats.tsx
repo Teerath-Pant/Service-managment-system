@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { rpc } from "@shared/lib/rpc";
 import { formatCurrency } from "@/components/admin/booking/booking-format";
+import type { LinkProps } from "@tanstack/react-router";
 import { StatCard } from "@/components/admin/shared/stat-card";
 import type { StatCardTone } from "@/components/admin/shared/stat-card";
 
@@ -41,6 +42,8 @@ export function DashboardStats() {
     icon: typeof Users;
     tone: StatCardTone;
     featured?: boolean;
+    to: LinkProps["to"];
+    search?: Record<string, string | undefined>;
   }[] = [
     {
       label: "Total Revenue",
@@ -50,6 +53,7 @@ export function DashboardStats() {
       icon: IndianRupee,
       tone: "orange",
       featured: true,
+      to: "/wallet",
     },
     {
       label: "Pending Requests",
@@ -59,6 +63,8 @@ export function DashboardStats() {
         data && data.pendingBookings > 0 ? "Action Needed" : "All Clear",
       icon: Clock,
       tone: "amber",
+      to: "/bookings",
+      search: { status: "pending" },
     },
     {
       label: "Active Bookings",
@@ -67,6 +73,8 @@ export function DashboardStats() {
       badge: "Ongoing",
       icon: CalendarClock,
       tone: "orange",
+      to: "/bookings",
+      search: { status: "all" },
     },
     {
       label: "Completed Bookings",
@@ -75,6 +83,8 @@ export function DashboardStats() {
       badge: "Fulfilled",
       icon: CheckCircle2,
       tone: "emerald",
+      to: "/bookings",
+      search: { status: "completed" },
     },
     {
       label: "Total Services",
@@ -83,6 +93,7 @@ export function DashboardStats() {
       badge: "Catalog",
       icon: Layers,
       tone: "rose",
+      to: "/services",
     },
     {
       label: "Service Categories",
@@ -91,6 +102,7 @@ export function DashboardStats() {
       badge: "Taxonomy",
       icon: Shapes,
       tone: "slate",
+      to: "/categories",
     },
     {
       label: "Total Customers",
@@ -99,6 +111,7 @@ export function DashboardStats() {
       badge: "Users",
       icon: Users,
       tone: "blue",
+      to: "/customers",
     },
     {
       label: "Approved Partners",
@@ -107,6 +120,7 @@ export function DashboardStats() {
       badge: "Verified",
       icon: Briefcase,
       tone: "indigo",
+      to: "/providers",
     },
   ];
 
@@ -128,6 +142,8 @@ export function DashboardStats() {
             icon={stat.icon}
             tone={stat.tone}
             featured={stat.featured}
+            to={stat.to}
+            search={stat.search}
           />
         ))}
       </div>
