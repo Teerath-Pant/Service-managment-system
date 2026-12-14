@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -28,20 +29,20 @@ const PartnerWalletPage = () => {
   const [amount, setAmount] = useState("");
 
   const summary = useQuery(
-    rpc.partnerWallet.summary.queryOptions({ refetchInterval: 10_000 }),
+    rpc.partnerWallet.summary.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const earnings = useQuery(
     rpc.partnerWallet.earnings.queryOptions({
       input: { page, pageSize: PAGE_SIZE },
       enabled: tab === "earnings",
-      refetchInterval: 10_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
   const payouts = useQuery(
     rpc.partnerWallet.payouts.queryOptions({
       input: { page, pageSize: PAGE_SIZE },
       enabled: tab === "withdrawals",
-      refetchInterval: 10_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 

@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
@@ -69,7 +70,7 @@ export default function ProviderHeader({
   const [refreshing, setRefreshing] = useState(false);
 
   const unreadQuery = useQuery(
-    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 10_000 }),
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const unreadCount = unreadQuery.data?.count ?? 0;
 

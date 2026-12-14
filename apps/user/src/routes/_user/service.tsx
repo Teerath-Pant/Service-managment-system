@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import {
@@ -12,14 +12,15 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
+  XCircle,
 } from "lucide-react";
 import { useState } from "react";
 import ModalWrapper from "@/components/user/Modal";
 import AllSubCategories from "@/components/user/all-sub-categories";
 import PackageDetailsModal from "@/components/user/package-details-modal";
 import type { PackageDetailsData } from "@/components/user/package-details-modal";
-import ServiceRequest from "@/components/user/service-request";
 import { useCart } from "@/hooks/use-cart";
+import type { CartAddon } from "@/hooks/use-cart";
 import { useActiveCategories } from "@/components/user/home-service-page";
 
 export const Route = createFileRoute("/_user/service")({
@@ -179,13 +180,177 @@ const PromiseCard = () => (
   </div>
 );
 
+const INCLUDED = [
+  "Verified, background-checked professional sent by our team",
+  "Everything listed in the package you pick",
+  "Price shown is final, GST already included",
+  "Rework support if the job is not done right",
+];
+
+const NOT_INCLUDED = [
+  "Spare parts or materials, unless the package says so",
+  "Work outside the service you booked",
+  "Extra visits or repeat jobs not covered by the package",
+  "Anything unsafe or illegal to carry out",
+];
+
+const STEPS = [
+  {
+    title: "Pre-Service Inspection",
+    body: "Our professional arrives on schedule, checks the job and explains the work before starting.",
+  },
+  {
+    title: "Standardized Execution",
+    body: "The work is done with the right tools and safety practices, as per the package you booked.",
+  },
+  {
+    title: "Review & Handover",
+    body: "The area is cleaned up, the work is checked with you, and you pay after the service.",
+  },
+];
+
+const Transparency = () => (
+  <section className="space-y-6">
+    <div>
+      <p className="text-xs font-bold uppercase tracking-widest text-[#e67300]">
+        Complete transparency
+      </p>
+      <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        What&apos;s Included &amp; What&apos;s Not Included
+      </h2>
+      <p className="mt-1 text-sm text-slate-500">
+        Clear service scope, so there are no surprises or hidden charges.
+      </p>
+    </div>
+
+    <div className="grid gap-5 md:grid-cols-2">
+      <div className="overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-sm">
+        <div className="h-1.5 bg-emerald-500" />
+        <div className="space-y-4 p-5 sm:p-7">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={22} />
+            </span>
+            <div>
+              <h3 className="text-lg font-bold">What&apos;s Included</h3>
+              <p className="text-xs font-semibold text-emerald-700">
+                With every booking
+              </p>
+            </div>
+          </div>
+          <ul className="space-y-3">
+            {INCLUDED.map((text) => (
+              <li key={text} className="flex gap-3 text-sm text-slate-600">
+                <CheckCircle2
+                  size={18}
+                  className="mt-0.5 shrink-0 text-emerald-500"
+                />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-3xl border border-rose-200 bg-white shadow-sm">
+        <div className="h-1.5 bg-linear-to-r from-rose-500 to-orange-400" />
+        <div className="space-y-4 p-5 sm:p-7">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+              <XCircle size={22} />
+            </span>
+            <div>
+              <h3 className="text-lg font-bold">Not Included</h3>
+              <p className="text-xs font-semibold text-rose-600">
+                Can be asked for as an add-on or handled separately
+              </p>
+            </div>
+          </div>
+          <ul className="space-y-3">
+            {NOT_INCLUDED.map((text) => (
+              <li key={text} className="flex gap-3 text-sm text-slate-600">
+                <XCircle size={18} className="mt-0.5 shrink-0 text-rose-400" />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+const HowItWorks = () => (
+  <section className="space-y-6 border-t border-slate-200 pt-8">
+    <div className="text-center">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#e67300]">
+        Precision execution
+      </p>
+      <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        How Our Experts Work
+      </h2>
+    </div>
+    <div className="grid gap-4 md:grid-cols-3">
+      {STEPS.map((step, i) => (
+        <div
+          key={step.title}
+          className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+        >
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#ff8c00] text-lg font-extrabold text-white">
+            {i + 1}
+          </span>
+          <h3 className="mt-4 font-bold">{step.title}</h3>
+          <p className="mt-2 text-sm text-slate-500">{step.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
 function ServiceDetailsPage() {
   const { session } = Route.useRouteContext();
   const cart = useCart(session);
 
   const [selectedPackage, setSelectedPackage] =
     useState<PackageDetailsData | null>(null);
-  const [bookingPackageId, setBookingPackageId] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  // Add-ons picked in the details modal for a package that is not in the cart
+  // yet; they go in with it when it is added.
+  const [pendingAddons, setPendingAddons] = useState<
+    Record<string, CartAddon[]>
+  >({});
+
+  const addonsFor = (packageId: string): CartAddon[] =>
+    cart.items.find((item) => item.packageId === packageId)?.addons ??
+    pendingAddons[packageId] ??
+    [];
+
+  const toggleAddon = (packageId: string, addon: CartAddon) => {
+    const current = addonsFor(packageId);
+    const next = current.some((a) => a.addonId === addon.addonId)
+      ? current.filter((a) => a.addonId !== addon.addonId)
+      : [...current, addon];
+    if (cart.getQuantity(packageId) > 0) {
+      cart.setAddons(packageId, next);
+    } else {
+      setPendingAddons({ ...pendingAddons, [packageId]: next });
+    }
+  };
+
+  // Put a package in the cart with the add-ons picked so far.
+  const addToCart = (pkg: PackageDetailsData) => {
+    cart.setQuantity(pkg, 1, addonsFor(pkg.id));
+  };
+
+  // Book Now: make sure the package is in the cart, then go to the cart to
+  // check out.
+  const bookNow = (pkg: PackageDetailsData) => {
+    if (cart.getQuantity(pkg.id) === 0) {
+      addToCart(pkg);
+    }
+    void navigate({ to: "/cart" });
+  };
 
   const { id, slug } = Route.useSearch();
   const subCategorySearch = getSubCategorySearch(id, slug);
@@ -370,7 +535,7 @@ function ServiceDetailsPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      cart.setQuantity(pkg, 1);
+                      addToCart(pkg);
                     }}
                     className="flex w-full items-center justify-center gap-1 rounded-lg border border-[#ff8c00]/50 bg-white px-3 py-1.5 text-sm font-bold text-[#e67300] hover:bg-orange-50"
                   >
@@ -380,7 +545,7 @@ function ServiceDetailsPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setBookingPackageId(pkg.id);
+                    bookNow(pkg);
                   }}
                   className="w-full rounded-lg bg-[#ff8c00] px-3 py-1.5 text-sm font-bold text-white shadow-sm hover:bg-orange-600"
                 >
@@ -457,40 +622,8 @@ function ServiceDetailsPage() {
             />
           </div>
 
-          {/* ---- Task list, packages and cart ---- */}
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)]">
-            <div className="hidden h-fit space-y-4 lg:sticky lg:top-24 lg:block">
-              <div className="rounded-3xl border border-slate-200 bg-white p-4">
-                <p className="mb-3 px-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Select task
-                </p>
-                <div className="space-y-1">
-                  {tabs.map((tab) => {
-                    const active = tab.id === subCategory.id;
-                    return (
-                      <Link
-                        key={tab.id}
-                        to="/service"
-                        search={{ city: "default", id: tab.id }}
-                        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-                          active
-                            ? "border-l-4 border-[#ff8c00] bg-orange-50 text-[#e67300]"
-                            : "text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        <SubThumb sub={tab} className="h-9 w-9 rounded-full" />
-                        <span className="min-w-0 flex-1 truncate">
-                          {tab.name}
-                        </span>
-                        {active && <ChevronRight size={16} />}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-              <PromiseCard />
-            </div>
-
+          {/* ---- Packages and cart ---- */}
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
             <div className="min-w-0 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div className="flex items-center gap-3">
@@ -567,6 +700,9 @@ function ServiceDetailsPage() {
               <PromiseCard />
             </div>
           </div>
+
+          <Transparency />
+          <HowItWorks />
         </div>
       </div>
 
@@ -581,11 +717,21 @@ function ServiceDetailsPage() {
             pkg={selectedPackage}
             imageSrc={subCategory.image}
             quantity={cart.getQuantity(selectedPackage.id)}
+            selectedAddonIds={addonsFor(selectedPackage.id).map(
+              (a) => a.addonId,
+            )}
+            onToggleAddon={(addon) => {
+              toggleAddon(selectedPackage.id, addon);
+            }}
             onAdd={() => {
-              cart.setQuantity(
-                selectedPackage,
-                cart.getQuantity(selectedPackage.id) + 1,
-              );
+              if (cart.getQuantity(selectedPackage.id) === 0) {
+                addToCart(selectedPackage);
+              } else {
+                cart.setQuantity(
+                  selectedPackage,
+                  cart.getQuantity(selectedPackage.id) + 1,
+                );
+              }
             }}
             onDecrease={() => {
               cart.setQuantity(
@@ -594,27 +740,7 @@ function ServiceDetailsPage() {
               );
             }}
             onBook={() => {
-              const packageId = selectedPackage.id;
-              setSelectedPackage(null);
-              setBookingPackageId(packageId);
-            }}
-          />
-        )}
-      </ModalWrapper>
-
-      <ModalWrapper
-        isOpen={bookingPackageId !== null}
-        onClose={() => {
-          setBookingPackageId(null);
-        }}
-      >
-        {bookingPackageId !== null && (
-          <ServiceRequest
-            subCategoryId={subCategory.id}
-            subCategoryName={subCategory.name}
-            initialPackageId={bookingPackageId}
-            onBack={() => {
-              setBookingPackageId(null);
+              bookNow(selectedPackage);
             }}
           />
         )}

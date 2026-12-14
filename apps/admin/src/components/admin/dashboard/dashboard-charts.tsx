@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, PieChart } from "lucide-react";
@@ -15,7 +16,7 @@ function formatShortRupee(amount: number) {
 
 function BookingsDonutChart() {
   const { data } = useQuery(
-    rpc.dashboard.getAdminStats.queryOptions({ refetchInterval: 10_000 }),
+    rpc.dashboard.getAdminStats.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const [hovered, setHovered] = useState<string | null>(null);
 
@@ -199,7 +200,7 @@ function BookingsDonutChart() {
 
 function WalletFlowBarChart() {
   const { data } = useQuery(
-    rpc.adminWallet.summary.queryOptions({ refetchInterval: 10_000 }),
+    rpc.adminWallet.summary.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 

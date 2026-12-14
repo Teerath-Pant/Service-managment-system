@@ -1,6 +1,6 @@
 import { authClient } from "@shared/lib/auth-client";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ShoppingCart, User } from "lucide-react";
+import { Menu, ShoppingCart, User, X } from "lucide-react";
 import { useState } from "react";
 import ProfileMenu from "@/components/profile-menu";
 import NotificationBell from "@shared/components/notification-bell";

@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,7 +53,7 @@ const NotificationBell = () => {
   }, [open]);
 
   const countQuery = useQuery(
-    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 10_000 }),
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const unread = countQuery.data?.count ?? 0;
 
@@ -60,7 +61,7 @@ const NotificationBell = () => {
     rpc.notifications.list.queryOptions({
       input: { page, pageSize: PAGE_SIZE },
       enabled: open,
-      refetchInterval: 10_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 

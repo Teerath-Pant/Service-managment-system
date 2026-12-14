@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { PartnerAssignmentItemOutput } from "@repo/schemas/booking-assignment";
 import AssignmentStatusBadge from "@/components/partner/booking/assignment-status-badge";
+import LiveLocationSharer from "@/components/partner/booking/live-location-sharer";
 import {
   formatDateTime,
   truncateId,
@@ -69,6 +70,12 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
   const isAccepted = assignment.status === "accepted";
   const isCompleted = assignment.booking.status === "completed";
   const isCancelled = assignment.booking.status === "cancelled";
+  // On the way or on the job: the customer can follow the partner on a map.
+  const isOnTheJob =
+    isAccepted &&
+    ["accepted", "partner_arrived", "in_progress"].includes(
+      assignment.booking.status,
+    );
   const isRejectedOrExpired =
     assignment.status === "rejected" || assignment.status === "expired";
 
@@ -114,6 +121,12 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
             bookingStatus={assignment.booking.status}
           />
         </div>
+
+        {isOnTheJob && (
+          <div className="relative z-10 mt-3 rounded-lg bg-white/10 px-3 py-2">
+            <LiveLocationSharer bookingId={assignment.bookingId} />
+          </div>
+        )}
 
         <div className="relative z-10 mt-4 flex items-end justify-between gap-4">
           <div className="min-w-0">

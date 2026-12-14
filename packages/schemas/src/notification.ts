@@ -1,4 +1,4 @@
-import { NotificationType } from "@repo/shared/enums";
+import { DeviceType, NotificationType } from "@repo/shared/enums";
 import { z } from "zod";
 
 export const notificationOutputSchema = z.object({
@@ -14,5 +14,14 @@ export const notificationOutputSchema = z.object({
 export const markNotificationReadSchema = z.object({ id: z.uuid() });
 
 export const unreadCountOutputSchema = z.object({ count: z.number().int() });
+
+export const registerPushTokenSchema = z.object({
+  pushToken: z.string().min(10).max(300),
+  deviceType: z.enum(DeviceType.values),
+});
+
+export const unregisterPushTokenSchema = z.object({
+  pushToken: z.string().min(10).max(300),
+});
 
 export type NotificationOutput = z.output<typeof notificationOutputSchema>;

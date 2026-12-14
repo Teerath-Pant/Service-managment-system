@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -66,7 +67,7 @@ const BookingsTable = ({
       ...(status === "all" ? {} : { status }),
       ...(hasCustomerFilter ? { customerId } : {}),
     },
-    refetchInterval: 10_000,
+    refetchInterval: pollEvery(30_000),
   });
   const { data, isLoading } = useQuery(listQuery);
 
