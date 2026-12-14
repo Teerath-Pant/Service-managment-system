@@ -492,6 +492,23 @@ export const serviceSubCategories = d.snakeCase.table(
   ]
 );
 
+// Banners shown on the customer service page. No sub-category = every page.
+export const banners = d.snakeCase.table(
+  "banners",
+  {
+    ...baseColumns,
+    title: d.text().notNull(),
+    subtitle: d.text(),
+    image: d.text(),
+    subCategoryId: d
+      .uuid()
+      .references(() => serviceSubCategories.id, { onDelete: "cascade" }),
+    sortOrder: d.integer().notNull().default(0),
+    isActive: d.boolean().notNull().default(true),
+  },
+  (t) => [d.index("idx_banners_sub_category_id").on(t.subCategoryId)]
+);
+
 export const servicePackages = d.snakeCase.table(
   "service_packages",
   {

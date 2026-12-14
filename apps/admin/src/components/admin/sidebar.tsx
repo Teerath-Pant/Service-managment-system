@@ -211,6 +211,16 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
           </Link>
 
           <Link
+            to="/banners"
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
+          >
+            <Megaphone className="h-4.5 w-4.5 shrink-0" />
+            <span>Banners</span>
+          </Link>
+
+          <Link
             to="/coupons"
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
@@ -218,16 +228,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
           >
             <Ticket className="h-4.5 w-4.5 shrink-0" />
             <span>Coupons</span>
-          </Link>
-
-          <Link
-            to="/banners"
-            className={navLinkBase}
-            inactiveProps={{ className: navInactive }}
-            activeProps={{ className: navActive }}
-          >
-            <Megaphone className="h-4.5 w-4.5 shrink-0" />
-            <span>Banners &amp; Offers</span>
           </Link>
 
           <Link

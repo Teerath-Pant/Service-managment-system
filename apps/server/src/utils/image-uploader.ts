@@ -65,6 +65,7 @@ type PublicFolder =
   | "service-categories"
   | "service-sub-categories"
   | "service-packages"
+  | "banners"
   | "booking-images"
   | "avatars";
 

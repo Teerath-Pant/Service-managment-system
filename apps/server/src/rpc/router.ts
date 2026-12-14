@@ -1,5 +1,6 @@
 import { addressesRouter } from "@/modules/addresses/router";
 import { auditRouter } from "@/modules/audit/router";
+import { bannersRouter } from "@/modules/banners/router";
 import { bookingsRouter } from "@/modules/bookings/router";
 import { cartRouter } from "@/modules/cart/router";
 import { couponsRouter } from "@/modules/coupons/router";
@@ -26,6 +27,7 @@ export const rpcRouter = o.router({
   healthCheck: o.healthCheck.handler(() => ({ status: "ok" })),
   customerProfiles: customerProfilesRouter,
   addresses: addressesRouter,
+  banners: bannersRouter,
   bookings: bookingsRouter,
   reviews: reviewsRouter,
   coupons: couponsRouter,
