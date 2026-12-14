@@ -17,6 +17,10 @@ import { cached, invalidateCache } from "@/lib/cache";
 import { logger } from "@/lib/logger";
 import { paginate } from "@/utils/pagination";
 
+import { publishToUser } from "@/realtime/hub";
+
+import { sendPush } from "./push";
+
 const UNREAD_TTL_SECONDS = 5;
 const unreadKey = (userId: string) => `notifications:unread:${userId}`;
 
@@ -49,6 +53,16 @@ async function notify({
       .values({ userId, title, message, type })
       .returning({ id: notifications.id });
     await invalidateCache(unreadKey(userId));
+
+    // Open web pages update at once; phones get the push below.
+    publishToUser(userId, { type: "notification" });
+
+    // Not awaited: the phone push must not slow the caller down.
+    void sendPush(userId, {
+      title,
+      body: message,
+      data: { type, ...(row ? { notificationId: row.id } : {}) },
+    });
 
     if (!email || !row) {
       return;

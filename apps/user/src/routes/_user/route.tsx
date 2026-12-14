@@ -1,6 +1,7 @@
 import Footer from "@/components/user/Footer";
 import Navbar from "@/components/user/Navbar";
 import FeedbackPrompt from "@/components/review/feedback-prompt";
+import RealtimeConnection from "@shared/components/realtime-connection";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
@@ -33,6 +34,7 @@ function RouteComponent() {
       </main>
       <Footer />
       <FeedbackPrompt />
+      <RealtimeConnection />
       <Toaster richColors />
       <TanStackRouterDevtools position="bottom-left" />
       <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />

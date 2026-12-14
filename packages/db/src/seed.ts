@@ -238,6 +238,59 @@ const catalog: Catalog = [
   },
 ];
 
+// More categories. Only the category and sub-category names follow what other
+// local service sites list; durations, prices and text are our own
+// placeholders. Each sub-category gets one package named after it.
+const extraCategories: {
+  name: string;
+  slug: string;
+  icon: string;
+  minutes: number;
+  price: number;
+  subs: string[];
+}[] = [
+  { name: "Home Cleaning", slug: "home-cleaning", icon: "🏠", minutes: 240, price: 2499, subs: ["Furnished Apartment", "Unfurnished Apartment", "Furnished Villa", "Unfurnished Villa"] },
+  { name: "Sofa & Carpet", slug: "sofa-carpet", icon: "🛋️", minutes: 90, price: 799, subs: ["Sofa Cleaning", "Carpet Cleaning", "Bed Cleaning", "Chairs Cleaning"] },
+  { name: "Kitchen Cleaning", slug: "kitchen-cleaning", icon: "🍳", minutes: 120, price: 1299, subs: ["Deep Kitchen Cleaning", "Regular Kitchen Cleaning", "Appliance Cleaning"] },
+  { name: "Painting", slug: "painting", icon: "🎨", minutes: 480, price: 4999, subs: ["Full Home Painting", "1 Room & Ceiling", "Waterproofing & Putty", "Textures & Accents", "Wood & Metal Polish"] },
+  { name: "Carpenter", slug: "carpenter", icon: "🪚", minutes: 60, price: 349, subs: ["Furniture Repair", "Drill & Hang", "Door & Lock Fitting"] },
+  { name: "Home Maid", slug: "home-maid", icon: "🧹", minutes: 60, price: 249, subs: ["Sweep & Mop", "Dishwashing & Kitchen", "Dusting & Folding", "Full House Help"] },
+  { name: "Pest Control", slug: "pest-control", icon: "🐜", minutes: 90, price: 999, subs: ["Cockroach & Ant", "Complete Home Pest", "Termite Control"] },
+  { name: "Solar Panel Cleaning", slug: "solar-panel-cleaning", icon: "☀️", minutes: 90, price: 899, subs: ["Home Rooftop Solar", "Villa & Commercial", "Solar AMC Plans"] },
+  { name: "Laundry Service", slug: "laundry-service", icon: "🧺", minutes: 60, price: 299, subs: ["Wash & Fold", "Wash & Steam Iron", "Curtains & Shoes"] },
+  { name: "Car Cleaning", slug: "car-cleaning", icon: "🚗", minutes: 60, price: 499, subs: ["Exterior Foam Wash", "Inside-Out Spa", "Monthly Wash Plans"] },
+  { name: "Commercial Cleaning", slug: "commercial-cleaning", icon: "🏢", minutes: 240, price: 3999, subs: ["Office & Workstations", "Showroom & Retail", "Clinic, Salon & Pantry", "Monthly Office AMC"] },
+];
+
+const slugOf = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+for (const cat of extraCategories) {
+  catalog.push({
+    name: cat.name,
+    slug: cat.slug,
+    icon: cat.icon,
+    subs: cat.subs.map((sub) => ({
+      name: sub,
+      slug: `${cat.slug}-${slugOf(sub)}`,
+      description: `${sub} by a verified professional`,
+      packages: [
+        {
+          name: sub,
+          description: `${sub} at your doorstep`,
+          durationMinutes: cat.minutes,
+          basePrice: String(cat.price),
+          features: ["Verified professional", "Tools and equipment included", "Clean-up after the service"],
+        },
+      ],
+    })),
+  });
+}
+
 const PASSWORD = "Password@123";
 
 // Same hash as better-auth's email/password login (@better-auth/utils/password,

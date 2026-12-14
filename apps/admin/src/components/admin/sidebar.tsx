@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 import { useQuery } from "@tanstack/react-query";
@@ -47,7 +48,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   const [isUsersOpen, setIsUsersOpen] = useState(isUsersRouteActive);
 
   const unreadQuery = useQuery(
-    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 30_000 }),
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const unreadCount = unreadQuery.data?.count ?? 0;
 
@@ -98,6 +99,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
         <nav className="flex-1 space-y-1 overflow-y-auto px-3.5 py-4">
           <Link
             to="/"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             activeOptions={{ exact: true }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
@@ -130,6 +134,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
               <div className="mt-1 ml-4 space-y-1 border-l-2 border-slate-100 pl-3">
                 <Link
                   to="/customers"
+                  onClick={() => {
+                    setSidebarOpen(false);
+                  }}
                   className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors"
                   inactiveProps={{
                     className:
@@ -144,6 +151,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
                 </Link>
                 <Link
                   to="/providers"
+                  onClick={() => {
+                    setSidebarOpen(false);
+                  }}
                   className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors"
                   inactiveProps={{
                     className:
@@ -162,6 +172,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/bookings"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -172,6 +185,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/payouts"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -182,6 +198,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/wallet"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -192,6 +211,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/services"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -202,6 +224,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/categories"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -212,6 +237,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/banners"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -222,6 +250,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/coupons"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -252,6 +283,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/audit-logs"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}
@@ -262,6 +296,9 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
 
           <Link
             to="/support"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
             className={navLinkBase}
             inactiveProps={{ className: navInactive }}
             activeProps={{ className: navActive }}

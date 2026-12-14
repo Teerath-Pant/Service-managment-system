@@ -19,6 +19,7 @@ import { Route as UserIndexRouteImport } from './routes/_user/index'
 import { Route as UserDashboardRouteRouteImport } from './routes/_user/_dashboard/route'
 import { Route as UserAboutUsRouteImport } from './routes/_user/about-us'
 import { Route as UserBecomePartnerRouteImport } from './routes/_user/become-partner'
+import { Route as UserCancellationPolicyRouteImport } from './routes/_user/cancellation-policy'
 import { Route as UserCartRouteImport } from './routes/_user/cart'
 import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
 import { Route as UserDashboardRouteImport } from './routes/_user/dashboard'
@@ -77,6 +78,11 @@ const UserAboutUsRoute = UserAboutUsRouteImport.update({
 const UserBecomePartnerRoute = UserBecomePartnerRouteImport.update({
   id: '/become-partner',
   path: '/become-partner',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserCancellationPolicyRoute = UserCancellationPolicyRouteImport.update({
+  id: '/cancellation-policy',
+  path: '/cancellation-policy',
   getParentRoute: () => UserRouteRoute,
 } as any)
 const UserCartRoute = UserCartRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof AuthSignupRoute
   '/about-us': typeof UserAboutUsRoute
   '/become-partner': typeof UserBecomePartnerRoute
+  '/cancellation-policy': typeof UserCancellationPolicyRoute
   '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/signup': typeof AuthSignupRoute
   '/about-us': typeof UserAboutUsRoute
   '/become-partner': typeof UserBecomePartnerRoute
+  '/cancellation-policy': typeof UserCancellationPolicyRoute
   '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/_auth/signup': typeof AuthSignupRoute
   '/_user/about-us': typeof UserAboutUsRoute
   '/_user/become-partner': typeof UserBecomePartnerRoute
+  '/_user/cancellation-policy': typeof UserCancellationPolicyRoute
   '/_user/cart': typeof UserCartRoute
   '/_user/contact-us': typeof UserContactUsRoute
   '/_user/dashboard': typeof UserDashboardRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/about-us'
     | '/become-partner'
+    | '/cancellation-policy'
     | '/cart'
     | '/contact-us'
     | '/dashboard'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/about-us'
     | '/become-partner'
+    | '/cancellation-policy'
     | '/cart'
     | '/contact-us'
     | '/dashboard'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_auth/signup'
     | '/_user/about-us'
     | '/_user/become-partner'
+    | '/_user/cancellation-policy'
     | '/_user/cart'
     | '/_user/contact-us'
     | '/_user/dashboard'
@@ -351,6 +363,13 @@ declare module '@tanstack/react-router' {
       path: '/become-partner'
       fullPath: '/become-partner'
       preLoaderRoute: typeof UserBecomePartnerRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/_user/cancellation-policy': {
+      id: '/_user/cancellation-policy'
+      path: '/cancellation-policy'
+      fullPath: '/cancellation-policy'
+      preLoaderRoute: typeof UserCancellationPolicyRouteImport
       parentRoute: typeof UserRouteRoute
     }
     '/_user/cart': {
@@ -479,6 +498,7 @@ interface UserRouteRouteChildren {
   UserDashboardRouteRoute: typeof UserDashboardRouteRouteWithChildren
   UserAboutUsRoute: typeof UserAboutUsRoute
   UserBecomePartnerRoute: typeof UserBecomePartnerRoute
+  UserCancellationPolicyRoute: typeof UserCancellationPolicyRoute
   UserCartRoute: typeof UserCartRoute
   UserContactUsRoute: typeof UserContactUsRoute
   UserDashboardRoute: typeof UserDashboardRoute
@@ -494,6 +514,7 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserDashboardRouteRoute: UserDashboardRouteRouteWithChildren,
   UserAboutUsRoute: UserAboutUsRoute,
   UserBecomePartnerRoute: UserBecomePartnerRoute,
+  UserCancellationPolicyRoute: UserCancellationPolicyRoute,
   UserCartRoute: UserCartRoute,
   UserContactUsRoute: UserContactUsRoute,
   UserDashboardRoute: UserDashboardRoute,

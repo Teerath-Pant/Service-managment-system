@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
@@ -33,7 +34,7 @@ const FeedbackPrompt = () => {
       input: { page: 1, pageSize: 20, status: "completed" },
       enabled: isCustomer,
       // Picks up a job the partner just completed without a page reload.
-      refetchInterval: 30_000,
+      refetchInterval: pollEvery(60_000),
     }),
   );
 

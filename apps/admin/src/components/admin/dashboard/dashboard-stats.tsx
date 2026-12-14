@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery } from "@tanstack/react-query";
 import {
   Briefcase,
@@ -17,20 +18,20 @@ import type { StatCardTone } from "@/components/admin/shared/stat-card";
 
 export function DashboardStats() {
   const { data, isError, error } = useQuery(
-    rpc.dashboard.getAdminStats.queryOptions({ refetchInterval: 10_000 }),
+    rpc.dashboard.getAdminStats.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
 
   const servicesQuery = useQuery(
     rpc.services.packages.list.queryOptions({
       input: { page: 1, pageSize: 1 },
-      refetchInterval: 30_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 
   const categoriesQuery = useQuery(
     rpc.services.categories.list.queryOptions({
       input: { page: 1, pageSize: 1 },
-      refetchInterval: 30_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 

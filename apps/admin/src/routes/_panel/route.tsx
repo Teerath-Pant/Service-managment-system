@@ -2,6 +2,7 @@ import AdminHeader from "@/components/admin/header";
 import NotificationDrawer from "@/components/admin/notification-drawer";
 import AdminSidebar from "@/components/admin/sidebar";
 import { authClient } from "@shared/lib/auth-client";
+import RealtimeConnection from "@shared/components/realtime-connection";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -36,6 +37,7 @@ function AdminLayout() {
         <main className="flex-1 overflow-y-auto p-5 sm:p-7">
           <div className="mx-auto w-full max-w-400">
             <Outlet />
+            <RealtimeConnection />
           </div>
         </main>
       </div>

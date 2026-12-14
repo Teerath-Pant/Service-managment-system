@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -30,12 +31,12 @@ const formatWhen = (date: Date) =>
 const WalletPage = () => {
   const [page, setPage] = useState(1);
   const balanceQuery = useQuery(
-    rpc.wallet.balance.queryOptions({ refetchInterval: 10_000 }),
+    rpc.wallet.balance.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const { data, isLoading } = useQuery(
     rpc.wallet.history.queryOptions({
       input: { page, pageSize: PAGE_SIZE },
-      refetchInterval: 10_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 

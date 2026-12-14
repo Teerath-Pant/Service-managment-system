@@ -48,6 +48,13 @@
           }
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#ff8c00",
+          "defaultChannel": "default"
+        }
+      ],
       "expo-audio",
       "expo-asset",
       "expo-secure-store",

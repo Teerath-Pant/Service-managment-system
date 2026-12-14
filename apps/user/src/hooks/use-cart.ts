@@ -5,9 +5,12 @@ import {
   clearGuestCart,
   getGuestCart,
   removeGuestItem,
+  setGuestAddons,
   upsertGuestItem,
 } from "@/lib/guest-cart";
-import type { GuestCartItem } from "@/lib/guest-cart";
+import type { GuestCartAddon, GuestCartItem } from "@/lib/guest-cart";
+
+export type CartAddon = GuestCartAddon;
 
 export type CartHookItem = {
   id: string;
@@ -16,6 +19,7 @@ export type CartHookItem = {
   basePrice: string;
   discountPrice: string | null;
   quantity: number;
+  addons: CartAddon[];
 };
 
 export type PackageSnapshot = {
@@ -53,31 +57,6 @@ export function useCart(session: unknown) {
     isLoggedIn ? [] : getGuestCart(),
   );
 
-  // useEffect(() => {
-  //   if (!isLoggedIn || syncedRef.current) {
-  //     return;
-  //   }
-  //   syncedRef.current = true;
-
-  //   const pending = getGuestCart();
-  //   if (pending.length === 0) {
-  //     return;
-  //   }
-
-  //   void (async () => {
-  //     for (const item of pending) {
-  //       await addItemMutation.mutateAsync({
-  //         packageId: item.packageId,
-  //         quantity: item.quantity,
-  //       });
-  //     }
-  //     clearGuestCart();
-  //     setGuestItems([]);
-  //     await invalidateCart();
-  //   })();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [isLoggedIn]);
-
   useEffect(() => {
     if (!isLoggedIn || syncedRef.current) {
       return;
@@ -95,6 +74,7 @@ export function useCart(session: unknown) {
           await addItemMutation.mutateAsync({
             packageId: item.packageId,
             quantity: item.quantity,
+            addonIds: item.addons.map((addon) => addon.addonId),
           }),
         ),
       );
@@ -113,6 +93,11 @@ export function useCart(session: unknown) {
         basePrice: item.basePrice,
         discountPrice: item.discountPrice,
         quantity: item.quantity,
+        addons: item.addons.map((addon) => ({
+          addonId: addon.addonId,
+          name: addon.name,
+          price: addon.price,
+        })),
       }))
     : guestItems.map((item) => ({
         id: `guest:${item.packageId}`,
@@ -121,11 +106,17 @@ export function useCart(session: unknown) {
         basePrice: item.basePrice,
         discountPrice: item.discountPrice,
         quantity: item.quantity,
+        addons: item.addons,
       }));
 
   const getQuantity = (packageId: string) =>
     items.find((i) => i.packageId === packageId)?.quantity ?? 0;
-  const setQuantity = (pkg: PackageSnapshot, quantity: number) => {
+  // `addons` undefined keeps what the item already has.
+  const setQuantity = (
+    pkg: PackageSnapshot,
+    quantity: number,
+    addons?: CartAddon[],
+  ) => {
     if (isLoggedIn) {
       const existing = serverCart?.items.find((i) => i.packageId === pkg.id);
       if (quantity <= 0) {
@@ -134,10 +125,19 @@ export function useCart(session: unknown) {
         }
         return;
       }
+      const addonIds = addons?.map((addon) => addon.addonId);
       if (existing) {
-        updateItemMutation.mutate({ cartItemId: existing.id, quantity });
+        updateItemMutation.mutate({
+          cartItemId: existing.id,
+          quantity,
+          ...(addonIds === undefined ? {} : { addonIds }),
+        });
       } else {
-        addItemMutation.mutate({ packageId: pkg.id, quantity });
+        addItemMutation.mutate({
+          packageId: pkg.id,
+          quantity,
+          ...(addonIds === undefined ? {} : { addonIds }),
+        });
       }
       return;
     }
@@ -151,8 +151,24 @@ export function useCart(session: unknown) {
           discountPrice: pkg.discountPrice,
         },
         quantity,
+        addons,
       ),
     );
+  };
+
+  // Replaces the add-ons of a package that is already in the cart.
+  const setAddons = (packageId: string, addons: CartAddon[]) => {
+    if (isLoggedIn) {
+      const existing = serverCart?.items.find((i) => i.packageId === packageId);
+      if (existing) {
+        updateItemMutation.mutate({
+          cartItemId: existing.id,
+          addonIds: addons.map((addon) => addon.addonId),
+        });
+      }
+      return;
+    }
+    setGuestItems(setGuestAddons(packageId, addons));
   };
 
   const removeItem = (packageId: string) => {
@@ -176,8 +192,12 @@ export function useCart(session: unknown) {
   };
 
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
+  // Same as the server: add-ons are added once per package, not per unit.
   const totalAmount = items.reduce(
-    (sum, i) => sum + Number(i.discountPrice ?? i.basePrice) * i.quantity,
+    (sum, i) =>
+      sum +
+      Number(i.discountPrice ?? i.basePrice) * i.quantity +
+      i.addons.reduce((addonSum, a) => addonSum + Number(a.price), 0),
     0,
   );
 
@@ -186,6 +206,7 @@ export function useCart(session: unknown) {
     isLoading: isLoggedIn ? serverLoading : false,
     getQuantity,
     setQuantity,
+    setAddons,
     removeItem,
     clearCart,
     totalCount,

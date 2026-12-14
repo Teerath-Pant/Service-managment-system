@@ -21,6 +21,7 @@ function CartPage() {
   const checkoutItems: CheckoutItem[] = cart.items.map((item) => ({
     packageId: item.packageId,
     quantity: item.quantity,
+    addonIds: item.addons.map((addon) => addon.addonId),
   }));
 
   const handleCheckoutClick = () => {
@@ -84,6 +85,12 @@ function CartPage() {
               }}
               onRemove={() => {
                 cart.removeItem(item.packageId);
+              }}
+              onRemoveAddon={(addonId) => {
+                cart.setAddons(
+                  item.packageId,
+                  item.addons.filter((addon) => addon.addonId !== addonId),
+                );
               }}
             />
           ))}

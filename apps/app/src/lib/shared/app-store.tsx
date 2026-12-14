@@ -7,6 +7,7 @@ import type { Address } from '@/data/addresses';
 import { useAddresses } from '@/lib/user/addresses';
 import { authClient, useSessionUser } from '@/lib/shared/auth-client';
 import { queryClient } from '@/lib/shared/rpc';
+import { unregisterPush } from '@/lib/shared/push';
 
 /** `detail` is the provider or category; `slot` the visit time, e.g. "Today, 3 PM". */
 export type CartItem = {
@@ -97,6 +98,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     user,
     updateUser: (patch) => setExtras((e) => ({ ...e, ...patch })),
     signOut: async () => {
+      await unregisterPush();
       await authClient.signOut();
       setExtras({});
       queryClient.clear();
