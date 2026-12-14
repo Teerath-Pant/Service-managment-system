@@ -7,6 +7,7 @@ interface ModalWrapperProps {
   onClose: () => void;
   title?: string;
   subtitle?: string;
+  maxWidthClass?: string;
   children: ReactNode;
 }
 
@@ -15,6 +16,7 @@ export default function ModalWrapper({
   onClose,
   title,
   subtitle,
+  maxWidthClass = "max-w-lg",
   children,
 }: ModalWrapperProps) {
   if (!isOpen || typeof document === "undefined") {
@@ -35,7 +37,7 @@ export default function ModalWrapper({
       <dialog
         open
         aria-modal="true"
-        className="relative z-10 m-0 flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 text-left text-slate-900 shadow-2xl ring-1 ring-slate-200/70 sm:max-h-[88vh]"
+        className={`relative z-10 m-0 flex max-h-[85dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 text-left text-slate-900 shadow-2xl ring-1 ring-slate-200/70 sm:max-h-[88vh]`}
       >
         {hasHeader ? (
           <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">

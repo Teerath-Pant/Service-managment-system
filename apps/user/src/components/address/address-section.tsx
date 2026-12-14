@@ -277,6 +277,7 @@ const AddressSection = () => {
         isOpen={showModal}
         onClose={closeModal}
         title={editingAddress === null ? "Add New Address" : "Edit Address"}
+        maxWidthClass="max-w-3xl lg:max-w-4xl"
       >
         <div className="[&_form>div:first-child]:hidden">
           <AddressForm

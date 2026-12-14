@@ -154,7 +154,7 @@ const BookingsList = () => {
         )}
 
         {!isLoading && items.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="space-y-4">
             {items.map((booking) => (
               <BookingCard
                 key={booking.id}

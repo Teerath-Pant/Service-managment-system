@@ -29,7 +29,7 @@ function RouteComponent() {
       className={`min-h-screen bg-gray-50 flex flex-col font-sans ${dashboardPadding}`}
     >
       <Navbar />
-      <main className="grow flex flex-col">
+      <main className="min-h-[calc(100svh-4.5rem)] grow flex flex-col">
         <Outlet />
       </main>
       <Footer />

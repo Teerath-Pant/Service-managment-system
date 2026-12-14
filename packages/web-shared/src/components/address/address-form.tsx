@@ -182,14 +182,14 @@ const AddressForm = ({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-3.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-slate-800">
+        <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
           {isEditMode ? "Edit Address" : "Add New Address"}
         </h3>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Field label="Label (e.g. Home, Work)" error={errors.label}>
           <input
             value={form.label}
@@ -208,9 +208,6 @@ const AddressForm = ({
             className={inputClass(!!errors.fullName)}
           />
         </Field>
-      </div>
-
-      <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Phone" error={errors.phone}>
           <input
             value={form.phone}
@@ -220,6 +217,45 @@ const AddressForm = ({
             className={inputClass(!!errors.phone)}
           />
         </Field>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <Field label="Address Line 1" error={errors.addressLine1}>
+          <input
+            value={form.addressLine1}
+            onChange={(e) => {
+              setField("addressLine1", e.target.value);
+            }}
+            className={inputClass(!!errors.addressLine1)}
+          />
+        </Field>
+
+        <Field label="Address Line 2 (optional)" error={errors.addressLine2}>
+          <input
+            value={form.addressLine2}
+            onChange={(e) => {
+              setField("addressLine2", e.target.value);
+            }}
+            className={inputClass(false)}
+          />
+        </Field>
+
+        <Field
+          label="Landmark (optional)"
+          error={errors.landmark}
+          className="sm:col-span-2 lg:col-span-1"
+        >
+          <input
+            value={form.landmark}
+            onChange={(e) => {
+              setField("landmark", e.target.value);
+            }}
+            className={inputClass(false)}
+          />
+        </Field>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Field label="Postal Code" error={errors.postalCode}>
           <input
             value={form.postalCode}
@@ -229,39 +265,6 @@ const AddressForm = ({
             className={inputClass(!!errors.postalCode)}
           />
         </Field>
-      </div>
-
-      <Field label="Address Line 1" error={errors.addressLine1}>
-        <input
-          value={form.addressLine1}
-          onChange={(e) => {
-            setField("addressLine1", e.target.value);
-          }}
-          className={inputClass(!!errors.addressLine1)}
-        />
-      </Field>
-
-      <Field label="Address Line 2 (optional)" error={errors.addressLine2}>
-        <input
-          value={form.addressLine2}
-          onChange={(e) => {
-            setField("addressLine2", e.target.value);
-          }}
-          className={inputClass(false)}
-        />
-      </Field>
-
-      <Field label="Landmark (optional)" error={errors.landmark}>
-        <input
-          value={form.landmark}
-          onChange={(e) => {
-            setField("landmark", e.target.value);
-          }}
-          className={inputClass(false)}
-        />
-      </Field>
-
-      <div className="grid sm:grid-cols-3 gap-3">
         <Field label="City" error={errors.city}>
           <input
             value={form.city}
@@ -292,10 +295,16 @@ const AddressForm = ({
       </div>
 
       <div>
-        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-          <MapPin size={13} className="text-orange-500" /> Pin location on map
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-800">
+            <MapPin size={13} className="text-orange-500" /> Pin location on map
+          </p>
+          <span className="text-[11px] font-medium text-slate-600">
+            Needed to show you partners near this address.
+          </span>
+        </div>
         <LocationPicker
+          className="h-44 sm:h-48"
           value={{ latitude: form.latitude, longitude: form.longitude }}
           onChange={({ latitude, longitude }) => {
             setField("latitude", latitude);
@@ -305,21 +314,7 @@ const AddressForm = ({
         {(errors.latitude || errors.longitude) && (
           <ErrorText>{errors.latitude || errors.longitude}</ErrorText>
         )}
-        <p className="mt-1 text-[11px] text-slate-400">
-          Needed to show you partners near this address.
-        </p>
       </div>
-
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-        <input
-          type="checkbox"
-          checked={form.isDefault}
-          onChange={(e) => {
-            setField("isDefault", e.target.checked);
-          }}
-        />
-        Set as default address
-      </label>
 
       {(createMutation.isError || updateMutation.isError) && (
         <p className="text-red-600 text-xs font-medium flex items-center gap-1">
@@ -328,36 +323,45 @@ const AddressForm = ({
         </p>
       )}
 
-      <div className="flex gap-2 pt-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={isPending}
-          className="flex-1 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
-        >
-          {/* {isPending
-            ? "Saving..."
-            : isEditMode
-              ? "Update Address"
-              : "Add Address"} */}
-          {buttonLabel}
-        </button>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-100">
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.isDefault}
+            onChange={(e) => {
+              setField("isDefault", e.target.checked);
+            }}
+            className="h-4 w-4 accent-[#ff8f00]"
+          />
+          Set as default address
+        </label>
+
+        <div className="flex gap-2 sm:w-64">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="flex-1 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50 cursor-pointer"
+          >
+            {buttonLabel}
+          </button>
+        </div>
       </div>
     </form>
   );
 };
 
 const inputClass = (hasError: boolean) =>
-  `w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
+  `w-full text-sm font-medium text-slate-900 bg-white placeholder:text-slate-400 px-3 py-2 rounded-xl border focus:outline-none transition-all ${
     hasError
       ? "border-red-300 focus:border-red-500"
-      : "border-slate-200 focus:border-[#ff8f00]"
+      : "border-slate-300 focus:border-[#ff8f00]"
   }`;
 
 const ErrorText = ({ children }: { children: React.ReactNode }) => (
@@ -369,14 +373,16 @@ const ErrorText = ({ children }: { children: React.ReactNode }) => (
 const Field = ({
   label,
   error,
+  className = "",
   children,
 }: {
   label: string;
   error?: string;
+  className?: string;
   children: React.ReactNode;
 }) => (
-  <div className="space-y-1.5">
-    <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+  <div className={`space-y-1 ${className}`}>
+    <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
       {label}
     </label>
     {children}

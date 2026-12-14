@@ -18,6 +18,7 @@ export type CartHookItem = {
   packageName: string;
   basePrice: string;
   discountPrice: string | null;
+  image?: string | null;
   quantity: number;
   addons: CartAddon[];
 };
@@ -27,6 +28,7 @@ export type PackageSnapshot = {
   name: string;
   basePrice: string;
   discountPrice: string | null;
+  image?: string | null;
 };
 export function useCart(session: unknown) {
   const queryClient = useQueryClient();
@@ -53,9 +55,23 @@ export function useCart(session: unknown) {
     rpc.cart.clear.mutationOptions({ onSuccess: invalidateCart }),
   );
 
-  const [guestItems, setGuestItems] = useState<GuestCartItem[]>(() =>
-    isLoggedIn ? [] : getGuestCart(),
-  );
+  const [guestItems, setGuestItems] = useState<GuestCartItem[]>([]);
+
+  useEffect(() => {
+    const syncGuestCart = () => {
+      if (!isLoggedIn) {
+        setGuestItems(getGuestCart());
+      }
+    };
+
+    syncGuestCart();
+    window.addEventListener("guest-cart-change", syncGuestCart);
+    window.addEventListener("storage", syncGuestCart);
+    return () => {
+      window.removeEventListener("guest-cart-change", syncGuestCart);
+      window.removeEventListener("storage", syncGuestCart);
+    };
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (!isLoggedIn || syncedRef.current) {
@@ -92,6 +108,7 @@ export function useCart(session: unknown) {
         packageName: item.packageName,
         basePrice: item.basePrice,
         discountPrice: item.discountPrice,
+        image: null,
         quantity: item.quantity,
         addons: item.addons.map((addon) => ({
           addonId: addon.addonId,
@@ -105,6 +122,7 @@ export function useCart(session: unknown) {
         packageName: item.packageName,
         basePrice: item.basePrice,
         discountPrice: item.discountPrice,
+        image: item.image ?? null,
         quantity: item.quantity,
         addons: item.addons,
       }));
@@ -149,6 +167,7 @@ export function useCart(session: unknown) {
           packageName: pkg.name,
           basePrice: pkg.basePrice,
           discountPrice: pkg.discountPrice,
+          image: pkg.image ?? null,
         },
         quantity,
         addons,

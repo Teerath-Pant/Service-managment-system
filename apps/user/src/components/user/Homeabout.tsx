@@ -140,7 +140,7 @@ export default function HomeAboutSection() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-6 shadow-sm">
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-3 sm:p-6 shadow-sm">
               <CategoriesGrid
                 variant="light"
                 isLoading={isLoading}
