@@ -33,12 +33,12 @@ export default function PartnerWalletScreen() {
   // Balance card blue like the profile card; history rows on the soft grey field.
   const card = [styles.card, { backgroundColor: theme.field }];
 
-  const refresh = () => void Promise.all([wallet.refetch(), earnings.refetch(), payouts.refetch()]);
+  const refresh = () => Promise.all([wallet.refetch(), earnings.refetch(), payouts.refetch()]);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Wallet" />
-      <ScrollView contentContainerStyle={styles.content} refreshControl={<ThemedRefreshControl refreshing={wallet.isRefetching} onRefresh={refresh} />}>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={<ThemedRefreshControl onRefresh={refresh} />}>
         <View style={[styles.card, { backgroundColor: theme.iconSoft }]}>
           <Text style={[styles.note, { color: theme.muted }]}>Available to withdraw</Text>
           <Text style={[styles.balance, { color: theme.fg }]}>{w ? money(available) : ' '}</Text>

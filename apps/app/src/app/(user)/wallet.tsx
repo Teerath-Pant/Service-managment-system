@@ -21,7 +21,7 @@ export default function WalletScreen() {
       <ScreenHeader title="Wallet" />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<ThemedRefreshControl refreshing={balance.isRefetching} onRefresh={() => void Promise.all([balance.refetch(), history.refetch()])} />}
+        refreshControl={<ThemedRefreshControl onRefresh={() => Promise.all([balance.refetch(), history.refetch()])} />}
       >
         <View style={card}>
           <Text style={[styles.note, { color: theme.muted }]}>Balance</Text>

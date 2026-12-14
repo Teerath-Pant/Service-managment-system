@@ -49,7 +49,9 @@ export function HomeHeader({ scrollY, address, sheetOpen, onOpenAddresses, cartC
 
   return (
     <>
-      <Animated.View style={[styles.header, { paddingTop: insets.top, backgroundColor: theme.head }, slide]}>
+      {/* Flipkart-style: blue only behind the status bar and the address row; the search sits on the page colour. */}
+      <Animated.View style={[styles.header, { backgroundColor: theme.bg }, slide]}>
+        <View style={[styles.band, { paddingTop: insets.top, backgroundColor: theme.head }]}>
         <Animated.View style={[styles.top, fadeTop]}>
           <View style={styles.addressRow}>
             <Pressable
@@ -81,7 +83,10 @@ export function HomeHeader({ scrollY, address, sheetOpen, onOpenAddresses, cartC
             </Tap>
           </View>
         </Animated.View>
-        <SearchField value={query} onChange={onQueryChange} inputRef={inputRef} fill={theme.surface} />
+        </View>
+        <View style={styles.searchRow}>
+          <SearchField value={query} onChange={onQueryChange} inputRef={inputRef} />
+        </View>
       </Animated.View>
       {/* Keeps the status bar clear while the header slides under it. */}
       <View pointerEvents="none" style={[styles.statusCover, { height: insets.top, backgroundColor: theme.head }]} />
@@ -139,7 +144,9 @@ function CountBadge({ count }: { count: number }) {
 }
 
 const styles = StyleSheet.create({
-  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 10 },
+  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: 10 },
+  band: { paddingHorizontal: 16 },
+  searchRow: { paddingHorizontal: 16, paddingTop: 10 },
   statusCover: { position: 'absolute', top: 0, left: 0, right: 0 },
   top: { height: TOP_H },
   addressRow: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
