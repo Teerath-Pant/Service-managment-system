@@ -409,7 +409,7 @@ function BecomePartnerPage() {
 
           <div className="relative mx-auto w-full max-w-full">
             <img
-              src={IMG.team}
+              src={`/become-partner.webp`}
               alt="Technician preparing tools for a service call"
               className="rounded-2xl"
               onError={(e) => {

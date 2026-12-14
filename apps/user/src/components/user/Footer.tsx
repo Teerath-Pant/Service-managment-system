@@ -33,7 +33,7 @@ export default function Footer() {
             </Link>
 
             <p className="mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
-              Hovisu helps you book verified professionals for AC repair,
+              Premium Serve helps you book verified professionals for AC repair,
               plumbing, electrical work, cleaning, painting and pest control in{" "}
               <span className="text-slate-200">Your City</span>. You see the
               price before you confirm.
@@ -141,7 +141,7 @@ export default function Footer() {
         {/* Contact information */}
         <div className="grid gap-6 border-t border-white/10 py-9 sm:grid-cols-2 lg:grid-cols-3">
           <a
-            href="mailto:support@hovisu.com"
+            href="mailto:support@Premium Serve.com"
             className="group flex items-center gap-3"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400 transition-colors group-hover:bg-orange-500/20">
@@ -152,7 +152,7 @@ export default function Footer() {
                 Email Us
               </span>
               <span className="mt-1 block text-sm font-semibold text-slate-200 transition-colors group-hover:text-orange-400">
-                support@hovisu.com
+                support@Premium Serve.com
               </span>
             </span>
           </a>
@@ -189,7 +189,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 text-center sm:flex-row sm:text-left">
           <p className="text-xs leading-6 text-slate-500 sm:text-sm">
-            © {currentYear} Hovisu. All rights reserved.
+            © {currentYear} Premium Serve. All rights reserved.
           </p>
 
           <p className="text-xs text-slate-500 sm:text-sm">

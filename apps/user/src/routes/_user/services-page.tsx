@@ -69,8 +69,7 @@ const services = [
     tasks: ["AC repair for split and window units", "AC service with filter and coil cleaning", "AC gas refilling", "AC installation and uninstallation"],
     price: "Starting from ₹[price]",
     icon: Snowflake,
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStoDAPt7rUL2sqyx8jJTWC8I-33b-C8rWssxMEynqPGw&s=10",
+    image: "/services/ac-repair-and-service.webp",
     cta: "Book AC Service",
     details: "View AC repair details →",
   },
@@ -83,8 +82,7 @@ const services = [
     tasks: ["Tap and mixer repair or replacement", "Leakage repair in pipes and fittings", "Blocked drain and toilet cleaning", "Bathroom and kitchen fitting installation"],
     price: "Starting from ₹[price]",
     icon: Wrench,
-    image:
-      "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=900&q=85",
+    image: "/services/plumber-service.webp",
     cta: "Book a Plumber",
     details: "View plumbing details →",
   },
@@ -97,8 +95,7 @@ const services = [
     tasks: ["Fan, light and geyser point installation", "Switch, socket and switchboard repair", "Wiring repair and fault finding", "MCB and inverter connection checks"],
     price: "Starting from ₹[price]",
     icon: Plug,
-    image:
-      "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=85",
+    image: "/services/electrician-service.webp",
     cta: "Book an Electrician",
     details: "View electrical details →",
   },
@@ -111,8 +108,7 @@ const services = [
     tasks: ["Full home deep cleaning", "Bathroom cleaning", "Kitchen cleaning", "Sofa and carpet cleaning", "Move-in and move-out cleaning"],
     price: "Starting from ₹[price]",
     icon: Sparkles,
-    image:
-      "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=900&q=85",
+    image: "/services/home-deep-cleaning.webp",
     cta: "Book Deep Cleaning",
     details: "View cleaning details →",
   },
@@ -125,8 +121,7 @@ const services = [
     tasks: ["Interior painting for rooms or the full home", "Exterior painting", "Single wall or texture painting", "Wall putty and crack repair before painting"],
     price: "Starting from ₹[price] or [free site visit for a quote]",
     icon: Paintbrush,
-    image:
-      "https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=900&q=85",
+    image: "/services/house-painting.webp",
     cta: "Get a Painting Quote",
     details: "View painting details →",
   },
@@ -139,8 +134,7 @@ const services = [
     tasks: ["Cockroach control", "Termite treatment", "Bed bug treatment", "General pest control"],
     price: "Starting from ₹[price]",
     icon: Bug,
-    image:
-      "https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?auto=format&fit=crop&w=900&q=85",
+    image: "/services/pest-control.webp",
     cta: "Book Pest Control",
     details: "View pest control details →",
   },
@@ -446,11 +440,11 @@ function ServicesPage() {
             <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-orange-200/70 blur-3xl" />
             <div className="relative overflow-hidden rounded-[2rem] bg-orange-100 shadow-[0_28px_70px_rgba(103,66,31,.16)]">
               <img
-                src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85"
+                src="/services/home%20page.webp"
                 alt="Bright, comfortable modern home interior"
-                className="h-[360px] w-full object-cover sm:h-[480px]"
+                className="h-90 w-full object-cover sm:h-120"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-slate-950/65 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/70 bg-white/95 p-4 shadow-xl backdrop-blur sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
@@ -707,7 +701,7 @@ function ServicesPage() {
             <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
             <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
       
-            <div className="relative mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8">
+            <div className="relative mx-auto max-w-375 px-4 sm:px-6 lg:px-8">
               {/* Section heading */}
               <div className="mb-8 max-w-4xl">
                 <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
@@ -721,7 +715,7 @@ function ServicesPage() {
               </div>
       
               {/* FAQ accordion */}
-              <div className="mx-auto max-w-[1500px] space-y-4">
+              <div className="mx-auto max-w-375 space-y-4">
                 {faqs.map((faq, index) => {
                   const isOpen = openIndex === index;
       
@@ -779,7 +773,7 @@ function ServicesPage() {
                         }`}
                       >
                         <div className="overflow-hidden">
-                          <div className="ml-[4.25rem] mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-[5.25rem] sm:mr-7">
+                          <div className="ml-17 mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
                             <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
                               {faq.answer}
                             </p>

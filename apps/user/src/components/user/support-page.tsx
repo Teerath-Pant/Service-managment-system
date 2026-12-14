@@ -235,7 +235,7 @@ const SupportPage = () => {
               onClick={() => {
                 setCreating(true);
               }}
-              className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:brightness-105 active:scale-[0.98]"
+              className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#ff8c00] to-[#e67300] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:brightness-105 active:scale-[0.98]"
             >
               <Plus size={16} /> New Ticket
             </button>

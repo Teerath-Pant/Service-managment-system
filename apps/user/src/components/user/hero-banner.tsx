@@ -15,22 +15,22 @@ const stats = [
 
 const collage = [
   {
-    src: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=700&q=80",
+    src: "/hero/h1.webp",
     alt: "Verified AC repair technician servicing an air conditioner",
     cls: "mt-0",
   },
   {
-    src: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=700&q=80",
+    src: "/hero/h2.webp",
     alt: "Electrician and plumber team at work in a home",
     cls: "mt-10",
   },
   {
-    src: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=700&q=80",
+    src: "/hero/h3.webp",
     alt: "Home service professional with tools ready for a repair",
     cls: "-mt-10",
   },
   {
-    src: "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=700&q=80",
+    src: "/hero/h4.webp",
     alt: "Verified home service professional",
     cls: "mt-0",
   },
@@ -72,7 +72,7 @@ export default function HeroBanner() {
         <div className="hbm-float absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#ff8c00]/10 blur-3xl [animation-delay:-3s]" />
       </div>
 
-      <div className="mx-auto grid max-w-[1500px] items-center gap-14 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
+      <div className="mx-auto grid max-w-375 items-center gap-14 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
         {/* ---------------- Left ---------------- */}
         <div className="hbm-rise">
           <h1 className="ps-head text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.75rem]">
@@ -104,7 +104,7 @@ export default function HeroBanner() {
                 day of phone calls.”
               </p>
               <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Book trusted home services online in Hovisu [city] Pick a job.
+                Book trusted home services online in Premium Serve [city] Pick a job.
                 See the price. Pick a time and a verified professional comes to
                 your door. Need a plumber or electrician in your area today?
                 When you book, check for a same day slot.
