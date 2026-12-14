@@ -579,7 +579,7 @@ function AboutUsPage() {
           {/* Job ticket with a stamp that lands once */}
           <div className="relative mx-auto w-full max-w-full">
             <img
-              src="/about_us.png"
+              src="/About.webp"
               alt="Technician checking equipment on site"
               className="rounded-2xl "
             />

@@ -47,7 +47,7 @@ const reasons = [
   },
   {
     title: "You know who is coming",
-    text: "Every professional on Hovisu is verified before they take a booking. You see their name before the visit, and we keep a record of who did the work.",
+    text: "Every professional on Premium Serve is verified before they take a booking. You see their name before the visit, and we keep a record of who did the work.",
     icon: ICONS.shield,
     tile: "bg-emerald-50 text-emerald-600",
     number: "02",
@@ -108,7 +108,7 @@ export default function WhyHovisuSection() {
 
   return (
     <section
-      id="why-hovisu"
+      id="why-Premium Serve"
       className="relative isolate w-full overflow-hidden bg-[#fffaf4] py-20 sm:py-24 lg:py-28"
       style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
@@ -131,12 +131,12 @@ export default function WhyHovisuSection() {
       </div>
 
       <div className="relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
-        {/* WHY HOVISU INTRO */}
+        {/* WHY Premium Serve INTRO */}
         <div className=" max-w-4xl ">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 shadow-sm">
             <span className="size-2 rounded-full bg-orange-500" />
             <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#b85f00] sm:text-sm">
-              The Hovisu difference
+              The Premium Serve difference
             </span>
           </div>
 
@@ -146,7 +146,7 @@ export default function WhyHovisuSection() {
           </h2>
 
           <p className=" mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-            Why people in Your City book home services with Hovisu. From
+            Why people in Your City book home services with Premium Serve. From
             transparent pricing to verified professionals, we make every booking
             simpler and more convenient.
           </p>
@@ -213,7 +213,7 @@ export default function WhyHovisuSection() {
 
               <h2 className="mt-6 text-3xl font-extrabold leading-[1.12] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
                 How to book home services in{" "}
-                <span className="text-[#e87916]">Hovisu?</span>
+                <span className="text-[#e87916]">Premium Serve?</span>
               </h2>
             </div>
 
@@ -311,13 +311,13 @@ export default function WhyHovisuSection() {
       <h2 className="mt-6 text-3xl font-extrabold leading-[1.12] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
         Run a home service business?{" "}
         <span className="text-[#e87916]">
-          Grow it with Hovisu.
+          Grow it with Premium Serve.
         </span>
       </h2>
 
       <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
         If you're an AC technician, plumber, electrician, cleaning
-        company or painting contractor in [City], Hovisu sends you
+        company or painting contractor in [City], Premium Serve sends you
         bookings from customers nearby. Our field service management
         tools keep every job, technician and payment in one place,
         so you can stop running the business out of a phone and a

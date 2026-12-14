@@ -842,7 +842,7 @@ export const catalog: SeedCategory[] = [
             basePrice: "149",
             discountPrice: "99",
             features: [
-              "Trained Hovisu carpenter with precision hand & power tools",
+              "Trained Premium Serve carpenter with precision hand & power tools",
               "Diagnosis plus minor hinge, latch, or handle adjustment",
               "Upfront spare estimate before any replacement work",
             ],

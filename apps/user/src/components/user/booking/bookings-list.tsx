@@ -76,7 +76,7 @@ const BookingsList = () => {
           <Link
             to="/service"
             search={{ city: "rudrapur" }}
-            className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/15 transition hover:brightness-105 active:scale-[0.98]"
+            className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-linear-to-r from-[#ff8c00] to-[#e67300] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/15 transition hover:brightness-105 active:scale-[0.98]"
           >
             Book a Service <ArrowRight size={14} />
           </Link>

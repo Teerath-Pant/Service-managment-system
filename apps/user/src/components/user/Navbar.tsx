@@ -3,7 +3,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, ShoppingCart, User, X } from "lucide-react";
 import { useState } from "react";
 import ProfileMenu from "@/components/profile-menu";
-import NotificationBell from "@shared/components/notification-bell";
+import NotificationBell from "@/components/user/notification-bell";
 import LocationSwitcher from "@/components/user/location-switcher";
 import { useCart } from "@/hooks/use-cart";
 import {
