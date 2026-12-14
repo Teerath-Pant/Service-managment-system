@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -43,7 +44,7 @@ const BookingsList = () => {
       ...(status === "all" ? {} : { status }),
     },
     // Approval shows up without a manual refresh.
-    refetchInterval: 10_000,
+    refetchInterval: pollEvery(30_000),
   });
   const { data, isLoading } = useQuery(listQuery);
   const items = data?.items ?? [];
@@ -74,7 +75,7 @@ const BookingsList = () => {
 
           <Link
             to="/service"
-            search={{ city: "default" }}
+            search={{ city: "rudrapur" }}
             className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/15 transition hover:brightness-105 active:scale-[0.98]"
           >
             Book a Service <ArrowRight size={14} />
@@ -132,7 +133,7 @@ const BookingsList = () => {
             {status === "all" ? (
               <Link
                 to="/service"
-                search={{ city: "default" }}
+                search={{ city: "rudrapur" }}
                 className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e67300]"
               >
                 Explore Services <ArrowRight size={14} />

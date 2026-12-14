@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -41,7 +42,7 @@ export default function AdminWalletPage() {
   const [status, setStatus] = useState<PaymentStatus | "all">("all");
 
   const summary = useQuery(
-    rpc.adminWallet.summary.queryOptions({ refetchInterval: 10_000 }),
+    rpc.adminWallet.summary.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const { data, isLoading, isError, error } = useQuery(
     rpc.adminWallet.payments.queryOptions({
@@ -50,7 +51,7 @@ export default function AdminWalletPage() {
         pageSize: PAGE_SIZE,
         ...(status === "all" ? {} : { status }),
       },
-      refetchInterval: 10_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 

@@ -3,6 +3,11 @@ import type { ComponentType } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import { KycVerifiedBadge } from "@shared/components/kyc-badge";
+import {
+  onRealtimeOpen,
+  sendRealtime,
+  subscribeRealtime,
+} from "@shared/lib/realtime";
 import type MapViewType from "@/components/map/map-view";
 
 type MapViewComponent = ComponentType<Parameters<typeof MapViewType>[0]>;
@@ -27,6 +32,28 @@ const AssignedPartnerMap = ({ bookingId }: { bookingId: string }) => {
     };
   }, []);
 
+  // The partner's live position while they are on the way or on the job.
+  const [live, setLive] = useState<{ lat: number; lng: number } | null>(null);
+
+  useEffect(() => {
+    const stop = subscribeRealtime((message) => {
+      if (
+        message.type === "partner_location" &&
+        message.bookingId === bookingId
+      ) {
+        setLive({ lat: message.lat, lng: message.lng });
+      }
+    });
+    // Asks for the last known position, now and after every reconnect.
+    const stopOpen = onRealtimeOpen(() => {
+      sendRealtime({ type: "watch", bookingId });
+    });
+    return () => {
+      stop();
+      stopOpen();
+    };
+  }, [bookingId]);
+
   const { data } = useQuery(
     rpc.bookings.getAssignedPartnerLocation.queryOptions({
       input: { id: bookingId },
@@ -47,7 +74,13 @@ const AssignedPartnerMap = ({ bookingId }: { bookingId: string }) => {
             <KycVerifiedBadge />
           </span>
         )}
-        {data.distanceKm !== null && (
+        {live !== null && (
+          <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+            Live
+          </span>
+        )}
+        {live === null && data.distanceKm !== null && (
           <span className="ml-2 text-xs font-semibold text-slate-500">
             {data.distanceKm.toFixed(1)} km away
           </span>
@@ -63,8 +96,8 @@ const AssignedPartnerMap = ({ bookingId }: { bookingId: string }) => {
           markers={[
             {
               id: "partner",
-              lat: Number(data.latitude),
-              lng: Number(data.longitude),
+              lat: live?.lat ?? Number(data.latitude),
+              lng: live?.lng ?? Number(data.longitude),
               pin: "green",
               label: data.partnerName,
             },

@@ -40,6 +40,256 @@ if (!DATABASE_URL) throw new TypeError("DATABASE_URL is not defined");
 const client = postgres(DATABASE_URL, { connection: { timezone: "UTC" } });
 const db = drizzle({ client });
 
+type Pkg = {
+  name: string;
+  description: string;
+  durationMinutes: number;
+  basePrice: string;
+  discountPrice?: string;
+  isFeatured?: boolean;
+  features: string[];
+  addons?: [string, string][];
+};
+
+type Catalog = {
+  name: string;
+  slug: string;
+  icon: string;
+  isFeatured?: boolean;
+  subs: { name: string; slug: string; description: string; packages: Pkg[] }[];
+}[];
+
+const catalog: Catalog = [
+  {
+    name: "AC Repair & Service",
+    slug: "ac-repair",
+    icon: "❄️",
+    isFeatured: true,
+    subs: [
+      {
+        name: "AC Service",
+        slug: "ac-service",
+        description: "Routine servicing for split and window ACs",
+        packages: [
+          {
+            name: "Split AC Foam Jet Service",
+            description: "Deep cleaning of indoor and outdoor units",
+            durationMinutes: 60,
+            basePrice: "699",
+            discountPrice: "549",
+            isFeatured: true,
+            features: ["Foam jet cleaning", "Filter wash", "Drain pipe check", "Cooling check"],
+            addons: [["Anti-rust coating", "199"], ["Extra AC unit", "499"]],
+          },
+          {
+            name: "Window AC Service",
+            description: "Complete cleaning of window AC",
+            durationMinutes: 45,
+            basePrice: "499",
+            features: ["Filter cleaning", "Coil cleaning", "Cooling check"],
+          },
+        ],
+      },
+      {
+        name: "AC Repair",
+        slug: "ac-repair-fix",
+        description: "Diagnosis and repair of AC issues",
+        packages: [
+          {
+            name: "AC Not Cooling Repair",
+            description: "Diagnosis and fix for low cooling",
+            durationMinutes: 90,
+            basePrice: "399",
+            features: ["Full diagnosis", "Minor repairs included", "30-day warranty"],
+            addons: [["Gas refill (R32)", "2499"]],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Cleaning",
+    slug: "cleaning",
+    icon: "🧹",
+    isFeatured: true,
+    subs: [
+      {
+        name: "Home Deep Cleaning",
+        slug: "home-deep-cleaning",
+        description: "Top-to-bottom cleaning of your home",
+        packages: [
+          {
+            name: "1 BHK Deep Cleaning",
+            description: "Full home deep cleaning for 1 BHK",
+            durationMinutes: 240,
+            basePrice: "3499",
+            discountPrice: "2999",
+            isFeatured: true,
+            features: ["Floor scrubbing", "Kitchen degreasing", "Bathroom cleaning", "Window & fan cleaning"],
+            addons: [["Balcony cleaning", "299"], ["Fridge cleaning", "349"]],
+          },
+          {
+            name: "2 BHK Deep Cleaning",
+            description: "Full home deep cleaning for 2 BHK",
+            durationMinutes: 360,
+            basePrice: "4999",
+            discountPrice: "4299",
+            features: ["Floor scrubbing", "Kitchen degreasing", "Bathroom cleaning", "Window & fan cleaning"],
+          },
+        ],
+      },
+      {
+        name: "Bathroom Cleaning",
+        slug: "bathroom-cleaning",
+        description: "Stain and hard-water removal",
+        packages: [
+          {
+            name: "Bathroom Deep Clean",
+            description: "Per bathroom intense cleaning",
+            durationMinutes: 60,
+            basePrice: "599",
+            features: ["Tile & grout scrubbing", "Hard-water stain removal", "Fittings polish"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Electrician",
+    slug: "electrician",
+    icon: "💡",
+    subs: [
+      {
+        name: "Switch & Wiring",
+        slug: "switch-wiring",
+        description: "Switchboards, sockets and wiring",
+        packages: [
+          {
+            name: "Switchboard Repair",
+            description: "Repair or replace a switchboard",
+            durationMinutes: 30,
+            basePrice: "149",
+            features: ["Switch replacement", "Loose connection fix"],
+          },
+          {
+            name: "Fan Installation",
+            description: "Ceiling fan installation",
+            durationMinutes: 45,
+            basePrice: "249",
+            features: ["Fan mounting", "Wiring connection", "Regulator fitting"],
+            addons: [["Fan box fitting", "149"]],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Plumbing",
+    slug: "plumbing",
+    icon: "🔧",
+    subs: [
+      {
+        name: "Taps & Leakage",
+        slug: "taps-leakage",
+        description: "Tap, pipe and leakage fixes",
+        packages: [
+          {
+            name: "Tap Repair / Replacement",
+            description: "Fix leaking or broken taps",
+            durationMinutes: 30,
+            basePrice: "149",
+            features: ["Washer replacement", "Leak check"],
+          },
+          {
+            name: "Pipe Leakage Fix",
+            description: "Fix leaks in exposed pipes",
+            durationMinutes: 60,
+            basePrice: "299",
+            features: ["Leak detection", "Joint sealing", "Pressure check"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Salon at Home",
+    slug: "salon-at-home",
+    icon: "💇",
+    isFeatured: true,
+    subs: [
+      {
+        name: "Men's Grooming",
+        slug: "mens-grooming",
+        description: "Haircut, shave and grooming at home",
+        packages: [
+          {
+            name: "Haircut & Beard Styling",
+            description: "Haircut with beard trim and styling",
+            durationMinutes: 45,
+            basePrice: "399",
+            discountPrice: "349",
+            features: ["Haircut", "Beard trim", "Hair wash"],
+            addons: [["Head massage (15 min)", "149"]],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+// More categories. Only the category and sub-category names follow what other
+// local service sites list; durations, prices and text are our own
+// placeholders. Each sub-category gets one package named after it.
+const extraCategories: {
+  name: string;
+  slug: string;
+  icon: string;
+  minutes: number;
+  price: number;
+  subs: string[];
+}[] = [
+  { name: "Home Cleaning", slug: "home-cleaning", icon: "🏠", minutes: 240, price: 2499, subs: ["Furnished Apartment", "Unfurnished Apartment", "Furnished Villa", "Unfurnished Villa"] },
+  { name: "Sofa & Carpet", slug: "sofa-carpet", icon: "🛋️", minutes: 90, price: 799, subs: ["Sofa Cleaning", "Carpet Cleaning", "Bed Cleaning", "Chairs Cleaning"] },
+  { name: "Kitchen Cleaning", slug: "kitchen-cleaning", icon: "🍳", minutes: 120, price: 1299, subs: ["Deep Kitchen Cleaning", "Regular Kitchen Cleaning", "Appliance Cleaning"] },
+  { name: "Painting", slug: "painting", icon: "🎨", minutes: 480, price: 4999, subs: ["Full Home Painting", "1 Room & Ceiling", "Waterproofing & Putty", "Textures & Accents", "Wood & Metal Polish"] },
+  { name: "Carpenter", slug: "carpenter", icon: "🪚", minutes: 60, price: 349, subs: ["Furniture Repair", "Drill & Hang", "Door & Lock Fitting"] },
+  { name: "Home Maid", slug: "home-maid", icon: "🧹", minutes: 60, price: 249, subs: ["Sweep & Mop", "Dishwashing & Kitchen", "Dusting & Folding", "Full House Help"] },
+  { name: "Pest Control", slug: "pest-control", icon: "🐜", minutes: 90, price: 999, subs: ["Cockroach & Ant", "Complete Home Pest", "Termite Control"] },
+  { name: "Solar Panel Cleaning", slug: "solar-panel-cleaning", icon: "☀️", minutes: 90, price: 899, subs: ["Home Rooftop Solar", "Villa & Commercial", "Solar AMC Plans"] },
+  { name: "Laundry Service", slug: "laundry-service", icon: "🧺", minutes: 60, price: 299, subs: ["Wash & Fold", "Wash & Steam Iron", "Curtains & Shoes"] },
+  { name: "Car Cleaning", slug: "car-cleaning", icon: "🚗", minutes: 60, price: 499, subs: ["Exterior Foam Wash", "Inside-Out Spa", "Monthly Wash Plans"] },
+  { name: "Commercial Cleaning", slug: "commercial-cleaning", icon: "🏢", minutes: 240, price: 3999, subs: ["Office & Workstations", "Showroom & Retail", "Clinic, Salon & Pantry", "Monthly Office AMC"] },
+];
+
+const slugOf = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+for (const cat of extraCategories) {
+  catalog.push({
+    name: cat.name,
+    slug: cat.slug,
+    icon: cat.icon,
+    subs: cat.subs.map((sub) => ({
+      name: sub,
+      slug: `${cat.slug}-${slugOf(sub)}`,
+      description: `${sub} by a verified professional`,
+      packages: [
+        {
+          name: sub,
+          description: `${sub} at your doorstep`,
+          durationMinutes: cat.minutes,
+          basePrice: String(cat.price),
+          features: ["Verified professional", "Tools and equipment included", "Clean-up after the service"],
+        },
+      ],
+    })),
+  });
+}
+
 const PASSWORD = "Password@123";
 
 // Same hash as better-auth's email/password login (@better-auth/utils/password,

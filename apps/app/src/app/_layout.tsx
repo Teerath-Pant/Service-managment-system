@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SplashOverlay } from '@/components/shared/splash-overlay';
 import { AppToaster } from '@/components/shared/app-toaster';
 import { applySavedAppearance } from '@/lib/shared/appearance';
+import { usePushNotifications } from '@/lib/shared/push';
 import { useTheme } from '@/lib/shared/use-theme';
 import { AppStoreProvider } from '@/lib/shared/app-store';
 import { queryClient } from '@/lib/shared/rpc';
@@ -19,6 +20,7 @@ applySavedAppearance();
 
 export default function RootLayout() {
   const theme = useTheme();
+  usePushNotifications();
   const base = theme.isDark ? DarkTheme : DefaultTheme;
   // Match the navigator background to ours so screen transitions don't flash another colour.
   const navTheme = { ...base, colors: { ...base.colors, background: theme.bg, card: theme.bg } };

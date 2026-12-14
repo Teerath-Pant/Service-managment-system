@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 import { useQuery } from "@tanstack/react-query";
@@ -35,7 +36,7 @@ export default function ProviderSidebar({
 }: Props) {
   const navigate = useNavigate();
   const unreadQuery = useQuery(
-    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 10_000 }),
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const unreadCount = unreadQuery.data?.count ?? 0;
 

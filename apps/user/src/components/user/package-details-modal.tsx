@@ -1,5 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
+import { rpc } from "@shared/lib/rpc";
 import {
   CalendarCheck,
+  CheckCircle2,
   Clock,
   IndianRupee,
   PackageSearch,
@@ -21,6 +24,9 @@ interface PackageDetailsModalProps {
   pkg: PackageDetailsData;
   imageSrc?: string | null;
   quantity: number;
+  /** Add-ons currently picked for this package (in the cart or about to be). */
+  selectedAddonIds: string[];
+  onToggleAddon: (addon: { addonId: string; name: string; price: string }) => void;
   onAdd: () => void;
   onDecrease: () => void;
   onBook: () => void;
@@ -30,12 +36,34 @@ const PackageDetailsModal = ({
   pkg,
   imageSrc,
   quantity,
+  selectedAddonIds,
+  onToggleAddon,
   onAdd,
   onDecrease,
   onBook,
 }: PackageDetailsModalProps) => {
   const price = Number(pkg.discountPrice ?? pkg.basePrice);
   const hasDiscount = pkg.discountPrice !== null && pkg.discountPrice !== "";
+
+  const { data: featuresData } = useQuery(
+    rpc.services.packages.features.list.queryOptions({
+      input: { page: 1, pageSize: 50, package: { id: pkg.id } },
+    }),
+  );
+  const { data: addonsData } = useQuery(
+    rpc.services.packages.addons.list.queryOptions({
+      input: { page: 1, pageSize: 50, package: { id: pkg.id } },
+    }),
+  );
+  const features = (featuresData?.items ?? []).toSorted(
+    (a, b) => a.displayOrder - b.displayOrder,
+  );
+  const addons = (addonsData?.items ?? []).filter((a) => a.isActive);
+  // Same as the cart and the server: add-ons are added once, not per unit.
+  const addonsTotal = addons
+    .filter((addon) => selectedAddonIds.includes(addon.id))
+    .reduce((sum, addon) => sum + Number(addon.price), 0);
+  const total = price * Math.max(quantity, 1) + addonsTotal;
 
   return (
     <div className="space-y-6">
@@ -87,7 +115,73 @@ const PackageDetailsModal = ({
         </div>
       </div>
 
+      {features.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold text-slate-900">What&apos;s included</h3>
+          <ul className="space-y-1.5">
+            {features.map((feature) => (
+              <li
+                key={feature.id}
+                className="flex gap-2 text-sm text-slate-600"
+              >
+                <CheckCircle2
+                  size={16}
+                  className="mt-0.5 shrink-0 text-emerald-500"
+                />
+                {feature.title}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {addons.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold text-slate-900">Add-ons</h3>
+          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+            {addons.map((addon) => {
+              const checked = selectedAddonIds.includes(addon.id);
+              return (
+                <li key={addon.id}>
+                  <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-slate-50">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => {
+                        onToggleAddon({
+                          addonId: addon.id,
+                          name: addon.name,
+                          price: addon.price,
+                        });
+                      }}
+                      className="h-4 w-4 accent-[#ff8c00]"
+                    />
+                    <span className="min-w-0 flex-1 text-slate-700">
+                      {addon.name}
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      +₹{Number(addon.price)}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       <div className="pt-2 border-t border-slate-100 space-y-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-semibold text-slate-600">
+            Total
+            {quantity > 1 ? ` (${quantity} × ₹${price}` : ""}
+            {quantity > 1 && addonsTotal > 0 ? " + add-ons)" : ""}
+            {quantity > 1 && addonsTotal === 0 ? ")" : ""}
+          </span>
+          <span className="text-lg font-extrabold text-slate-900">
+            ₹{total}
+          </span>
+        </div>
         {quantity > 0 ? (
           <div className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2">
             <button

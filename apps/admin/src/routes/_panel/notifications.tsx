@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,12 +26,12 @@ function AdminNotificationsPage() {
   const listQuery = useQuery(
     rpc.notifications.list.queryOptions({
       input: { page, pageSize: PAGE_SIZE },
-      refetchInterval: 30_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 
   const unreadQuery = useQuery(
-    rpc.notifications.unreadCount.queryOptions({ refetchInterval: 30_000 }),
+    rpc.notifications.unreadCount.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
 
   const invalidate = async () => {

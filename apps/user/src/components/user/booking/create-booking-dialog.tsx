@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import AddressForm from "@shared/components/address/address-form";
 import { rpc } from "@shared/lib/rpc";
 import CouponInput from "@/components/user/coupon-input";
 import { Loader2, MapPin, PackageSearch, PlusCircle, Tag } from "lucide-react";
@@ -55,6 +56,7 @@ const isSameDay = (a: Date, b: Date) =>
 export type CheckoutItem = {
   packageId: string;
   quantity: number;
+  addonIds?: string[];
 };
 
 type CreateBookingDialogProps = {
@@ -76,6 +78,8 @@ const CreateBookingDialog = ({
   const queryClient = useQueryClient();
 
   const [addressId, setAddressId] = useState<string | null>(null);
+  // Adding an address swaps the dialog body but keeps the chosen slot/coupon.
+  const [adding, setAdding] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [couponData, setCouponData] = useState<{
@@ -135,22 +139,6 @@ const CreateBookingDialog = ({
     });
   };
 
-  // const handleSubmit = (event: React.FormEvent) => {
-  //   event.preventDefault();
-  //   if (!addressId || selectedDate || selectedTime===null || selectedTime==="") {return;}
-
-  //   const [hour, minute] = selectedTime.split(":").map(Number);
-  //   const scheduledAt = new Date(selectedDate);
-  //   scheduledAt.setHours(hour, minute, 0, 0);
-
-  //   createMutation.mutate({
-  //     addressId,
-  //     scheduledAt,
-  //     items,
-  //     ...(couponData ? { couponCode: couponData.code } : {}),
-  //   });
-  // };
-
   return (
     <Dialog
       open
@@ -162,6 +150,21 @@ const CreateBookingDialog = ({
       }}
     >
       <DialogContent className="w-[calc(100%-2rem)] sm:max-w-lg max-h-[85vh] overflow-y-auto overflow-x-hidden rounded-2xl p-4 sm:p-6">
+        {adding && (
+          <AddressForm
+            onSuccess={() => {
+              void queryClient.invalidateQueries({
+                queryKey: rpc.addresses.key(),
+              });
+              setAdding(false);
+            }}
+            onCancel={() => {
+              setAdding(false);
+            }}
+          />
+        )}
+        {!adding && (
+        <>
         <DialogHeader>
           <DialogTitle className="text-slate-900 font-bold">
             Confirm Booking
@@ -191,20 +194,23 @@ const CreateBookingDialog = ({
                 <div className="flex flex-col items-center gap-2 py-6 text-slate-400 border border-dashed border-slate-200 rounded-xl">
                   <MapPin size={20} className="stroke-[1.5]" />
                   <p className="text-xs font-medium">No saved addresses yet.</p>
-                  <Link
-                    to="/profile"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAdding(true);
+                    }}
                     className="flex items-center gap-1 text-xs font-bold text-[#ff8f00] hover:text-[#e68000]"
                   >
                     <PlusCircle size={13} />
-                    Add an address in your profile
-                  </Link>
+                    Add new address
+                  </button>
                 </div>
               )}
 
             {!addressesLoading &&
               addressesData &&
               addressesData.items.length > 0 && (
-                <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {addressesData.items.map((address) => (
                     <button
                       key={address.id}
@@ -229,37 +235,23 @@ const CreateBookingDialog = ({
                   ))}
                 </div>
               )}
+
+            {!addressesLoading &&
+              addressesData &&
+              addressesData.items.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdding(true);
+                  }}
+                  className="flex items-center gap-1 text-xs font-bold text-[#ff8f00] hover:text-[#e68000]"
+                >
+                  <PlusCircle size={13} />
+                  Add new address
+                </button>
+              )}
           </div>
 
-          {/* <div className="space-y-2">
-            <Label className="text-xs font-bold text-slate-600">
-              Select Date
-            </Label>
-            <div className="flex flex-wrap gap-2">
-              {days.map((day) => {
-                const active = selectedDate && isSameDay(day, selectedDate);
-                return (
-                  <button
-                    key={day.toISOString()}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDate(day);
-                    }}
-                    className={`flex flex-col items-center justify-center w-12 py-2 rounded-xl border transition-all ${
-                      active === null
-                        ? "bg-white border-slate-200 text-slate-600 hover:border-[#ff8f00]/40"
-                        : "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                    }`}
-                  >
-                    <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
-                      {day.toLocaleDateString("en-IN", { weekday: "short" })}
-                    </span>
-                    <span className="text-sm font-black">{day.getDate()}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div> */}
           <div className="space-y-2">
             <Label className="text-xs font-bold text-slate-600">
               Select Date
@@ -381,6 +373,8 @@ const CreateBookingDialog = ({
             </button>
           </div>
         </form>
+        </>
+        )}
       </DialogContent>
     </Dialog>
   );

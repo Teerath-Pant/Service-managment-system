@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -15,7 +16,7 @@ export function RecentBookings() {
   const { data, isLoading, isError, error } = useQuery(
     rpc.bookings.listAll.queryOptions({
       input: { page: 1, pageSize: 8 },
-      refetchInterval: 10_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 

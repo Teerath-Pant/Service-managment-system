@@ -44,7 +44,7 @@ export const useSeeAllNavigate = (category: HomeFeaturedCategory) => {
     const [firstPackage] = category.packages;
     void navigate({
       to: "/service",
-      search: { city: "default", id: firstPackage.subcategoryId },
+      search: { city: "rudrapur", id: firstPackage.subcategoryId },
     });
   };
 };

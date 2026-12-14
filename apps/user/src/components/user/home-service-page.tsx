@@ -216,7 +216,7 @@ export function CategoryModal({
               // The packages for the picked sub-category open on /service.
               void navigate({
                 to: "/service",
-                search: { city: "default", id: sub.id },
+                search: { city: "rudrapur", id: sub.id },
               });
             }}
           />

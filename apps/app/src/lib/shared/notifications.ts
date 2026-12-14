@@ -9,12 +9,12 @@ export type Notification = RPCClientOutputs['notifications']['list']['items'][nu
 
 const refresh = () => queryClient.invalidateQueries({ queryKey: rpc.notifications.key() });
 
-// ponytail: first 100 only, polled every minute; switch to push (expo-notifications) when the server sends them.
+// First 100 only. Pushes (lib/shared/push.ts) refresh this list as they arrive; the unread count is polled slowly as a fallback.
 export const useNotifications = () => useQuery(rpc.notifications.list.queryOptions({ input: { page: 1, pageSize: 100 } }));
 
 export function useUnreadCount() {
   const { user } = useSessionUser();
-  return useQuery({ ...rpc.notifications.unreadCount.queryOptions(), enabled: !!user, refetchInterval: 60_000 }).data?.count ?? 0;
+  return useQuery({ ...rpc.notifications.unreadCount.queryOptions(), enabled: !!user, refetchInterval: 120_000 }).data?.count ?? 0;
 }
 
 export const useMarkRead = () => useMutation(rpc.notifications.markRead.mutationOptions({ onSuccess: () => void refresh() }));

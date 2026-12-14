@@ -1,3 +1,4 @@
+import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -30,12 +31,12 @@ const formatWhen = (date: Date) =>
 const WalletPage = () => {
   const [page, setPage] = useState(1);
   const balanceQuery = useQuery(
-    rpc.wallet.balance.queryOptions({ refetchInterval: 10_000 }),
+    rpc.wallet.balance.queryOptions({ refetchInterval: pollEvery(30_000) }),
   );
   const { data, isLoading } = useQuery(
     rpc.wallet.history.queryOptions({
       input: { page, pageSize: PAGE_SIZE },
-      refetchInterval: 10_000,
+      refetchInterval: pollEvery(30_000),
     }),
   );
 
@@ -98,7 +99,7 @@ const WalletPage = () => {
               </p>
               <Link
                 to="/service"
-                search={{ city: "default" }}
+                search={{ city: "rudrapur" }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:brightness-105 active:scale-[0.98]"
               >
                 Book a Service <ArrowRight size={14} />
