@@ -35,19 +35,19 @@ export function SearchField({ value, onChange, inputRef, onSubmit, fill }: Props
     <View style={[styles.search, { backgroundColor: bg, borderColor: focused ? theme.accent : bg }]}>
       <Search size={18} color={focused ? theme.fg : theme.muted} strokeWidth={2.3} />
       <View style={styles.field}>
-        {idle ? (
-          // A native placeholder can't animate, so this sits over the empty input instead.
-          <View pointerEvents="none" style={styles.hint}>
-            <Text style={[styles.hintText, { color: theme.muted }]}>Search for </Text>
-            <View style={styles.wordBox}>
-              <LayoutAnimationConfig skipEntering>
-                <Animated.Text key={word} entering={FadeInDown.duration(320)} exiting={FadeOutUp.duration(320)} numberOfLines={1} style={[styles.hintText, styles.word, { color: theme.muted }]}>
-                  {WORDS[word]}
-                </Animated.Text>
-              </LayoutAnimationConfig>
-            </View>
+        {/* A native placeholder can't animate, so this sits over the empty input instead.
+            It stays mounted and is hidden with opacity: unmounting it would play the word's
+            exit animation, leaving the hint over the first typed letters for a moment. */}
+        <View pointerEvents="none" style={[styles.hint, { opacity: idle ? 1 : 0 }]}>
+          <Text style={[styles.hintText, { color: theme.muted }]}>Search for </Text>
+          <View style={styles.wordBox}>
+            <LayoutAnimationConfig skipEntering>
+              <Animated.Text key={word} entering={FadeInDown.duration(320)} exiting={FadeOutUp.duration(320)} numberOfLines={1} style={[styles.hintText, styles.word, { color: theme.muted }]}>
+                {WORDS[word]}
+              </Animated.Text>
+            </LayoutAnimationConfig>
           </View>
-        ) : null}
+        </View>
         <TextInput
           ref={inputRef}
           value={value}

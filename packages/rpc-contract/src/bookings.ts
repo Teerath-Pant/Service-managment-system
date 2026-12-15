@@ -51,6 +51,10 @@ export const bookingsContract = {
     .input(
       offsetPaginationInputSchema.extend({
         status: z.enum(BookingStatus.values).optional(),
+        // Any of these statuses (e.g. every upcoming one); used with or instead of `status`.
+        statuses: z.array(z.enum(BookingStatus.values)).optional(),
+        // Matches the booking number, a package name or the service name (case ignored).
+        search: z.string().trim().max(100).optional(),
       })
     )
     .output(offsetPaginationOutputSchema(bookingOutputSchema)),
@@ -78,6 +82,9 @@ export const bookingsContract = {
     .input(
       offsetPaginationInputSchema.extend({
         status: z.enum(BookingAssignmentStatus.values).optional(),
+        // active: offers to answer and accepted jobs not finished yet.
+        // past: declined offers and accepted jobs that are done (latest visit first).
+        scope: z.enum(["active", "past"]).optional(),
       })
     )
     .output(offsetPaginationOutputSchema(partnerAssignmentItemOutputSchema)),

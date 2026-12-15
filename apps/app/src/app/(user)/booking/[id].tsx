@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { DetailSkeleton } from '@/components/shared/screen-skeletons';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -67,7 +69,7 @@ export default function BookingScreen() {
     return (
       <View style={[styles.screen, { backgroundColor: theme.bg }]}>
         <ScreenHeader title="Booking" fill={theme.live} />
-        <ActivityIndicator style={styles.loading} color={theme.muted} />
+        <DetailSkeleton />
       </View>
     );
   }
@@ -243,7 +245,6 @@ export default function BookingScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  loading: { marginTop: 40 },
   content: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
   headText: { flex: 1 },

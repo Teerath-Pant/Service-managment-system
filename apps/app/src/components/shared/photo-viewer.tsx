@@ -1,4 +1,5 @@
-import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 
@@ -10,7 +11,7 @@ export function PhotoViewer({ uri, onClose }: { uri: string | null; onClose: () 
   return (
     <Modal visible={!!uri} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <Pressable aria-label="Close photo" onPress={onClose} style={[styles.viewer, { backgroundColor: common.shadow }]}>
-        {uri ? <Image source={{ uri }} alt="Photo" resizeMode="contain" style={styles.full} /> : null}
+        {uri ? <Image source={{ uri }} alt="Photo" contentFit="contain" style={styles.full} /> : null}
         <View style={[styles.close, { top: insets.top + 12 }]}>
           <X size={22} color={common.white} strokeWidth={2.4} />
         </View>

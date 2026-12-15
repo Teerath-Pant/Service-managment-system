@@ -1,16 +1,17 @@
 // In-app inbox (packages/rpc-contract/src/notifications.ts). Shared by customers and partners.
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
 import { useSessionUser } from '@/lib/shared/auth-client';
-import { queryClient, rpc } from '@/lib/shared/rpc';
+import { allRows, PAGE_SIZE, paged, queryClient, rpc } from '@/lib/shared/rpc';
 import type { RPCClientOutputs } from '@/lib/shared/rpc-types';
 
 export type Notification = RPCClientOutputs['notifications']['list']['items'][number];
 
 const refresh = () => queryClient.invalidateQueries({ queryKey: rpc.notifications.key() });
 
-// First 100 only. Pushes (lib/shared/push.ts) refresh this list as they arrive; the unread count is polled slowly as a fallback.
-export const useNotifications = () => useQuery(rpc.notifications.list.queryOptions({ input: { page: 1, pageSize: 100 } }));
+// Loads page by page as the user scrolls. Pushes (lib/shared/push.ts) refresh this list as they arrive; the unread count is polled slowly as a fallback.
+export const useNotifications = () =>
+  useInfiniteQuery(rpc.notifications.list.infiniteOptions({ input: (page: number) => ({ page, pageSize: PAGE_SIZE }), ...paged, select: allRows }));
 
 export function useUnreadCount() {
   const { user } = useSessionUser();

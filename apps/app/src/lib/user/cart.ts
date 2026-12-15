@@ -1,12 +1,12 @@
 // The server cart (packages/rpc-contract/src/cart.ts). One line per package; adding the same
 // package again raises its quantity and replaces its add-ons, as the server does.
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 
 import type { BillLine } from '@/lib/user/pricing';
 import { useSessionUser } from '@/lib/shared/auth-client';
-import { artFor, usePackages } from '@/lib/shared/catalog';
+import { addonsOptions, artFor, usePackages } from '@/lib/shared/catalog';
 import { queryClient, rpc } from '@/lib/shared/rpc';
 import type { RPCClientOutputs } from '@/lib/shared/rpc-types';
 import type { CartItem } from '@/lib/shared/app-store';
@@ -96,5 +96,40 @@ export function useServerCart() {
     /** Replaces every add-on of a cart line. */
     setAddons: (cartItemId: string, addonIds: string[]) => update.mutate({ cartItemId, addonIds }),
     clear: () => clear.mutate(undefined),
+    /** An add or an update is on its way; suggestion buttons wait for it. */
+    busy: add.isPending || update.isPending,
   };
 }
+
+const MAX_SUGGESTIONS = 8;
+
+/**
+ * What to offer under the cart, from data the phone already has:
+ * add-ons of the services in the cart (not yet picked), then services from the same
+ * sub-categories, then featured ones. Services come from the package list the cart already
+ * loads, so they cost no request; add-ons are one cached call per cart line.
+ */
+export function useCartSuggestions(items: CartItem[]) {
+  const packages = usePackages();
+  const addonLists = useQueries({
+    // Add-ons rarely change: keep them 5 minutes.
+    queries: items.map((i) => ({ ...addonsOptions(i.packageId ?? ''), enabled: !!i.packageId, staleTime: 5 * 60_000 })),
+  });
+
+  const addons = items
+    .flatMap((item, i) =>
+      (addonLists[i]?.data?.items ?? [])
+        .filter((a) => a.isActive && !item.addonIds?.includes(a.id))
+        .map((a) => ({ id: a.id, name: a.name, price: Number(a.price), lineId: item.id, addonIds: item.addonIds ?? [], service: item.name })),
+    )
+    .slice(0, MAX_SUGGESTIONS);
+
+  const inCart = new Set(items.map((i) => i.packageId));
+  const subs = new Set(packages.data.filter((p) => inCart.has(p.id)).map((p) => p.subcategoryId));
+  const fresh = packages.data.filter((p) => !inCart.has(p.id));
+  const services = [...fresh.filter((p) => subs.has(p.subcategoryId)), ...fresh.filter((p) => p.isFeatured && !subs.has(p.subcategoryId))].slice(0, MAX_SUGGESTIONS);
+
+  return { addons, services };
+}
+
+export type AddonSuggestion = ReturnType<typeof useCartSuggestions>['addons'][number];

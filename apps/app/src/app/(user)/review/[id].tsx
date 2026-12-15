@@ -16,9 +16,10 @@ import { Tap } from '@/components/shared/ui/tap';
 import { TextField } from '@/components/shared/ui/text-field';
 import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
-import { useCreateReview, useMyBooking, useMyBookings } from '@/lib/shared/bookings';
+import { cachedBooking, useCreateReview, useMyBooking } from '@/lib/shared/bookings';
 import { artFor } from '@/lib/shared/catalog';
 import { StarRating } from '@/components/user/review/star-rating';
+import { ReviewFormSkeleton } from '@/components/user/screen-skeletons';
 
 const WORDS = ['', 'Terrible', 'Not great', 'Okay', 'Good', 'Excellent'];
 const PRAISE = ['On time', 'Polite', 'Neat and clean', 'Skilled', 'Great value', 'Brought all tools'];
@@ -32,7 +33,7 @@ export default function ReviewScreen() {
   const { id, rating: picked } = useLocalSearchParams<{ id: string; rating?: string }>();
   const booking = useMyBooking(id);
   // The package photo comes with the bookings list (already loaded by the list or the feedback prompt).
-  const cover = useMyBookings().data?.items.find((x) => x.id === id)?.coverImage;
+  const cover = cachedBooking(id)?.coverImage;
   const create = useCreateReview();
   const [rating, setRating] = useState(() => Math.min(5, Math.max(0, Number(picked) || 0)));
   const [tags, setTags] = useState<string[]>([]);
@@ -40,7 +41,14 @@ export default function ReviewScreen() {
   const b = booking.data;
 
   if (booking.isError || (b && (b.status !== 'completed' || b.hasReview))) return <Redirect href="/bookings" />;
-  if (!b) return <View style={[styles.screen, { backgroundColor: theme.bg }]} />;
+  if (!b) {
+    return (
+      <View style={[styles.screen, { backgroundColor: theme.bg }]}>
+        <ScreenHeader title="Rate service" />
+        <ReviewFormSkeleton />
+      </View>
+    );
+  }
 
   const [first, ...rest] = b.items;
   const name = `${first?.packageName ?? 'Your service'}${rest.length ? ` + ${rest.length} more` : ''}`;

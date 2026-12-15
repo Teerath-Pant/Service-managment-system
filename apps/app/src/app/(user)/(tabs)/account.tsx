@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,7 +15,7 @@ import { common } from '@/constants/colors';
 import { useUnreadCount } from '@/lib/shared/notifications';
 import { PullScrollView } from '@/components/user/pull-scroll-view';
 import { useTheme } from '@/lib/shared/use-theme';
-import { UPCOMING, useMyBookings } from '@/lib/shared/bookings';
+import { useBookingCount, useUpcomingBookings } from '@/lib/shared/bookings';
 import { MenuGroup } from '@/components/shared/menu-group';
 import { useAppStore } from '@/lib/shared/app-store';
 import { useWalletBalance } from '@/lib/user/wallet';
@@ -24,7 +25,10 @@ export default function AccountScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user, address, addresses, setAddressId } = useAppStore();
-  const bookings = useMyBookings(!!user).data?.items ?? [];
+  // Counts from the server's totals, so bookings on pages never loaded still count.
+  const total = useBookingCount(undefined, !!user);
+  const completed = useBookingCount(['completed'], !!user);
+  const upcoming = useUpcomingBookings(!!user).data?.items.length ?? 0;
   const wallet = useWalletBalance().data;
   const unread = useUnreadCount();
   const [addressSheet, setAddressSheet] = useState(false);
@@ -32,9 +36,9 @@ export default function AccountScreen() {
   const name = user?.name.trim();
   const initials = name ? name.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join('') : '';
   const stats = [
-    { label: 'Bookings', value: bookings.length },
-    { label: 'Upcoming', value: bookings.filter((b) => UPCOMING.includes(b.status)).length },
-    { label: 'Completed', value: bookings.filter((b) => b.status === 'completed').length },
+    { label: 'Bookings', value: total },
+    { label: 'Upcoming', value: upcoming },
+    { label: 'Completed', value: completed },
   ];
   const card = styles.card;
 

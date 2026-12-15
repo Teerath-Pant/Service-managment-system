@@ -1,20 +1,24 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Clock, SearchX, X } from 'lucide-react-native';
+import { ChevronRight, Clock, SearchX, X } from 'lucide-react-native';
 
-import { PackageRow } from '@/components/user/package-row';
+import { PackageRow, PackageRowSkeleton } from '@/components/user/package-row';
+import { CategoryGridSkeleton } from '@/components/user/screen-skeletons';
+import { Skeleton } from '@/components/shared/ui/skeleton';
 import { SearchField } from '@/components/shared/ui/search-field';
 import { Tap } from '@/components/shared/ui/tap';
 import { Cover } from '@/components/shared/ui/cover';
-import { PullScrollView } from '@/components/user/pull-scroll-view';
+import { PullFlatList, PullScrollView } from '@/components/user/pull-scroll-view';
 import { useTheme } from '@/lib/shared/use-theme';
-import { artFor, useCategories, usePackages } from '@/lib/shared/catalog';
+import { artFor, useCategories, useSearch } from '@/lib/shared/catalog';
 
 const MOVE = LinearTransition.springify().damping(18);
+/** Space between result rows (the list's `gap`). */
+const Gap = () => <View style={styles.gap} />;
 
 export default function SearchScreen() {
   const theme = useTheme();
@@ -22,8 +26,6 @@ export default function SearchScreen() {
   const { width } = useWindowDimensions();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const categories = useCategories();
-  // ponytail: substring match over the first 100 packages; use a server search endpoint when the catalog grows.
-  const packages = usePackages();
   const [query, setQuery] = useState('');
   // ponytail: kept while the app runs; persist it with the rest of the store later.
   const [recent, setRecent] = useState<string[]>([]);
@@ -37,8 +39,7 @@ export default function SearchScreen() {
   };
 
   const tileW = (width - 32 - 2 * 10) / 3;
-  const term = query.trim().toLowerCase();
-  const results = term ? packages.data.filter((p) => [p.name, p.description ?? ''].some((t) => t.toLowerCase().includes(term))) : [];
+  const { term, results, matchedCategories, isPending } = useSearch(query);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
@@ -48,6 +49,46 @@ export default function SearchScreen() {
         <SearchField value={query} onChange={setQuery} inputRef={inputRef} onSubmit={remember} />
       </View>
 
+      {term && results.length ? (
+        // Virtualized: only the rows near the screen are built, however many match.
+        <PullFlatList
+          data={results}
+          keyExtractor={(p) => p.id}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.content}
+          initialNumToRender={8}
+          windowSize={7}
+          ItemSeparatorComponent={Gap}
+          renderItem={({ item, index }) => (
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 50).duration(300)}>
+              {index === 0 ? (
+                <>
+                  {matchedCategories.length ? (
+                    <View style={styles.cats}>
+                      {matchedCategories.map((c) => (
+                        <Tap key={c.id} label={c.name} role="link" onPress={() => router.push({ pathname: '/category/[id]', params: { id: c.id } })} to={0.95}>
+                          <View style={[styles.cat, { backgroundColor: theme.field }]}>
+                            <Text numberOfLines={1} style={[styles.catText, { color: theme.fg }]}>
+                              {c.name}
+                            </Text>
+                            <ChevronRight size={15} color={theme.muted} strokeWidth={2.4} />
+                          </View>
+                        </Tap>
+                      ))}
+                    </View>
+                  ) : null}
+                  <Text style={[styles.label, styles.count, { color: theme.muted }]}>
+                    {results.length} {results.length === 1 ? 'service' : 'services'}
+                  </Text>
+                </>
+              ) : null}
+              <PackageRow pkg={item} />
+            </Animated.View>
+          )}
+        />
+      ) : (
       <PullScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentGap={14} contentContainerStyle={styles.content}>
         {!term ? (
           <Animated.View entering={FadeIn.duration(250)} style={styles.idle}>
@@ -80,7 +121,7 @@ export default function SearchScreen() {
 
             <Animated.View layout={MOVE}>
               <Text style={[styles.label, styles.labelGap, { color: theme.fg }]}>Browse by category</Text>
-              {categories.isPending ? <ActivityIndicator color={theme.muted} /> : null}
+              {categories.isPending ? <CategoryGridSkeleton tileW={tileW} /> : null}
               <View style={styles.grid}>
                 {categories.data.map((c, i) => (
                   <Animated.View key={c.id} entering={FadeInDown.delay(i * 35).duration(320)} style={{ width: tileW }}>
@@ -97,27 +138,21 @@ export default function SearchScreen() {
               </View>
             </Animated.View>
           </Animated.View>
-        ) : results.length ? (
-          <>
-            <Text style={[styles.label, { color: theme.muted }]}>
-              {results.length} {results.length === 1 ? 'service' : 'services'}
-            </Text>
-            {results.map((p, i) => (
-              <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).duration(300)}>
-                <PackageRow pkg={p} />
-              </Animated.View>
+        ) : isPending ? (
+          <Skeleton style={styles.ghost}>
+            {[0, 1, 2, 3].map((i) => (
+              <PackageRowSkeleton key={i} />
             ))}
-          </>
-        ) : packages.isPending ? (
-          <ActivityIndicator color={theme.muted} style={styles.empty} />
+          </Skeleton>
         ) : (
           <View style={styles.empty}>
             <SearchX size={34} color={theme.muted} strokeWidth={1.8} />
-            <Text style={[styles.emptyTitle, { color: theme.fg }]}>No results for “{query.trim()}”</Text>
+            <Text style={[styles.emptyTitle, { color: theme.fg }]}>No results for “{term}”</Text>
             <Text style={[styles.emptyNote, { color: theme.muted }]}>Try a service like “cleaning” or “AC”.</Text>
           </View>
         )}
       </PullScrollView>
+      )}
     </View>
   );
 }
@@ -140,6 +175,12 @@ const styles = StyleSheet.create({
   field: { paddingHorizontal: 16, paddingTop: 12 },
   content: { padding: 16, gap: 14 },
   label: { fontSize: 15, fontWeight: '700' },
+  count: { marginBottom: 14 },
+  cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  cat: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingLeft: 14, paddingRight: 10, borderRadius: 18 },
+  catText: { fontSize: 13.5, fontWeight: '700' },
+  gap: { height: 14 },
+  ghost: { gap: 14 },
   empty: { alignItems: 'center', paddingTop: 60 },
   emptyTitle: { fontSize: 17, fontWeight: '800', marginTop: 14, textAlign: 'center' },
   emptyNote: { fontSize: 14, marginTop: 6 },

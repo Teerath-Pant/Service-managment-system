@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Cover } from '@/components/shared/ui/cover';
+import { Bone } from '@/components/shared/ui/skeleton';
 import { useTheme } from '@/lib/shared/use-theme';
 
 import type { Service } from './types';
@@ -32,9 +33,25 @@ export function ServiceCard({ service, onOpen }: { service: Service; onOpen: () 
   );
 }
 
+/** ServiceCard while loading. Use inside a `Skeleton`. */
+export function ServiceCardSkeleton() {
+  return (
+    <View style={styles.card}>
+      <Bone w={156} h={124} r={14} />
+      <View style={[styles.body, styles.ghost]}>
+        <Bone w="85%" h={14} />
+        <Bone w="55%" h={11} />
+        <Bone w={64} h={15} style={styles.ghostPrice} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   // No card box, like Urban Company: only the photo has a tile, the text sits on the page.
   card: { width: 156 },
+  ghost: { gap: 7 },
+  ghostPrice: { marginTop: 4 },
   photo: { borderRadius: 14 },
   body: { paddingTop: 9 },
   name: { fontSize: 14.5, fontWeight: '700', letterSpacing: -0.2 },
