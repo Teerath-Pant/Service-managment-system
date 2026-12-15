@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Plus, Truck } from 'lucide-react-native';
 
 import { billFor } from '@/lib/user/pricing';
@@ -30,6 +31,14 @@ export default function CheckoutScreen() {
   const { user, addresses, cartId, cart, cartLines, cartCount, cartTotal, address, setAddressId } = useAppStore();
   const book = useBookByCart();
 
+  // White status bar icons over the dark header while checkout is on screen.
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setStyle('light');
+      return () => StatusBar.setStyle('auto');
+    }, []),
+  );
+
   const code = params.code || null;
   const coupon = useCoupon(code, cartTotal);
   const bill = billFor(cartLines, coupon.discount);
@@ -45,18 +54,20 @@ export default function CheckoutScreen() {
 
   if (cart.length === 0 && !book.isPending) return <Redirect href="/cart" />;
 
-  const ready = !!cartId && !!address && !!pickedSlot;
-  const label = !address ? 'Add an address' : !pickedSlot ? 'Pick a time' : `Place booking · ${money(bill.total)}`;
+  // A note is required in the app: the professional knows what to expect.
+  const note = notes.trim();
+  const ready = !!cartId && !!address && !!pickedSlot && !!note;
+  const label = !address ? 'Add an address' : !pickedSlot ? 'Pick a time' : !note ? 'Add a note' : `Place booking · ${money(bill.total)}`;
 
   const place = () => {
-    if (!cartId || !address || !pickedSlot) return;
+    if (!cartId || !address || !pickedSlot || !note) return;
     const hour = SLOT_HOURS[LABELS.indexOf(pickedSlot)];
     book.mutate(
       {
         cartId,
         addressId: address.id,
         scheduledAt: slotTime(day, hour),
-        notes: notes.trim() || undefined,
+        notes: note,
         couponCode: code && coupon.discount ? code : undefined,
       },
       {
@@ -70,7 +81,7 @@ export default function CheckoutScreen() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader title="Checkout" />
+      <ScreenHeader title="Checkout" fill={theme.live} />
 
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <Section title="Service at" delay={0}>
@@ -89,7 +100,7 @@ export default function CheckoutScreen() {
         </Section>
 
         <Section title="Notes for the professional" delay={120}>
-          <TextField label="Optional" placeholder="e.g. Pet dog at home, ring the top bell" value={notes} onChangeText={setNotes} multiline maxLength={300} />
+          <TextField label="Required" placeholder="e.g. Tap is leaking, pet dog at home, ring the top bell" value={notes} onChangeText={setNotes} multiline maxLength={300} />
         </Section>
 
         <Section title={`Summary · ${cartCount} ${cartCount === 1 ? 'service' : 'services'}`} delay={180}>
@@ -129,7 +140,8 @@ function Section({ title, delay, children }: { title: string; delay: number; chi
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingBottom: 32, gap: 24 },
+  // Room under the dark header before the first section.
+  content: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 24 },
   section: { gap: 10 },
   sectionTitle: { fontSize: 15, fontWeight: '800', letterSpacing: -0.2, paddingHorizontal: 2 },
   add: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },

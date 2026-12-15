@@ -11,6 +11,8 @@ import { Tap } from './tap';
 
 type Props = {
   title: string;
+  /** Small muted line under the title, e.g. "2 services". */
+  subtitle?: string;
   /** Shown right after the title, e.g. a count bubble. */
   badge?: ReactNode;
   /** Right-hand action; an empty slot keeps the title centred. */
@@ -23,7 +25,7 @@ type Props = {
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Back button, centred title, optional action. */
-export function ScreenHeader({ title, badge, right, fill }: Props) {
+export function ScreenHeader({ title, subtitle, badge, right, fill }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const ink = fill ? common.white : theme.fg;
@@ -34,11 +36,18 @@ export function ScreenHeader({ title, badge, right, fill }: Props) {
           <ChevronLeft size={21} color={ink} strokeWidth={2.4} />
         </View>
       </Tap>
-      <View style={styles.titleRow}>
-        <Text role="heading" style={[styles.title, { color: ink }]}>
-          {title}
-        </Text>
-        {badge}
+      <View style={styles.titleBox}>
+        <View style={styles.titleRow}>
+          <Text role="heading" style={[styles.title, { color: ink }]}>
+            {title}
+          </Text>
+          {badge}
+        </View>
+        {subtitle ? (
+          <Text numberOfLines={1} style={[styles.subtitle, { color: fill ? common.onHeadMuted : theme.muted }]}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
       {right ?? <View style={styles.round} />}
     </View>
@@ -58,6 +67,8 @@ export function HeaderButton({ label, onPress, children }: { label: string; onPr
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   round: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  titleBox: { alignItems: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  subtitle: { fontSize: 12, fontWeight: '600', marginTop: 1 },
   title: { fontSize: 17, fontWeight: '700', letterSpacing: -0.3 },
 });

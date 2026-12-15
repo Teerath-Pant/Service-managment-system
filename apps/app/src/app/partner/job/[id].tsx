@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, StyleSheet, Text, View } from 'react-native';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { toast } from 'sonner-native';
 import { CalendarClock, Camera, ClipboardList, MapPin, Phone, StickyNote, UserRound } from 'lucide-react-native';
 
@@ -36,11 +37,19 @@ export default function PartnerJobScreen() {
   const [viewing, setViewing] = useState<string | null>(null);
   const j = job.data;
 
+  // White status bar icons over the dark header.
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setStyle('light');
+      return () => StatusBar.setStyle('auto');
+    }, []),
+  );
+
   if (job.isError) return <Redirect href="/partner" />;
   if (!j) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-        <ScreenHeader title="Job" />
+        <ScreenHeader title="Job" fill={theme.live} />
         <ActivityIndicator style={styles.loading} color={theme.muted} />
       </View>
     );
@@ -72,7 +81,7 @@ export default function PartnerJobScreen() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader title="Job" />
+      <ScreenHeader title="Job" fill={theme.live} />
       <FormScrollView
         contentContainerStyle={styles.content}
         refreshControl={<ThemedRefreshControl onRefresh={job.refetch} />}
@@ -205,7 +214,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
   loading: { marginTop: 40 },
-  content: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
+  // Room under the dark header before the first card.
+  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
   id: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   placed: { fontSize: 13, marginTop: 3 },

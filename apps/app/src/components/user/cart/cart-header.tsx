@@ -1,13 +1,25 @@
-import { Alert, StyleSheet } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { useCallback } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Trash2 } from 'lucide-react-native';
 
-import { HeaderButton, ScreenHeader } from '@/components/shared/ui/screen-header';
+import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { Tap } from '@/components/shared/ui/tap';
+import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 
-/** "Cart" with the item count, and a clear-cart button that asks first. */
+/** "Your cart" on a dark bar (as on a booking), the service count under it, and a clear-cart button that asks first. */
 export function CartHeader({ count, onClear }: { count: number; onClear: () => void }) {
   const theme = useTheme();
+
+  // White status bar icons over the dark bar while the cart is on screen.
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setStyle('light');
+      return () => StatusBar.setStyle('auto');
+    }, []),
+  );
 
   const confirmClear = () =>
     Alert.alert('Clear cart?', 'This removes every service from your cart.', [
@@ -17,28 +29,23 @@ export function CartHeader({ count, onClear }: { count: number; onClear: () => v
 
   return (
     <ScreenHeader
-      title="Cart"
-      badge={
-        count > 0 ? (
-          <Animated.View entering={FadeIn.duration(160)} style={[styles.count, { backgroundColor: theme.field }]}>
-            <Animated.Text key={count} entering={FadeInDown.duration(160)} style={[styles.countText, { color: theme.muted }]}>
-              {count}
-            </Animated.Text>
-          </Animated.View>
-        ) : null
-      }
+      title="Your cart"
+      subtitle={count > 0 ? `${count} ${count === 1 ? 'service' : 'services'}` : undefined}
+      fill={theme.live}
       right={
         count > 0 ? (
-          <HeaderButton label="Clear cart" onPress={confirmClear}>
-            <Trash2 size={17} color={theme.fg} strokeWidth={2.1} />
-          </HeaderButton>
+          <Tap label="Clear cart" onPress={confirmClear} to={0.88}>
+            <View style={styles.bare}>
+              <Trash2 size={19} color={common.white} strokeWidth={2.1} />
+            </View>
+          </Tap>
         ) : undefined
       }
     />
   );
 }
 
+// Same size as the back button, so the title stays centred; no circle behind the bin.
 const styles = StyleSheet.create({
-  count: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  countText: { fontSize: 11.5, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  bare: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
 });

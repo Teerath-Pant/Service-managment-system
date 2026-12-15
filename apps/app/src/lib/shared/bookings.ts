@@ -71,19 +71,19 @@ export const useMyBooking = (id: string) =>
 
 // ---- Visit time ----
 
-/** Start hours a visit can be booked for (24-hour clock). */
-export const SLOT_HOURS = [9, 11, 13, 15, 17, 19];
-/** How far ahead a visit can be booked, and the least notice for one today. */
-export const BOOKING_DAYS = 7;
+/** Start hours a visit can be booked for (24-hour clock): every hour 8 AM–8 PM, as on the web. */
+export const SLOT_HOURS = Array.from({ length: 13 }, (_, i) => 8 + i);
+/** How many days can be booked, starting tomorrow (as on the web), and the least notice for a slot. */
+export const BOOKING_DAYS = 10;
 const MIN_NOTICE_MS = 60 * 60 * 1000;
 
 export const slotLabel = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
-/** Midnight of today and the next days. */
+/** Midnight of tomorrow and the days after it. */
 export function bookingDays(now = new Date()) {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
-  return Array.from({ length: BOOKING_DAYS }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  return Array.from({ length: BOOKING_DAYS }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i + 1));
 }
 
 export function slotTime(day: Date, hour: number) {

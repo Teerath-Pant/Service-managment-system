@@ -269,7 +269,7 @@ function EditProfile({ user }: { user: User }) {
         onClose={() => setLoggingOut(false)}
         onConfirm={() => {
           void signOut().then(() => {
-            router.dismissAll();
+            if (router.canDismiss()) router.dismissAll();
             router.replace('/login');
           });
         }}

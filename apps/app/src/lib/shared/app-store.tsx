@@ -22,6 +22,7 @@ export type CartItem = {
   /** Backend package and add-ons; `id` defaults to the package id. */
   packageId?: string;
   addonIds?: string[];
+  addons?: { id: string; name: string }[];
   /** What the line costs; defaults to price × qty. */
   lineTotal?: number;
 };
@@ -63,9 +64,12 @@ type AppStore = {
   cartCount: number;
   cartTotal: number;
   qtyInCart: (id: string) => number;
-  addToCart: (item: Omit<CartItem, 'qty'>, qty?: number) => void;
+  /** Adds one of a package; guests go to login. `onDone` runs once the server has it. */
+  addToCart: (packageId: string, addonIds?: string[], onDone?: () => void) => void;
   /** Sets an item's quantity; 0 removes it. */
   setQty: (id: string, qty: number) => void;
+  /** Replaces a cart line's add-ons. */
+  setAddons: (id: string, addonIds: string[]) => void;
   clearCart: () => void;
   /** Where the service happens; shared by the home header and checkout. */
   /** Null until the user saves an address. */
@@ -110,8 +114,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     cartCount: cart.count,
     cartTotal: cart.total,
     qtyInCart: cart.qtyInCart,
-    addToCart: (item, qty = 1) => cart.add(item.packageId ?? item.id, qty, item.addonIds),
+    addToCart: cart.add,
     setQty: cart.setQty,
+    setAddons: cart.setAddons,
     clearCart: cart.clear,
     address: addresses.find((a) => a.id === addressId) ?? addresses.find((a) => a.id === defaultId) ?? null,
     setAddressId,

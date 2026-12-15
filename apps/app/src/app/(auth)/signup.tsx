@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { toast } from 'sonner-native';
 
-import { authClient } from '@/lib/shared/auth-client';
+import { authClient, useSessionUser } from '@/lib/shared/auth-client';
 
 import { Button } from '@/components/shared/ui/button';
 import { TextField } from '@/components/shared/ui/text-field';
@@ -32,6 +32,7 @@ export default function SignupScreen() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { refetch } = useSessionUser();
 
   const trimmedEmail = email.trim();
   const emailOk = isValidEmail(trimmedEmail);
@@ -43,7 +44,8 @@ export default function SignupScreen() {
     const { error } = await authClient.signUp.email({ name: name.trim(), email: trimmedEmail, password, phone });
     setLoading(false);
     if (error) return toast.error(error.message ?? 'Could not create your account');
-    router.dismissAll();
+    await refetch();
+    if (router.canDismiss()) router.dismissAll();
     router.replace('/home');
   };
 

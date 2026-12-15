@@ -8,7 +8,7 @@ import { TextField } from '@/components/shared/ui/text-field';
 import { APP_NAME } from '@/constants/app';
 import { ART } from '@/data/art';
 import { useTheme } from '@/lib/shared/use-theme';
-import { authClient } from '@/lib/shared/auth-client';
+import { authClient, useSessionUser } from '@/lib/shared/auth-client';
 
 import { AuthShell } from '@/components/shared/auth/auth-shell';
 import { HeroTiles } from '@/components/shared/auth/hero-tiles';
@@ -21,6 +21,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const { refetch } = useSessionUser();
   const valid = isValidEmail(email.trim()) && password.length >= MIN_PASSWORD;
 
   const submit = async () => {
@@ -34,9 +35,13 @@ export default function LoginScreen() {
       await authClient.signOut();
       return toast.error('Admins use the web panel', { description: 'This app is for customers and partners.' });
     }
+    // Wait for the app's session to hold the new account, else the partner area
+    // still sees the old one (or none) and bounces to /home until a reload.
+    await refetch();
     // A guest sent here from booking goes back to where they were.
     if (role !== 'partner' && router.canGoBack()) return router.back();
-    router.dismissAll();
+    // After a log out the login screen is the whole stack: nothing to dismiss.
+    if (router.canDismiss()) router.dismissAll();
     router.replace(role === 'partner' ? '/partner' : '/home');
   };
 
