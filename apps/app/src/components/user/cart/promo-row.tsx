@@ -29,13 +29,13 @@ export function PromoRow({ code, discount, checking, problem, onApply, onRemove 
     setInput('');
   };
 
-  const card = [styles.card, { backgroundColor: theme.surface, borderColor: problem ? theme.danger : theme.line }];
+  const card = [styles.card, { backgroundColor: theme.field, borderColor: theme.danger, borderWidth: problem ? 1 : 0 }];
 
   if (code) {
     const ok = !checking && !problem;
     return (
       <Animated.View entering={FadeIn.duration(200)} layout={LinearTransition.duration(220)} style={card}>
-        <View style={[styles.icon, { backgroundColor: ok ? theme.good : theme.field }]}>
+        <View style={[styles.icon, { backgroundColor: ok ? theme.good : theme.bg }]}>
           {checking ? <ActivityIndicator size="small" color={theme.muted} /> : ok ? <Check size={16} color={theme.onPrimary} strokeWidth={2.8} /> : <Tag size={16} color={theme.fg} strokeWidth={2.2} />}
         </View>
         <View style={styles.body}>
@@ -54,7 +54,7 @@ export function PromoRow({ code, discount, checking, problem, onApply, onRemove 
   if (!open) {
     return (
       <Pressable role="button" aria-label="Add a coupon" onPress={() => setOpen(true)} style={({ pressed }) => [...card, { opacity: pressed ? 0.7 : 1 }]}>
-        <View style={[styles.icon, { backgroundColor: theme.field }]}>
+        <View style={[styles.icon, { backgroundColor: theme.bg }]}>
           <Tag size={16} color={theme.fg} strokeWidth={2.2} />
         </View>
         <Text style={[styles.label, styles.body, { color: theme.fg }]}>Add a coupon</Text>
@@ -65,7 +65,7 @@ export function PromoRow({ code, discount, checking, problem, onApply, onRemove 
   return (
     <Animated.View entering={FadeIn.duration(200)} layout={LinearTransition.duration(220)}>
       <View style={card}>
-        <View style={[styles.icon, { backgroundColor: theme.field }]}>
+        <View style={[styles.icon, { backgroundColor: theme.bg }]}>
           <Tag size={16} color={theme.fg} strokeWidth={2.2} />
         </View>
         <TextInput
@@ -99,7 +99,7 @@ export function PromoRow({ code, discount, checking, problem, onApply, onRemove 
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, borderWidth: 1 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18 },
   icon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1 },
   label: { fontSize: 14.5, fontWeight: '700' },

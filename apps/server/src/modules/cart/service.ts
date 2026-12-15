@@ -31,8 +31,14 @@ async function getOrCreateCart(userId: string, tx = db) {
   return created;
 }
 
-async function loadCart(cartId: string, userId: string): Promise<CartOutput> {
-  const cart = await db.query.carts.findFirst({
+// Inside a transaction pass `tx`: a read on `db` runs on another connection and
+// cannot see the transaction's own writes, so it would return the old cart.
+async function loadCart(
+  cartId: string,
+  userId: string,
+  tx = db
+): Promise<CartOutput> {
+  const cart = await tx.query.carts.findFirst({
     where: { id: cartId },
     with: {
       items: {
@@ -175,7 +181,7 @@ export const CartService = {
         );
       }
 
-      return await loadCart(cart.id, userId);
+      return await loadCart(cart.id, userId, tx);
     }),
 
   updateItem: async (
@@ -244,7 +250,7 @@ export const CartService = {
           .where(eq(cartItems.id, item.id));
       }
 
-      return await loadCart(cart.id, userId);
+      return await loadCart(cart.id, userId, tx);
     }),
 
   removeItem: async (
@@ -273,7 +279,7 @@ export const CartService = {
       // cartItemAddons cascade-delete via FK
       await tx.delete(cartItems).where(eq(cartItems.id, item.id));
 
-      return await loadCart(cart.id, userId);
+      return await loadCart(cart.id, userId, tx);
     }),
 
   clear: async (userId: string): Promise<CartOutput> =>
@@ -287,6 +293,6 @@ export const CartService = {
       // Deletes all cartItems (and their addons cascade)
       await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
 
-      return await loadCart(cart.id, userId);
+      return await loadCart(cart.id, userId, tx);
     }),
 };

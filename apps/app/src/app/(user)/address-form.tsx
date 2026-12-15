@@ -18,6 +18,7 @@ import { currentPosition } from '@/lib/shared/location';
 import { rpc } from '@/lib/shared/rpc';
 import { cleanPhone, isValidPhone } from '@/components/shared/auth/validation';
 import { useAppStore } from '@/lib/shared/app-store';
+import { FormSkeleton } from '@/components/shared/screen-skeletons';
 
 const KINDS = [
   { key: 'home' as const, label: 'Home', icon: House },
@@ -38,7 +39,7 @@ export default function AddressFormScreen() {
     return (
       <View style={[styles.screen, { backgroundColor: theme.bg }]}>
         <ScreenHeader title="Edit address" />
-        {existing.isError ? null : <ActivityIndicator style={styles.loading} color={theme.muted} />}
+        {existing.isError ? null : <FormSkeleton fields={5} />}
       </View>
     );
   }
@@ -179,7 +180,6 @@ function AddressForm({ editing }: { editing?: ServerAddress }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  loading: { marginTop: 40 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: 12 },
   content: { padding: 16, gap: 16, paddingBottom: 32 },

@@ -1,7 +1,7 @@
 // Customer bookings (packages/rpc-contract/src/bookings.ts).
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
-import { queryClient, rpc } from '@/lib/shared/rpc';
+import { allRows, PAGE_SIZE, paged, queryClient, rpc } from '@/lib/shared/rpc';
 import type { RPCClientOutputs } from '@/lib/shared/rpc-types';
 
 export type BookingDetail = RPCClientOutputs['bookings']['getMyBookingById'];
@@ -26,14 +26,66 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
 
 const refreshBookings = () => queryClient.invalidateQueries({ queryKey: rpc.bookings.key() });
 
-// ponytail: first 100 bookings only; page with useInfiniteQuery if a customer ever has more.
-// Polls every 30s while a visit is open, so a job the partner just completed shows up (and the feedback prompt opens).
-export const useMyBookings = (enabled = true) =>
+const time = (b: BookingSummary) => new Date(b.scheduledAt).getTime();
+
+// ponytail: upcoming visits load whole (up to 100, the server's page limit); a customer never has that many open.
+const upcomingOptions = rpc.bookings.getMyBookings.queryOptions({ input: { page: 1, pageSize: 100, statuses: UPCOMING } });
+const hasUpcoming = () => !!queryClient.getQueryData(upcomingOptions.queryKey)?.items.length;
+
+/** Visits still to happen, soonest first. Polled every 30s while any is open, so status changes show up. */
+export const useUpcomingBookings = (enabled = true) =>
   useQuery({
-    ...rpc.bookings.getMyBookings.queryOptions({ input: { page: 1, pageSize: 100 } }),
+    ...upcomingOptions,
     enabled,
-    refetchInterval: (q) => (q.state.data?.items.some((b) => UPCOMING.includes(b.status)) ? 30_000 : false),
+    select: (d) => ({ ...d, items: [...d.items].sort((a, b) => time(a) - time(b)) }),
+    refetchInterval: (q) => (q.state.data?.items.length ? 30_000 : false),
   });
+
+/** The bookings list's status filters. */
+export type BookingFilter = 'all' | 'upcoming' | 'completed' | 'cancelled';
+/** Statuses each filter shows; undefined is every booking. */
+export const FILTER_STATUSES: Record<BookingFilter, BookingStatus[] | undefined> = {
+  all: undefined,
+  upcoming: UPCOMING,
+  completed: ['completed'],
+  cancelled: ['cancelled', 'refunded'],
+};
+const FINISHED: BookingStatus[] = ['completed', 'cancelled', 'refunded'];
+
+/**
+ * Bookings with these statuses (all when undefined), latest visit first, loaded page by page as the
+ * user scrolls. `search` is matched on the server: booking number, package and service names.
+ * Polled while a visit is open, so a job the partner just completed shows up (and the feedback prompt opens).
+ */
+export const useBookingPages = (statuses: BookingStatus[] | undefined, { enabled = true, search = '' }: { enabled?: boolean; search?: string } = {}) =>
+  useInfiniteQuery(
+    rpc.bookings.getMyBookings.infiniteOptions({
+      input: (page: number) => ({ page, pageSize: PAGE_SIZE, statuses, search: search || undefined }),
+      ...paged,
+      select: allRows,
+      enabled,
+      // A new search keeps the last results on screen until its own arrive.
+      placeholderData: search ? keepPreviousData : undefined,
+      refetchInterval: () => (hasUpcoming() ? 30_000 : false),
+    }),
+  );
+
+/** Finished bookings (all of them, or only completed or cancelled ones). */
+export const usePastBookings = (filter: Exclude<BookingFilter, 'upcoming'>, enabled = true) =>
+  useBookingPages(filter === 'all' ? FINISHED : FILTER_STATUSES[filter], { enabled });
+
+/** How many bookings there are (in all, or with these statuses), from the server's total. */
+export const useBookingCount = (statuses?: BookingStatus[], enabled = true) =>
+  useQuery({ ...rpc.bookings.getMyBookings.queryOptions({ input: { page: 1, pageSize: 1, statuses } }), enabled, select: (d) => d.total }).data ?? 0;
+
+/** A booking from any booking list already loaded (for its package photo), or undefined. */
+export function cachedBooking(id: string): BookingSummary | undefined {
+  for (const [, data] of queryClient.getQueriesData<unknown>({ queryKey: rpc.bookings.getMyBookings.key() })) {
+    const pages = (data as { pages?: { items: BookingSummary[] }[] } | undefined)?.pages ?? (data ? [data as { items: BookingSummary[] }] : []);
+    const hit = pages.flatMap((p) => p.items).find((b) => b.id === id);
+    if (hit) return hit;
+  }
+}
 
 /** Books packages directly, without the cart (used by "Book again"). */
 export const useCreateBooking = () => useMutation(rpc.bookings.create.mutationOptions({ onSuccess: () => void refreshBookings() }));
@@ -71,19 +123,19 @@ export const useMyBooking = (id: string) =>
 
 // ---- Visit time ----
 
-/** Start hours a visit can be booked for (24-hour clock). */
-export const SLOT_HOURS = [9, 11, 13, 15, 17, 19];
-/** How far ahead a visit can be booked, and the least notice for one today. */
-export const BOOKING_DAYS = 7;
+/** Start hours a visit can be booked for (24-hour clock): every hour 8 AM–8 PM, as on the web. */
+export const SLOT_HOURS = Array.from({ length: 13 }, (_, i) => 8 + i);
+/** How many days can be booked, starting tomorrow (as on the web), and the least notice for a slot. */
+export const BOOKING_DAYS = 10;
 const MIN_NOTICE_MS = 60 * 60 * 1000;
 
 export const slotLabel = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
-/** Midnight of today and the next days. */
+/** Midnight of tomorrow and the days after it. */
 export function bookingDays(now = new Date()) {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
-  return Array.from({ length: BOOKING_DAYS }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  return Array.from({ length: BOOKING_DAYS }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i + 1));
 }
 
 export function slotTime(day: Date, hour: number) {

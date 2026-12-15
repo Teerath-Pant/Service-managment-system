@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
 
@@ -11,14 +11,16 @@ import { CartHeader } from '@/components/user/cart/cart-header';
 import { CartItemCard } from '@/components/user/cart/cart-item-card';
 import { CHECKOUT_BAR_H, CheckoutBar } from '@/components/user/cart/checkout-bar';
 import { EmptyCart } from '@/components/user/cart/empty-cart';
+import { CartSkeleton } from '@/components/user/screen-skeletons';
 import { PromoRow } from '@/components/user/cart/promo-row';
+import { CartSuggestions } from '@/components/user/cart/cart-suggestions';
 import { useAppStore } from '@/lib/shared/app-store';
 
 const MOVE = LinearTransition.duration(260);
 
 export default function CartScreen() {
   const theme = useTheme();
-  const { cart, cartLines, cartLoading, cartCount, cartTotal, setQty, clearCart } = useAppStore();
+  const { cart, cartLines, cartLoading, cartCount, cartTotal, setQty, setAddons, clearCart } = useAppStore();
   const [code, setCode] = useState<string | null>(null);
   const coupon = useCoupon(code, cartTotal);
   // An estimate with the server's rules; the booking the server creates is the final price.
@@ -32,7 +34,7 @@ export default function CartScreen() {
       <CartHeader count={cartCount} onClear={clearCart} />
 
       {cartLoading ? (
-        <ActivityIndicator style={styles.loader} color={theme.muted} />
+        <CartSkeleton />
       ) : cart.length === 0 ? (
         <EmptyCart />
       ) : (
@@ -40,7 +42,11 @@ export default function CartScreen() {
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: CHECKOUT_BAR_H + 48 }]}>
             {cart.map((item, i) => (
               <Animated.View key={item.id} entering={FadeInDown.delay(i * 50).duration(360)} exiting={FadeOut.duration(180)} layout={MOVE}>
-                <CartItemCard item={item} onQty={(qty) => setQty(item.id, qty)} />
+                <CartItemCard
+                  item={item}
+                  onQty={(qty) => setQty(item.id, qty)}
+                  onRemoveAddon={(addonId) => setAddons(item.id, (item.addonIds ?? []).filter((x) => x !== addonId))}
+                />
               </Animated.View>
             ))}
 
@@ -51,6 +57,8 @@ export default function CartScreen() {
             <Animated.View entering={FadeInDown.delay(180).duration(360)} layout={MOVE}>
               <BillCard bill={bill} count={cartCount} />
             </Animated.View>
+
+            <CartSuggestions />
           </ScrollView>
 
           <CheckoutBar total={bill.total} onCheckout={checkout} />
@@ -62,6 +70,6 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  loader: { marginTop: 48 },
-  content: { paddingHorizontal: 16, paddingTop: 4, gap: 10 },
+  // Room under the dark header before the first card.
+  content: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
 });

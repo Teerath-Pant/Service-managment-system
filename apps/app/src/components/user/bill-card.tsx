@@ -12,12 +12,12 @@ export function BillCard({ bill, count }: { bill: Bill; count: number }) {
   const theme = useTheme();
   const hasTax = bill.taxes > 0;
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+    <View style={[styles.card, { backgroundColor: theme.field }]}>
       <Row label={`Item total · ${count} ${count === 1 ? 'service' : 'services'}`} value={money(bill.subtotal)} />
       {bill.discount ? <Row label="Coupon discount" value={`−${money(bill.discount)}`} color={theme.good} /> : null}
       {/* Old bookings added GST on top, so it is a line of the bill there. */}
       {hasTax && !bill.taxIncluded ? <Row label={gstLabel(bill.taxRate, false)} value={money(bill.taxes)} /> : null}
-      <View style={[styles.divider, { backgroundColor: theme.line }]} />
+      <View style={[styles.divider, { backgroundColor: theme.bg }]} />
       <View style={styles.row}>
         <Text style={[styles.totalLabel, { color: theme.fg }]}>To pay</Text>
         <Text style={[styles.total, { color: theme.fg }]}>{money(bill.total)}</Text>
@@ -42,11 +42,11 @@ function Row({ label, value, color }: { label: string; value: string; color?: st
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 14, borderRadius: 18, borderWidth: 1, gap: 11 },
+  card: { padding: 14, borderRadius: 18, gap: 11 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   label: { fontSize: 13.5 },
   value: { fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  divider: { height: StyleSheet.hairlineWidth, marginVertical: 2 },
+  divider: { height: 1, marginVertical: 2 },
   totalLabel: { fontSize: 15.5, fontWeight: '800' },
   total: { fontSize: 17, fontWeight: '800', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
   gstNote: { fontSize: 12.5, textAlign: 'right', marginTop: -6 },

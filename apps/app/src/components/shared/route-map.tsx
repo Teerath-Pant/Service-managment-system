@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { Image, PanResponder, StyleSheet, Text, View, type GestureResponderEvent, type PanResponderGestureState } from 'react-native';
+import { PanResponder, StyleSheet, Text, View, type GestureResponderEvent, type PanResponderGestureState } from 'react-native';
+import { Image } from 'expo-image';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { G, Path, Polygon } from 'react-native-svg';
 import { House } from 'lucide-react-native';

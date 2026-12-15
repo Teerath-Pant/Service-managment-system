@@ -1,11 +1,14 @@
-import { useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { toast } from 'sonner-native';
 import { CalendarClock, Camera, ClipboardList, MapPin, Phone, StickyNote, UserRound } from 'lucide-react-native';
 
 import { DirectionsButton } from '@/components/partner/directions-button';
+import { DetailSkeleton } from '@/components/shared/screen-skeletons';
 import { PhotoViewer } from '@/components/shared/photo-viewer';
 
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
@@ -36,12 +39,20 @@ export default function PartnerJobScreen() {
   const [viewing, setViewing] = useState<string | null>(null);
   const j = job.data;
 
+  // White status bar icons over the dark header.
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setStyle('light');
+      return () => StatusBar.setStyle('auto');
+    }, []),
+  );
+
   if (job.isError) return <Redirect href="/partner" />;
   if (!j) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-        <ScreenHeader title="Job" />
-        <ActivityIndicator style={styles.loading} color={theme.muted} />
+        <ScreenHeader title="Job" fill={theme.live} />
+        <DetailSkeleton person style={styles.ghost} />
       </View>
     );
   }
@@ -72,7 +83,7 @@ export default function PartnerJobScreen() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader title="Job" />
+      <ScreenHeader title="Job" fill={theme.live} />
       <FormScrollView
         contentContainerStyle={styles.content}
         refreshControl={<ThemedRefreshControl onRefresh={job.refetch} />}
@@ -204,8 +215,10 @@ export default function PartnerJobScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  loading: { marginTop: 40 },
-  content: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
+  // Loading: the skeleton starts where the content does.
+  ghost: { paddingTop: 16 },
+  // Room under the dark header before the first card.
+  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
   id: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   placed: { fontSize: 13, marginTop: 3 },

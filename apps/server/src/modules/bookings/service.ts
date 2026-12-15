@@ -22,6 +22,7 @@ import {
   partnerServices,
   reviews,
   servicePackages,
+  serviceSubCategories,
   users,
 } from "@repo/db/schema";
 import { Decimal } from "@repo/decimal";
@@ -74,8 +75,11 @@ import {
   count,
   desc,
   eq,
+  ilike,
   inArray,
   notInArray,
+  or,
+  type SQL,
   sql,
 } from "drizzle-orm";
 
@@ -1478,14 +1482,49 @@ export const BookingService = {
   },
 
   getMyBookings: async (
-    input: OffsetPaginationParsed & { status?: BookingStatus },
+    input: OffsetPaginationParsed & {
+      status?: BookingStatus;
+      statuses?: BookingStatus[];
+      search?: string;
+    },
     userId: string
   ): Promise<OffsetPaginationResult<BookingOutput>> => {
-    const { page, pageSize, status } = input;
+    const { page, pageSize, status, statuses, search } = input;
 
-    const filters = [eq(bookings.customerId, userId)];
+    // `and` skips undefined entries.
+    const filters: (SQL | undefined)[] = [eq(bookings.customerId, userId)];
     if (status !== undefined) {
       filters.push(eq(bookings.status, status));
+    }
+    if (statuses !== undefined) {
+      filters.push(inArray(bookings.status, statuses));
+    }
+    if (search) {
+      // Typed text is matched literally: escape LIKE's wildcards.
+      const like = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
+      filters.push(
+        or(
+          ilike(bookings.bookingNumber, like),
+          inArray(
+            bookings.id,
+            db
+              .select({ id: bookingItems.bookingId })
+              .from(bookingItems)
+              .innerJoin(
+                servicePackages,
+                eq(bookingItems.packageId, servicePackages.id)
+              )
+              .where(ilike(servicePackages.name, like))
+          ),
+          inArray(
+            bookings.serviceSubCategoryId,
+            db
+              .select({ id: serviceSubCategories.id })
+              .from(serviceSubCategories)
+              .where(ilike(serviceSubCategories.name, like))
+          )
+        )
+      );
     }
     const where = and(...filters);
 
@@ -1652,10 +1691,11 @@ export const BookingService = {
   getMyAssignments: async (
     input: OffsetPaginationParsed & {
       status?: BookingAssignmentStatus;
+      scope?: "active" | "past";
     },
     userId: string
   ): Promise<OffsetPaginationResult<PartnerAssignmentItemOutput>> => {
-    const { page, pageSize, status } = input;
+    const { page, pageSize, status, scope } = input;
 
     const partner = await db.query.partnerProfiles.findFirst({
       where: { userId },
@@ -1669,9 +1709,37 @@ export const BookingService = {
       );
     }
 
-    const filters = [eq(bookingAssignments.partnerId, partner.id)];
+    // `and` skips undefined entries.
+    const filters: (SQL | undefined)[] = [
+      eq(bookingAssignments.partnerId, partner.id),
+    ];
     if (status !== undefined) {
       filters.push(eq(bookingAssignments.status, status));
+    }
+    // A job is done once its booking is completed, cancelled or refunded.
+    const done = [
+      BookingStatus.completed,
+      BookingStatus.cancelled,
+      BookingStatus.refunded,
+    ];
+    const accepted = eq(
+      bookingAssignments.status,
+      BookingAssignmentStatus.accepted
+    );
+    if (scope === "active") {
+      filters.push(
+        or(
+          eq(bookingAssignments.status, BookingAssignmentStatus.assigned),
+          and(accepted, notInArray(bookings.status, done))
+        )
+      );
+    } else if (scope === "past") {
+      filters.push(
+        or(
+          eq(bookingAssignments.status, BookingAssignmentStatus.rejected),
+          and(accepted, inArray(bookings.status, done))
+        )
+      );
     }
     const where = and(...filters);
 
@@ -1687,13 +1755,19 @@ export const BookingService = {
       .innerJoin(users, eq(bookings.customerId, users.id))
       .innerJoin(addresses, eq(bookings.addressId, addresses.id))
       .where(where)
-      .orderBy(desc(bookingAssignments.assignedAt))
+      .orderBy(
+        scope === "past"
+          ? desc(bookings.scheduledAt)
+          : desc(bookingAssignments.assignedAt)
+      )
       .limit(pageSize)
       .offset((page - 1) * pageSize);
 
+    // Joined to bookings because `scope` filters on the booking's status.
     const [countRow] = await db
       .select({ value: count() })
       .from(bookingAssignments)
+      .innerJoin(bookings, eq(bookingAssignments.bookingId, bookings.id))
       .where(where);
 
     const total = countRow?.value ?? 0;

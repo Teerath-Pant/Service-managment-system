@@ -6,7 +6,7 @@ import { toast } from 'sonner-native';
 import { Button } from '@/components/shared/ui/button';
 import { TextField } from '@/components/shared/ui/text-field';
 import { useTheme } from '@/lib/shared/use-theme';
-import { authClient } from '@/lib/shared/auth-client';
+import { authClient, useSessionUser } from '@/lib/shared/auth-client';
 import { client } from '@/lib/shared/rpc';
 import { AuthShell } from '@/components/shared/auth/auth-shell';
 import { cleanPhone, isValidEmail, isValidPhone, MIN_PASSWORD } from '@/components/shared/auth/validation';
@@ -21,6 +21,7 @@ export default function PartnerSignupScreen() {
   const [years, setYears] = useState('');
   const [bio, setBio] = useState('');
   const [loading, setLoading] = useState(false);
+  const { refetch } = useSessionUser();
   const valid = fullName.trim().length >= 2 && isValidPhone(phone) && isValidEmail(email.trim()) && password.length >= MIN_PASSWORD;
 
   const submit = async () => {
@@ -37,7 +38,9 @@ export default function PartnerSignupScreen() {
       });
       const { error } = await authClient.signIn.email({ email: email.trim(), password });
       if (error) throw new Error(error.message);
-      router.dismissAll();
+      // The partner area checks the session's role, so load the new session first.
+      await refetch();
+      if (router.canDismiss()) router.dismissAll();
       router.replace('/partner');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Could not create your account');

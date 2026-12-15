@@ -1,4 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
@@ -80,7 +81,7 @@ function Photo({ uri, tint }: { uri: string; tint: string }) {
   return (
     <View style={[styles.inner, { backgroundColor: tint }]}>
       <Animated.View style={[styles.fill, fade]}>
-        <Image source={{ uri }} alt="Your profile photo" resizeMode="cover" style={styles.fill} onLoad={() => shown.set(withTiming(1, { duration: 320 }))} />
+        <Image source={{ uri }} alt="Your profile photo" contentFit="cover" style={styles.fill} onLoad={() => shown.set(withTiming(1, { duration: 320 }))} />
       </Animated.View>
     </View>
   );

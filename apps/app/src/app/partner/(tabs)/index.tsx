@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,9 @@ import { Segmented } from '@/components/shared/ui/segmented';
 import { Tap } from '@/components/shared/ui/tap';
 import { useTheme } from '@/lib/shared/use-theme';
 import { STATUS_LABEL } from '@/lib/shared/bookings';
-import { useAssignments, useMyPartner, useRespond, useToggleOnline, type Assignment } from '@/lib/partner';
+import { useAssignments, useMyPartner, usePastAssignments, useRespond, useToggleOnline, type Assignment } from '@/lib/partner';
+import { morePages } from '@/lib/shared/rpc';
+import { JobListSkeleton } from '@/components/partner/job-card-skeleton';
 import { Toggle } from '@/components/shared/toggle';
 import { StatusPill } from '@/components/shared/status-pill';
 import { dayLabel, money, timeLabel } from '@/lib/shared/format';
@@ -22,11 +24,6 @@ const TABS = [
   { key: 'active' as const, label: 'Active' },
   { key: 'past' as const, label: 'Past' },
 ];
-const DONE = ['completed', 'cancelled', 'refunded'];
-
-const tabOf = (a: Assignment): Tab | null =>
-  // Offers waiting for accept/decline sit in Active, on top.
-  a.status === 'assigned' ? 'active' : a.status === 'accepted' ? (DONE.includes(a.booking.status) ? 'past' : 'active') : a.status === 'rejected' ? 'past' : null;
 
 /** Partner home: online switch, job offers to accept or decline, and the jobs in hand. */
 export default function JobsScreen() {
@@ -34,18 +31,15 @@ export default function JobsScreen() {
   const insets = useSafeAreaInsets();
   const me = useMyPartner();
   const online = useToggleOnline();
-  const jobs = useAssignments();
   const [tab, setTab] = useState<Tab>('active');
+  // Active: offers on top, then the soonest visit (sorted in useAssignments). Past: latest first, page by page.
+  const active = useAssignments();
+  const past = usePastAssignments(tab === 'past');
+  const jobs = tab === 'active' ? active : past;
   const p = me.data;
   const approved = p?.approvalStatus === 'approved';
 
-  const shown = (jobs.data?.items ?? [])
-    .filter((a) => tabOf(a) === tab)
-    .sort(
-      (a, b) =>
-        Number(b.status === 'assigned') - Number(a.status === 'assigned') ||
-        (tab === 'past' ? -1 : 1) * (new Date(a.booking.scheduledAt).getTime() - new Date(b.booking.scheduledAt).getTime()),
-    );
+  const shown = jobs.data?.items ?? [];
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
@@ -89,19 +83,27 @@ export default function JobsScreen() {
       </View>
 
       {jobs.isPending ? (
-        <ActivityIndicator style={styles.loading} color={theme.muted} />
+        <JobListSkeleton />
       ) : shown.length ? (
-        <ScrollView
+        // Virtualized: only the job cards near the screen are built.
+        <FlatList
+          data={shown}
+          keyExtractor={(a) => a.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
+          ItemSeparatorComponent={Gap}
+          initialNumToRender={5}
+          windowSize={7}
           refreshControl={<ThemedRefreshControl onRefresh={jobs.refetch} />}
-        >
-          {shown.map((a, i) => (
-            <Animated.View key={a.id} entering={FadeInDown.delay(i * 60).duration(350)}>
-              <JobCard job={a} />
+          {...(tab === 'past' ? morePages(past) : {})}
+          ListFooterComponent={tab === 'past' && past.isFetchingNextPage ? <ActivityIndicator style={styles.more} color={theme.muted} /> : undefined}
+          renderItem={({ item, index }) => (
+            // Delay capped so cards scrolled in later don't wait.
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 60).duration(350)}>
+              <JobCard job={item} />
             </Animated.View>
-          ))}
-        </ScrollView>
+          )}
+        />
       ) : (
         <View style={styles.empty}>
           <View style={[styles.emptyIcon, { backgroundColor: theme.field }]}>
@@ -193,8 +195,9 @@ const styles = StyleSheet.create({
   banner: { flexDirection: 'row', gap: 10, marginHorizontal: 16, marginTop: 14, padding: 12, borderRadius: 14 },
   bannerText: { flex: 1, fontSize: 13.5, lineHeight: 19 },
   switch: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
-  loading: { marginTop: 40 },
-  list: { padding: 16, gap: 12 },
+  more: { marginVertical: 16 },
+  list: { padding: 16 },
+  gap: { height: 12 },
   card: { borderRadius: 18, padding: 14, gap: 8, overflow: 'hidden' },
   // Flipkart-style tinted header band, edge to edge across the top of the card.
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, margin: -14, marginBottom: 4, paddingHorizontal: 14, paddingVertical: 12 },
@@ -210,3 +213,6 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 18, fontWeight: '800', marginTop: 16, letterSpacing: -0.3 },
   emptyNote: { fontSize: 14, marginTop: 6, textAlign: 'center' },
 });
+
+/** Space between job cards. */
+const Gap = () => <View style={styles.gap} />;

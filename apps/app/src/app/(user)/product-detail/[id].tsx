@@ -1,18 +1,20 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, ZoomIn, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { CalendarClock, Check, Clock } from 'lucide-react-native';
+import { CalendarClock, Check, Clock, ShoppingCart } from 'lucide-react-native';
+import { common } from '@/constants/colors';
+import { toast } from 'sonner-native';
 
 import { APP_NAME } from '@/constants/app';
 import { useTheme } from '@/lib/shared/use-theme';
 import { artFor, priceOf, usePackage, usePackageExtras } from '@/lib/shared/catalog';
 import { BOOKING_BAR_H, BookingBar } from '@/components/user/product-detail/booking-bar';
 import { Gallery } from '@/components/user/product-detail/gallery';
+import { ProductDetailSkeleton } from '@/components/user/screen-skeletons';
 import { InfoCard } from '@/components/shared/info-card';
 import { OptionLabel } from '@/components/user/product-detail/option-label';
 import { ReadMore } from '@/components/user/product-detail/read-more';
-import { RequestSheet } from '@/components/user/product-detail/request-sheet';
 import { BAR_H, TopBar } from '@/components/user/product-detail/top-bar';
 import { useAppStore } from '@/lib/shared/app-store';
 import { minutes, money } from '@/lib/shared/format';
@@ -20,17 +22,24 @@ import { minutes, money } from '@/lib/shared/format';
 /** How far the sheet's rounded top slides up over the photo. */
 const OVERLAP = 24;
 
-/** One service package: what's included, optional add-ons, and Send request (books it directly, no cart). */
+/** One service package: what's included, optional add-ons, Add to cart and Book now (as on the web). */
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const pkg = usePackage(id);
   const { features, addons } = usePackageExtras(id);
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const { user, cartCount } = useAppStore();
+  const { cart, cartCount, addToCart, setQty, setAddons } = useAppStore();
 
-  const [picked, setPicked] = useState<string[]>([]);
-  const [requesting, setRequesting] = useState(false);
+  // Once the package is in the cart, its add-ons live there; before that, here.
+  const line = cart.find((i) => i.packageId === id);
+  const [draft, setDraft] = useState<string[]>([]);
+  const picked = line?.addonIds ?? draft;
+  const toggle = (addonId: string) => {
+    const next = picked.includes(addonId) ? picked.filter((x) => x !== addonId) : [...picked, addonId];
+    if (line) setAddons(line.id, next);
+    else setDraft(next);
+  };
 
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -38,13 +47,7 @@ export default function ProductDetailScreen() {
   });
 
   if (pkg.isError) return <Redirect href="/home" />;
-  if (!pkg.data) {
-    return (
-      <View style={[styles.screen, styles.center, { backgroundColor: theme.bg }]}>
-        <ActivityIndicator color={theme.muted} />
-      </View>
-    );
-  }
+  if (!pkg.data) return <ProductDetailSkeleton />;
 
   const p = pkg.data;
   const heroH = Math.round(width * 0.9);
@@ -56,8 +59,27 @@ export default function ProductDetailScreen() {
   const total = price + addonTotal;
 
   const share = () => Share.share({ message: `${p.name} on ${APP_NAME}: ${money(price)}, ${minutes(p.durationMinutes)}.` });
-  // Guests log in first; login returns them here.
-  const request = () => (user ? setRequesting(true) : router.push('/login'));
+  // "Haircut added to cart / 2 in cart · ₹798"; a tap on the toast opens the cart.
+  const added = (qty: number) => {
+    const id = toast(`${p.name} added to cart`, {
+      description: `${qty} in cart · ${money(price * qty + addonTotal)}${chosen.length ? ` · ${chosen.length} add-on${chosen.length > 1 ? 's' : ''}` : ''}`,
+      icon: <ShoppingCart size={21} color={common.white} strokeWidth={2.2} />,
+      onPress: () => {
+        toast.dismiss(id);
+        router.push('/cart');
+      },
+    });
+  };
+  // Guests are sent to login by addToCart. The toast shows on the tap; a server error shows its own.
+  const add = () => {
+    if (line) {
+      setQty(line.id, line.qty + 1);
+      added(line.qty + 1);
+    } else {
+      addToCart(p.id, picked, () => added(1));
+    }
+  };
+  const book = () => (line ? router.push('/cart') : addToCart(p.id, picked, () => router.push('/cart')));
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
@@ -98,7 +120,7 @@ export default function ProductDetailScreen() {
                       key={a.id}
                       role="checkbox"
                       aria-checked={on}
-                      onPress={() => setPicked((s) => (on ? s.filter((x) => x !== a.id) : [...s, a.id]))}
+                      onPress={() => toggle(a.id)}
                       style={[styles.addon, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.line }]}
                     >
                       <View style={[styles.box, { borderColor: on ? theme.primary : theme.faint, backgroundColor: on ? theme.primary : 'transparent' }]}>
@@ -141,15 +163,13 @@ export default function ProductDetailScreen() {
         onShare={share}
         cartCount={cartCount}
       />
-      <BookingBar total={total} onPress={request} />
-      <RequestSheet open={requesting} onClose={() => setRequesting(false)} packageId={p.id} addonIds={picked} total={total} />
+      <BookingBar total={total} inCart={line?.qty ?? 0} onAdd={add} onBook={book} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  center: { alignItems: 'center', justifyContent: 'center' },
   sheet: { marginTop: -OVERLAP, borderTopLeftRadius: OVERLAP, borderTopRightRadius: OVERLAP, paddingHorizontal: 20, paddingTop: 22 },
   eyebrow: { fontSize: 11.5, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
   title: { fontSize: 27, lineHeight: 32, fontWeight: '800', letterSpacing: -0.9, marginTop: 8 },

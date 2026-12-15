@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ActivityIndicator, Image, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
 // Gesture-handler's ScrollView, so the chips scroll sideways above the pull-to-refresh list.
 import { ScrollView } from 'react-native-gesture-handler';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -9,51 +10,52 @@ import { Search } from 'lucide-react-native';
 
 import { Button } from '@/components/shared/ui/button';
 import { Tap } from '@/components/shared/ui/tap';
-import { PullScrollView } from '@/components/user/pull-scroll-view';
+import { PullFlatList, PullScrollView } from '@/components/user/pull-scroll-view';
 import { useTheme } from '@/lib/shared/use-theme';
-import { STATUS_LABEL, UPCOMING, useMyBookings, type BookingSummary } from '@/lib/shared/bookings';
-import { BookingCard } from '@/components/user/bookings/booking-card';
+import { FILTER_STATUSES, useBookingPages, usePastBookings, useUpcomingBookings, type BookingFilter } from '@/lib/shared/bookings';
+import { morePages } from '@/lib/shared/rpc';
+import { BookingCard, BookingCardSkeleton } from '@/components/user/bookings/booking-card';
+import { Skeleton } from '@/components/shared/ui/skeleton';
 import { useAppStore } from '@/lib/shared/app-store';
 
-type Filter = 'all' | 'upcoming' | 'completed' | 'cancelled';
-const FILTERS: { key: Filter; label: string }[] = [
+const FILTERS: { key: BookingFilter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'upcoming', label: 'Upcoming' },
   { key: 'completed', label: 'Completed' },
   { key: 'cancelled', label: 'Cancelled' },
 ];
-const EMPTY: Record<Filter, string> = {
+const EMPTY: Record<BookingFilter, string> = {
   all: 'No bookings yet',
   upcoming: 'No upcoming bookings',
   completed: 'No completed bookings yet',
   cancelled: 'No cancelled bookings',
 };
 
-const matches = (b: BookingSummary, f: Filter) =>
-  f === 'all' ||
-  (f === 'upcoming' && UPCOMING.includes(b.status)) ||
-  (f === 'completed' && b.status === 'completed') ||
-  (f === 'cancelled' && (b.status === 'cancelled' || b.status === 'refunded'));
-
-const time = (b: BookingSummary) => new Date(b.scheduledAt).getTime();
-
 /** Every booking, order-list style: search, status filters, and a rate-it strip on completed ones. */
 export default function BookingsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAppStore();
-  const bookings = useMyBookings(!!user);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<BookingFilter>('all');
   const [query, setQuery] = useState('');
-  const term = query.trim().toLowerCase();
+  // The search goes to the server once typing pauses, not on every letter.
+  const [term, setTerm] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setTerm(query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [query]);
 
-  // Upcoming first (soonest visit on top), then the rest (latest first).
-  const items = bookings.data?.items ?? [];
-  const upcoming = items.filter((b) => UPCOMING.includes(b.status)).sort((a, b) => time(a) - time(b));
-  const past = items.filter((b) => !UPCOMING.includes(b.status)).sort((a, b) => time(b) - time(a));
-  const shown = [...upcoming, ...past]
-    .filter((b) => matches(b, filter))
-    .filter((b) => !term || `${b.bookingNumber} ${b.serviceName ?? ''} ${(b.packageNames ?? []).join(' ')} ${STATUS_LABEL[b.status]}`.toLowerCase().includes(term));
+  // Browsing: upcoming first (soonest visit on top, all of them), then finished ones (latest first, page by page).
+  const upcoming = useUpcomingBookings(!!user);
+  const past = usePastBookings(filter === 'upcoming' ? 'all' : filter, !!user && !term && filter !== 'upcoming');
+  // Searching: every booking in the filter that matches, from the server, page by page.
+  const found = useBookingPages(FILTER_STATUSES[filter], { enabled: !!user && !!term, search: term });
+
+  const pages = term ? found : filter === 'upcoming' ? null : past;
+  const shown = term
+    ? (found.data?.items ?? [])
+    : [...(filter === 'all' || filter === 'upcoming' ? (upcoming.data?.items ?? []) : []), ...(filter === 'upcoming' ? [] : (past.data?.items ?? []))];
+  const pending = term ? found.isPending : filter === 'upcoming' ? upcoming.isPending : (filter === 'all' && upcoming.isPending) || past.isPending;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
@@ -89,19 +91,33 @@ export default function BookingsScreen() {
       </View>
       <View style={[styles.rule, { backgroundColor: theme.line }]} />
 
-      {user && bookings.isPending ? (
-        <View style={styles.empty}>
-          <ActivityIndicator color={theme.muted} />
-        </View>
-      ) : shown.length ? (
-        <PullScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
-          {shown.map((booking, i) => (
-            <Animated.View key={booking.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).duration(320)}>
+      {user && pending ? (
+        <Skeleton>
+          {Array.from({ length: 6 }, (_, i) => (
+            <View key={i}>
               {i > 0 ? <View style={[styles.rule, { backgroundColor: theme.line }]} /> : null}
-              <BookingCard booking={booking} />
-            </Animated.View>
+              <BookingCardSkeleton />
+            </View>
           ))}
-        </PullScrollView>
+        </Skeleton>
+      ) : shown.length ? (
+        // Virtualized: only the cards near the screen are built, so a long history stays smooth.
+        <PullFlatList
+          data={shown}
+          keyExtractor={(b) => b.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.list}
+          initialNumToRender={8}
+          windowSize={7}
+          ItemSeparatorComponent={() => <View style={[styles.rule, { backgroundColor: theme.line }]} />}
+          {...(pages ? morePages(pages) : {})}
+          ListFooterComponent={pages?.isFetchingNextPage ? <ActivityIndicator style={styles.more} color={theme.muted} /> : undefined}
+          renderItem={({ item, index }) => (
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 50).duration(320)}>
+              <BookingCard booking={item} />
+            </Animated.View>
+          )}
+        />
       ) : (
         // Scrollable even when empty, so pull-to-refresh still works.
         <PullScrollView contentContainerStyle={styles.empty}>
@@ -128,6 +144,7 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, fontWeight: '600' },
   rule: { height: StyleSheet.hairlineWidth },
   list: { paddingBottom: 24 },
+  more: { marginVertical: 16 },
   empty: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 40 },
   emptyArt: { width: 216, height: 180 },
   emptyTitle: { fontSize: 18, fontWeight: '800', marginTop: 8, letterSpacing: -0.3 },
