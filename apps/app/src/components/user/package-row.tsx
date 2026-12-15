@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 
 import { Cover } from '@/components/shared/ui/cover';
+import { Bone } from '@/components/shared/ui/skeleton';
 import { useTheme } from '@/lib/shared/use-theme';
 import { toService, type Package } from '@/lib/shared/catalog';
 import { minutes, money } from '@/lib/shared/format';
@@ -38,9 +39,27 @@ export function PackageRow({ pkg, from }: { pkg: Package; from?: string }) {
   );
 }
 
+/** PackageRow while loading: same size, so the list doesn't jump. Use inside a `Skeleton`. */
+export function PackageRowSkeleton() {
+  return (
+    <View style={styles.row}>
+      <Bone w={88} h={88} r={14} />
+      <View style={[styles.body, styles.ghost]}>
+        <View style={styles.ghostTop}>
+          <Bone w="80%" h={14} />
+          <Bone w="45%" h={11} />
+        </View>
+        <Bone w={72} h={15} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   // No card box: only the photo has a tile, the text sits on the page.
   row: { flexDirection: 'row', gap: 14, paddingVertical: 2 },
+  ghost: { paddingVertical: 4, paddingRight: 32 },
+  ghostTop: { gap: 8 },
   photo: { borderRadius: 14 },
   body: { flex: 1, justifyContent: 'space-between' },
   name: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },

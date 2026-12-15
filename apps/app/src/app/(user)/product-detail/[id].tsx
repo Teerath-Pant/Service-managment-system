@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, ZoomIn, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { CalendarClock, Check, Clock, ShoppingCart } from 'lucide-react-native';
@@ -11,6 +11,7 @@ import { useTheme } from '@/lib/shared/use-theme';
 import { artFor, priceOf, usePackage, usePackageExtras } from '@/lib/shared/catalog';
 import { BOOKING_BAR_H, BookingBar } from '@/components/user/product-detail/booking-bar';
 import { Gallery } from '@/components/user/product-detail/gallery';
+import { ProductDetailSkeleton } from '@/components/user/screen-skeletons';
 import { InfoCard } from '@/components/shared/info-card';
 import { OptionLabel } from '@/components/user/product-detail/option-label';
 import { ReadMore } from '@/components/user/product-detail/read-more';
@@ -46,13 +47,7 @@ export default function ProductDetailScreen() {
   });
 
   if (pkg.isError) return <Redirect href="/home" />;
-  if (!pkg.data) {
-    return (
-      <View style={[styles.screen, styles.center, { backgroundColor: theme.bg }]}>
-        <ActivityIndicator color={theme.muted} />
-      </View>
-    );
-  }
+  if (!pkg.data) return <ProductDetailSkeleton />;
 
   const p = pkg.data;
   const heroH = Math.round(width * 0.9);
@@ -175,7 +170,6 @@ export default function ProductDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  center: { alignItems: 'center', justifyContent: 'center' },
   sheet: { marginTop: -OVERLAP, borderTopLeftRadius: OVERLAP, borderTopRightRadius: OVERLAP, paddingHorizontal: 20, paddingTop: 22 },
   eyebrow: { fontSize: 11.5, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
   title: { fontSize: 27, lineHeight: 32, fontWeight: '800', letterSpacing: -0.9, marginTop: 8 },

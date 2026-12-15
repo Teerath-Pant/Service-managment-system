@@ -8,7 +8,7 @@ import { Button } from '@/components/shared/ui/button';
 import { StarRating } from '@/components/user/review/star-rating';
 import { FEEDBACK_DISMISSED_KEY } from '@/constants/app';
 import { useAppStore } from '@/lib/shared/app-store';
-import { useMyBookings } from '@/lib/shared/bookings';
+import { usePastBookings } from '@/lib/shared/bookings';
 import { useTheme } from '@/lib/shared/use-theme';
 
 const readDismissed = (): string[] => {
@@ -28,7 +28,8 @@ const readDismissed = (): string[] => {
 export function FeedbackPrompt() {
   const theme = useTheme();
   const { user } = useAppStore();
-  const bookings = useMyBookings(!!user).data?.items ?? [];
+  // The latest completed bookings (first page); a just-finished job is among them.
+  const bookings = usePastBookings('completed', !!user).data?.items ?? [];
   const [dismissed, setDismissed] = useState(readDismissed);
   const booking = user ? bookings.find((b) => b.status === 'completed' && !b.hasReview && !dismissed.includes(b.id)) : undefined;
   // Keeps the text on screen while the sheet slides away after `booking` is gone.

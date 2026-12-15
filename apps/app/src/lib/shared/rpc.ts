@@ -2,7 +2,7 @@ import { createORPCClient } from '@orpc/client';
 import { RPCLink } from '@orpc/client/fetch';
 import { createTanstackQueryUtils } from '@orpc/tanstack-query';
 import type { RpcContractRouterClient } from '@repo/rpc-contract';
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, type InfiniteData } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 
 import { API_URL, authClient } from './auth-client';
@@ -18,6 +18,34 @@ export const client: RpcContractRouterClient = createORPCClient(link);
 
 /** Typed query/mutation options: `useQuery(rpc.cart.get.queryOptions())`. */
 export const rpc = createTanstackQueryUtils(client);
+
+/** Rows per page for lists that load as you scroll. */
+export const PAGE_SIZE = 20;
+
+/**
+ * Options for a list endpoint with offset pagination, loaded page by page with `useInfiniteQuery`:
+ * `useInfiniteQuery(rpc.x.list.infiniteOptions({ input: (page: number) => ({ page, pageSize: PAGE_SIZE }), ...paged, select: allRows }))`.
+ */
+export const paged = {
+  initialPageParam: 1,
+  getNextPageParam: (last: { page: number; totalPages: number }) => (last.page < last.totalPages ? last.page + 1 : undefined),
+};
+
+/**
+ * Every loaded row in `data.items`, like a plain list query. A row added while scrolling pushes
+ * the others one place down, so the next page can repeat one; the first copy is kept.
+ */
+export const allRows = <T extends { id: string }>(d: InfiniteData<{ items: T[] }, unknown>) => ({
+  items: [...new Map(d.pages.flatMap((p) => p.items).map((x) => [x.id, x] as const)).values()],
+});
+
+/** FlatList props that load the next page when the user scrolls near the end. */
+export function morePages(q: { hasNextPage: boolean; isFetchingNextPage: boolean; fetchNextPage: () => unknown }) {
+  return {
+    onEndReachedThreshold: 0.5,
+    onEndReached: () => void (q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()),
+  };
+}
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },

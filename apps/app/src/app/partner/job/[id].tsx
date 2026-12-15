@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -7,6 +8,7 @@ import { toast } from 'sonner-native';
 import { CalendarClock, Camera, ClipboardList, MapPin, Phone, StickyNote, UserRound } from 'lucide-react-native';
 
 import { DirectionsButton } from '@/components/partner/directions-button';
+import { DetailSkeleton } from '@/components/shared/screen-skeletons';
 import { PhotoViewer } from '@/components/shared/photo-viewer';
 
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
@@ -50,7 +52,7 @@ export default function PartnerJobScreen() {
     return (
       <View style={[styles.screen, { backgroundColor: theme.bg }]}>
         <ScreenHeader title="Job" fill={theme.live} />
-        <ActivityIndicator style={styles.loading} color={theme.muted} />
+        <DetailSkeleton person style={styles.ghost} />
       </View>
     );
   }
@@ -213,7 +215,8 @@ export default function PartnerJobScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  loading: { marginTop: 40 },
+  // Loading: the skeleton starts where the content does.
+  ghost: { paddingTop: 16 },
   // Room under the dark header before the first card.
   content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },

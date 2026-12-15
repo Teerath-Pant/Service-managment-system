@@ -1,7 +1,9 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { CalendarClock, ChevronRight, CircleCheck, CircleX, Star } from 'lucide-react-native';
 
+import { Bone } from '@/components/shared/ui/skeleton';
 import { Tap } from '@/components/shared/ui/tap';
 import { common } from '@/constants/colors';
 import { imageUri } from '@/lib/shared/catalog';
@@ -92,8 +94,25 @@ export function BookingCard({ booking: b }: { booking: BookingSummary }) {
   );
 }
 
+/** BookingCard while loading. Use inside a `Skeleton`. */
+export function BookingCardSkeleton() {
+  return (
+    <View style={styles.row}>
+      <View style={styles.top}>
+        <Bone w={64} h={64} r={14} />
+        <View style={[styles.text, styles.ghost]}>
+          <Bone w="55%" h={15} />
+          <Bone w="75%" h={12} />
+          <Bone w="45%" h={12} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { paddingHorizontal: 16, paddingVertical: 16, gap: 14 },
+  ghost: { gap: 8, paddingRight: 34 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   tile: { width: 64, height: 64, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

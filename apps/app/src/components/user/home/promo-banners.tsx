@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, StyleSheet, Text, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, type ImageSource } from 'expo-image';
 // Gesture-handler's ScrollView, so the swipe works inside the home pull-to-refresh list.
 import { ScrollView } from 'react-native-gesture-handler';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -11,7 +12,7 @@ import { promos } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 
 // ponytail: dummy banners with local CC0 photos; swap for admin-managed banners when the API serves them.
-const BANNERS: { id: string; kicker: string; title: string; cta: string; image: ImageSourcePropType; tone: (typeof promos)[keyof typeof promos] }[] = [
+const BANNERS: { id: string; kicker: string; title: string; cta: string; image: ImageSource | number; tone: (typeof promos)[keyof typeof promos] }[] = [
   { id: 'welcome', kicker: 'NEW HERE?', title: 'Flat 20% off on\nyour first booking', cta: 'Book now', image: require('@/assets/images/photos/welcome-family.webp'), tone: promos.welcome },
   { id: 'clean', kicker: 'HOME CLEANING', title: 'Deep clean your\nhome from ₹499', cta: 'Explore', image: require('@/assets/images/photos/kitchen.webp'), tone: promos.plus },
   { id: 'salon', kicker: 'SALON AT HOME', title: 'Haircut & beard\nstarting ₹199', cta: 'Explore', image: require('@/assets/images/photos/beard.webp'), tone: promos.summer },
@@ -39,7 +40,7 @@ export function PromoBanners() {
         {BANNERS.map((b) => (
           <Tap key={b.id} label={`${b.title.replace('\n', ' ')}. ${b.cta}`} role="link" onPress={() => router.push('/search')} to={0.98}>
             <View style={[styles.card, { width: cardW }]}>
-              <Image source={b.image} alt="" resizeMode="cover" style={StyleSheet.absoluteFill} />
+              <Image source={b.image} alt="" contentFit="cover" style={StyleSheet.absoluteFill} />
               {/* Solid colour on the left for the text, fading to the photo on the right. */}
               <LinearGradient colors={[b.tone.gradient[1], b.tone.gradient[0], 'transparent']} locations={[0, 0.45, 0.85]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
               <View style={styles.body}>

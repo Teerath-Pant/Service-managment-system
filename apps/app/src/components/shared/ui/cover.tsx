@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import type { LucideIcon } from 'lucide-react-native';
@@ -7,7 +8,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { useTheme } from '@/lib/shared/use-theme';
 
 /** A soft colour tile with an icon; with an `image`, a skeleton shows until the photo fades in. */
-export type Art = { icon: LucideIcon; bg: string; ink: string; image?: ImageSourcePropType };
+export type Art = { icon: LucideIcon; bg: string; ink: string; image?: ImageSource | number };
 
 type Props = { art: Art; alt: string; width: number; height: number; iconSize?: number; style?: StyleProp<ViewStyle> };
 
@@ -43,7 +44,7 @@ export function Cover({ art, alt, width, height, iconSize, style }: Props) {
             <Image
               source={art.image}
               alt={alt}
-              resizeMode="cover"
+              contentFit="cover"
               style={{ width, height }}
               onLoad={() => shown.set(withTiming(1, { duration: 280 }, () => cancelAnimation(sweep)))}
               onError={() => setFailed(true)}

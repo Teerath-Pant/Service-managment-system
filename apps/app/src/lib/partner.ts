@@ -1,8 +1,8 @@
 // Partner side (packages/rpc-contract/src/partner-profiles.ts, partner-services.ts, bookings.ts "Partner").
 // Mirrors what apps/partner (web) calls.
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
-import { queryClient, rpc } from '@/lib/shared/rpc';
+import { allRows, PAGE_SIZE, paged, queryClient, rpc } from '@/lib/shared/rpc';
 import type { RPCClientOutputs } from '@/lib/shared/rpc-types';
 
 type Out = RPCClientOutputs;
@@ -26,9 +26,33 @@ export const useUpdatePartner = () => useMutation(P.updateProfile.mutationOption
 export const useToggleOnline = () => useMutation(P.toggleOnlineStatus.mutationOptions({ onSuccess: invalidate(P.getMy.key()) }));
 
 // ---- Jobs ----
-// ponytail: first 100 assignments, polled every 30s so new jobs show up; push notifications would replace the poll.
+const scheduled = (a: Assignment) => new Date(a.booking.scheduledAt).getTime();
+
+/**
+ * Jobs in hand: offers to answer (on top), then accepted jobs, soonest visit first.
+ * Polled every 30s so new offers show up; push notifications would replace the poll.
+ * ponytail: loads whole (up to 100, the server's page limit); a partner never holds that many open jobs.
+ */
 export const useAssignments = () =>
-  useQuery({ ...rpc.bookings.getMyAssignments.queryOptions({ input: { page: 1, pageSize: 100 } }), refetchInterval: 30_000 });
+  useQuery({
+    ...rpc.bookings.getMyAssignments.queryOptions({ input: { page: 1, pageSize: 100, scope: 'active' } }),
+    select: (d) => ({
+      ...d,
+      items: [...d.items].sort((a, b) => Number(b.status === 'assigned') - Number(a.status === 'assigned') || scheduled(a) - scheduled(b)),
+    }),
+    refetchInterval: 30_000,
+  });
+
+/** Finished and declined jobs, latest visit first, loaded page by page as the partner scrolls. */
+export const usePastAssignments = (enabled = true) =>
+  useInfiniteQuery(
+    rpc.bookings.getMyAssignments.infiniteOptions({
+      input: (page: number) => ({ page, pageSize: PAGE_SIZE, scope: 'past' as const }),
+      ...paged,
+      select: allRows,
+      enabled,
+    }),
+  );
 export const usePartnerJob = (id: string) => useQuery(rpc.bookings.getPartnerBookingById.queryOptions({ input: { id } }));
 const refreshJobs = invalidate(rpc.bookings.key());
 export const useRespond = () => useMutation(rpc.bookings.respondToAssignment.mutationOptions({ onSuccess: refreshJobs }));
@@ -41,10 +65,11 @@ export const MAX_BEFORE_PHOTOS = 10;
 
 // ---- Wallet ----
 const W = rpc.partnerWallet;
-const page = { input: { page: 1, pageSize: 50 } };
+const pageInput = (page: number) => ({ page, pageSize: PAGE_SIZE });
 export const usePartnerWallet = () => useQuery(W.summary.queryOptions());
-export const useEarnings = () => useQuery(W.earnings.queryOptions(page));
-export const usePayouts = () => useQuery(W.payouts.queryOptions(page));
+// Newest first, loaded page by page as the partner scrolls.
+export const useEarnings = () => useInfiniteQuery(W.earnings.infiniteOptions({ input: pageInput, ...paged, select: allRows }));
+export const usePayouts = () => useInfiniteQuery(W.payouts.infiniteOptions({ input: pageInput, ...paged, select: allRows }));
 export const useWithdraw = () => useMutation(W.withdraw.mutationOptions({ onSuccess: invalidate(W.key()) }));
 
 /** The one step a partner takes next on an accepted job (server: allowedTransitions). */

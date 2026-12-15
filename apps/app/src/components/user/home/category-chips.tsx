@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Cover } from '@/components/shared/ui/cover';
+import { Bone, Skeleton } from '@/components/shared/ui/skeleton';
 import { Tap } from '@/components/shared/ui/tap';
 import { useTheme } from '@/lib/shared/use-theme';
 import { SPRING } from '@/constants/motion';
@@ -57,8 +58,25 @@ function Chip({ category, selected, dimmed, onPress }: { category: Category; sel
   );
 }
 
+/** The chip row while categories load: as many round placeholders as fit on screen. */
+export function CategoryChipsSkeleton() {
+  return (
+    <Skeleton style={[styles.row, styles.ghostRow]}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <View key={i} style={styles.chip}>
+          <View style={styles.slot}>
+            <Bone w={58} h={58} round />
+          </View>
+          <Bone w={50} h={10} />
+        </View>
+      ))}
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { paddingHorizontal: 12, paddingTop: 4, gap: 4 },
+  ghostRow: { flexDirection: 'row', overflow: 'hidden' },
   chip: { width: 76, alignItems: 'center', gap: 5 },
   slot: { width: 68, height: 68, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 34, borderWidth: 2.5 },

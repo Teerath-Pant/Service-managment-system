@@ -70,6 +70,8 @@ type AppStore = {
   setQty: (id: string, qty: number) => void;
   /** Replaces a cart line's add-ons. */
   setAddons: (id: string, addonIds: string[]) => void;
+  /** An add or an update is on its way to the server. */
+  cartBusy: boolean;
   clearCart: () => void;
   /** Where the service happens; shared by the home header and checkout. */
   /** Null until the user saves an address. */
@@ -117,6 +119,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     addToCart: cart.add,
     setQty: cart.setQty,
     setAddons: cart.setAddons,
+    cartBusy: cart.busy,
     clearCart: cart.clear,
     address: addresses.find((a) => a.id === addressId) ?? addresses.find((a) => a.id === defaultId) ?? null,
     setAddressId,

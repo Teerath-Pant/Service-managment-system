@@ -1,13 +1,15 @@
 import { useRef, type ReactNode } from 'react';
-import { StyleSheet, type ScrollViewProps } from 'react-native';
+import { StyleSheet, type FlatListProps, type ScrollViewProps } from 'react-native';
 import LottieView from 'lottie-react-native';
-import { GestureDetector, ScrollView, usePanGesture } from 'react-native-gesture-handler';
+import { FlatList, GestureDetector, ScrollView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useQueryClient } from '@tanstack/react-query';
 
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
+// createAnimatedComponent drops FlatList's item type; PullFlatList puts it back.
+const AnimatedFlatList = Animated.createAnimatedComponent(FlatList) as unknown as typeof FlatList;
 const LOADER = require('@/assets/lootie/loading.json');
 
 /** Pull this far (and hold here while loading) to refresh. */
@@ -18,8 +20,7 @@ const RESIST = 0.5;
 /** Long enough to see the spinner even when the data comes back at once. */
 const MIN_MS = 700;
 
-type Props = Omit<ScrollViewProps, 'onScroll' | 'refreshControl'> & {
-  children: ReactNode;
+type Extra = {
   /** The content's `gap`, cancelled so the folded spinner takes no room. */
   contentGap?: number;
   /** Receives the scroll offset, for headers that react to scrolling. */
@@ -27,13 +28,12 @@ type Props = Omit<ScrollViewProps, 'onScroll' | 'refreshControl'> & {
 };
 
 /**
- * A vertical ScrollView with pull-to-refresh, iOS Mail style: at the top, dragging down pulls
- * the list with the finger and shows a small spinner above it. Let go past GAP and every
- * query on screen refetches; the list holds there until the data is in, then slides back.
- * A pan gesture runs alongside the scroll (react-native-gesture-handler), so it works on Android,
- * where the list itself cannot move past the top.
+ * Pull-to-refresh, iOS Mail style: at the top, dragging down pulls the list with the finger and
+ * shows a small spinner above it. Let go past GAP and every query on screen refetches; the list
+ * holds there until the data is in, then slides back. A pan gesture runs alongside the scroll
+ * (react-native-gesture-handler), so it works on Android, where the list cannot move past the top.
  */
-export function PullScrollView({ children, contentGap = 0, scrollY: outerY, ...scroll }: Props) {
+function usePull(outerY: SharedValue<number> | undefined, contentGap: number) {
   const queryClient = useQueryClient();
   const ownY = useSharedValue(0);
   const scrollY = outerY ?? ownY;
@@ -90,24 +90,52 @@ export function PullScrollView({ children, contentGap = 0, scrollY: outerY, ...s
     },
   });
 
-  const gap = useAnimatedStyle(() => ({ height: pull.get(), opacity: Math.min(1, pull.get() / GAP) }));
+  const gapStyle = useAnimatedStyle(() => ({ height: pull.get(), opacity: Math.min(1, pull.get() / GAP) }));
+  const spinner = (
+    <Animated.View style={[styles.gap, { marginBottom: -contentGap }, gapStyle]}>
+      <LottieView source={LOADER} autoPlay loop style={styles.loader} />
+    </Animated.View>
+  );
 
+  // The pull replaces the platform's bounce and stretch at the top.
+  const scrollProps = { onScroll, scrollEventThrottle: 16, bounces: false, overScrollMode: 'never' as const };
+  return { pan, spinner, scrollProps };
+}
+
+/** A vertical ScrollView with pull-to-refresh. */
+export function PullScrollView({ children, contentGap = 0, scrollY, ...scroll }: Omit<ScrollViewProps, 'onScroll' | 'refreshControl'> & Extra & { children: ReactNode }) {
+  const { pan, spinner, scrollProps } = usePull(scrollY, contentGap);
   return (
     <GestureDetector gesture={pan}>
-      <AnimatedScrollView
-        {...scroll}
-        simultaneousWith={pan}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        // The pull replaces the platform's bounce and stretch at the top.
-        bounces={false}
-        overScrollMode="never"
-      >
-        <Animated.View style={[styles.gap, { marginBottom: -contentGap }, gap]}>
-          <LottieView source={LOADER} autoPlay loop style={styles.loader} />
-        </Animated.View>
+      <AnimatedScrollView {...scroll} {...scrollProps} simultaneousWith={pan}>
+        {spinner}
         {children}
       </AnimatedScrollView>
+    </GestureDetector>
+  );
+}
+
+/** A FlatList (renders only the rows near the screen) with the same pull-to-refresh. */
+export function PullFlatList<T>({
+  contentGap = 0,
+  scrollY,
+  header,
+  ...list
+}: Omit<FlatListProps<T>, 'onScroll' | 'refreshControl' | 'ListHeaderComponent'> & Extra & { /** Shown above the rows, under the spinner. */ header?: ReactNode }) {
+  const { pan, spinner, scrollProps } = usePull(scrollY, contentGap);
+  return (
+    <GestureDetector gesture={pan}>
+      <AnimatedFlatList
+        {...list}
+        {...scrollProps}
+        simultaneousWith={pan}
+        ListHeaderComponent={
+          <>
+            {spinner}
+            {header}
+          </>
+        }
+      />
     </GestureDetector>
   );
 }

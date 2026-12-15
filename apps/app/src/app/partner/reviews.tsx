@@ -1,7 +1,8 @@
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Star } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { ReviewListSkeleton } from '@/components/shared/screen-skeletons';
 import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useMyPartner, usePartnerReviews } from '@/lib/partner';
@@ -17,7 +18,7 @@ export default function PartnerReviewsScreen() {
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Customer reviews" />
       {reviews.isPending ? (
-        <ActivityIndicator style={styles.loading} color={theme.muted} />
+        <ReviewListSkeleton />
       ) : (
         <FlatList
           data={reviews.data?.items ?? []}
@@ -45,7 +46,6 @@ export default function PartnerReviewsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  loading: { marginTop: 40 },
   content: { padding: 16, paddingTop: 4, gap: 10 },
   card: { borderRadius: 18, borderWidth: 1, padding: 14, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
