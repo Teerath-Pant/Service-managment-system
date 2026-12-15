@@ -1,14 +1,14 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { useTheme } from '@/lib/shared/use-theme';
 
 type Props = { slots: string[]; booked: string[]; selected: string; onSelect: (slot: string) => void };
 
-/** Equal-width time chips. Taken slots are dashed and can't be picked. */
+/** One horizontal, scrollable row of time chips (like the days). Taken slots are dashed and can't be picked. */
 export function SlotPicker({ slots, booked, selected, onSelect }: Props) {
   const theme = useTheme();
   return (
-    <View role="radiogroup" aria-label="Time" style={styles.row}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} role="radiogroup" aria-label="Time">
       {slots.map((slot) => {
         const taken = booked.includes(slot);
         const on = slot === selected;
@@ -37,13 +37,13 @@ export function SlotPicker({ slots, booked, selected, onSelect }: Props) {
           </Pressable>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 7 },
-  chip: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  row: { gap: 8, paddingHorizontal: 2 },
+  chip: { minWidth: 76, height: 44, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
   label: { fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] },
   taken: { textDecorationLine: 'line-through' },
 });

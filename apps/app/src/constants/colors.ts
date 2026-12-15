@@ -176,6 +176,14 @@ export const toastColors = {
   },
 };
 
+/** Toast card per situation (white icon and text on top). Plain `toast()` is info. */
+export const toastTone = {
+  success: '#16A34A',
+  error: '#DC2626',
+  warning: '#D97706',
+  info: '#2874F0',
+};
+
 /** Logo colours (also baked into assets/images icon PNGs; keep both in step). */
 export const brand = {
   tile: '#17120F',

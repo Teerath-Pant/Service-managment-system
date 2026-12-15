@@ -22,5 +22,6 @@ export const rpc = createTanstackQueryUtils(client);
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
   queryCache: new QueryCache({ onError: (e) => toast.error(e.message) }),
-  mutationCache: new MutationCache({ onError: (e) => toast.error(e.message) }),
+  // meta.silent: the mutation shows its own errors.
+  mutationCache: new MutationCache({ onError: (e, _v, _c, m) => void (m.meta?.silent || toast.error(e.message)) }),
 });

@@ -18,7 +18,7 @@ const MOVE = LinearTransition.duration(260);
 
 export default function CartScreen() {
   const theme = useTheme();
-  const { cart, cartLines, cartLoading, cartCount, cartTotal, setQty, clearCart } = useAppStore();
+  const { cart, cartLines, cartLoading, cartCount, cartTotal, setQty, setAddons, clearCart } = useAppStore();
   const [code, setCode] = useState<string | null>(null);
   const coupon = useCoupon(code, cartTotal);
   // An estimate with the server's rules; the booking the server creates is the final price.
@@ -40,7 +40,11 @@ export default function CartScreen() {
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: CHECKOUT_BAR_H + 48 }]}>
             {cart.map((item, i) => (
               <Animated.View key={item.id} entering={FadeInDown.delay(i * 50).duration(360)} exiting={FadeOut.duration(180)} layout={MOVE}>
-                <CartItemCard item={item} onQty={(qty) => setQty(item.id, qty)} />
+                <CartItemCard
+                  item={item}
+                  onQty={(qty) => setQty(item.id, qty)}
+                  onRemoveAddon={(addonId) => setAddons(item.id, (item.addonIds ?? []).filter((x) => x !== addonId))}
+                />
               </Animated.View>
             ))}
 
@@ -63,5 +67,6 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   loader: { marginTop: 48 },
-  content: { paddingHorizontal: 16, paddingTop: 4, gap: 10 },
+  // Room under the dark header before the first card.
+  content: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
 });
