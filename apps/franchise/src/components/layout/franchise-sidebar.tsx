@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
+  UserCheck,
   Users,
   Wallet,
 } from "lucide-react";
@@ -41,6 +42,7 @@ const NAV_GROUPS = [
       { to: "/partners", label: "Partners", icon: Briefcase, exact: false },
       { to: "/services", label: "Services", icon: Layers, exact: false },
       { to: "/customers", label: "Customers", icon: Users, exact: false },
+      { to: "/staff", label: "Staff Members", icon: UserCheck, exact: false },
     ],
   },
   {

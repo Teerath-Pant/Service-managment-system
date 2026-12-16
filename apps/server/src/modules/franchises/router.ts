@@ -1,7 +1,12 @@
 import { o } from "@/rpc";
-import { adminProcedure, franchiseProcedure } from "@/rpc/procedures";
+import {
+  adminProcedure,
+  franchiseProcedure,
+  staffProcedure,
+} from "@/rpc/procedures";
 
 import { FranchiseService } from "./service";
+import { FranchiseStaffService } from "./staff-service";
 
 export const franchisesRouter = o.franchises.router({
   list: adminProcedure.franchises.list.handler(
@@ -32,5 +37,31 @@ export const franchisesRouter = o.franchises.router({
   updateMy: franchiseProcedure.franchises.updateMy.handler(
     async ({ input, context }) =>
       await FranchiseService.updateMy(context.user.id, input)
+  ),
+
+  staff: o.franchises.staff.router({
+    list: franchiseProcedure.franchises.staff.list.handler(
+      async ({ input, context }) =>
+        await FranchiseStaffService.list(context.user.id, input)
+    ),
+
+    create: franchiseProcedure.franchises.staff.create.handler(
+      async ({ input, context }) =>
+        await FranchiseStaffService.create(context.user.id, input)
+    ),
+
+    update: franchiseProcedure.franchises.staff.update.handler(
+      async ({ input, context }) =>
+        await FranchiseStaffService.update(context.user.id, input)
+    ),
+
+    delete: franchiseProcedure.franchises.staff.delete.handler(
+      async ({ input, context }) =>
+        await FranchiseStaffService.delete(context.user.id, input.id)
+    ),
+  }),
+
+  staffMe: staffProcedure.franchises.staffMe.handler(
+    async ({ context }) => await FranchiseStaffService.getStaffMe(context.user.id)
   ),
 });

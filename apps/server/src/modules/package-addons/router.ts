@@ -1,14 +1,17 @@
+import { StaffPermission } from "@repo/shared/enums";
 import { o } from "@/rpc";
-import { adminProcedure, publicProcedure } from "@/rpc/procedures";
+import { operatorProcedure, publicProcedure } from "@/rpc/procedures";
 
 import { PackageAddonService } from "./service";
 
+const manageServices = operatorProcedure(StaffPermission.manage_services);
+
 export const packageAddonsRouter = o.services.packages.addons.router({
-  create: adminProcedure.services.packages.addons.create.handler(
+  create: manageServices.services.packages.addons.create.handler(
     async ({ input }) => await PackageAddonService.create(input)
   ),
 
-  update: adminProcedure.services.packages.addons.update.handler(
+  update: manageServices.services.packages.addons.update.handler(
     async ({ input }) => await PackageAddonService.update(input)
   ),
 

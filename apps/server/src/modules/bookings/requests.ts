@@ -205,12 +205,18 @@ export const RequestService = {
   // Approved, active partners who listed the requested service, nearest first.
   // When the request has a picked package, only partners offering that
   // package (assigning checks the same).
-  listPartners: async (bookingId: string): Promise<RequestPartnerOutput[]> => {
+  listPartners: async (
+    bookingId: string,
+    franchiseId?: string
+  ): Promise<RequestPartnerOutput[]> => {
     const booking = await db.query.bookings.findFirst({
       where: { id: bookingId },
     });
 
-    if (!booking) {
+    if (
+      !booking ||
+      (franchiseId !== undefined && booking.franchiseId !== franchiseId)
+    ) {
       throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
     }
 
@@ -238,7 +244,8 @@ export const RequestService = {
       .where(
         and(
           eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.approved),
-          eq(partnerProfiles.status, PartnerStatus.active)
+          eq(partnerProfiles.status, PartnerStatus.active),
+          eq(partnerProfiles.franchiseId, booking.franchiseId)
         )
       );
 

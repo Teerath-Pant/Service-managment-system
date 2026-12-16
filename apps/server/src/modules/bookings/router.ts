@@ -1,16 +1,19 @@
-import { Role } from "@repo/shared/enums";
+import { Role, StaffPermission } from "@repo/shared/enums";
 
 import { o } from "@/rpc";
 import {
-  adminProcedure,
+  operatorProcedure,
   partnerProcedure,
   protectedProcedure,
+  resolveOperatorFranchiseId,
 } from "@/rpc/procedures";
 
 import { NotificationEvents } from "@/modules/notifications/events";
 
 import { RequestService } from "./requests";
 import { BookingService } from "./service";
+
+const manageBookings = operatorProcedure(StaffPermission.manage_bookings);
 
 export const bookingsRouter = o.bookings.router({
   // Customer
@@ -133,42 +136,99 @@ export const bookingsRouter = o.bookings.router({
       await BookingService.uploadImage(input, context.user.id, Role.partner)
   ),
 
-  // Admin
-  listAll: adminProcedure.bookings.listAll.handler(
-    async ({ input }) => await BookingService.listAll(input)
+  // Admin / Franchise / Staff
+  listAll: manageBookings.bookings.listAll.handler(
+    async ({ input, context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_bookings]
+      );
+      return await BookingService.listAll(input, franchiseId);
+    }
   ),
 
   listPartnersForRequest:
-    adminProcedure.bookings.listPartnersForRequest.handler(
-      async ({ input }) => await RequestService.listPartners(input.id)
+    manageBookings.bookings.listPartnersForRequest.handler(
+      async ({ input, context }) => {
+        const franchiseId = await resolveOperatorFranchiseId(
+          context.user.id,
+          context.user.role,
+          [StaffPermission.manage_bookings]
+        );
+        return await RequestService.listPartners(input.id, franchiseId);
+      }
     ),
 
-  getById: adminProcedure.bookings.getById.handler(
-    async ({ input }) => await BookingService.getById(input.id)
+  getById: manageBookings.bookings.getById.handler(
+    async ({ input, context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_bookings]
+      );
+      return await BookingService.getById(input.id, franchiseId);
+    }
   ),
 
-  assign: adminProcedure.bookings.assign.handler(
+  assign: manageBookings.bookings.assign.handler(
     async ({ input, context }) => {
-      const result = await BookingService.assign(input, context.user.id);
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_bookings]
+      );
+      const result = await BookingService.assign(
+        input,
+        context.user.id,
+        false,
+        franchiseId
+      );
       void NotificationEvents.partnerAssigned(input.bookingId);
       return result;
     }
   ),
 
-  unassign: adminProcedure.bookings.unassign.handler(
-    async ({ input, context }) =>
-      await BookingService.unassign(input.id, context.user.id)
+  unassign: manageBookings.bookings.unassign.handler(
+    async ({ input, context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_bookings]
+      );
+      return await BookingService.unassign(
+        input.id,
+        context.user.id,
+        franchiseId
+      );
+    }
   ),
 
-  adminCancel: adminProcedure.bookings.adminCancel.handler(
+  adminCancel: manageBookings.bookings.adminCancel.handler(
     async ({ input, context }) => {
-      const result = await BookingService.adminCancel(input, context.user.id);
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_bookings]
+      );
+      const result = await BookingService.adminCancel(
+        input,
+        context.user.id,
+        franchiseId
+      );
       void NotificationEvents.cancelled(input.bookingId, "admin");
       return result;
     }
   ),
 
-  getStatusHistory: adminProcedure.bookings.getStatusHistory.handler(
-    async ({ input }) => await BookingService.getStatusHistory(input.id)
+  getStatusHistory: manageBookings.bookings.getStatusHistory.handler(
+    async ({ input, context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_bookings]
+      );
+      return await BookingService.getStatusHistory(input.id, franchiseId);
+    }
   ),
 });

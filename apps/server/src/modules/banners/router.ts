@@ -1,22 +1,25 @@
+import { StaffPermission } from "@repo/shared/enums";
 import { o } from "@/rpc";
-import { adminProcedure, publicProcedure } from "@/rpc/procedures";
+import { operatorProcedure, publicProcedure } from "@/rpc/procedures";
 
 import { BannerService } from "./service";
 
+const manageBanners = operatorProcedure(StaffPermission.manage_banners);
+
 export const bannersRouter = o.banners.router({
-  create: adminProcedure.banners.create.handler(
+  create: manageBanners.banners.create.handler(
     async ({ input }) => await BannerService.create(input)
   ),
 
-  update: adminProcedure.banners.update.handler(
+  update: manageBanners.banners.update.handler(
     async ({ input }) => await BannerService.update(input)
   ),
 
-  delete: adminProcedure.banners.delete.handler(
+  delete: manageBanners.banners.delete.handler(
     async ({ input }) => await BannerService.delete(input.id)
   ),
 
-  list: adminProcedure.banners.list.handler(
+  list: manageBanners.banners.list.handler(
     async () => await BannerService.list()
   ),
 

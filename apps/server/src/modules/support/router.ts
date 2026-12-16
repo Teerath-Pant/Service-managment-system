@@ -1,15 +1,20 @@
-import { Role } from "@repo/shared/enums";
+import { Role, StaffPermission } from "@repo/shared/enums";
 
 import { NotificationEvents } from "@/modules/notifications/events";
 import { o } from "@/rpc";
-import { adminProcedure, protectedProcedure } from "@/rpc/procedures";
+import { operatorProcedure, protectedProcedure } from "@/rpc/procedures";
 
 import { SupportService } from "./service";
 import type { Actor } from "./service";
 
+const manageSupport = operatorProcedure(StaffPermission.manage_support);
+
 const actorOf = (user: { id: string; role?: string | null }): Actor => ({
   id: user.id,
-  isAdmin: user.role === Role.admin,
+  isAdmin:
+    user.role === Role.admin ||
+    user.role === Role.franchise ||
+    user.role === Role.staff,
 });
 
 export const supportRouter = o.support.router({
@@ -54,12 +59,12 @@ export const supportRouter = o.support.router({
       await SupportService.close(input.id, actorOf(context.user))
   ),
 
-  // Admin
-  listAll: adminProcedure.support.listAll.handler(
+  // Admin / Franchise / Staff
+  listAll: manageSupport.support.listAll.handler(
     async ({ input }) => await SupportService.listAll(input)
   ),
 
-  update: adminProcedure.support.update.handler(async ({ input }) => {
+  update: manageSupport.support.update.handler(async ({ input }) => {
     const ticket = await SupportService.update(input);
     if (input.status !== undefined) {
       void NotificationEvents.ticketStatusChanged(ticket.id);

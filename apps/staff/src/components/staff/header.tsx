@@ -1,10 +1,11 @@
+import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
-import { Bell, Menu, RefreshCw, Shield } from "lucide-react";
+import { Bell, Building2, Menu, RefreshCw, Shield } from "lucide-react";
 import { useState } from "react";
-import { getStaffSession } from "@/lib/staff-auth";
+import { useStaffContext } from "@/hooks/use-staff-context";
 
 type Props = {
   setSidebarOpen: (open: boolean) => void;
@@ -25,6 +26,12 @@ function getActivePageQueryKeys(pathname: string) {
   }
   if (pathname.startsWith("/bookings")) {
     return [rpc.bookings.key()];
+  }
+  if (pathname.startsWith("/partners")) {
+    return [rpc.partners.key()];
+  }
+  if (pathname.startsWith("/customers")) {
+    return [rpc.customerProfiles.key()];
   }
   if (pathname.startsWith("/services") || pathname.startsWith("/service/")) {
     return [rpc.services.packages.key()];
@@ -55,8 +62,17 @@ export default function StaffHeader({
   setSidebarOpen,
   onOpenNotifications,
 }: Props) {
-  const session = getStaffSession();
-  const userName = session?.email ?? "Staff";
+  const { data: sessionData } = authClient.useSession();
+  const { staff } = useStaffContext();
+
+  const userName =
+    staff?.fullName ??
+    sessionData?.user.name ??
+    sessionData?.user.email ??
+    "Staff";
+  const franchiseLabel = staff
+    ? `${staff.franchiseName} · ${staff.franchiseCity}`
+    : "Franchise Staff";
 
   const queryClient = useQueryClient();
   const location = useLocation();
@@ -90,7 +106,7 @@ export default function StaffHeader({
 
   return (
     <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-7">
-      <div className="flex items-center">
+      <div className="flex items-center gap-3">
         <button
           type="button"
           aria-label="Open navigation"
@@ -101,6 +117,13 @@ export default function StaffHeader({
         >
           <Menu className="h-5 w-5" />
         </button>
+
+        <div className="hidden items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-1.5 sm:flex">
+          <Building2 className="h-3.5 w-3.5 text-[#ff8c00]" />
+          <span className="max-w-60 truncate text-xs font-bold text-slate-700">
+            {franchiseLabel}
+          </span>
+        </div>
       </div>
 
       <div className="flex items-center gap-2.5 sm:gap-3">

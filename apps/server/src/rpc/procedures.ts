@@ -1,6 +1,10 @@
 import { ORPCError } from "@orpc/server";
 import { hasRole } from "@repo/auth";
-import { Role } from "@repo/shared/enums";
+import { db } from "@repo/db";
+import { franchises, franchiseMembers } from "@repo/db/schema";
+import { FranchiseStatus, Role } from "@repo/shared/enums";
+import type { StaffPermission } from "@repo/shared/enums";
+import { eq } from "drizzle-orm";
 
 import { AuditService } from "@/modules/audit/service";
 
@@ -43,6 +47,8 @@ export const franchiseProcedure: typeof protectedProcedure = requireRole(
   Role.franchise
 );
 
+export const staffProcedure: typeof protectedProcedure = requireRole(Role.staff);
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const ENTITY_KEYS = [
   "id",
@@ -70,6 +76,28 @@ const uuidOf = (obj: unknown): string | null => {
 const isRead = (name: string) =>
   /^(?:get|list)/u.test(name) && name !== "getDocumentImageUrls";
 
+const recordAuditIfWrite = async (
+  actorId: string,
+  path: readonly string[],
+  input: unknown,
+  output: unknown
+) => {
+  const name = path.at(-1) ?? "";
+  if (isRead(name)) {
+    return;
+  }
+  await AuditService.record({
+    actorId,
+    action: name,
+    entityType: path.slice(0, -1).join("."),
+    entityId: uuidOf(input) ?? uuidOf(output),
+    metadata:
+      typeof input === "object" && input !== null
+        ? Object.fromEntries(Object.entries(input))
+        : null,
+  });
+};
+
 // Admin role check + automatic audit: every successful admin write is
 // recorded (who/what/which record). One middleware keeps the type small.
 const adminOnly = protectedProcedure.use(
@@ -81,22 +109,83 @@ const adminOnly = protectedProcedure.use(
 
     // oxlint-disable-next-line node/callback-return
     const result = await next();
-    const name = path.at(-1) ?? "";
-    if (!isRead(name)) {
-      void AuditService.record({
-        actorId: context.user.id,
-        action: name,
-        entityType: path.slice(0, -1).join("."),
-        entityId: uuidOf(input) ?? uuidOf(result.output),
-        metadata:
-          typeof input === "object" && input !== null
-            ? Object.fromEntries(Object.entries(input))
-            : null,
-      });
-    }
+    void recordAuditIfWrite(context.user.id, path, input, result.output);
     return result;
   }
 );
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
 export const adminProcedure = adminOnly as typeof protectedProcedure;
+
+export async function resolveOperatorFranchiseId(
+  userId: string,
+  role: string,
+  requiredPermissions: readonly StaffPermission[]
+): Promise<string | undefined> {
+  if (role === Role.admin) {
+    return undefined;
+  }
+
+  if (role !== Role.franchise && role !== Role.staff) {
+    throw new ORPCError("FORBIDDEN");
+  }
+
+  const [member] = await db
+    .select({
+      franchiseId: franchiseMembers.franchiseId,
+      isActive: franchiseMembers.isActive,
+      permissions: franchiseMembers.permissions,
+      franchiseStatus: franchises.status,
+    })
+    .from(franchiseMembers)
+    .innerJoin(franchises, eq(franchises.id, franchiseMembers.franchiseId))
+    .where(eq(franchiseMembers.userId, userId))
+    .limit(1);
+
+  if (!member || !member.isActive) {
+    throw new ORPCError("FORBIDDEN", {
+      message: "Your franchise member account is inactive or missing.",
+    });
+  }
+
+  if (member.franchiseStatus !== FranchiseStatus.active) {
+    throw new ORPCError("FORBIDDEN", {
+      message: "Your franchise is currently suspended or inactive.",
+    });
+  }
+
+  if (
+    role === Role.staff &&
+    requiredPermissions.length > 0 &&
+    !requiredPermissions.some((perm) => member.permissions.includes(perm))
+  ) {
+    throw new ORPCError("FORBIDDEN", {
+      message: "You do not have permission for this action.",
+    });
+  }
+
+  return member.franchiseId;
+}
+
+/**
+ * Allows Super Admin (unscoped), Franchise Owner (franchise-scoped), and
+ * Staff with any of `requiredPermissions` (franchise-scoped).
+ */
+export const operatorProcedure = (
+  ...requiredPermissions: StaffPermission[]
+) => {
+  const proc = protectedProcedure.use(
+    async ({ context, next, path }, input) => {
+      await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        requiredPermissions
+      );
+      const result = await next();
+      void recordAuditIfWrite(context.user.id, path, input, result.output);
+      return result;
+    }
+  );
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  return proc as typeof protectedProcedure;
+};

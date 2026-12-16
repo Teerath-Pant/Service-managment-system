@@ -1,9 +1,10 @@
-import { TicketStatus } from "@repo/shared/enums";
+import { StaffPermission } from "@repo/shared/enums";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery } from "@tanstack/react-query";
 import type { LinkProps } from "@tanstack/react-router";
 import {
+  Briefcase,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -12,11 +13,25 @@ import {
   Megaphone,
   Shapes,
   Ticket,
+  Users,
 } from "lucide-react";
 import { StatCard } from "@/components/staff/shared/stat-card";
 import type { StatCardTone } from "@/components/staff/shared/stat-card";
+import { useStaffContext } from "@/hooks/use-staff-context";
 
 export function StaffDashboardStats() {
+  const { hasPermission } = useStaffContext();
+  const canBookings = hasPermission(StaffPermission.manage_bookings);
+  const canServices = hasPermission(StaffPermission.manage_services);
+  const canPartners = hasPermission(
+    StaffPermission.manage_partners,
+    StaffPermission.verify_partners,
+  );
+  const canCustomers = hasPermission(StaffPermission.manage_customers);
+  const canSupport = hasPermission(StaffPermission.manage_support);
+  const canBanners = hasPermission(StaffPermission.manage_banners);
+  const canCoupons = hasPermission(StaffPermission.manage_coupons);
+
   const statsQuery = useQuery(
     rpc.dashboard.getAdminStats.queryOptions({
       refetchInterval: pollEvery(30_000),
@@ -27,6 +42,7 @@ export function StaffDashboardStats() {
     rpc.services.packages.list.queryOptions({
       input: { page: 1, pageSize: 1 },
       refetchInterval: pollEvery(30_000),
+      enabled: canServices,
     }),
   );
 
@@ -34,22 +50,28 @@ export function StaffDashboardStats() {
     rpc.services.categories.list.queryOptions({
       input: { page: 1, pageSize: 1 },
       refetchInterval: pollEvery(30_000),
+      enabled: canServices,
     }),
   );
 
   const openSupportQuery = useQuery(
     rpc.support.listAll.queryOptions({
-      input: { page: 1, pageSize: 1, status: TicketStatus.open },
+      input: { page: 1, pageSize: 1 },
       refetchInterval: pollEvery(30_000),
+      enabled: canSupport,
     }),
   );
 
   const bannersQuery = useQuery(
-    rpc.banners.list.queryOptions({ input: undefined }),
+    rpc.banners.list.queryOptions({
+      input: undefined,
+      enabled: canBanners,
+    }),
   );
   const couponsQuery = useQuery(
     rpc.coupons.list.queryOptions({
       input: { page: 1, pageSize: 1 },
+      enabled: canCoupons,
     }),
   );
 
@@ -60,8 +82,9 @@ export function StaffDashboardStats() {
     icon: typeof Clock;
     tone: StatCardTone;
     featured?: boolean;
-    to: LinkProps["to"];
+    to?: LinkProps["to"];
     search?: Record<string, string | undefined>;
+    visible: boolean;
   }[] = [
     {
       label: "Pending Bookings",
@@ -75,6 +98,7 @@ export function StaffDashboardStats() {
       featured: true,
       to: "/bookings",
       search: { status: "pending" },
+      visible: canBookings,
     },
     {
       label: "Active Bookings",
@@ -84,6 +108,7 @@ export function StaffDashboardStats() {
       tone: "amber",
       to: "/bookings",
       search: { status: "all" },
+      visible: canBookings,
     },
     {
       label: "Completed Bookings",
@@ -93,14 +118,34 @@ export function StaffDashboardStats() {
       tone: "emerald",
       to: "/bookings",
       search: { status: "completed" },
+      visible: canBookings,
     },
     {
-      label: "Open Support Tickets",
+      label: "Approved Partners",
+      value: statsQuery.data?.totalApprovedPartners,
+      badge: "Franchise Team",
+      icon: Briefcase,
+      tone: "indigo",
+      to: "/partners",
+      visible: canPartners,
+    },
+    {
+      label: "Franchise Customers",
+      value: statsQuery.data?.totalCustomers,
+      badge: "Accounts",
+      icon: Users,
+      tone: "blue",
+      to: "/customers",
+      visible: canCustomers,
+    },
+    {
+      label: "Support Tickets",
       value: openSupportQuery.data?.total,
       badge: "Helpdesk",
       icon: LifeBuoy,
       tone: "rose",
       to: "/support",
+      visible: canSupport,
     },
     {
       label: "Service Categories",
@@ -109,6 +154,7 @@ export function StaffDashboardStats() {
       icon: Shapes,
       tone: "slate",
       to: "/categories",
+      visible: canServices,
     },
     {
       label: "Total Services",
@@ -117,6 +163,7 @@ export function StaffDashboardStats() {
       icon: Layers,
       tone: "blue",
       to: "/services",
+      visible: canServices,
     },
     {
       label: "Banners",
@@ -125,6 +172,7 @@ export function StaffDashboardStats() {
       icon: Megaphone,
       tone: "indigo",
       to: "/banners",
+      visible: canBanners,
     },
     {
       label: "Promo Coupons",
@@ -133,12 +181,15 @@ export function StaffDashboardStats() {
       icon: Ticket,
       tone: "orange",
       to: "/coupons",
+      visible: canCoupons,
     },
   ];
 
+  const visibleStats = stats.filter((item) => item.visible);
+
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-      {stats.map((stat) => (
+      {visibleStats.map((stat) => (
         <StatCard
           key={stat.label}
           label={stat.label}

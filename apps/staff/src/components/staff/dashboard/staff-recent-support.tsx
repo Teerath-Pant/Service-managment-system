@@ -1,3 +1,4 @@
+import { StaffPermission } from "@repo/shared/enums";
 import {
   TicketPriorityBadge,
   TicketStatusBadge,
@@ -7,13 +8,22 @@ import { rpc } from "@shared/lib/rpc";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, LifeBuoy, Loader2 } from "lucide-react";
+import { useStaffContext } from "@/hooks/use-staff-context";
 
 export function StaffRecentSupport() {
+  const { hasPermission } = useStaffContext();
+  const canSupport = hasPermission(StaffPermission.manage_support);
+
   const { data, isLoading } = useQuery(
     rpc.support.listAll.queryOptions({
       input: { page: 1, pageSize: 5 },
+      enabled: canSupport,
     }),
   );
+
+  if (!canSupport) {
+    return null;
+  }
 
   const items = data?.items ?? [];
 

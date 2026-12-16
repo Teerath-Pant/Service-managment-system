@@ -1,9 +1,11 @@
+import { StaffPermission } from "@repo/shared/enums";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
+  Briefcase,
   CalendarDays,
   Layers,
   LayoutDashboard,
@@ -13,8 +15,10 @@ import {
   Shapes,
   ShieldCheck,
   Ticket,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useStaffContext } from "@/hooks/use-staff-context";
 import { signOutStaff } from "@/lib/staff-auth";
 
 type Props = {
@@ -31,6 +35,8 @@ const navActive =
 
 export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { staff, hasPermission } = useStaffContext();
 
   const unreadQuery = useQuery(
     rpc.notifications.unreadCount.queryOptions({
@@ -39,8 +45,21 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   );
   const unreadCount = unreadQuery.data?.count ?? 0;
 
+  const canBookings = hasPermission(StaffPermission.manage_bookings);
+  const canPartners = hasPermission(
+    StaffPermission.manage_partners,
+    StaffPermission.verify_partners,
+  );
+  const canCustomers = hasPermission(StaffPermission.manage_customers);
+  const canSupport = hasPermission(StaffPermission.manage_support);
+  const canServices = hasPermission(StaffPermission.manage_services);
+  const canBanners = hasPermission(StaffPermission.manage_banners);
+  const canCoupons = hasPermission(StaffPermission.manage_coupons);
+  const showCatalogSection = canServices || canBanners || canCoupons;
+
   const handleSignOut = async () => {
     await signOutStaff();
+    queryClient.clear();
     toast.success("Signed out");
     void navigate({ to: "/login" });
   };
@@ -67,12 +86,12 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#ff8c00] to-amber-500 text-white shadow-sm shadow-orange-500/25">
               <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-lg font-extrabold leading-none tracking-tight text-slate-900">
                 Premium<span className="text-[#ff8c00]">Serve</span>
               </h2>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                Staff Panel
+              <p className="mt-1 truncate text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                {staff?.designation ?? "Staff Panel"}
               </p>
             </div>
           </div>
@@ -93,89 +112,133 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
             <span>Dashboard</span>
           </Link>
 
-          <Link
-            to="/bookings"
-            onClick={() => {
-              setSidebarOpen(false);
-            }}
-            className={navLinkBase}
-            inactiveProps={{ className: navInactive }}
-            activeProps={{ className: navActive }}
-          >
-            <CalendarDays className="h-4.5 w-4.5 shrink-0" />
-            <span>Bookings</span>
-          </Link>
+          {canBookings && (
+            <Link
+              to="/bookings"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <CalendarDays className="h-4.5 w-4.5 shrink-0" />
+              <span>Bookings</span>
+            </Link>
+          )}
 
-          <Link
-            to="/support"
-            onClick={() => {
-              setSidebarOpen(false);
-            }}
-            className={navLinkBase}
-            inactiveProps={{ className: navInactive }}
-            activeProps={{ className: navActive }}
-          >
-            <LifeBuoy className="h-4.5 w-4.5 shrink-0" />
-            <span>Support</span>
-          </Link>
+          {canPartners && (
+            <Link
+              to="/partners"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <Briefcase className="h-4.5 w-4.5 shrink-0" />
+              <span>Partners</span>
+            </Link>
+          )}
 
-          <div className="pt-3">
-            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-              Catalog &amp; Marketing
-            </p>
-          </div>
+          {canCustomers && (
+            <Link
+              to="/customers"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <Users className="h-4.5 w-4.5 shrink-0" />
+              <span>Customers</span>
+            </Link>
+          )}
 
-          <Link
-            to="/categories"
-            onClick={() => {
-              setSidebarOpen(false);
-            }}
-            className={navLinkBase}
-            inactiveProps={{ className: navInactive }}
-            activeProps={{ className: navActive }}
-          >
-            <Shapes className="h-4.5 w-4.5 shrink-0" />
-            <span>Categories</span>
-          </Link>
+          {canSupport && (
+            <Link
+              to="/support"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <LifeBuoy className="h-4.5 w-4.5 shrink-0" />
+              <span>Support</span>
+            </Link>
+          )}
 
-          <Link
-            to="/services"
-            onClick={() => {
-              setSidebarOpen(false);
-            }}
-            className={navLinkBase}
-            inactiveProps={{ className: navInactive }}
-            activeProps={{ className: navActive }}
-          >
-            <Layers className="h-4.5 w-4.5 shrink-0" />
-            <span>Services</span>
-          </Link>
+          {showCatalogSection && (
+            <div className="pt-3">
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Catalog &amp; Marketing
+              </p>
+            </div>
+          )}
 
-          <Link
-            to="/banners"
-            onClick={() => {
-              setSidebarOpen(false);
-            }}
-            className={navLinkBase}
-            inactiveProps={{ className: navInactive }}
-            activeProps={{ className: navActive }}
-          >
-            <Megaphone className="h-4.5 w-4.5 shrink-0" />
-            <span>Banners</span>
-          </Link>
+          {canServices && (
+            <>
+              <Link
+                to="/categories"
+                onClick={() => {
+                  setSidebarOpen(false);
+                }}
+                className={navLinkBase}
+                inactiveProps={{ className: navInactive }}
+                activeProps={{ className: navActive }}
+              >
+                <Shapes className="h-4.5 w-4.5 shrink-0" />
+                <span>Categories</span>
+              </Link>
 
-          <Link
-            to="/coupons"
-            onClick={() => {
-              setSidebarOpen(false);
-            }}
-            className={navLinkBase}
-            inactiveProps={{ className: navInactive }}
-            activeProps={{ className: navActive }}
-          >
-            <Ticket className="h-4.5 w-4.5 shrink-0" />
-            <span>Coupons</span>
-          </Link>
+              <Link
+                to="/services"
+                onClick={() => {
+                  setSidebarOpen(false);
+                }}
+                className={navLinkBase}
+                inactiveProps={{ className: navInactive }}
+                activeProps={{ className: navActive }}
+              >
+                <Layers className="h-4.5 w-4.5 shrink-0" />
+                <span>Services</span>
+              </Link>
+            </>
+          )}
+
+          {canBanners && (
+            <Link
+              to="/banners"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <Megaphone className="h-4.5 w-4.5 shrink-0" />
+              <span>Banners</span>
+            </Link>
+          )}
+
+          {canCoupons && (
+            <Link
+              to="/coupons"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <Ticket className="h-4.5 w-4.5 shrink-0" />
+              <span>Coupons</span>
+            </Link>
+          )}
 
           <div className="pt-3">
             <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">

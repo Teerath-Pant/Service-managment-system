@@ -575,17 +575,21 @@ export const PartnerProfileService = {
     return location;
   },
 
-  // Admin
+  // Admin / Franchise / Staff
   listAll: async (
     input: OffsetPaginationParsed & {
       approvalStatus?: PartnerApprovalStatus;
       status?: PartnerStatus;
       bookingId?: string;
-    }
+    },
+    franchiseId?: string
   ): Promise<OffsetPaginationResult<PartnerProfileListOutput>> => {
     const { page, pageSize, approvalStatus, status, bookingId } = input;
 
     const filters = [];
+    if (franchiseId !== undefined) {
+      filters.push(eq(partnerProfiles.franchiseId, franchiseId));
+    }
     if (approvalStatus !== undefined) {
       filters.push(eq(partnerProfiles.approvalStatus, approvalStatus));
     }
@@ -685,11 +689,14 @@ export const PartnerProfileService = {
     };
   },
 
-  get: async (id: string): Promise<PartnerProfileOutput> => {
+  get: async (id: string, franchiseId?: string): Promise<PartnerProfileOutput> => {
     const profile = await db.query.partnerProfiles.findFirst({
       where: { id },
     });
-    if (!profile) {
+    if (
+      !profile ||
+      (franchiseId !== undefined && profile.franchiseId !== franchiseId)
+    ) {
       throw new DatabaseError(
         "Partner profile not found",
         "NOT_FOUND",
@@ -700,20 +707,32 @@ export const PartnerProfileService = {
   },
 
   listDocumentsByPartnerId: async (
-    partnerId: string
-  ): Promise<PartnerDocumentOutput[]> =>
-    await db.query.partnerDocuments.findMany({
+    partnerId: string,
+    franchiseId?: string
+  ): Promise<PartnerDocumentOutput[]> => {
+    await PartnerProfileService.get(partnerId, franchiseId);
+    return await db.query.partnerDocuments.findMany({
       where: { partnerId },
-    }),
+    });
+  },
 
   updateApprovalStatus: async (
     partnerId: string,
-    approvalStatus: PartnerApprovalStatus
+    approvalStatus: PartnerApprovalStatus,
+    actorId?: string,
+    franchiseId?: string
   ): Promise<PartnerProfileOutput> => {
+    const existing = await PartnerProfileService.get(partnerId, franchiseId);
     const [updated] = await db
       .update(partnerProfiles)
-      .set({ approvalStatus, updatedAt: new Date() })
-      .where(eq(partnerProfiles.id, partnerId))
+      .set({
+        approvalStatus,
+        ...(approvalStatus === "approved" && actorId !== undefined
+          ? { approvedBy: actorId }
+          : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(partnerProfiles.id, existing.id))
       .returning();
 
     if (!updated) {
@@ -728,12 +747,14 @@ export const PartnerProfileService = {
 
   updateStatus: async (
     partnerId: string,
-    status: PartnerStatus
+    status: PartnerStatus,
+    franchiseId?: string
   ): Promise<PartnerProfileOutput> => {
+    const existing = await PartnerProfileService.get(partnerId, franchiseId);
     const [updated] = await db
       .update(partnerProfiles)
       .set({ status, updatedAt: new Date() })
-      .where(eq(partnerProfiles.id, partnerId))
+      .where(eq(partnerProfiles.id, existing.id))
       .returning();
 
     if (!updated) {
@@ -772,8 +793,21 @@ export const PartnerProfileService = {
     documentId: string,
     verified: boolean,
     adminUserId: string,
-    reason?: string
+    reason?: string,
+    franchiseId?: string
   ): Promise<PartnerDocumentOutput> => {
+    const doc = await db.query.partnerDocuments.findFirst({
+      where: { id: documentId },
+    });
+    if (!doc) {
+      throw new DatabaseError(
+        "Partner document not found",
+        "NOT_FOUND",
+        "partnerDocument"
+      );
+    }
+    await PartnerProfileService.get(doc.partnerId, franchiseId);
+
     const [updated] = await db
       .update(partnerDocuments)
       .set({
@@ -797,7 +831,8 @@ export const PartnerProfileService = {
   },
 
   getDocumentImageUrls: async (
-    documentId: string
+    documentId: string,
+    franchiseId?: string
   ): Promise<{ front: string; back: string | null }> => {
     const doc = await db.query.partnerDocuments.findFirst({
       where: { id: documentId },
@@ -809,6 +844,7 @@ export const PartnerProfileService = {
         "partnerDocument"
       );
     }
+    await PartnerProfileService.get(doc.partnerId, franchiseId);
     return {
       front: await storage.getPrivateUrl(doc.frontImage),
       back:

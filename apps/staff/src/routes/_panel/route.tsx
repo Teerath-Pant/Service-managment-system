@@ -1,14 +1,15 @@
+import { authClient } from "@shared/lib/auth-client";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import StaffHeader from "@/components/staff/header";
 import NotificationDrawer from "@/components/staff/notification-drawer";
 import StaffSidebar from "@/components/staff/sidebar";
-import { isStaffAuthenticated } from "@/lib/staff-auth";
 
 /* oxlint-disable typescript/only-throw-error */
 export const Route = createFileRoute("/_panel")({
-  beforeLoad: ({ location }) => {
-    if (!isStaffAuthenticated()) {
+  beforeLoad: async ({ location }) => {
+    const session = await authClient.getSession();
+    if (session.data?.user.role !== "staff") {
       throw redirect({
         to: "/login",
         search: { redirect: location.pathname },

@@ -8,6 +8,9 @@ export type FranchiseStatus = typeof FranchiseStatus.$type;
 
 export const StaffPermission = defineEnum([
   "manage_bookings",
+  "manage_services",
+  "manage_partners",
+  "manage_customers",
   "manage_support",
   "verify_partners",
   "manage_coupons",

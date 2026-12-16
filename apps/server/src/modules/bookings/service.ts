@@ -541,14 +541,18 @@ export const BookingService = {
 
   adminCancel: async (
     input: CancelBookingInput,
-    adminUserId: string
+    adminUserId: string,
+    franchiseId?: string
   ): Promise<BookingCancellationOutput> =>
     await db.transaction(async (tx) => {
       const booking = await tx.query.bookings.findFirst({
         where: { id: input.bookingId },
       });
 
-      if (!booking) {
+      if (
+        !booking ||
+        (franchiseId !== undefined && booking.franchiseId !== franchiseId)
+      ) {
         throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
       }
 
@@ -699,18 +703,23 @@ export const BookingService = {
       return reschedule;
     }),
 
-  // actorUserId: admin (any booking) or, with ownerOnly, the customer who owns it.
+  // actorUserId: admin/franchise/staff or, with ownerOnly, the customer who owns it.
   assign: async (
     input: AssignPartnerInput,
     actorUserId: string,
-    ownerOnly = false
+    ownerOnly = false,
+    franchiseId?: string
   ): Promise<BookingAssignmentOutput> =>
     await db.transaction(async (tx) => {
       const booking = await tx.query.bookings.findFirst({
         where: { id: input.bookingId },
       });
 
-      if (!booking || (ownerOnly && booking.customerId !== actorUserId)) {
+      if (
+        !booking ||
+        (ownerOnly && booking.customerId !== actorUserId) ||
+        (franchiseId !== undefined && booking.franchiseId !== franchiseId)
+      ) {
         throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
       }
 
@@ -744,7 +753,10 @@ export const BookingService = {
         where: { id: input.partnerId },
       });
 
-      if (!partner) {
+      if (
+        !partner ||
+        (franchiseId !== undefined && partner.franchiseId !== franchiseId)
+      ) {
         throw new DatabaseError(
           "Partner not found",
           "NOT_FOUND",
@@ -839,6 +851,7 @@ export const BookingService = {
           assignedAt: now,
           acceptedAt: now,
           rejectedAt: null,
+          assignedBy: actorUserId,
         })
         .returning();
 
@@ -871,13 +884,17 @@ export const BookingService = {
    */
   unassign: async (
     bookingId: string,
-    adminUserId: string
+    adminUserId: string,
+    franchiseId?: string
   ): Promise<{ ok: true }> =>
     await db.transaction(async (tx) => {
       const booking = await tx.query.bookings.findFirst({
         where: { id: bookingId },
       });
-      if (!booking) {
+      if (
+        !booking ||
+        (franchiseId !== undefined && booking.franchiseId !== franchiseId)
+      ) {
         throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
       }
 
@@ -1990,11 +2007,15 @@ export const BookingService = {
     input: OffsetPaginationParsed & {
       status?: BookingStatus;
       customerId?: string;
-    }
+    },
+    franchiseId?: string
   ): Promise<OffsetPaginationResult<AdminBookingOutput>> => {
     const { page, pageSize, status, customerId } = input;
 
     const filters = [];
+    if (franchiseId !== undefined) {
+      filters.push(eq(bookings.franchiseId, franchiseId));
+    }
     if (status !== undefined) {
       filters.push(eq(bookings.status, status));
     }
@@ -2080,12 +2101,22 @@ export const BookingService = {
     };
   },
 
-  getById: async (bookingId: string): Promise<AdminBookingOutput> => {
+  getById: async (
+    bookingId: string,
+    franchiseId?: string
+  ): Promise<AdminBookingOutput> => {
     const [row] = await db
       .select()
       .from(bookings)
       .innerJoin(users, eq(bookings.customerId, users.id))
-      .where(eq(bookings.id, bookingId))
+      .where(
+        franchiseId === undefined
+          ? eq(bookings.id, bookingId)
+          : and(
+              eq(bookings.id, bookingId),
+              eq(bookings.franchiseId, franchiseId)
+            )
+      )
       .limit(1);
 
     if (!row) {
@@ -2147,13 +2178,17 @@ export const BookingService = {
   },
 
   getStatusHistory: async (
-    bookingId: string
+    bookingId: string,
+    franchiseId?: string
   ): Promise<BookingStatusHistoryOutput[]> => {
     const booking = await db.query.bookings.findFirst({
       where: { id: bookingId },
     });
 
-    if (!booking) {
+    if (
+      !booking ||
+      (franchiseId !== undefined && booking.franchiseId !== franchiseId)
+    ) {
       throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
     }
 

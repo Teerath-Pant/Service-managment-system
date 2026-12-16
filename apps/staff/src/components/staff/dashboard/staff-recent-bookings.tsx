@@ -1,3 +1,4 @@
+import { StaffPermission } from "@repo/shared/enums";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery } from "@tanstack/react-query";
@@ -8,14 +9,23 @@ import {
   formatDateTime,
 } from "@/components/staff/booking/booking-format";
 import BookingStatusBadge from "@/components/staff/booking/booking-status-badge";
+import { useStaffContext } from "@/hooks/use-staff-context";
 
 export function StaffRecentBookings() {
+  const { hasPermission } = useStaffContext();
+  const canBookings = hasPermission(StaffPermission.manage_bookings);
+
   const { data, isLoading } = useQuery(
     rpc.bookings.listAll.queryOptions({
       input: { page: 1, pageSize: 6 },
       refetchInterval: pollEvery(30_000),
+      enabled: canBookings,
     }),
   );
+
+  if (!canBookings) {
+    return null;
+  }
 
   const items = data?.items ?? [];
 

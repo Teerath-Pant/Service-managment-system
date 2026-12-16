@@ -1,6 +1,12 @@
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
-import { customerProfiles, users } from "@repo/db/schema";
+import {
+  addresses,
+  bookings,
+  customerProfiles,
+  franchiseAreas,
+  users,
+} from "@repo/db/schema";
 import type {
   UpdateCustomerProfileParsed,
   CustomerProfileOutput,
@@ -11,7 +17,7 @@ import type {
   OffsetPaginationResult,
 } from "@repo/schemas/pagination";
 import { Role } from "@repo/shared/enums";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, inArray, or } from "drizzle-orm";
 
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
@@ -136,11 +142,39 @@ export const CustomerProfileService = {
     return row;
   },
 
-  // Admin
+  // Admin / Franchise / Staff
   listAll: async (
-    input: OffsetPaginationParsed
+    input: OffsetPaginationParsed,
+    franchiseId?: string
   ): Promise<OffsetPaginationResult<CustomerProfileListOutput>> => {
     const { page, pageSize } = input;
+
+    const where =
+      franchiseId === undefined
+        ? eq(users.role, Role.customer)
+        : and(
+            eq(users.role, Role.customer),
+            or(
+              inArray(
+                customerProfiles.userId,
+                db
+                  .select({ id: bookings.customerId })
+                  .from(bookings)
+                  .where(eq(bookings.franchiseId, franchiseId))
+              ),
+              inArray(
+                customerProfiles.defaultAddressId,
+                db
+                  .select({ id: addresses.id })
+                  .from(addresses)
+                  .innerJoin(
+                    franchiseAreas,
+                    eq(franchiseAreas.postalCode, addresses.postalCode)
+                  )
+                  .where(eq(franchiseAreas.franchiseId, franchiseId))
+              )
+            )
+          );
 
     return await paginate({
       query: db
@@ -157,13 +191,13 @@ export const CustomerProfileService = {
         })
         .from(customerProfiles)
         .innerJoin(users, eq(customerProfiles.userId, users.id))
-        .where(eq(users.role, Role.customer))
+        .where(where)
         .orderBy(desc(customerProfiles.createdAt)),
       countQuery: db
         .select({ value: count() })
         .from(customerProfiles)
         .innerJoin(users, eq(customerProfiles.userId, users.id))
-        .where(eq(users.role, Role.customer)),
+        .where(where),
       page,
       pageSize,
     });

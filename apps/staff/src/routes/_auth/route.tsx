@@ -1,10 +1,11 @@
+import { authClient } from "@shared/lib/auth-client";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { isStaffAuthenticated } from "@/lib/staff-auth";
 
 /* oxlint-disable typescript/only-throw-error */
 export const Route = createFileRoute("/_auth")({
-  beforeLoad: () => {
-    if (isStaffAuthenticated()) {
+  beforeLoad: async () => {
+    const session = await authClient.getSession();
+    if (session.data?.user.role === "staff") {
       throw redirect({ to: "/" });
     }
   },

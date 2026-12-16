@@ -40,6 +40,10 @@ function StaffLoginPage() {
       const target =
         redirectTo !== undefined && redirectTo !== "" ? redirectTo : "/";
       await navigate({ to: target });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Invalid login credentials",
+      );
     } finally {
       setSubmitting(false);
     }
