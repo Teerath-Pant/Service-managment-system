@@ -48,6 +48,8 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.users.id,
       to: r.carts.userId,
     }),
+
+    member: r.one.franchiseMembers({ from: r.users.id, to: r.franchiseMembers.userId }),
   },
 
   sessions: {
@@ -345,5 +347,20 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.packageAddons.packageId,
       to: r.servicePackages.id,
     }),
+  },
+
+  // franchise
+  franchises: {
+    areas: r.many.franchiseAreas({ from: r.franchises.id, to: r.franchiseAreas.franchiseId }),
+    members: r.many.franchiseMembers({ from: r.franchises.id, to: r.franchiseMembers.franchiseId }),
+    bookings: r.many.bookings({ from: r.franchises.id, to: r.bookings.franchiseId }),
+    partners: r.many.partnerProfiles({ from: r.franchises.id, to: r.partnerProfiles.franchiseId }),
+  },
+  franchiseAreas: {
+    franchise: r.one.franchises({ from: r.franchiseAreas.franchiseId, to: r.franchises.id }),
+  },
+  franchiseMembers: {
+    user: r.one.users({ from: r.franchiseMembers.userId, to: r.users.id }),
+    franchise: r.one.franchises({ from: r.franchiseMembers.franchiseId, to: r.franchises.id }),
   },
 }));

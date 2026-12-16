@@ -22,6 +22,8 @@ export const env = createEnv({
     CORS_ORIGIN: origins,
     CORS_ORIGIN_PARTNER: origins.optional(),
     CORS_ORIGIN_ADMIN: origins.optional(),
+    CORS_ORIGIN_FRANCHISE: origins.optional(),
+    CORS_ORIGIN_STAFF: origins.optional(),
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),

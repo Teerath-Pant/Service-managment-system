@@ -20,7 +20,10 @@ import {
   NotificationDeliveryStatus,
   WalletTransactionType,
   WalletTransactionSource,
+  FranchiseStatus,
+  StaffPermission
 } from "@repo/shared/enums";
+
 import { sql } from "drizzle-orm";
 import * as d from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
@@ -30,6 +33,7 @@ export const roleEnum = d.pgEnum("role", Role.values);
 export const genderEnum = d.pgEnum("gender", Gender.values);
 
 export const documentTypeEnum = d.pgEnum("document_type", DocumentType.values);
+export const franchiseStatusEnum = d.pgEnum("franchise_status", FranchiseStatus.values);
 
 export const partnerStatusEnum = d.pgEnum(
   "partner_status",
@@ -278,6 +282,8 @@ export const partnerProfiles = d.snakeCase.table(
     averageRating: d.numeric({ precision: 3, scale: 2 }).notNull().default("0"),
     totalReviews: d.integer().notNull().default(0),
     completedJobs: d.integer().notNull().default(0),
+    franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict"     }),
+    approvedBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
     commissionPercentage: d
       .numeric({ precision: 5, scale: 2 })
       .notNull()
@@ -290,6 +296,7 @@ export const partnerProfiles = d.snakeCase.table(
     //
     d.index("idx_partner_profiles_approval_status").on(t.approvalStatus),
     d.index("idx_partner_profiles_status").on(t.status),
+    d.index("idx_partner_profiles_franchise_id_approval").on(t.franchiseId, t.approvalStatus),
     //
     d.check(
       "ck_partner_profiles_experience_years_non_negative",
@@ -505,6 +512,7 @@ export const banners = d.snakeCase.table(
       .references(() => serviceSubCategories.id, { onDelete: "cascade" }),
     sortOrder: d.integer().notNull().default(0),
     isActive: d.boolean().notNull().default(true),
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "cascade" }),
   },
   (t) => [d.index("idx_banners_sub_category_id").on(t.subCategoryId)]
 );
@@ -681,6 +689,7 @@ export const bookings = d.snakeCase.table(
     couponId: d.uuid().references(() => coupons.id, { onDelete: "set null" }),
     totalAmount: d.numeric({ precision: 12, scale: 2 }).notNull(),
     notes: d.text(),
+    franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict" }),
     cancelReason: d.text(),
     // Partner's note on the problem found on site, sent to admin with the before photos.
     partnerReport: d.text(),
@@ -698,6 +707,8 @@ export const bookings = d.snakeCase.table(
     d.index("idx_bookings_scheduled_at").on(t.scheduledAt),
     d.index("idx_bookings_customer_id_status").on(t.customerId, t.status),
     d.index("idx_bookings_created_at").on(t.createdAt),
+    d.index("idx_bookings_franchise_id_status").on(t.franchiseId, t.status),
+    d.index("idx_bookings_franchise_id_scheduled_at").on(t.franchiseId, t.scheduledAt),
     //
     d.check("ck_bookings_subtotal_non_negative", sql`${t.subtotal} >= 0`),
     d.check(
@@ -786,6 +797,7 @@ export const bookingAssignments = d.snakeCase.table(
     acceptedAt: d.timestamp(),
     rejectedAt: d.timestamp(),
     status: bookingAssignmentStatusEnum().notNull(),
+    assignedBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
   },
   (t) => [
     d.index("idx_booking_assignments_booking_id").on(t.bookingId),
@@ -1010,6 +1022,7 @@ export const coupons = d.snakeCase.table(
     startsAt: d.timestamp().notNull(),
     expiresAt: d.timestamp().notNull(),
     isActive: d.boolean().notNull().default(true),
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "cascade" }),
   },
   (t) => [
     d.unique("uq_coupons_code").on(t.code),
@@ -1113,11 +1126,14 @@ export const supportTickets = d.snakeCase.table(
     description: d.text().notNull(),
     status: ticketStatusEnum().notNull().default("open"),
     priority: ticketPriorityEnum().notNull().default("medium"),
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "restrict" }),
+    assignedStaffId: d.uuid().references(() => users.id, { onDelete: "set null" }),
   },
   (t) => [
     d.index("idx_support_tickets_user_id").on(t.userId),
     d.index("idx_support_tickets_booking_id").on(t.bookingId),
     d.index("idx_support_tickets_status").on(t.status),
+    d.index("idx_support_tickets_franchise_id_status").on(t.franchiseId, t.status),
   ]
 );
 
@@ -1211,6 +1227,8 @@ export const partnerEarnings = d.snakeCase.table(
       .references(() => bookings.id, { onDelete: "restrict" }),
     grossAmount: d.decimal({ precision: 12, scale: 2 }).notNull(),
     platformFee: d.decimal({ precision: 12, scale: 2 }).notNull(),
+    franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict" }),
+    franchiseFee: d.decimal({ precision: 12, scale: 2 }).notNull().default("0"),
     netAmount: d.decimal({ precision: 12, scale: 2 }).notNull(),
     status: earningsStatusEnum().notNull(),
   },
@@ -1230,9 +1248,13 @@ export const partnerEarnings = d.snakeCase.table(
       sql`${t.netAmount} >= 0`
     ),
     d.check(
-      "ck_partner_earnings_platform_fee_less_than_gross_amount",
-      sql`${t.platformFee} <= ${t.grossAmount}`
+      "ck_partner_earnings_fees_less_than_gross_amount",
+      sql`${t.platformFee} + ${t.franchiseFee} <= ${t.grossAmount}`
     ),
+    // d.check(
+    //   "ck_partner_earnings_platform_fee_less_than_gross_amount",
+    //   sql`${t.platformFee} <= ${t.grossAmount}`
+    // ),
   ]
 );
 
@@ -1246,10 +1268,15 @@ export const partnerPayouts = d.snakeCase.table(
       .references(() => partnerProfiles.id, { onDelete: "restrict" }),
     amount: d.decimal({ precision: 12, scale: 2 }).notNull(),
     status: payoutStatusEnum().notNull(),
+    franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict" }),
     referenceId: d.text(),
     processedAt: d.timestamp(),
   },
-  (t) => [d.check("ck_partner_payouts_amount_positive", sql`${t.amount} > 0`)]
+  (t) => [
+    d.check("ck_partner_payouts_amount_positive", sql`${t.amount} > 0`),
+    d.index("idx_partner_payouts_partner_id").on(t.partnerId),
+    d.index("idx_partner_payouts_franchise_id").on(t.franchiseId),
+  ]
 );
 
 // -------------------------------
@@ -1263,10 +1290,71 @@ export const auditLogs = d.snakeCase.table(
     action: d.text().notNull(),
     entityType: d.text().notNull(),
     entityId: d.uuid(),
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "set null" }),
     metadata: d.jsonb().$type<Record<string, unknown>>(),
   },
   (t) => [
     d.index("idx_audit_logs_user_id").on(t.userId),
     d.index("idx_audit_logs_entity").on(t.entityType, t.entityId),
+    d.index("idx_audit_logs_franchise_id_created_at").on(t.franchiseId, t.createdAt),
+  ]
+);
+
+// -------------------------------
+// franchises
+// -------------------------------
+
+
+export const franchises = d.snakeCase.table(
+  "franchises",
+  {
+    ...baseColumns,
+    name: d.text().notNull(),
+    city: d.text().notNull(),
+    state: d.text().notNull(),
+    contactPhone: d.text().notNull(),
+    contactEmail: d.text().notNull(),
+    status: franchiseStatusEnum().notNull().default("active"),
+    commissionPercentage: d.numeric({ precision: 5, scale: 2 }).notNull().default("0"),
+  },
+  (t) => [
+    d.unique("uq_franchises_contact_email").on(t.contactEmail),
+    d.check("ck_franchises_commission_0_to_100", sql`${t.commissionPercentage} BETWEEN 0 AND 100`),
+  ]
+);
+
+// Ek pincode ka sirf ek franchise
+export const franchiseAreas = d.snakeCase.table(
+  "franchise_areas",
+  {
+    ...baseColumns,
+    franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "cascade" }),
+    postalCode: d.text().notNull(),
+  },
+  (t) => [
+    d.unique("uq_franchise_areas_postal_code").on(t.postalCode),
+    d.index("idx_franchise_areas_franchise_id").on(t.franchiseId),
+  ]
+);
+
+// Franchise owner (users.role = franchise) aur staff (users.role = staff) dono yahin
+export const franchiseMembers = d.snakeCase.table(
+  "franchise_members",
+  {
+    ...baseColumns,
+    userId: d.uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+    franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict" }),
+    fullName: d.text().notNull(),
+    phone: d.text().notNull(),
+    designation: d.text(),
+    // Sirf staff role ke liye matter karta hai. Franchise owner ko sab allowed hai.
+    permissions: d.jsonb().$type<StaffPermission[]>().notNull().default([]),
+    isActive: d.boolean().notNull().default(true),
+    createdBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    d.unique("uq_franchise_members_user_id").on(t.userId),
+    d.unique("uq_franchise_members_phone").on(t.phone),
+    d.index("idx_franchise_members_franchise_id").on(t.franchiseId, t.isActive),
   ]
 );

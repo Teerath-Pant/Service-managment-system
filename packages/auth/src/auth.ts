@@ -24,6 +24,8 @@ export const webOrigins = [
   ...env.CORS_ORIGIN,
   ...(env.CORS_ORIGIN_PARTNER ?? []),
   ...(env.CORS_ORIGIN_ADMIN ?? []),
+  ...(env.CORS_ORIGIN_FRANCHISE ?? []),
+  ...(env.CORS_ORIGIN_STAFF ?? []),
 ];
 
 type AppScope = {
@@ -154,6 +156,8 @@ const scopedAuth = new Map(
       [env.CORS_ORIGIN, "ps-user", Role.customer],
       [env.CORS_ORIGIN_PARTNER, "ps-partner", Role.partner],
       [env.CORS_ORIGIN_ADMIN, "ps-admin", Role.admin],
+      [env.CORS_ORIGIN_FRANCHISE, "ps-franchise", Role.franchise],
+      [env.CORS_ORIGIN_STAFF, "ps-staff", Role.staff],
     ] as const
   ).flatMap(([origins, cookiePrefix, role]) => {
     const scoped = createAuth({ cookiePrefix, role });

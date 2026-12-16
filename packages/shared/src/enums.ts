@@ -1,7 +1,20 @@
 import { defineEnum } from "./utils/enum";
 
-export const Role = defineEnum(["customer", "partner", "admin"]);
+export const Role = defineEnum(["customer", "partner", "admin", "franchise", "staff"]);
 export type Role = typeof Role.$type;
+
+export const FranchiseStatus = defineEnum(["active", "suspended", "inactive"]);
+export type FranchiseStatus = typeof FranchiseStatus.$type;
+
+export const StaffPermission = defineEnum([
+  "manage_bookings",
+  "manage_support",
+  "verify_partners",
+  "manage_coupons",
+  "manage_banners",
+  "view_reports",
+]);
+export type StaffPermission = typeof StaffPermission.$type;
 
 export const Gender = defineEnum([
   "male",
