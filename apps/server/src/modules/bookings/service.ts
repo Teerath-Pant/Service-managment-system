@@ -16,6 +16,7 @@ import {
   cartItems,
   coupons,
   couponUsages,
+  franchises,
   partnerEarnings,
   partnerLocations,
   partnerProfiles,
@@ -83,6 +84,7 @@ import {
   sql,
 } from "drizzle-orm";
 
+import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 import { WalletService } from "@/modules/wallet/service";
 import { imageUploader } from "@/utils/image-uploader";
@@ -113,6 +115,11 @@ async function createBookingInternal(
       "addresses"
     );
   }
+
+  const franchiseId = await resolveFranchiseForPostalCode(
+    tx,
+    address.postalCode
+  );
 
   const packageIds = input.items.map((item) => item.packageId);
 
@@ -293,6 +300,7 @@ async function createBookingInternal(
       bookingNumber,
       customerId: userId,
       addressId: input.addressId,
+      franchiseId,
       scheduledAt: input.scheduledAt,
       notes: input.notes ?? null,
       couponId: resolvedCouponId,
@@ -1297,13 +1305,32 @@ export const BookingService = {
           partner.commissionPercentage
         ).dividedBy(100);
         const platformFee = grossAmount.times(commissionRate);
-        const netAmount = grossAmount.minus(platformFee);
+
+        const [franchise] = await tx
+          .select({ commissionPercentage: franchises.commissionPercentage })
+          .from(franchises)
+          .where(eq(franchises.id, booking.franchiseId))
+          .limit(1);
+        const franchiseRate = new Decimal(
+          franchise?.commissionPercentage ?? "0"
+        ).dividedBy(100);
+        const franchiseFee = grossAmount.times(franchiseRate);
+
+        if (platformFee.plus(franchiseFee).greaterThan(grossAmount)) {
+          throw new ORPCError("BAD_REQUEST", {
+            message: "Platform and franchise fees exceed booking total amount",
+          });
+        }
+
+        const netAmount = grossAmount.minus(platformFee).minus(franchiseFee);
 
         await tx.insert(partnerEarnings).values({
           partnerId: partner.id,
           bookingId: booking.id,
+          franchiseId: booking.franchiseId,
           grossAmount: grossAmount.toFixed(2),
           platformFee: platformFee.toFixed(2),
+          franchiseFee: franchiseFee.toFixed(2),
           netAmount: netAmount.toFixed(2),
           status: EarningsStatus.pending,
         });

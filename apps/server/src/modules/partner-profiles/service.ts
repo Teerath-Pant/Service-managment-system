@@ -47,6 +47,7 @@ import type {
 } from "@repo/shared/enums";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
+import { resolveFranchiseForPartner } from "@/lib/franchise";
 import { storage } from "@/lib/storage";
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
@@ -96,7 +97,18 @@ export const PartnerProfileService = {
   // New partner account in one step. The account is created as a partner from
   // the start (no customer profile), so one login is never both identities.
   register: async (input: PartnerRegisterInput): Promise<{ ok: true }> => {
-    const { email, password, ...profile } = input;
+    const {
+      email,
+      password,
+      franchiseId: requestedFranchiseId,
+      postalCode,
+      ...profile
+    } = input;
+
+    const franchiseId = await resolveFranchiseForPartner(db, {
+      franchiseId: requestedFranchiseId,
+      postalCode,
+    });
 
     const taken = await db.query.partnerProfiles.findFirst({
       where: { phone: profile.phone },
@@ -127,6 +139,7 @@ export const PartnerProfileService = {
         await tx.insert(partnerProfiles).values({
           ...profile,
           userId: user.id,
+          franchiseId,
           commissionPercentage: await platformCommission(tx),
         });
       });

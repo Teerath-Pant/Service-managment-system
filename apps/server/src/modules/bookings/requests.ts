@@ -24,18 +24,11 @@ import type {
 } from "@repo/schemas/booking-assignment";
 import type { BookingOutput } from "@repo/schemas/bookings";
 import { imageUploader } from "@/utils/image-uploader";
-import {
-  BookingStatus,
-  PartnerApprovalStatus,
-  PartnerStatus,
-} from "@repo/shared/enums";
-import {
-  isInServiceArea,
-  MIN_NOTICE_HOURS,
-  SERVICE_AREA,
-} from "@repo/shared/service-area";
+import { BookingStatus, PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
+import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
+import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 
 const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -95,11 +88,10 @@ export const RequestService = {
       throw new DatabaseError("Address not found", "NOT_FOUND", "addresses");
     }
 
-    if (!isInServiceArea(address)) {
-      throw new ORPCError("BAD_REQUEST", {
-        message: `We currently serve ${SERVICE_AREA.city} only. Please choose an address in ${SERVICE_AREA.city}.`,
-      });
-    }
+    const franchiseId = await resolveFranchiseForPostalCode(
+      db,
+      address.postalCode
+    );
 
     const subCategory = await db.query.serviceSubCategories.findFirst({
       where: { id: input.subCategoryId, isActive: true },
@@ -162,6 +154,7 @@ export const RequestService = {
           bookingNumber: `RQ-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
           customerId: userId,
           addressId: address.id,
+          franchiseId,
           scheduledAt: input.scheduledAt,
           notes: input.problem,
           serviceSubCategoryId: subCategory.id,

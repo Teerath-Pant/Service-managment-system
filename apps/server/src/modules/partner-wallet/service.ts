@@ -183,6 +183,7 @@ export const PartnerWalletService = {
         .insert(partnerPayouts)
         .values({
           partnerId: partner.id,
+          franchiseId: partner.franchiseId,
           amount: money(amount),
           status: PayoutStatus.pending,
         })
