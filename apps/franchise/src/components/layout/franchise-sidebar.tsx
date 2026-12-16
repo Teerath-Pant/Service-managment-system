@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Layers,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Settings,
   UserCheck,
@@ -43,6 +44,7 @@ const NAV_GROUPS = [
       { to: "/services", label: "Services", icon: Layers, exact: false },
       { to: "/customers", label: "Customers", icon: Users, exact: false },
       { to: "/staff", label: "Staff Members", icon: UserCheck, exact: false },
+      { to: "/support", label: "Support Tickets", icon: LifeBuoy, exact: false },
     ],
   },
   {

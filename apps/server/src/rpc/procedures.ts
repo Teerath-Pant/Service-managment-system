@@ -43,11 +43,21 @@ export const partnerProcedure: typeof protectedProcedure = requireRole(
   Role.partner
 );
 
-export const franchiseProcedure: typeof protectedProcedure = requireRole(
-  Role.franchise
-);
+const requireActiveFranchiseRole = (role: Role) =>
+  protectedProcedure.use(async ({ context, next }) => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    if (!hasRole(context.user.role as Role, [role])) {
+      throw new ORPCError("FORBIDDEN");
+    }
+    await resolveOperatorFranchiseId(context.user.id, context.user.role, []);
+    return next();
+  });
 
-export const staffProcedure: typeof protectedProcedure = requireRole(Role.staff);
+export const franchiseProcedure: typeof protectedProcedure =
+  requireActiveFranchiseRole(Role.franchise);
+
+export const staffProcedure: typeof protectedProcedure =
+  requireActiveFranchiseRole(Role.staff);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const ENTITY_KEYS = [

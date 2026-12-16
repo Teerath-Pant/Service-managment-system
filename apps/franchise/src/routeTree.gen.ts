@@ -21,6 +21,7 @@ import { Route as PanelReportsRouteImport } from './routes/_panel/reports'
 import { Route as PanelServicesRouteImport } from './routes/_panel/services'
 import { Route as PanelSettingsRouteImport } from './routes/_panel/settings'
 import { Route as PanelStaffRouteImport } from './routes/_panel/staff'
+import { Route as PanelSupportRouteImport } from './routes/_panel/support'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -80,6 +81,11 @@ const PanelStaffRoute = PanelStaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelSupportRoute = PanelSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof PanelServicesRoute
   '/settings': typeof PanelSettingsRoute
   '/staff': typeof PanelStaffRoute
+  '/support': typeof PanelSupportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/services': typeof PanelServicesRoute
   '/settings': typeof PanelSettingsRoute
   '/staff': typeof PanelStaffRoute
+  '/support': typeof PanelSupportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/_panel/services': typeof PanelServicesRoute
   '/_panel/settings': typeof PanelSettingsRoute
   '/_panel/staff': typeof PanelStaffRoute
+  '/_panel/support': typeof PanelSupportRoute
   '/_panel/': typeof PanelIndexRoute
 }
 export interface FileRouteTypes {
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/settings'
     | '/staff'
+    | '/support'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/settings'
     | '/staff'
+    | '/support'
   id:
     | '__root__'
     | '/_auth'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
     | '/_panel/services'
     | '/_panel/settings'
     | '/_panel/staff'
+    | '/_panel/support'
     | '/_panel/'
   fileRoutesById: FileRoutesById
 }
@@ -252,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelStaffRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/support': {
+      id: '/_panel/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof PanelSupportRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
   }
 }
 
@@ -276,6 +295,7 @@ interface PanelRouteRouteChildren {
   PanelServicesRoute: typeof PanelServicesRoute
   PanelSettingsRoute: typeof PanelSettingsRoute
   PanelStaffRoute: typeof PanelStaffRoute
+  PanelSupportRoute: typeof PanelSupportRoute
   PanelIndexRoute: typeof PanelIndexRoute
 }
 
@@ -288,6 +308,7 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelServicesRoute: PanelServicesRoute,
   PanelSettingsRoute: PanelSettingsRoute,
   PanelStaffRoute: PanelStaffRoute,
+  PanelSupportRoute: PanelSupportRoute,
   PanelIndexRoute: PanelIndexRoute,
 }
 

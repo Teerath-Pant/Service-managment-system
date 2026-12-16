@@ -4,6 +4,7 @@ import { DatabaseError } from "@repo/db/errors/database-error";
 import {
   bookingAssignments,
   bookings,
+  franchises,
   partnerProfiles,
   supportMessages,
   supportTickets,
@@ -22,16 +23,27 @@ import type {
   UpdateTicketInput,
 } from "@repo/schemas/support-ticket";
 import { TicketStatus } from "@repo/shared/enums";
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 
+import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { paginate } from "@/utils/pagination";
 
-export type Actor = { id: string; isAdmin: boolean };
+export type Actor = {
+  id: string;
+  // Sirf super admin
+  isAdmin: boolean;
+  // Admin, franchise owner ya staff
+  isOperator: boolean;
+  // Owner/staff ka franchise (resolveOperatorFranchiseId se). Admin/baaki: undefined.
+  franchiseId: string | undefined;
+};
 
 const notFound = () =>
   new DatabaseError("Ticket not found", "NOT_FOUND", "supportTickets");
 
-// Non-owners get NOT_FOUND (not FORBIDDEN) so ticket ids can't be probed.
+// Dekh sakte hain: ticket ka owner, admin (sab), owner/staff (sirf apne franchise ke).
+// Baaki ko NOT_FOUND (FORBIDDEN nahi) taaki ids probe na ho.
 async function getTicketFor(ticketId: string, actor: Actor) {
   const [ticket] = await db
     .select()
@@ -39,10 +51,66 @@ async function getTicketFor(ticketId: string, actor: Actor) {
     .where(eq(supportTickets.id, ticketId))
     .limit(1);
 
-  if (!ticket || (!actor.isAdmin && ticket.userId !== actor.id)) {
+  if (!ticket) {
+    throw notFound();
+  }
+
+  const isOwner = ticket.userId === actor.id;
+  const inMyFranchise =
+    actor.franchiseId !== undefined && ticket.franchiseId === actor.franchiseId;
+
+  if (!isOwner && !actor.isAdmin && !inMyFranchise) {
     throw notFound();
   }
   return ticket;
+}
+
+// Ticket kis franchise ko jayega:
+// owner/staff ka apna -> booking ka -> partner ka -> customer ke default address ke pincode se -> null (admin ko).
+async function franchiseForTicket(
+  actor: Actor,
+  bookingId: string | undefined
+): Promise<string | null> {
+  if (actor.franchiseId !== undefined) {
+    return actor.franchiseId;
+  }
+
+  if (bookingId !== undefined) {
+    const booking = await db.query.bookings.findFirst({
+      where: { id: bookingId },
+      columns: { franchiseId: true },
+    });
+    if (booking) {
+      return booking.franchiseId;
+    }
+  }
+
+  const partner = await db.query.partnerProfiles.findFirst({
+    where: { userId: actor.id },
+    columns: { franchiseId: true },
+  });
+  if (partner) {
+    return partner.franchiseId;
+  }
+
+  const profile = await db.query.customerProfiles.findFirst({
+    where: { userId: actor.id },
+    with: { defaultAddress: true },
+  });
+  const postalCode = profile?.defaultAddress?.postalCode;
+  if (postalCode === undefined) {
+    return null;
+  }
+
+  try {
+    return await resolveFranchiseForPostalCode(db, postalCode);
+  } catch (error) {
+    // Is pincode pe koi active franchise nahi: ticket admin ko jayega.
+    if (error instanceof ORPCError) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 // A ticket may only point at a booking the user is part of (as customer or partner).
@@ -84,15 +152,18 @@ export const SupportService = {
     input: CreateTicketInput,
     actor: Actor
   ): Promise<TicketOutput> => {
-    if (input.bookingId !== undefined && !actor.isAdmin) {
+    if (input.bookingId !== undefined && !actor.isOperator) {
       await assertBookingBelongsTo(input.bookingId, actor.id);
     }
+
+    const franchiseId = await franchiseForTicket(actor, input.bookingId);
 
     const [ticket] = await db
       .insert(supportTickets)
       .values({
         userId: actor.id,
         bookingId: input.bookingId ?? null,
+        franchiseId,
         subject: input.subject,
         description: input.description,
       })
@@ -132,9 +203,21 @@ export const SupportService = {
   },
 
   listAll: async (
-    input: ListAllTicketsInput
+    input: ListAllTicketsInput,
+    actor: Actor
   ): Promise<OffsetPaginationResult<AdminTicketOutput>> => {
+    let franchiseFilter: SQL | undefined;
+    if (actor.franchiseId !== undefined) {
+      // Owner/staff: sirf apna franchise, input ka franchise filter ignore.
+      franchiseFilter = eq(supportTickets.franchiseId, actor.franchiseId);
+    } else if (input.unassigned === true) {
+      franchiseFilter = isNull(supportTickets.franchiseId);
+    } else if (input.franchiseId !== undefined) {
+      franchiseFilter = eq(supportTickets.franchiseId, input.franchiseId);
+    }
+
     const where = and(
+      franchiseFilter,
       input.status === undefined
         ? undefined
         : eq(supportTickets.status, input.status),
@@ -149,6 +232,8 @@ export const SupportService = {
           id: supportTickets.id,
           userId: supportTickets.userId,
           bookingId: supportTickets.bookingId,
+          franchiseId: supportTickets.franchiseId,
+          assignedStaffId: supportTickets.assignedStaffId,
           subject: supportTickets.subject,
           description: supportTickets.description,
           status: supportTickets.status,
@@ -159,10 +244,12 @@ export const SupportService = {
           userEmail: users.email,
           userRole: users.role,
           bookingNumber: bookings.bookingNumber,
+          franchiseName: franchises.name,
         })
         .from(supportTickets)
         .innerJoin(users, eq(users.id, supportTickets.userId))
         .leftJoin(bookings, eq(bookings.id, supportTickets.bookingId))
+        .leftJoin(franchises, eq(franchises.id, supportTickets.franchiseId))
         .where(where)
         .orderBy(desc(supportTickets.updatedAt)),
       countQuery: db.select({ value: count() }).from(supportTickets).where(where),
@@ -214,6 +301,9 @@ export const SupportService = {
       });
     }
 
+    // Team ka reply: operator, aur ticket uska apna nahi.
+    const byTeam = actor.isOperator && ticket.userId !== actor.id;
+
     return await db.transaction(async (tx) => {
       const [row] = await tx
         .insert(supportMessages)
@@ -232,12 +322,12 @@ export const SupportService = {
         );
       }
 
-      // Admin picks up an open ticket -> in_progress.
-      // Owner replies to a resolved ticket -> reopened.
+      // Team ne open ticket uthaya -> in_progress.
+      // Owner ne resolved ticket pe reply kiya -> reopen.
       let status = ticket.status;
-      if (actor.isAdmin && ticket.status === TicketStatus.open) {
+      if (byTeam && ticket.status === TicketStatus.open) {
         status = TicketStatus.in_progress;
-      } else if (!actor.isAdmin && ticket.status === TicketStatus.resolved) {
+      } else if (!byTeam && ticket.status === TicketStatus.resolved) {
         status = TicketStatus.open;
       }
 
@@ -276,12 +366,58 @@ export const SupportService = {
     return updated;
   },
 
-  update: async (input: UpdateTicketInput): Promise<TicketOutput> => {
+  update: async (
+    input: UpdateTicketInput,
+    actor: Actor
+  ): Promise<TicketOutput> => {
+    const ticket = await getTicketFor(input.ticketId, actor);
+
+    // Owner/staff sirf apne franchise ka ticket badal sakte hain (apna personal ticket nahi).
+    if (actor.franchiseId !== undefined && ticket.franchiseId !== actor.franchiseId) {
+      throw notFound();
+    }
+
+    if (input.franchiseId !== undefined && !actor.isAdmin) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "Only admin can move a ticket to another franchise",
+      });
+    }
+
+    const targetFranchiseId = input.franchiseId ?? ticket.franchiseId;
+
+    if (input.assignedStaffId) {
+      if (targetFranchiseId === null) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "This ticket has no franchise, so it cannot be assigned to staff",
+        });
+      }
+      const member = await db.query.franchiseMembers.findFirst({
+        where: {
+          userId: input.assignedStaffId,
+          franchiseId: targetFranchiseId,
+          isActive: true,
+        },
+        columns: { id: true },
+      });
+      if (!member) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "That person is not an active member of this franchise",
+        });
+      }
+    }
+
     const [updated] = await db
       .update(supportTickets)
       .set({
         ...(input.status === undefined ? {} : { status: input.status }),
         ...(input.priority === undefined ? {} : { priority: input.priority }),
+        ...(input.assignedStaffId === undefined
+          ? {}
+          : { assignedStaffId: input.assignedStaffId }),
+        // Franchise badalne par purana assigned staff hata do.
+        ...(input.franchiseId === undefined
+          ? {}
+          : { franchiseId: input.franchiseId, assignedStaffId: null }),
       })
       .where(eq(supportTickets.id, input.ticketId))
       .returning();

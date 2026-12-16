@@ -17,13 +17,38 @@ import {
   formatWhen,
 } from "@shared/components/support/ticket-badges";
 
-type Props = { ticketId: string; isAdmin?: boolean; onClose: () => void };
+type FranchiseOption = { id: string; name: string };
+type StaffOption = { userId: string; fullName: string };
+
+type Props = {
+  ticketId: string;
+  isAdmin?: boolean;
+  franchiseOptions?: FranchiseOption[];
+  staffOptions?: StaffOption[];
+  onClose: () => void;
+};
 
 const selectClass =
   "text-xs font-semibold border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:border-[#ff8c00]";
 
+function formatSenderLabel(senderRole: string, senderName: string) {
+  if (senderRole === "admin") {
+    return "Support";
+  }
+  if (senderRole === "franchise" || senderRole === "staff") {
+    return `${senderName} · Support`;
+  }
+  return senderName;
+}
+
 // Conversation for one ticket. Shared by customer, partner and admin.
-const TicketThread = ({ ticketId, isAdmin = false, onClose }: Props) => {
+const TicketThread = ({
+  ticketId,
+  isAdmin = false,
+  franchiseOptions,
+  staffOptions,
+  onClose,
+}: Props) => {
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
   const [message, setMessage] = useState("");
@@ -95,6 +120,55 @@ const TicketThread = ({ ticketId, isAdmin = false, onClose }: Props) => {
 
               {isAdmin && (
                 <div className="flex flex-wrap items-center gap-2 ml-auto">
+                  {franchiseOptions !== undefined &&
+                    franchiseOptions.length > 0 && (
+                      <select
+                        aria-label="Franchise"
+                        value={ticket.franchiseId ?? ""}
+                        disabled={updateMutation.isPending}
+                        onChange={(e) => {
+                          const { value } = e.target;
+                          if (value !== "") {
+                            updateMutation.mutate({
+                              ticketId,
+                              franchiseId: value,
+                            });
+                          }
+                        }}
+                        className={selectClass}
+                      >
+                        <option value="" disabled>
+                          Assign franchise...
+                        </option>
+                        {franchiseOptions.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  {staffOptions !== undefined && ticket.franchiseId !== null && (
+                    <select
+                      aria-label="Assigned Staff"
+                      value={ticket.assignedStaffId ?? ""}
+                      disabled={updateMutation.isPending}
+                      onChange={(e) => {
+                        const { value } = e.target;
+                        updateMutation.mutate({
+                          ticketId,
+                          assignedStaffId: value === "" ? null : value,
+                        });
+                      }}
+                      className={selectClass}
+                    >
+                      <option value="">Unassigned staff</option>
+                      {staffOptions.map((member) => (
+                        <option key={member.userId} value={member.userId}>
+                          {member.fullName}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <select
                     aria-label="Status"
                     value={ticket.status}
@@ -197,7 +271,7 @@ const TicketThread = ({ ticketId, isAdmin = false, onClose }: Props) => {
                           {m.message}
                         </div>
                         <span className="mt-1 px-1 text-[10px] font-medium text-slate-400">
-                          {m.senderRole === "admin" ? "Support" : m.senderName} ·{" "}
+                          {formatSenderLabel(m.senderRole, m.senderName)} ·{" "}
                           {formatWhen(m.createdAt)}
                         </span>
                       </li>

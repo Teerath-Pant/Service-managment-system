@@ -82,6 +82,18 @@ export function createAuth(scope?: AppScope) {
                 message: `This account cannot sign in here. Please use the ${account?.role ?? "correct"} app.`,
               });
             }
+            // Franchise owner / staff: member active ho aur franchise active ho.
+            if (account.role === Role.franchise || account.role === Role.staff) {
+              const member = await db.query.franchiseMembers.findFirst({
+                where: { userId: session.userId, isActive: true },
+                with: { franchise: true },
+              });
+              if (!member || member.franchise?.status !== "active") {
+                throw new APIError("FORBIDDEN", {
+                  message: "Your franchise account is not active.",
+                });
+              }
+            }
           },
         },
       },
