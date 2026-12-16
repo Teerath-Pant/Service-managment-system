@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Building2, Clock, Lock, ShieldCheck } from "lucide-react";
+import { Building2, Clock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { signInFranchiseTemp } from "@/lib/franchise-auth";
+import { signInFranchise } from "@/lib/franchise-auth";
 import { franchiseLoginSchema } from "@/schema/auth.schema";
 
 export const Route = createFileRoute("/_auth/login")({
@@ -37,11 +37,15 @@ function FranchiseLoginPage() {
     setErrors({});
     setSubmitting(true);
     try {
-      await signInFranchiseTemp(parsed.data);
+      await signInFranchise(parsed.data);
       toast.success("Signed in to Franchise Portal");
       const target =
         redirectTo !== undefined && redirectTo !== "" ? redirectTo : "/";
       await navigate({ to: target });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Invalid login credentials",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -103,17 +107,12 @@ function FranchiseLoginPage() {
         {/* Right Login Form */}
         <div className="flex flex-col justify-center bg-white p-8 md:p-12">
           <div className="mx-auto w-full max-w-md">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-bold text-[#e67300]">
-              <Lock className="h-3.5 w-3.5" />
-              <span>Temporary Frontend Authentication Mode</span>
-            </div>
-
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
               Franchise Sign In
             </h2>
             <p className="mt-1.5 text-sm font-medium text-slate-500">
-              Enter any valid email and an 8+ character password to access the
-              Franchise UI.
+              Sign in with the franchise owner email and password created by your
+              platform administrator.
             </p>
 
             <form

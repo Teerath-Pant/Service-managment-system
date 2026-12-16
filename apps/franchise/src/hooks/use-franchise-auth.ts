@@ -1,51 +1,53 @@
+import { authClient } from "@shared/lib/auth-client";
 import { useCallback, useState } from "react";
-import {
-  getFranchiseSession,
-  signInFranchiseTemp,
-  signOutFranchise,
-} from "@/lib/franchise-auth";
+import { signInFranchise, signOutFranchise } from "@/lib/franchise-auth";
 import type {
   FranchiseAuthSession,
   FranchiseLoginInput,
 } from "@/schema/auth.schema";
 
 export function useFranchiseAuth() {
-  const [session, setSession] = useState<FranchiseAuthSession | null>(() =>
-    getFranchiseSession(),
-  );
-  const [isPending, setIsPending] = useState(false);
+  const { data, isPending: sessionPending, refetch } = authClient.useSession();
+  const [mutating, setMutating] = useState(false);
 
-  const login = useCallback(async (input: FranchiseLoginInput) => {
-    setIsPending(true);
-    try {
-      const nextSession = await signInFranchiseTemp(input);
-      setSession(nextSession);
-      return nextSession;
-    } finally {
-      setIsPending(false);
-    }
-  }, []);
+  const session: FranchiseAuthSession | null =
+    data?.user.role === "franchise"
+      ? {
+          authenticated: true,
+          email: data.user.email,
+          name: data.user.name,
+          role: data.user.role,
+        }
+      : null;
+
+  const login = useCallback(
+    async (input: FranchiseLoginInput) => {
+      setMutating(true);
+      try {
+        await signInFranchise(input);
+        await refetch();
+      } finally {
+        setMutating(false);
+      }
+    },
+    [refetch],
+  );
 
   const logout = useCallback(async () => {
-    setIsPending(true);
+    setMutating(true);
     try {
       await signOutFranchise();
-      setSession(null);
     } finally {
-      setIsPending(false);
+      setMutating(false);
     }
-  }, []);
-
-  const refreshSession = useCallback(() => {
-    setSession(getFranchiseSession());
   }, []);
 
   return {
     session,
     isAuthenticated: session?.authenticated === true,
-    isPending,
+    isPending: sessionPending || mutating,
     login,
     logout,
-    refreshSession,
+    refreshSession: refetch,
   };
 }

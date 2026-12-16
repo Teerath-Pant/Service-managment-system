@@ -1,13 +1,14 @@
+import { authClient } from "@shared/lib/auth-client";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { FranchiseHeader } from "@/components/layout/franchise-header";
 import { FranchiseSidebar } from "@/components/layout/franchise-sidebar";
-import { isFranchiseAuthenticated } from "@/lib/franchise-auth";
 
 /* oxlint-disable typescript/only-throw-error */
 export const Route = createFileRoute("/_panel")({
-  beforeLoad: ({ location }) => {
-    if (!isFranchiseAuthenticated()) {
+  beforeLoad: async ({ location }) => {
+    const session = await authClient.getSession();
+    if (session.data?.user.role !== "franchise") {
       throw redirect({
         to: "/login",
         search: { redirect: location.pathname },

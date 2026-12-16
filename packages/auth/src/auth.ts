@@ -12,9 +12,11 @@ import { APIError } from "better-auth/api";
 
 import { escapeHtml, sendEmail } from "./mailer";
 
-// Partner registration runs signUpEmail inside this context so the user-create
-// hook knows not to give the account a customer profile / customer welcome.
-export const signupContext = new AsyncLocalStorage<{ kind: "partner" }>();
+// Partner/franchise/staff registration runs signUpEmail inside this context so
+// the user-create hook skips creating a customer profile / customer welcome.
+export const signupContext = new AsyncLocalStorage<{
+  kind: "partner" | "franchise" | "staff";
+}>();
 
 const db = createDB();
 
@@ -86,13 +88,32 @@ export function createAuth(scope?: AppScope) {
       user: {
         create: {
           after: async (user) => {
-            // A partner account never gets a customer profile: the two
-            // identities stay separate.
-            if (signupContext.getStore()?.kind === "partner") {
+            const signupKind = signupContext.getStore()?.kind;
+
+            // Non-customer accounts never get a customer profile: identities stay separate.
+            if (signupKind === "partner") {
               void sendEmail({
                 to: user.email,
                 subject: "Welcome to Field Service — partner account",
                 html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your partner account is created. Upload your KYC documents and set your service area from your profile so we can approve you.</p></div>`,
+              });
+              return;
+            }
+
+            if (signupKind === "franchise") {
+              void sendEmail({
+                to: user.email,
+                subject: "Welcome to Field Service — Franchise Portal",
+                html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your franchise owner account is ready. Sign in to the Franchise Portal to manage partners, bookings, and territory operations.</p></div>`,
+              });
+              return;
+            }
+
+            if (signupKind === "staff") {
+              void sendEmail({
+                to: user.email,
+                subject: "Welcome to Field Service — Staff Portal",
+                html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your staff account has been created. Sign in to the Staff Portal using your credentials.</p></div>`,
               });
               return;
             }

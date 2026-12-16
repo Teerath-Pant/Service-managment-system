@@ -10,6 +10,7 @@ import { cartContract } from "./cart";
 import { couponsContract } from "./coupons";
 import { customerProfilesContract } from "./customer-profiles";
 import { dashboardContract } from "./dashboard";
+import { franchisesContract } from "./franchises";
 import { notificationsContract } from "./notifications";
 import { packageAddonsContract } from "./package-addons";
 import { packageFeaturesContract } from "./package-features";
@@ -46,6 +47,7 @@ export const rpcContract = {
   reviews: reviewsContract,
   coupons: couponsContract,
   cart: cartContract,
+  franchises: franchisesContract,
   dashboard: dashboardContract,
   notifications: notificationsContract,
   support: supportContract,

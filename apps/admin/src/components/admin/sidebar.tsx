@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
   Briefcase,
+  Building2,
   Banknote,
   CalendarDays,
   ChevronDown,
@@ -169,6 +170,19 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
               </div>
             )}
           </div>
+
+          <Link
+            to="/franchises"
+            onClick={() => {
+              setSidebarOpen(false);
+            }}
+            className={navLinkBase}
+            inactiveProps={{ className: navInactive }}
+            activeProps={{ className: navActive }}
+          >
+            <Building2 className="h-4.5 w-4.5 shrink-0" />
+            <span>Franchises</span>
+          </Link>
 
           <Link
             to="/bookings"

@@ -1,0 +1,117 @@
+import { FranchiseStatus } from "@repo/shared/enums";
+import { z } from "zod";
+
+import { nonNegativeDecimalSchema } from "./decimal";
+import { offsetPaginationInputSchema } from "./pagination";
+
+const commissionSchema = nonNegativeDecimalSchema({
+  fieldName: "Commission Percentage",
+}).refine((value) => Number(value) <= 100, "Cannot be more than 100");
+
+const postalCodeSchema = z
+  .string()
+  .trim()
+  .min(4, "Postal code must be at least 4 characters")
+  .max(12, "Postal code is too long");
+
+export const createFranchiseSchema = z.object({
+  name: z.string().trim().min(2, "Franchise name is required").max(120),
+  city: z.string().trim().min(2, "City is required").max(100),
+  state: z.string().trim().min(2, "State is required").max(100),
+  contactPhone: z
+    .string()
+    .trim()
+    .min(10, "Enter a valid phone number")
+    .max(20),
+  contactEmail: z.email("Enter a valid contact email"),
+  status: z.enum(FranchiseStatus.values).default(FranchiseStatus.active),
+  commissionPercentage: commissionSchema.default("0"),
+  postalCodes: z
+    .array(postalCodeSchema)
+    .min(1, "Add at least one service postal code")
+    .max(100),
+  ownerName: z.string().trim().min(2, "Owner full name is required").max(120),
+  ownerPhone: z
+    .string()
+    .trim()
+    .min(10, "Enter a valid owner phone number")
+    .max(20),
+  ownerEmail: z.email("Enter a valid owner login email"),
+  ownerPassword: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128),
+});
+
+export const updateFranchiseSchema = z.object({
+  id: z.uuid(),
+  name: z.string().trim().min(2).max(120).optional(),
+  city: z.string().trim().min(2).max(100).optional(),
+  state: z.string().trim().min(2).max(100).optional(),
+  contactPhone: z.string().trim().min(10).max(20).optional(),
+  contactEmail: z.email().optional(),
+  status: z.enum(FranchiseStatus.values).optional(),
+  commissionPercentage: commissionSchema.optional(),
+  postalCodes: z
+    .array(postalCodeSchema)
+    .min(1, "Add at least one service postal code")
+    .max(100)
+    .optional(),
+  ownerName: z.string().trim().min(2).max(120).optional(),
+  ownerPhone: z.string().trim().min(10).max(20).optional(),
+  ownerIsActive: z.boolean().optional(),
+});
+
+export const listFranchisesSchema = offsetPaginationInputSchema.extend({
+  status: z.enum(FranchiseStatus.values).optional(),
+  search: z.string().trim().optional(),
+});
+
+export const updateMyFranchiseSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  city: z.string().trim().min(2).max(100),
+  state: z.string().trim().min(2).max(100),
+  contactPhone: z.string().trim().min(10).max(20),
+  contactEmail: z.email(),
+  postalCodes: z
+    .array(postalCodeSchema)
+    .min(1, "Add at least one service postal code")
+    .max(100),
+});
+
+export const franchiseOwnerOutputSchema = z.object({
+  memberId: z.uuid(),
+  userId: z.uuid(),
+  fullName: z.string(),
+  email: z.email(),
+  phone: z.string(),
+  isActive: z.boolean(),
+});
+
+export const franchiseOutputSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  city: z.string(),
+  state: z.string(),
+  contactPhone: z.string(),
+  contactEmail: z.string(),
+  status: z.enum(FranchiseStatus.values),
+  commissionPercentage: z.string(),
+  postalCodes: z.array(z.string()),
+  owner: franchiseOwnerOutputSchema.nullable(),
+  partnerCount: z.number().int(),
+  bookingCount: z.number().int(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+export type CreateFranchiseInput = z.input<typeof createFranchiseSchema>;
+export type CreateFranchiseParsed = z.output<typeof createFranchiseSchema>;
+export type UpdateFranchiseInput = z.input<typeof updateFranchiseSchema>;
+export type UpdateFranchiseParsed = z.output<typeof updateFranchiseSchema>;
+export type ListFranchisesInput = z.input<typeof listFranchisesSchema>;
+export type ListFranchisesParsed = z.output<typeof listFranchisesSchema>;
+export type UpdateMyFranchiseInput = z.input<typeof updateMyFranchiseSchema>;
+export type UpdateMyFranchiseParsed = z.output<typeof updateMyFranchiseSchema>;
+export type FranchiseOwnerOutput = z.output<typeof franchiseOwnerOutputSchema>;
+export type FranchiseOutput = z.output<typeof franchiseOutputSchema>;

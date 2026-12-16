@@ -6,6 +6,7 @@ import { cartRouter } from "@/modules/cart/router";
 import { couponsRouter } from "@/modules/coupons/router";
 import { customerProfilesRouter } from "@/modules/customer-profiles/router";
 import { dashboardRouter } from "@/modules/dashboard/router";
+import { franchisesRouter } from "@/modules/franchises/router";
 import { notificationsRouter } from "@/modules/notifications/router";
 import { partnerProfilesRouter } from "@/modules/partner-profiles/router";
 import { partnerServicesRouter } from "@/modules/partner-services/router";
@@ -32,6 +33,7 @@ export const rpcRouter = o.router({
   reviews: reviewsRouter,
   coupons: couponsRouter,
   cart: cartRouter,
+  franchises: franchisesRouter,
   dashboard: dashboardRouter,
   notifications: notificationsRouter,
   support: supportRouter,

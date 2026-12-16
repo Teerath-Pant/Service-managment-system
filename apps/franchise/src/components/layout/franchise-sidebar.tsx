@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   BarChart3,
@@ -74,9 +75,11 @@ const NAV_GROUPS = [
 
 export function FranchiseSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const handleSignOut = async () => {
     await signOutFranchise();
+    queryClient.clear();
     toast.success("Signed out of Franchise Panel");
     void navigate({ to: "/login" });
   };

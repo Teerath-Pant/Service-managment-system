@@ -39,6 +39,10 @@ export const partnerProcedure: typeof protectedProcedure = requireRole(
   Role.partner
 );
 
+export const franchiseProcedure: typeof protectedProcedure = requireRole(
+  Role.franchise
+);
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const ENTITY_KEYS = [
   "id",

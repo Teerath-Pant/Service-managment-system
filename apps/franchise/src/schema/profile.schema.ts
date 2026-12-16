@@ -1,25 +1,29 @@
 import { z } from "zod";
 
 export const franchiseProfileSchema = z.object({
-  businessName: z
+  name: z
     .string()
     .trim()
-    .min(2, "Business name must be at least 2 characters")
+    .min(2, "Franchise name must be at least 2 characters")
     .max(120),
-  logo: z.string().nullable().optional(),
-  contactEmail: z.email("Enter a valid contact email"),
+  city: z.string().trim().min(2, "City is required").max(100),
+  state: z.string().trim().min(2, "State is required").max(100),
   contactPhone: z
     .string()
     .trim()
     .min(10, "Enter a valid phone number")
-    .max(15),
-  alternatePhone: z.string().trim().max(15).optional(),
-  addressLine1: z.string().trim().min(5, "Street address is required").max(200),
-  addressLine2: z.string().trim().max(200).optional(),
-  city: z.string().trim().min(2, "City is required").max(80),
-  state: z.string().trim().min(2, "State is required").max(80),
-  postalCode: z.string().trim().min(4, "Postal code is required").max(12),
-  serviceAreas: z.array(z.string().trim().min(2)).max(30),
+    .max(20),
+  contactEmail: z.email("Enter a valid contact email"),
+  postalCodes: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(4, "Postal code must be at least 4 characters")
+        .max(12),
+    )
+    .min(1, "Add at least one service postal code")
+    .max(100),
 });
 
 export type FranchiseProfileInput = z.input<typeof franchiseProfileSchema>;

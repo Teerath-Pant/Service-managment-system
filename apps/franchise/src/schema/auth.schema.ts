@@ -14,6 +14,6 @@ export type FranchiseLoginParsed = z.output<typeof franchiseLoginSchema>;
 export interface FranchiseAuthSession {
   authenticated: boolean;
   email: string;
-  signedInAt: string;
-  mode: "temporary_frontend";
+  name?: string;
+  role?: string;
 }

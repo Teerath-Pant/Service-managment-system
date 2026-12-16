@@ -1,7 +1,10 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { authClient } from "@shared/lib/auth-client";
+import { rpc } from "@shared/lib/rpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Building2,
+  Loader2,
   Lock,
   LogOut,
   MapPin,
@@ -16,9 +19,8 @@ import {
   franchiseProfileMutations,
   franchiseProfileQueries,
 } from "@/apis/profile.api";
-import { ImageUploadField } from "@/components/shared/image-upload-field";
 import { PageHeader } from "@/components/shared/page-header";
-import { getFranchiseSession, signOutFranchise } from "@/lib/franchise-auth";
+import { signOutFranchise } from "@/lib/franchise-auth";
 import {
   franchisePasswordChangeSchema,
   franchiseProfileSchema,
@@ -35,24 +37,33 @@ const inputClass =
 
 export function SettingsView() {
   const navigate = useNavigate();
-  const session = getFranchiseSession();
+  const queryClient = useQueryClient();
+  const { data: sessionData } = authClient.useSession();
   const [tab, setTab] = useState<SettingsTab>("profile");
 
-  const { data: loadedProfile } = useQuery(franchiseProfileQueries.business());
+  const profileQuery = useQuery(franchiseProfileQueries.business());
+  const loadedProfile = profileQuery.data;
 
-  const [profileForm, setProfileForm] = useState<FranchiseProfileInput>({
-    businessName: loadedProfile?.businessName ?? "",
-    logo: loadedProfile?.logo ?? null,
-    contactEmail: loadedProfile?.contactEmail ?? session?.email ?? "",
-    contactPhone: loadedProfile?.contactPhone ?? "",
-    alternatePhone: loadedProfile?.alternatePhone ?? "",
-    addressLine1: loadedProfile?.addressLine1 ?? "",
-    addressLine2: loadedProfile?.addressLine2 ?? "",
+  const baseProfile: FranchiseProfileInput = {
+    name: loadedProfile?.name ?? "",
     city: loadedProfile?.city ?? "",
     state: loadedProfile?.state ?? "",
-    postalCode: loadedProfile?.postalCode ?? "",
-    serviceAreas: loadedProfile?.serviceAreas ?? [],
-  });
+    contactPhone: loadedProfile?.contactPhone ?? "",
+    contactEmail:
+      loadedProfile?.contactEmail ?? sessionData?.user.email ?? "",
+    postalCodes: loadedProfile?.postalCodes ?? [],
+  };
+
+  const [profileDraft, setProfileDraft] =
+    useState<FranchiseProfileInput | null>(null);
+  const profileForm = profileDraft ?? baseProfile;
+
+  const updateProfileDraft = (
+    updater: (prev: FranchiseProfileInput) => FranchiseProfileInput,
+  ) => {
+    setProfileDraft((prev) => updater(prev ?? baseProfile));
+  };
+
   const [areaDraft, setAreaDraft] = useState("");
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>(
     {},
@@ -68,43 +79,62 @@ export function SettingsView() {
     {},
   );
 
-  const updateProfileMutation = useMutation(
-    franchiseProfileMutations.updateBusiness(),
-  );
-  const changePasswordMutation = useMutation(
-    franchiseProfileMutations.changePassword(),
-  );
+  const updateProfileMutation = useMutation({
+    ...franchiseProfileMutations.updateBusiness(),
+    onSuccess: async () => {
+      setProfileDraft(null);
+      await queryClient.invalidateQueries({ queryKey: rpc.franchises.key() });
+    },
+  });
+
+  const changePasswordMutation = useMutation({
+    ...franchiseProfileMutations.changePassword(),
+    onSuccess: () => {
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+    },
+  });
 
   const handleAddArea = () => {
-    const trimmed = areaDraft.trim();
-    if (trimmed.length < 2) {
+    const tokens = areaDraft
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    if (tokens.length === 0) {
       return;
     }
-    if (
-      profileForm.serviceAreas.some(
-        (item) => item.toLowerCase() === trimmed.toLowerCase(),
-      )
-    ) {
-      setAreaDraft("");
-      return;
-    }
-    setProfileForm((prev) => ({
+    updateProfileDraft((prev) => ({
       ...prev,
-      serviceAreas: [...prev.serviceAreas, trimmed],
+      postalCodes: [...new Set([...prev.postalCodes, ...tokens])],
     }));
     setAreaDraft("");
+    setProfileErrors((prev) => {
+      const { postalCodes: _removed, ...rest } = prev;
+      return rest;
+    });
   };
 
-  const handleRemoveArea = (areaToRemove: string) => {
-    setProfileForm((prev) => ({
+  const handleRemoveArea = (codeToRemove: string) => {
+    updateProfileDraft((prev) => ({
       ...prev,
-      serviceAreas: prev.serviceAreas.filter((item) => item !== areaToRemove),
+      postalCodes: prev.postalCodes.filter((item) => item !== codeToRemove),
     }));
   };
 
   const handleProfileSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const parsed = franchiseProfileSchema.safeParse(profileForm);
+    const pendingCodes = areaDraft
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    const candidate: FranchiseProfileInput = {
+      ...profileForm,
+      postalCodes: [...new Set([...profileForm.postalCodes, ...pendingCodes])],
+    };
+    const parsed = franchiseProfileSchema.safeParse(candidate);
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -114,6 +144,7 @@ export function SettingsView() {
       return;
     }
     setProfileErrors({});
+    setAreaDraft("");
     updateProfileMutation.mutate(parsed.data);
   };
 
@@ -134,6 +165,7 @@ export function SettingsView() {
 
   const handleLogout = async () => {
     await signOutFranchise();
+    queryClient.clear();
     toast.success("Signed out");
     void navigate({ to: "/login" });
   };
@@ -143,8 +175,28 @@ export function SettingsView() {
       <PageHeader
         icon={Settings}
         title="Profile & Settings"
-        description="Configure your franchise business identity, contact info, service areas, and account credentials."
+        description="Manage your synced franchise profile, service postal codes, and account credentials."
       />
+
+      {loadedProfile && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200/70 bg-orange-50/50 px-5 py-3.5 text-xs">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-extrabold text-slate-900">
+              {loadedProfile.name}
+            </span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 font-bold capitalize text-emerald-700 ring-1 ring-emerald-200">
+              Status: {loadedProfile.status}
+            </span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 font-mono font-bold text-slate-700 ring-1 ring-slate-200">
+              Commission: {loadedProfile.commissionPercentage}%
+            </span>
+          </div>
+          <span className="font-medium text-slate-500">
+            {loadedProfile.partnerCount} partners · {loadedProfile.bookingCount}{" "}
+            bookings
+          </span>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
@@ -186,328 +238,236 @@ export function SettingsView() {
           }}
           className="space-y-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
         >
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div>
-              <label
-                htmlFor="biz-name"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-              >
-                Business Name
-              </label>
-              <input
-                id="biz-name"
-                type="text"
-                value={profileForm.businessName}
-                onChange={(e) => {
-                  setProfileForm((prev) => ({
-                    ...prev,
-                    businessName: e.target.value,
-                  }));
-                }}
-                placeholder="Enter registered franchise name"
-                className={inputClass}
-              />
-              {profileErrors.businessName !== undefined && (
-                <p className="mt-1 text-xs font-medium text-rose-500">
-                  {profileErrors.businessName}
-                </p>
-              )}
+          {profileQuery.isLoading ? (
+            <div className="flex items-center justify-center py-12 text-xs font-medium text-slate-400">
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#ff8c00]" />
+              Loading franchise profile...
             </div>
-
-            <ImageUploadField
-              label="Franchise Logo"
-              existingUrl={profileForm.logo ?? null}
-              onChange={(val) => {
-                setProfileForm((prev) => ({ ...prev, logo: val ?? null }));
-              }}
-            />
-
-            <div>
-              <label
-                htmlFor="biz-email"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-              >
-                Contact Email
-              </label>
-              <input
-                id="biz-email"
-                type="email"
-                value={profileForm.contactEmail}
-                onChange={(e) => {
-                  setProfileForm((prev) => ({
-                    ...prev,
-                    contactEmail: e.target.value,
-                  }));
-                }}
-                placeholder="contact@franchise.com"
-                className={inputClass}
-              />
-              {profileErrors.contactEmail !== undefined && (
-                <p className="mt-1 text-xs font-medium text-rose-500">
-                  {profileErrors.contactEmail}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="biz-phone"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-              >
-                Contact Phone
-              </label>
-              <input
-                id="biz-phone"
-                type="tel"
-                value={profileForm.contactPhone}
-                onChange={(e) => {
-                  setProfileForm((prev) => ({
-                    ...prev,
-                    contactPhone: e.target.value,
-                  }));
-                }}
-                placeholder="Primary contact number"
-                className={inputClass}
-              />
-              {profileErrors.contactPhone !== undefined && (
-                <p className="mt-1 text-xs font-medium text-rose-500">
-                  {profileErrors.contactPhone}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="biz-alt-phone"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-              >
-                Alternate Phone (Optional)
-              </label>
-              <input
-                id="biz-alt-phone"
-                type="tel"
-                value={profileForm.alternatePhone ?? ""}
-                onChange={(e) => {
-                  setProfileForm((prev) => ({
-                    ...prev,
-                    alternatePhone: e.target.value,
-                  }));
-                }}
-                placeholder="Secondary helpline number"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="biz-address-1"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-              >
-                Office Address Line 1
-              </label>
-              <input
-                id="biz-address-1"
-                type="text"
-                value={profileForm.addressLine1}
-                onChange={(e) => {
-                  setProfileForm((prev) => ({
-                    ...prev,
-                    addressLine1: e.target.value,
-                  }));
-                }}
-                placeholder="Street, building, floor"
-                className={inputClass}
-              />
-              {profileErrors.addressLine1 !== undefined && (
-                <p className="mt-1 text-xs font-medium text-rose-500">
-                  {profileErrors.addressLine1}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="biz-address-2"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-              >
-                Address Line 2 (Optional)
-              </label>
-              <input
-                id="biz-address-2"
-                type="text"
-                value={profileForm.addressLine2 ?? ""}
-                onChange={(e) => {
-                  setProfileForm((prev) => ({
-                    ...prev,
-                    addressLine2: e.target.value,
-                  }));
-                }}
-                placeholder="Area or landmark"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-2">
-              <div>
-                <label
-                  htmlFor="biz-city"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-                >
-                  City
-                </label>
-                <input
-                  id="biz-city"
-                  type="text"
-                  value={profileForm.city}
-                  onChange={(e) => {
-                    setProfileForm((prev) => ({
-                      ...prev,
-                      city: e.target.value,
-                    }));
-                  }}
-                  placeholder="City"
-                  className={inputClass}
-                />
-                {profileErrors.city !== undefined && (
-                  <p className="mt-1 text-xs font-medium text-rose-500">
-                    {profileErrors.city}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="biz-state"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-                >
-                  State
-                </label>
-                <input
-                  id="biz-state"
-                  type="text"
-                  value={profileForm.state}
-                  onChange={(e) => {
-                    setProfileForm((prev) => ({
-                      ...prev,
-                      state: e.target.value,
-                    }));
-                  }}
-                  placeholder="State"
-                  className={inputClass}
-                />
-                {profileErrors.state !== undefined && (
-                  <p className="mt-1 text-xs font-medium text-rose-500">
-                    {profileErrors.state}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="biz-postal"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-                >
-                  Postal Code
-                </label>
-                <input
-                  id="biz-postal"
-                  type="text"
-                  value={profileForm.postalCode}
-                  onChange={(e) => {
-                    setProfileForm((prev) => ({
-                      ...prev,
-                      postalCode: e.target.value,
-                    }));
-                  }}
-                  placeholder="Postal code"
-                  className={inputClass}
-                />
-                {profileErrors.postalCode !== undefined && (
-                  <p className="mt-1 text-xs font-medium text-rose-500">
-                    {profileErrors.postalCode}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Service Areas */}
-          <div className="space-y-3 border-t border-slate-100 pt-5">
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                Covered Service Areas
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Add cities, zones, or pincodes served by this franchise.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <input
-                type="text"
-                value={areaDraft}
-                onChange={(e) => {
-                  setAreaDraft(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddArea();
-                  }
-                }}
-                placeholder="Type city or service zone…"
-                className="min-w-56 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-800 focus:border-orange-500 focus:bg-white focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleAddArea}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-xs font-bold text-[#e67300] hover:bg-orange-100"
-              >
-                <Plus size={14} />
-                <span>Add Area</span>
-              </button>
-            </div>
-
-            {profileForm.serviceAreas.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-400">
-                No service areas configured yet.
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {profileForm.serviceAreas.map((area) => (
-                  <span
-                    key={area}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50/80 px-3 py-1 text-xs font-bold text-[#e67300]"
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="biz-name"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
                   >
-                    <MapPin size={12} />
-                    <span>{area}</span>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${area}`}
-                      onClick={() => {
-                        handleRemoveArea(area);
-                      }}
-                      className="rounded-full p-0.5 hover:bg-orange-200/60"
-                    >
-                      <X size={12} />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+                    Franchise Name
+                  </label>
+                  <input
+                    id="biz-name"
+                    type="text"
+                    value={profileForm.name}
+                    onChange={(e) => {
+                      updateProfileDraft((prev) => ({
+                        ...prev,
+                        name: e.target.value,
+                      }));
+                    }}
+                    placeholder="Enter registered franchise name"
+                    className={inputClass}
+                  />
+                  {profileErrors.name !== undefined && (
+                    <p className="mt-1 text-xs font-medium text-rose-500">
+                      {profileErrors.name}
+                    </p>
+                  )}
+                </div>
 
-          <div className="flex justify-end border-t border-slate-100 pt-4">
-            <button
-              type="submit"
-              disabled={updateProfileMutation.isPending}
-              className="rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#e67e00] disabled:opacity-60"
-            >
-              {updateProfileMutation.isPending
-                ? "Saving Profile…"
-                : "Save Business Profile"}
-            </button>
-          </div>
+                <div>
+                  <label
+                    htmlFor="biz-email"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Contact Email
+                  </label>
+                  <input
+                    id="biz-email"
+                    type="email"
+                    value={profileForm.contactEmail}
+                    onChange={(e) => {
+                      updateProfileDraft((prev) => ({
+                        ...prev,
+                        contactEmail: e.target.value,
+                      }));
+                    }}
+                    placeholder="contact@franchise.com"
+                    className={inputClass}
+                  />
+                  {profileErrors.contactEmail !== undefined && (
+                    <p className="mt-1 text-xs font-medium text-rose-500">
+                      {profileErrors.contactEmail}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="biz-phone"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Contact Phone
+                  </label>
+                  <input
+                    id="biz-phone"
+                    type="tel"
+                    value={profileForm.contactPhone}
+                    onChange={(e) => {
+                      updateProfileDraft((prev) => ({
+                        ...prev,
+                        contactPhone: e.target.value,
+                      }));
+                    }}
+                    placeholder="Primary contact number"
+                    className={inputClass}
+                  />
+                  {profileErrors.contactPhone !== undefined && (
+                    <p className="mt-1 text-xs font-medium text-rose-500">
+                      {profileErrors.contactPhone}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="biz-city"
+                      className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                    >
+                      City
+                    </label>
+                    <input
+                      id="biz-city"
+                      type="text"
+                      value={profileForm.city}
+                      onChange={(e) => {
+                        updateProfileDraft((prev) => ({
+                          ...prev,
+                          city: e.target.value,
+                        }));
+                      }}
+                      placeholder="City"
+                      className={inputClass}
+                    />
+                    {profileErrors.city !== undefined && (
+                      <p className="mt-1 text-xs font-medium text-rose-500">
+                        {profileErrors.city}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="biz-state"
+                      className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                    >
+                      State
+                    </label>
+                    <input
+                      id="biz-state"
+                      type="text"
+                      value={profileForm.state}
+                      onChange={(e) => {
+                        updateProfileDraft((prev) => ({
+                          ...prev,
+                          state: e.target.value,
+                        }));
+                      }}
+                      placeholder="State"
+                      className={inputClass}
+                    />
+                    {profileErrors.state !== undefined && (
+                      <p className="mt-1 text-xs font-medium text-rose-500">
+                        {profileErrors.state}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Service Postal Codes */}
+              <div className="space-y-3 border-t border-slate-100 pt-5">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Covered Territory Postal Codes
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    Exclusive pincodes mapped to your franchise in the database.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    value={areaDraft}
+                    onChange={(e) => {
+                      setAreaDraft(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddArea();
+                      }
+                    }}
+                    placeholder="Type pincode (e.g. 263153)…"
+                    className="min-w-56 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-800 focus:border-orange-500 focus:bg-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddArea}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-xs font-bold text-[#e67300] hover:bg-orange-100"
+                  >
+                    <Plus size={14} />
+                    <span>Add Pincode</span>
+                  </button>
+                </div>
+
+                {profileForm.postalCodes.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-400">
+                    No postal codes configured yet.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {profileForm.postalCodes.map((code) => (
+                      <span
+                        key={code}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50/80 px-3 py-1 font-mono text-xs font-bold text-[#e67300]"
+                      >
+                        <MapPin size={12} />
+                        <span>{code}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${code}`}
+                          onClick={() => {
+                            handleRemoveArea(code);
+                          }}
+                          className="rounded-full p-0.5 hover:bg-orange-200/60"
+                        >
+                          <X size={12} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {profileErrors.postalCodes !== undefined && (
+                  <p className="text-xs font-medium text-rose-500">
+                    {profileErrors.postalCodes}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex justify-end border-t border-slate-100 pt-4">
+                <button
+                  type="submit"
+                  disabled={updateProfileMutation.isPending}
+                  className="rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#e67e00] disabled:opacity-60"
+                >
+                  {updateProfileMutation.isPending
+                    ? "Saving Profile…"
+                    : "Save Business Profile"}
+                </button>
+              </div>
+            </>
+          )}
         </form>
       )}
 
@@ -525,8 +485,7 @@ export function SettingsView() {
                 Update Account Password
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                Change the sign-in password once backend authentication is
-                connected.
+                Update your Franchise Portal sign-in password.
               </p>
             </div>
 
@@ -626,25 +585,33 @@ export function SettingsView() {
                   Session Information
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Active frontend session details for the Franchise Portal.
+                  Verified Better Auth session details for the Franchise Portal.
                 </p>
               </div>
 
               <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-500">
-                    Signed In Email
+                    Signed In Owner
                   </span>
                   <span className="font-bold text-slate-800">
-                    {session?.email ?? "—"}
+                    {sessionData?.user.name ?? "—"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-500">
-                    Auth Mode
+                    Signed In Email
                   </span>
-                  <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#e67300]">
-                    Temporary Frontend Auth
+                  <span className="font-bold text-slate-800">
+                    {sessionData?.user.email ?? "—"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-500">
+                    Auth Role
+                  </span>
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
+                    {sessionData?.user.role ?? "franchise"}
                   </span>
                 </div>
               </div>

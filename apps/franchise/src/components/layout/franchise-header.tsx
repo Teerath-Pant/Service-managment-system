@@ -1,9 +1,15 @@
-import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import { authClient } from "@shared/lib/auth-client";
+import { rpc } from "@shared/lib/rpc";
+import {
+  useIsFetching,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Building2, LogOut, Menu, RefreshCw, Settings } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { getFranchiseSession, signOutFranchise } from "@/lib/franchise-auth";
+import { signOutFranchise } from "@/lib/franchise-auth";
 
 type Props = {
   setSidebarOpen: (open: boolean) => void;
@@ -15,8 +21,14 @@ export function FranchiseHeader({ setSidebarOpen }: Props) {
   const isFetching = useIsFetching();
   const [refreshing, setRefreshing] = useState(false);
 
-  const session = getFranchiseSession();
-  const accountLabel = session?.email ?? "Franchise Operator";
+  const { data: sessionData } = authClient.useSession();
+  const franchiseQuery = useQuery(rpc.franchises.getMy.queryOptions());
+
+  const accountLabel =
+    sessionData?.user.name ?? sessionData?.user.email ?? "Franchise Operator";
+  const franchiseLabel = franchiseQuery.data
+    ? `${franchiseQuery.data.name} · ${franchiseQuery.data.city}`
+    : "Franchise Operations";
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -30,6 +42,7 @@ export function FranchiseHeader({ setSidebarOpen }: Props) {
 
   const handleLogout = async () => {
     await signOutFranchise();
+    queryClient.clear();
     toast.success("Signed out");
     void navigate({ to: "/login" });
   };
@@ -51,8 +64,8 @@ export function FranchiseHeader({ setSidebarOpen }: Props) {
         </button>
         <div className="hidden items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-1.5 sm:flex">
           <Building2 className="h-3.5 w-3.5 text-[#ff8c00]" />
-          <span className="text-xs font-bold text-slate-700">
-            Franchise Operations
+          <span className="max-w-60 truncate text-xs font-bold text-slate-700">
+            {franchiseLabel}
           </span>
         </div>
       </div>
