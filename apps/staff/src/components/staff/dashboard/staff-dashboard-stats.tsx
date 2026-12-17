@@ -1,13 +1,15 @@
-import { StaffPermission } from "@repo/shared/enums";
+import { FranchiseServiceStatus, StaffPermission } from "@repo/shared/enums";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery } from "@tanstack/react-query";
 import type { LinkProps } from "@tanstack/react-router";
 import {
+  BarChart3,
   Briefcase,
   CalendarClock,
   CheckCircle2,
   Clock,
+  Layers,
   LifeBuoy,
   Megaphone,
   Ticket,
@@ -26,12 +28,33 @@ export function StaffDashboardStats() {
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
   const canSupport = hasPermission(StaffPermission.manage_support);
+  const canServices = hasPermission(StaffPermission.manage_franchise_services);
+  const canReports = hasPermission(StaffPermission.view_reports);
   const canBanners = hasPermission(StaffPermission.manage_banners);
   const canCoupons = hasPermission(StaffPermission.manage_coupons);
 
   const statsQuery = useQuery(
     rpc.dashboard.getAdminStats.queryOptions({
       refetchInterval: pollEvery(30_000),
+    }),
+  );
+
+  const servicesQuery = useQuery(
+    rpc.franchiseServices.list.queryOptions({
+      input: {
+        page: 1,
+        pageSize: 1,
+        status: FranchiseServiceStatus.active,
+      },
+      refetchInterval: pollEvery(30_000),
+      enabled: canServices,
+    }),
+  );
+
+  const reportsSummaryQuery = useQuery(
+    rpc.franchiseWallet.summary.queryOptions({
+      refetchInterval: pollEvery(30_000),
+      enabled: canReports,
     }),
   );
 
@@ -145,6 +168,27 @@ export function StaffDashboardStats() {
       tone: "orange",
       to: "/coupons",
       visible: canCoupons,
+    },
+    {
+      label: "Active Services",
+      value: servicesQuery.data?.total,
+      badge: "Offered",
+      icon: Layers,
+      tone: "emerald",
+      to: "/services",
+      visible: canServices,
+    },
+    {
+      label: "Gross Revenue",
+      value:
+        reportsSummaryQuery.data === undefined
+          ? undefined
+          : `₹${Number(reportsSummaryQuery.data.grossRevenue).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`,
+      badge: "Reports",
+      icon: BarChart3,
+      tone: "amber",
+      to: "/reports",
+      visible: canReports,
     },
   ];
 

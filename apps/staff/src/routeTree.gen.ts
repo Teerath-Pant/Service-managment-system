@@ -19,6 +19,8 @@ import { Route as PanelCouponsRouteImport } from './routes/_panel/coupons'
 import { Route as PanelCustomersRouteImport } from './routes/_panel/customers'
 import { Route as PanelNotificationsRouteImport } from './routes/_panel/notifications'
 import { Route as PanelPartnersRouteImport } from './routes/_panel/partners'
+import { Route as PanelReportsRouteImport } from './routes/_panel/reports'
+import { Route as PanelServicesRouteImport } from './routes/_panel/services'
 import { Route as PanelSupportRouteImport } from './routes/_panel/support'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
@@ -69,6 +71,16 @@ const PanelPartnersRoute = PanelPartnersRouteImport.update({
   path: '/partners',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelReportsRoute = PanelReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
+const PanelServicesRoute = PanelServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 const PanelSupportRoute = PanelSupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -84,6 +96,8 @@ export interface FileRoutesByFullPath {
   '/customers': typeof PanelCustomersRoute
   '/notifications': typeof PanelNotificationsRoute
   '/partners': typeof PanelPartnersRoute
+  '/reports': typeof PanelReportsRoute
+  '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
 }
 export interface FileRoutesByTo {
@@ -95,6 +109,8 @@ export interface FileRoutesByTo {
   '/customers': typeof PanelCustomersRoute
   '/notifications': typeof PanelNotificationsRoute
   '/partners': typeof PanelPartnersRoute
+  '/reports': typeof PanelReportsRoute
+  '/services': typeof PanelServicesRoute
   '/support': typeof PanelSupportRoute
 }
 export interface FileRoutesById {
@@ -108,6 +124,8 @@ export interface FileRoutesById {
   '/_panel/customers': typeof PanelCustomersRoute
   '/_panel/notifications': typeof PanelNotificationsRoute
   '/_panel/partners': typeof PanelPartnersRoute
+  '/_panel/reports': typeof PanelReportsRoute
+  '/_panel/services': typeof PanelServicesRoute
   '/_panel/support': typeof PanelSupportRoute
   '/_panel/': typeof PanelIndexRoute
 }
@@ -122,6 +140,8 @@ export interface FileRouteTypes {
     | '/customers'
     | '/notifications'
     | '/partners'
+    | '/reports'
+    | '/services'
     | '/support'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -133,6 +153,8 @@ export interface FileRouteTypes {
     | '/customers'
     | '/notifications'
     | '/partners'
+    | '/reports'
+    | '/services'
     | '/support'
   id:
     | '__root__'
@@ -145,6 +167,8 @@ export interface FileRouteTypes {
     | '/_panel/customers'
     | '/_panel/notifications'
     | '/_panel/partners'
+    | '/_panel/reports'
+    | '/_panel/services'
     | '/_panel/support'
     | '/_panel/'
   fileRoutesById: FileRoutesById
@@ -226,6 +250,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelPartnersRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/reports': {
+      id: '/_panel/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof PanelReportsRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
+    '/_panel/services': {
+      id: '/_panel/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof PanelServicesRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
     '/_panel/support': {
       id: '/_panel/support'
       path: '/support'
@@ -255,6 +293,8 @@ interface PanelRouteRouteChildren {
   PanelCustomersRoute: typeof PanelCustomersRoute
   PanelNotificationsRoute: typeof PanelNotificationsRoute
   PanelPartnersRoute: typeof PanelPartnersRoute
+  PanelReportsRoute: typeof PanelReportsRoute
+  PanelServicesRoute: typeof PanelServicesRoute
   PanelSupportRoute: typeof PanelSupportRoute
   PanelIndexRoute: typeof PanelIndexRoute
 }
@@ -266,6 +306,8 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelCustomersRoute: PanelCustomersRoute,
   PanelNotificationsRoute: PanelNotificationsRoute,
   PanelPartnersRoute: PanelPartnersRoute,
+  PanelReportsRoute: PanelReportsRoute,
+  PanelServicesRoute: PanelServicesRoute,
   PanelSupportRoute: PanelSupportRoute,
   PanelIndexRoute: PanelIndexRoute,
 }

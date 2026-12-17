@@ -1,3 +1,4 @@
+import type { EarningsStatus, PaymentStatus } from "@repo/shared/enums";
 import { BookingStatus } from "@repo/shared/enums";
 import { bookingGstLabel } from "@repo/shared/gst";
 import BookingPhotos from "@shared/components/booking/booking-photos";
@@ -27,6 +28,40 @@ const TERMINAL_STATUSES = new Set<BookingStatus>([
   BookingStatus.cancelled,
   BookingStatus.refunded,
 ]);
+
+const PAYMENT_BADGE: Record<PaymentStatus, { label: string; style: string }> = {
+  success: {
+    label: "Paid",
+    style: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+  },
+  pending: {
+    label: "Pending",
+    style: "bg-amber-50 text-amber-700 border-amber-200/70",
+  },
+  failed: {
+    label: "Failed",
+    style: "bg-rose-50 text-rose-700 border-rose-200/70",
+  },
+  refunded: {
+    label: "Refunded",
+    style: "bg-slate-100 text-slate-600 border-slate-200",
+  },
+};
+
+const EARNING_BADGE: Record<EarningsStatus, { label: string; style: string }> = {
+  pending: {
+    label: "On Hold",
+    style: "bg-amber-50 text-amber-700 border-amber-200/70",
+  },
+  settled: {
+    label: "Settled",
+    style: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+  },
+  reversed: {
+    label: "Reversed",
+    style: "bg-rose-50 text-rose-700 border-rose-200/70",
+  },
+};
 
 type BookingDetailsModalProps = {
   bookingId: string;
@@ -130,6 +165,101 @@ const BookingDetailsModal = ({
                   value={formatCurrency(booking.totalAmount)}
                   emphasize
                 />
+              </div>
+
+              {/* Payment, Refund & Earning Split (Read-Only) */}
+              <div className="space-y-3 rounded-xl border border-slate-100 bg-white p-3.5 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Payment Status (Read-only)
+                    </p>
+                    {booking.payment !== undefined &&
+                    booking.payment !== null ? (
+                      <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                        {formatCurrency(booking.payment.amount)} via{" "}
+                        {booking.payment.gateway}
+                        {booking.payment.gatewayTransactionId === null
+                          ? ""
+                          : ` · ${booking.payment.gatewayTransactionId}`}
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 text-xs font-medium text-slate-500">
+                        No online payment recorded yet
+                      </p>
+                    )}
+                  </div>
+                  {booking.payment !== undefined && booking.payment !== null ? (
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${PAYMENT_BADGE[booking.payment.status].style}`}
+                    >
+                      {PAYMENT_BADGE[booking.payment.status].label}
+                    </span>
+                  ) : (
+                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-500">
+                      Unpaid
+                    </span>
+                  )}
+                </div>
+
+                {booking.refund !== undefined && booking.refund !== null && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200/70 bg-amber-50/50 px-3 py-2">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                        Refund ({booking.refund.source})
+                      </p>
+                      <p className="text-xs font-bold text-slate-800">
+                        {formatCurrency(booking.refund.amount)}
+                        {booking.refund.reason === null
+                          ? ""
+                          : ` · ${booking.refund.reason}`}
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-amber-200 bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-700">
+                      {booking.refund.status}
+                    </span>
+                  </div>
+                )}
+
+                {booking.earningSplit !== undefined &&
+                  booking.earningSplit !== null && (
+                    <div className="space-y-2 border-t border-slate-100 pt-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          Earning Split (Read-only)
+                        </p>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${EARNING_BADGE[booking.earningSplit.status].style}`}
+                        >
+                          {EARNING_BADGE[booking.earningSplit.status].label}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-slate-50/80 p-2.5 sm:grid-cols-4">
+                        <InfoRow
+                          label="Gross"
+                          value={formatCurrency(
+                            booking.earningSplit.grossAmount,
+                          )}
+                        />
+                        <InfoRow
+                          label="Partner Share"
+                          value={formatCurrency(
+                            booking.earningSplit.partnerShare,
+                          )}
+                        />
+                        <InfoRow
+                          label="Franchise Net"
+                          value={formatCurrency(
+                            booking.earningSplit.franchiseShare,
+                          )}
+                        />
+                        <InfoRow
+                          label="Royalty"
+                          value={formatCurrency(booking.earningSplit.royalty)}
+                        />
+                      </div>
+                    </div>
+                  )}
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">

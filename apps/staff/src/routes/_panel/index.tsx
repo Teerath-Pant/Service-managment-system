@@ -1,8 +1,10 @@
 import { StaffPermission } from "@repo/shared/enums";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  BarChart3,
   Briefcase,
   CalendarDays,
+  Layers,
   LayoutDashboard,
   LifeBuoy,
   Users,
@@ -27,6 +29,8 @@ function StaffDashboardIndex() {
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
   const canSupport = hasPermission(StaffPermission.manage_support);
+  const canServices = hasPermission(StaffPermission.manage_franchise_services);
+  const canReports = hasPermission(StaffPermission.view_reports);
 
   return (
     <div className="space-y-7">
@@ -69,6 +73,24 @@ function StaffDashboardIndex() {
               >
                 <LifeBuoy className="h-3.5 w-3.5 text-slate-500" />
                 <span>Support</span>
+              </Link>
+            )}
+            {canServices && (
+              <Link
+                to="/services"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
+              >
+                <Layers className="h-3.5 w-3.5 text-slate-500" />
+                <span>Services</span>
+              </Link>
+            )}
+            {canReports && (
+              <Link
+                to="/reports"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
+              >
+                <BarChart3 className="h-3.5 w-3.5 text-slate-500" />
+                <span>Reports</span>
               </Link>
             )}
             {canBookings && (

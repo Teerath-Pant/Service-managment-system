@@ -18,6 +18,8 @@ function getActivePageQueryKeys(pathname: string) {
       rpc.dashboard.key(),
       rpc.bookings.listAll.key(),
       rpc.support.listAll.key(),
+      rpc.franchiseServices.key(),
+      rpc.franchiseWallet.key(),
       rpc.banners.key(),
       rpc.coupons.key(),
     ];
@@ -30,6 +32,12 @@ function getActivePageQueryKeys(pathname: string) {
   }
   if (pathname.startsWith("/customers")) {
     return [rpc.customerProfiles.key()];
+  }
+  if (pathname.startsWith("/services")) {
+    return [rpc.franchiseServices.key()];
+  }
+  if (pathname.startsWith("/reports")) {
+    return [rpc.dashboard.key(), rpc.franchiseWallet.key()];
   }
   if (pathname.startsWith("/banners")) {
     return [rpc.banners.key()];

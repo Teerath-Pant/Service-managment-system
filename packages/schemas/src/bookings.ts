@@ -1,4 +1,9 @@
-import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
+import {
+  BookingAssignmentStatus,
+  BookingStatus,
+  EarningsStatus,
+  PaymentStatus,
+} from "@repo/shared/enums";
 import { z } from "zod";
 
 import { addressSchemas } from "./address";
@@ -97,6 +102,37 @@ export const adminBookingOutputSchema = bookingOutputSchema.extend({
   customerPhone: z.string().nullable().optional(),
   addressLine: z.string().optional(),
   items: z.array(bookingItemSummarySchema),
+  payment: z
+    .object({
+      status: z.enum(PaymentStatus.values),
+      amount: z.string(),
+      gateway: z.string(),
+      gatewayTransactionId: z.string().nullable(),
+      paidAt: z.date().nullable(),
+    })
+    .nullable()
+    .optional(),
+  refund: z
+    .object({
+      status: z.string(),
+      amount: z.string(),
+      source: z.enum(["gateway", "wallet", "cancellation"]),
+      reason: z.string().nullable(),
+      processedAt: z.date().nullable(),
+    })
+    .nullable()
+    .optional(),
+  earningSplit: z
+    .object({
+      grossAmount: z.string(),
+      partnerShare: z.string(),
+      franchiseShare: z.string(),
+      royalty: z.string(),
+      status: z.enum(EarningsStatus.values),
+      availableAt: z.date(),
+    })
+    .nullable()
+    .optional(),
 });
 
 export const partnerBookingOutputSchema = bookingOutputSchema.extend({
