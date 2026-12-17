@@ -4,9 +4,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { SplashOverlay } from '@/components/shared/splash-overlay';
 import { AppToaster } from '@/components/shared/app-toaster';
+import { SUCCESS_GREEN } from '@/constants/colors';
 import { applySavedAppearance } from '@/lib/shared/appearance';
 import { usePushNotifications } from '@/lib/shared/push';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -33,20 +35,26 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <AppStoreProvider>
-          <ThemeProvider value={navTheme}>
-            {/* App-wide status bar; the splash pushes a light one on top while it shows. */}
-            <StatusBar style="auto" />
-            <SplashOverlay />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
-              <Stack.Screen name="(user)/(tabs)" options={{ gestureEnabled: false }} />
-              <Stack.Screen name="partner" options={{ gestureEnabled: false }} />
-            </Stack>
-            <AppToaster />
-          </ThemeProvider>
-        </AppStoreProvider>
-      </QueryClientProvider>
+      {/* Keyboard frames reach JS as it moves, so padding and bottom bars follow it in sync. The app draws edge to
+          edge (headers under the status bar), so tell it the bars are translucent, or it pads them out in white. */}
+      <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
+        <QueryClientProvider client={queryClient}>
+          <AppStoreProvider>
+            <ThemeProvider value={navTheme}>
+              {/* App-wide status bar; the splash pushes a light one on top while it shows. */}
+              <StatusBar style="auto" />
+              <SplashOverlay />
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
+                <Stack.Screen name="(user)/(tabs)" options={{ gestureEnabled: false }} />
+                <Stack.Screen name="partner" options={{ gestureEnabled: false }} />
+                {/* Green from the first frame, so the screen never flashes white before its green comes in. */}
+                <Stack.Screen name="(user)/booking-confirmed" options={{ animation: 'fade', contentStyle: { backgroundColor: SUCCESS_GREEN } }} />
+              </Stack>
+              <AppToaster />
+            </ThemeProvider>
+          </AppStoreProvider>
+        </QueryClientProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

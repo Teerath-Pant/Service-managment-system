@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { goBack } from '@/components/shared/ui/screen-header';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn, FadeInDown, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, Stack } from 'expo-router';
@@ -132,7 +133,7 @@ function EditProfile({ user }: { user: User }) {
   const card = [styles.card, { backgroundColor: theme.field }];
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.bg }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
       {/* No swipe-back while there are unsaved edits; Cancel asks first. */}
       <Stack.Screen options={{ gestureEnabled: !dirty }} />
 

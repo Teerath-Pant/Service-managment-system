@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { goBack } from '@/components/shared/ui/screen-header';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
@@ -27,7 +28,7 @@ export function AuthShell({ title, subtitle, back, hero, children, footer }: Pro
   const insets = useSafeAreaInsets();
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
       {/* The wordmark sits on the left, or on the right when a back button takes the left. */}
       <View style={styles.bar}>
         {back ? (

@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
 import { ChevronRight, MapPin } from 'lucide-react-native';
 
 import { Tap } from '@/components/shared/ui/tap';
@@ -32,7 +33,9 @@ export function CheckoutBar({ total, address, onAddress, action, onPress, disabl
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom + 10, backgroundColor: theme.surface, shadowColor: theme.fg }]}>
+    // Pinned with position absolute, so the screen's keyboard padding doesn't lift it: it rides the keyboard itself,
+    // frame by frame, like the login button.
+    <KeyboardStickyView style={[styles.bar, { paddingBottom: insets.bottom + 10, backgroundColor: theme.surface, shadowColor: theme.fg }]}>
       <Tap label={address ? `Service at ${address.label}. Change address` : 'Add an address'} onPress={onAddress} to={0.98}>
         <View style={styles.where}>
           <MapPin size={22} color={theme.brand} strokeWidth={2.2} />
@@ -74,7 +77,7 @@ export function CheckoutBar({ total, address, onAddress, action, onPress, disabl
           )}
         </View>
       </Tap>
-    </View>
+    </KeyboardStickyView>
   );
 }
 

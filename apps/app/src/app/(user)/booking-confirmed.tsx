@@ -24,7 +24,7 @@ import { ACTION_BAR_H, ActionBar } from '@/components/user/cart/action-bar';
 import { CartSection } from '@/components/user/cart/cart-section';
 import { OrderLines } from '@/components/shared/order-lines';
 import { SuccessMark } from '@/components/user/checkout/success-mark';
-import { common } from '@/constants/colors';
+import { common, SUCCESS_GREEN } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useMyBooking } from '@/lib/shared/bookings';
 import { dayLabel, money, timeLabel } from '@/lib/shared/format';
@@ -33,7 +33,7 @@ import { dayLabel, money, timeLabel } from '@/lib/shared/format';
 const CHIME = require('@/assets/sounds/payment-success.wav');
 
 // Deep green behind white text in both themes (white on #16883F is 4.6:1).
-const HERO = ['#16883F', '#0B6630'] as const;
+const HERO = [SUCCESS_GREEN, '#0B6630'] as const;
 // The green fills the screen while the tick plays, then folds up into a header.
 const HOLD_MS = 1500;
 const FOLD_MS = 650;
@@ -150,14 +150,13 @@ export default function BookingConfirmedScreen() {
         <View style={styles.body}>
           {/* Lead card, overlapping the green: when the visit is, and where the booking stands. */}
           <Animated.View entering={enter(base)} style={[styles.lead, { backgroundColor: theme.surface, shadowColor: theme.fg }]}>
-            <Text style={[styles.kicker, { color: theme.muted }]}>VISIT SCHEDULED</Text>
-            <View style={styles.whenRow}>
-              <Text style={[styles.whenDay, { color: theme.fg }]}>{dayLabel(when)}</Text>
-              <View style={[styles.timePill, { backgroundColor: theme.brandSoft }]}>
-                <Text style={[styles.timeText, { color: theme.brandInk }]}>{timeLabel(when)}</Text>
-              </View>
+            <View>
+              <Text style={[styles.kicker, { color: theme.muted }]}>Visit scheduled</Text>
+              <Text style={[styles.when, { color: theme.fg }]}>
+                {dayLabel(when)}
+                <Text style={{ color: theme.muted }}> · {timeLabel(when)}</Text>
+              </Text>
             </View>
-            <View style={[styles.rule, { backgroundColor: theme.line }]} />
             <Stepper go={settled} />
           </Animated.View>
 
@@ -212,39 +211,37 @@ function useCountUp(target: number, run: boolean, ms: number) {
   return run ? value : 0;
 }
 
-/** Three numbered steps on one line; the done link fills green once `go` turns true. */
+/** Three steps on one line: small dots joined by a thin line, labels under the ends and the middle. */
 function Stepper({ go }: { go: boolean }) {
   const theme = useTheme();
+  const tone = (state: StepState) => (state === 'done' ? theme.good : state === 'next' ? theme.icon : theme.track);
   return (
-    <View style={styles.stepper}>
+    <View>
       <View style={styles.track}>
         {STEPS.map((s, i) => (
           <View key={s.title} style={[styles.trackStep, i < STEPS.length - 1 && styles.flex]}>
-            <StepDot state={s.state} n={i + 1} />
+            <View>
+              {s.state === 'next' ? <Pulse color={theme.icon} /> : null}
+              <View style={[styles.dot, { backgroundColor: tone(s.state) }]} />
+            </View>
             {i < STEPS.length - 1 ? <Link fill={s.state === 'done'} go={go} /> : null}
           </View>
         ))}
       </View>
       <View style={styles.labels}>
-        {STEPS.map((s) => (
-          <Text key={s.title} style={[styles.stepLabel, { color: s.state === 'next' ? theme.icon : s.state === 'done' ? theme.fg : theme.muted }]}>
+        {STEPS.map((s, i) => (
+          <Text
+            key={s.title}
+            style={[
+              styles.stepLabel,
+              { textAlign: i === 0 ? 'left' : i === STEPS.length - 1 ? 'right' : 'center' },
+              { color: s.state === 'todo' ? theme.muted : s.state === 'next' ? theme.icon : theme.fg },
+              s.state === 'next' && styles.stepNow,
+            ]}
+          >
             {s.title}
           </Text>
         ))}
-      </View>
-    </View>
-  );
-}
-
-/** Numbered dot: green tick when done, blue with a soft pulse when in progress, grey for later. */
-function StepDot({ state, n }: { state: StepState; n: number }) {
-  const theme = useTheme();
-  const bg = state === 'done' ? theme.good : state === 'next' ? theme.icon : theme.field;
-  return (
-    <View>
-      {state === 'next' ? <Pulse color={theme.icon} /> : null}
-      <View style={[styles.dot, { backgroundColor: bg }]}>
-        <Text style={[styles.dotText, { color: state === 'todo' ? theme.muted : common.white }]}>{state === 'done' ? '✓' : n}</Text>
       </View>
     </View>
   );
@@ -255,7 +252,7 @@ function Pulse({ color }: { color: string }) {
   useEffect(() => {
     t.set(withRepeat(withTiming(1, { duration: 1500, easing: Easing.out(Easing.quad) }), -1));
   }, [t]);
-  const style = useAnimatedStyle(() => ({ opacity: 0.35 * (1 - t.get()), transform: [{ scale: 1 + 0.8 * t.get() }] }));
+  const style = useAnimatedStyle(() => ({ opacity: 0.4 * (1 - t.get()), transform: [{ scale: 1 + 1.4 * t.get() }] }));
   return <Animated.View style={[styles.dot, styles.pulse, { backgroundColor: color }, style]} />;
 }
 
@@ -267,7 +264,7 @@ function Link({ fill, go }: { fill: boolean; go: boolean }) {
     if (fill && go) t.set(withDelay(300, withTiming(1, { duration: 700, easing: Easing.inOut(Easing.cubic) })));
   }, [fill, go, t]);
   const style = useAnimatedStyle(() => ({ transform: [{ scaleX: t.get() }] }));
-  if (!fill) return <View style={[styles.link, styles.linkDash, { borderColor: theme.track }]} />;
+  if (!fill) return <View style={[styles.link, { backgroundColor: theme.track }]} />;
   return (
     <View style={[styles.link, { backgroundColor: theme.track }]}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.fromLeft, { backgroundColor: theme.good }, style]} />
@@ -275,14 +272,14 @@ function Link({ fill, go }: { fill: boolean; go: boolean }) {
   );
 }
 
-const DOT = 28;
-const LABEL = 84;
+const DOT = 10;
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  hero: { overflow: 'hidden' },
+  // Solid green under the gradient, in case the gradient draws a frame late.
+  hero: { overflow: 'hidden', backgroundColor: SUCCESS_GREEN },
   heroInner: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   heroTitle: { fontSize: 26, fontWeight: '800', letterSpacing: -0.6, color: common.white, marginTop: 2 },
   heroSub: { fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.88)', marginTop: 4, fontVariant: ['tabular-nums'] },
@@ -292,29 +289,22 @@ const styles = StyleSheet.create({
   lead: {
     borderRadius: 18,
     padding: 16,
-    gap: 14,
+    gap: 18,
     shadowOpacity: 0.08,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
     elevation: 4,
   },
-  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.1 },
-  whenRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: -6 },
-  whenDay: { flexShrink: 1, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
-  timePill: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 },
-  timeText: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  rule: { height: StyleSheet.hairlineWidth },
-  // Each LABEL-wide label centred under its DOT-wide dot: (84 - 28) / 2 = 28 out on each end.
-  stepper: { paddingHorizontal: 22, paddingTop: 4 },
+  kicker: { fontSize: 12.5, fontWeight: '600' },
+  when: { fontSize: 19, fontWeight: '800', letterSpacing: -0.4, marginTop: 3 },
   track: { flexDirection: 'row', alignItems: 'center' },
   trackStep: { flexDirection: 'row', alignItems: 'center' },
-  link: { flex: 1, height: 3, marginHorizontal: 6, borderRadius: 2, overflow: 'hidden' },
-  linkDash: { height: 0, borderTopWidth: 2, borderStyle: 'dashed' },
+  link: { flex: 1, height: 2, marginHorizontal: 4, borderRadius: 1, overflow: 'hidden' },
   fromLeft: { transformOrigin: 'left' },
-  labels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, marginHorizontal: -(LABEL - DOT) / 2 },
-  stepLabel: { width: LABEL, textAlign: 'center', fontSize: 12.5, fontWeight: '700' },
-  dot: { width: DOT, height: DOT, borderRadius: DOT / 2, alignItems: 'center', justifyContent: 'center' },
-  dotText: { fontSize: 13, fontWeight: '800' },
+  labels: { flexDirection: 'row', marginTop: 8 },
+  stepLabel: { flex: 1, fontSize: 12, fontWeight: '600' },
+  stepNow: { fontWeight: '700' },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
   pulse: { position: 'absolute' },
   addrTitle: { fontSize: 15, fontWeight: '700' },
   addrLine: { fontSize: 13, lineHeight: 18, marginTop: 3 },
