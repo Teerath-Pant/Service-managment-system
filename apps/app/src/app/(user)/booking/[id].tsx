@@ -19,7 +19,7 @@ import { PhotoViewer } from '@/components/shared/photo-viewer';
 import { tiles } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { imageUri } from '@/lib/shared/catalog';
-import { CANCELLABLE, PARTNER_ON_JOB, RESCHEDULABLE, UPCOMING, useCancelBooking, useMyBooking, useMyReviews, useRescheduleBooking } from '@/lib/shared/bookings';
+import { CANCELLABLE, PARTNER_ON_JOB, RESCHEDULABLE, UPCOMING, useBookingReview, useCancelBooking, useMyBooking, useRescheduleBooking } from '@/lib/shared/bookings';
 import { ReviewCard } from '@/components/user/bookings/review-card';
 import { BookAgainSheet } from '@/components/user/bookings/book-again-sheet';
 import { PartnerLocationCard } from '@/components/user/bookings/partner-location-card';
@@ -29,7 +29,7 @@ import { StatusPill } from '@/components/shared/status-pill';
 import { StatusTimeline } from '@/components/shared/status-timeline';
 import { OrderLines } from '@/components/shared/order-lines';
 import { dayLabel, shortDate, timeLabel } from '@/lib/shared/format';
-import { useMyTickets } from '@/lib/shared/support';
+import { useBookingTickets } from '@/lib/shared/support';
 import { SupportCard } from '@/components/user/bookings/support-card';
 
 const PHOTO_GROUPS = [
@@ -51,10 +51,9 @@ export default function BookingScreen() {
   const [rebooking, setRebooking] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const b = booking.data;
-  // Support tickets raised about this booking.
-  const tickets = (useMyTickets().data?.items ?? []).filter((t) => t.bookingId === id);
-  // The customer's own rating for this booking, if they left one.
-  const myReview = useMyReviews().data?.items.find((r) => r.bookingId === id);
+  // Support tickets raised about this booking, and the customer's own rating of it: the server picks just these.
+  const tickets = useBookingTickets(id).data?.items ?? [];
+  const myReview = useBookingReview(id).data;
 
   if (booking.isError) return <Redirect href="/bookings" />;
   if (!b) {
@@ -170,7 +169,7 @@ export default function BookingScreen() {
           myReview ? (
             <ReviewCard rating={myReview.rating} review={myReview.review} createdAt={myReview.createdAt} />
           ) : (
-            // ponytail: review list is the latest 50; older ones fall back to this line.
+            // While the review is still loading.
             <Text style={[styles.reviewed, { color: theme.muted }]}>Thanks, you rated this service.</Text>
           )
         ) : null}

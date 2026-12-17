@@ -68,7 +68,6 @@ export default function BookingConfirmedScreen() {
   const settled = folded || reduced;
   const b = booking.data;
   const loaded = !!b;
-  const shown = useCountUp(Number(b?.totalAmount ?? 0), loaded, reduced ? 0 : 1100);
 
   // 1 = full-screen green, 0 = header.
   const full = useSharedValue(reduced ? 0 : 1);
@@ -101,9 +100,8 @@ export default function BookingConfirmedScreen() {
   if (booking.isError) return <Redirect href="/bookings" />;
   if (!b) {
     return (
-      <View style={[styles.screen, styles.center, { backgroundColor: HERO[0] }]}>
-        <StatusBar style="light" />
-        <ActivityIndicator color={common.white} />
+      <View style={[styles.screen, styles.center, { backgroundColor: theme.bg }]}>
+        <ActivityIndicator color={theme.fg} />
       </View>
     );
   }
@@ -139,7 +137,7 @@ export default function BookingConfirmedScreen() {
               Booking confirmed!
             </Animated.Text>
             <Animated.Text entering={enter(380)} style={styles.heroSub}>
-              {money(Math.round(shown))} · {count} {count === 1 ? 'service' : 'services'}
+              <CountUp to={Number(b.totalAmount)} ms={reduced ? 0 : 1100} /> · {count} {count === 1 ? 'service' : 'services'}
             </Animated.Text>
             <Animated.View entering={enter(460)} style={styles.idPill}>
               <Text style={styles.idText}>ID {b.bookingNumber}</Text>
@@ -192,23 +190,25 @@ export default function BookingConfirmedScreen() {
   );
 }
 
-/** Counts from 0 up to `target` with an ease-out once `run` turns true; `ms` 0 shows the target at once. */
-function useCountUp(target: number, run: boolean, ms: number) {
+/**
+ * The amount counting up from ₹0 with an ease-out; `ms` 0 shows it at once. Its own component, so the frame-by-frame
+ * updates re-render only this text, not the whole screen while the tick and confetti play.
+ */
+function CountUp({ to, ms }: { to: number; ms: number }) {
   const [value, setValue] = useState(0);
   useEffect(() => {
-    if (!run || ms === 0) return;
+    if (ms === 0) return;
     const start = Date.now();
     let frame = 0;
     const step = () => {
       const t = Math.min(1, (Date.now() - start) / ms);
-      setValue(target * (1 - (1 - t) ** 3));
+      setValue(to * (1 - (1 - t) ** 3));
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [target, run, ms]);
-  if (ms === 0) return target;
-  return run ? value : 0;
+  }, [to, ms]);
+  return <Text>{money(Math.round(ms === 0 ? to : value))}</Text>;
 }
 
 /** Three steps on one line: small dots joined by a thin line, labels under the ends and the middle. */

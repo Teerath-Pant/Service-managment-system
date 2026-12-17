@@ -14,6 +14,9 @@ const refresh = () => queryClient.invalidateQueries({ queryKey: rpc.support.key(
 // ponytail: first 50 tickets only.
 export const useMyTickets = (enabled = true) => useQuery({ ...rpc.support.listMine.queryOptions({ input: { page: 1, pageSize: 50 } }), enabled });
 
+/** Tickets about one booking only, filtered by the server. */
+export const useBookingTickets = (bookingId: string) => useQuery(rpc.support.listMine.queryOptions({ input: { page: 1, pageSize: 20, bookingId } }));
+
 /** Polls while open so admin replies show up. */
 export const useTicket = (id: string) =>
   useQuery({

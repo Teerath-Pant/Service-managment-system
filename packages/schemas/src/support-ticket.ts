@@ -16,6 +16,8 @@ export const replyTicketSchema = z.object({
 
 export const listMyTicketsSchema = offsetPaginationInputSchema.extend({
   status: z.enum(TicketStatus.values).optional(),
+  /** Only tickets about this booking. */
+  bookingId: z.uuid().optional(),
 });
 
 export const listAllTicketsSchema = listMyTicketsSchema.extend({
