@@ -21,6 +21,7 @@ import { Route as PanelBookingsRouteImport } from './routes/_panel/bookings'
 import { Route as PanelCategoriesRouteImport } from './routes/_panel/categories'
 import { Route as PanelCouponsRouteImport } from './routes/_panel/coupons'
 import { Route as PanelCustomersRouteImport } from './routes/_panel/customers'
+import { Route as PanelFranchisesRouteImport } from './routes/_panel/franchises'
 import { Route as PanelNotificationsRouteImport } from './routes/_panel/notifications'
 import { Route as PanelPayoutsRouteImport } from './routes/_panel/payouts'
 import { Route as PanelProvidersRouteImport } from './routes/_panel/providers'
@@ -89,6 +90,11 @@ const PanelCustomersRoute = PanelCustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelFranchisesRoute = PanelFranchisesRouteImport.update({
+  id: '/franchises',
+  path: '/franchises',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 const PanelNotificationsRoute = PanelNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/categories': typeof PanelCategoriesRoute
   '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
+  '/franchises': typeof PanelFranchisesRoute
   '/notifications': typeof PanelNotificationsRoute
   '/payouts': typeof PanelPayoutsRoute
   '/providers': typeof PanelProvidersRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/categories': typeof PanelCategoriesRoute
   '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
+  '/franchises': typeof PanelFranchisesRoute
   '/notifications': typeof PanelNotificationsRoute
   '/payouts': typeof PanelPayoutsRoute
   '/providers': typeof PanelProvidersRoute
@@ -190,6 +198,7 @@ export interface FileRoutesById {
   '/_panel/categories': typeof PanelCategoriesRoute
   '/_panel/coupons': typeof PanelCouponsRoute
   '/_panel/customers': typeof PanelCustomersRoute
+  '/_panel/franchises': typeof PanelFranchisesRoute
   '/_panel/notifications': typeof PanelNotificationsRoute
   '/_panel/payouts': typeof PanelPayoutsRoute
   '/_panel/providers': typeof PanelProvidersRoute
@@ -214,6 +223,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/coupons'
     | '/customers'
+    | '/franchises'
     | '/notifications'
     | '/payouts'
     | '/providers'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/coupons'
     | '/customers'
+    | '/franchises'
     | '/notifications'
     | '/payouts'
     | '/providers'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/_panel/categories'
     | '/_panel/coupons'
     | '/_panel/customers'
+    | '/_panel/franchises'
     | '/_panel/notifications'
     | '/_panel/payouts'
     | '/_panel/providers'
@@ -360,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelCustomersRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/franchises': {
+      id: '/_panel/franchises'
+      path: '/franchises'
+      fullPath: '/franchises'
+      preLoaderRoute: typeof PanelFranchisesRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
     '/_panel/notifications': {
       id: '/_panel/notifications'
       path: '/notifications'
@@ -449,6 +468,7 @@ interface PanelRouteRouteChildren {
   PanelCategoriesRoute: typeof PanelCategoriesRoute
   PanelCouponsRoute: typeof PanelCouponsRoute
   PanelCustomersRoute: typeof PanelCustomersRoute
+  PanelFranchisesRoute: typeof PanelFranchisesRoute
   PanelNotificationsRoute: typeof PanelNotificationsRoute
   PanelPayoutsRoute: typeof PanelPayoutsRoute
   PanelProvidersRoute: typeof PanelProvidersRoute
@@ -468,6 +488,7 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelCategoriesRoute: PanelCategoriesRoute,
   PanelCouponsRoute: PanelCouponsRoute,
   PanelCustomersRoute: PanelCustomersRoute,
+  PanelFranchisesRoute: PanelFranchisesRoute,
   PanelNotificationsRoute: PanelNotificationsRoute,
   PanelPayoutsRoute: PanelPayoutsRoute,
   PanelProvidersRoute: PanelProvidersRoute,

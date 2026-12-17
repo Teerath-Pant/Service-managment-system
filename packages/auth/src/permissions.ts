@@ -17,3 +17,11 @@ export function isPartner(user: User) {
 export function isCustomer(user: User) {
   return user.role === Role.customer;
 }
+
+export function isFranchise(user: User) {
+  return user.role === Role.franchise;
+}
+
+export function isStaff(user: User) {
+  return user.role === Role.staff;
+}

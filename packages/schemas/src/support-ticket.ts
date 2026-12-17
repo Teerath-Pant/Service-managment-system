@@ -20,6 +20,8 @@ export const listMyTicketsSchema = offsetPaginationInputSchema.extend({
 
 export const listAllTicketsSchema = listMyTicketsSchema.extend({
   priority: z.enum(TicketPriority.values).optional(),
+  franchiseId: z.uuid().optional(),
+  unassigned: z.boolean().optional(),
 });
 
 export const updateTicketSchema = z
@@ -27,15 +29,22 @@ export const updateTicketSchema = z
     ticketId: z.uuid(),
     status: z.enum(TicketStatus.values).optional(),
     priority: z.enum(TicketPriority.values).optional(),
+    // null = assign hata do
+    assignedStaffId: z.uuid().nullable().optional(),
+    // Sirf admin: bina franchise wala ticket kisi franchise ko do
+    franchiseId: z.uuid().optional(),
   })
-  .refine((v) => v.status !== undefined || v.priority !== undefined, {
-    message: "Provide status or priority",
+  .refine((v) => v.status !== undefined || v.priority !== undefined || v.assignedStaffId !== undefined ||
+      v.franchiseId !== undefined, {
+    message: "Provide at least one field to update",
   });
 
 export const ticketOutputSchema = z.object({
   id: z.uuid(),
   userId: z.uuid(),
   bookingId: z.uuid().nullable(),
+  franchiseId: z.uuid().nullable(),
+  assignedStaffId: z.uuid().nullable(),
   subject: z.string(),
   description: z.string(),
   status: z.enum(TicketStatus.values),
@@ -49,6 +58,7 @@ export const adminTicketOutputSchema = ticketOutputSchema.extend({
   userEmail: z.string(),
   userRole: z.enum(Role.values),
   bookingNumber: z.string().nullable(),
+  franchiseName: z.string().nullable(),
 });
 
 export const ticketMessageOutputSchema = z.object({

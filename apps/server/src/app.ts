@@ -9,6 +9,7 @@ import {
   humanizeField,
 } from "@repo/db/errors/message-formaters";
 import { parseUniqueError } from "@repo/db/errors/unique-constraint-error";
+import { APIError } from "better-auth/api";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger as honoLogger } from "hono/logger";
@@ -101,6 +102,27 @@ export const rpcHandler = new RPCHandler(rpcRouter, {
 
         throw new ORPCError("INTERNAL_SERVER_ERROR", {
           message: error.message,
+          cause: error,
+        });
+      }
+
+      if (error instanceof APIError) {
+        const statusToCode = new Map<number, ORPCError<string, unknown>["code"]>([
+          [400, "BAD_REQUEST"],
+          [401, "UNAUTHORIZED"],
+          [403, "FORBIDDEN"],
+          [404, "NOT_FOUND"],
+          [409, "CONFLICT"],
+          [422, "UNPROCESSABLE_CONTENT"],
+        ]);
+        const code = statusToCode.get(error.statusCode) ?? "BAD_REQUEST";
+        const bodyMessage =
+          typeof error.body?.message === "string" && error.body.message !== ""
+            ? error.body.message
+            : error.message;
+
+        throw new ORPCError(code, {
+          message: bodyMessage,
           cause: error,
         });
       }

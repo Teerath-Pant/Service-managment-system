@@ -10,6 +10,7 @@ import { cartContract } from "./cart";
 import { couponsContract } from "./coupons";
 import { customerProfilesContract } from "./customer-profiles";
 import { dashboardContract } from "./dashboard";
+import { franchisesContract } from "./franchises";
 import { notificationsContract } from "./notifications";
 import { packageAddonsContract } from "./package-addons";
 import { packageFeaturesContract } from "./package-features";
@@ -23,6 +24,7 @@ import { supportContract } from "./support";
 import { adminWalletContract } from "./admin-wallet";
 import { partnerWalletContract, payoutsContract } from "./partner-wallet";
 import { walletContract } from "./wallet";
+import { franchiseServicesContract } from "./franchise-services";
 
 export const rpcContract = {
   healthCheck: oc.output(healthCheckOutputSchema),
@@ -46,6 +48,7 @@ export const rpcContract = {
   reviews: reviewsContract,
   coupons: couponsContract,
   cart: cartContract,
+  franchises: franchisesContract,
   dashboard: dashboardContract,
   notifications: notificationsContract,
   support: supportContract,
@@ -54,6 +57,7 @@ export const rpcContract = {
   partnerWallet: partnerWalletContract,
   payouts: payoutsContract,
   adminWallet: adminWalletContract,
+  franchiseServices: franchiseServicesContract,
 };
 
 export type RpcContract = typeof rpcContract;

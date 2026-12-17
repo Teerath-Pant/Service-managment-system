@@ -27,7 +27,7 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "pnpm --parallel --filter server --filter user --filter partner --filter admin dev",
+    "dev": "pnpm --parallel --filter server --filter user --filter partner --filter admin --filter franchise --filter staff dev",
     "dev:turbo": "turbo dev",
     "build": "turbo build",
     "check-types": "turbo check-types",

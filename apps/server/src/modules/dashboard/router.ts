@@ -1,13 +1,25 @@
 import { o } from "@/rpc";
 import { cached } from "@/lib/cache";
-import { adminProcedure } from "@/rpc/procedures";
+import {
+  operatorProcedure,
+  resolveOperatorFranchiseId,
+} from "@/rpc/procedures";
 
 import { DashboardService } from "./service";
 
 export const dashboardRouter = o.dashboard.router({
-  getAdminStats: adminProcedure.dashboard.getAdminStats.handler(
-    // Same numbers for every admin, polled every few seconds.
-    async () =>
-      await cached("dashboard:admin-stats", 10, DashboardService.getAdminStats)
+  getAdminStats: operatorProcedure().dashboard.getAdminStats.handler(
+    async ({ context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        []
+      );
+      return await cached(
+        `dashboard:stats:${franchiseId ?? "admin"}`,
+        10,
+        async () => await DashboardService.getAdminStats(franchiseId)
+      );
+    }
   ),
 });

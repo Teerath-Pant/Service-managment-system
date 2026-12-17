@@ -1,15 +1,18 @@
+import { StaffPermission } from "@repo/shared/enums";
 import { o } from "@/rpc";
-import { adminProcedure, publicProcedure } from "@/rpc/procedures";
+import { operatorProcedure, publicProcedure } from "@/rpc/procedures";
 
 import { deleteSubCategory } from "@/modules/service-categories/delete";
 import { ServiceSubCategoryService } from "./service";
 
+const manageServices = operatorProcedure(StaffPermission.manage_services);
+
 export const serviceSubCategoriesRouter = o.services.subCategories.router({
-  create: adminProcedure.services.subCategories.create.handler(
+  create: manageServices.services.subCategories.create.handler(
     async ({ input }) => await ServiceSubCategoryService.create(input)
   ),
 
-  update: adminProcedure.services.subCategories.update.handler(
+  update: manageServices.services.subCategories.update.handler(
     async ({ input }) => await ServiceSubCategoryService.update(input)
   ),
 
@@ -21,7 +24,7 @@ export const serviceSubCategoriesRouter = o.services.subCategories.router({
     async ({ input }) => await ServiceSubCategoryService.get(input)
   ),
 
-  delete: adminProcedure.services.subCategories.delete.handler(
+  delete: manageServices.services.subCategories.delete.handler(
     async ({ input }) => await deleteSubCategory(input.id)
   ),
 });

@@ -38,6 +38,8 @@ export const partnerProfileSchemas = createCrudSchemas(fields, [
 export const partnerRegisterSchema = partnerProfileSchemas.createSchema.extend({
   email: z.email(),
   password: z.string().min(8).max(128),
+  franchiseId: z.uuid().optional(),
+  postalCode: z.string().trim().min(1).optional(),
 });
 
 export type PartnerRegisterInput = z.input<typeof partnerRegisterSchema>;

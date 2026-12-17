@@ -1,13 +1,25 @@
+import { StaffPermission } from "@repo/shared/enums";
 import { o } from "@/rpc";
 import {
   adminProcedure,
+  operatorProcedure,
   partnerProcedure,
   publicProcedure,
+  resolveOperatorFranchiseId,
 } from "@/rpc/procedures";
 
 import { NotificationEvents } from "@/modules/notifications/events";
 
 import { PartnerProfileService } from "./service";
+
+const partnerOps = operatorProcedure(
+  StaffPermission.manage_partners,
+  StaffPermission.verify_partners
+);
+const verifyPartnerOps = operatorProcedure(
+  StaffPermission.verify_partners,
+  StaffPermission.manage_partners
+);
 
 export const partnerProfilesRouter = o.partners.profile.router({
   // Profile
@@ -110,27 +122,55 @@ export const partnerProfilesRouter = o.partners.profile.router({
       await PartnerProfileService.updateLocation(input, context.user.id)
   ),
 
-  // Admin
-  listAll: adminProcedure.partners.profile.listAll.handler(
-    async ({ input }) => await PartnerProfileService.listAll(input)
+  // Admin / Franchise / Staff
+  listAll: partnerOps.partners.profile.listAll.handler(
+    async ({ input, context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_partners, StaffPermission.verify_partners]
+      );
+      return await PartnerProfileService.listAll(input, franchiseId);
+    }
   ),
 
-  get: adminProcedure.partners.profile.get.handler(
-    async ({ input }) => await PartnerProfileService.get(input.id)
-  ),
+  get: partnerOps.partners.profile.get.handler(async ({ input, context }) => {
+    const franchiseId = await resolveOperatorFranchiseId(
+      context.user.id,
+      context.user.role,
+      [StaffPermission.manage_partners, StaffPermission.verify_partners]
+    );
+    return await PartnerProfileService.get(input.id, franchiseId);
+  }),
 
   listDocumentsByPartnerId:
-    adminProcedure.partners.profile.listDocumentsByPartnerId.handler(
-      async ({ input }) =>
-        await PartnerProfileService.listDocumentsByPartnerId(input.partnerId)
+    partnerOps.partners.profile.listDocumentsByPartnerId.handler(
+      async ({ input, context }) => {
+        const franchiseId = await resolveOperatorFranchiseId(
+          context.user.id,
+          context.user.role,
+          [StaffPermission.manage_partners, StaffPermission.verify_partners]
+        );
+        return await PartnerProfileService.listDocumentsByPartnerId(
+          input.partnerId,
+          franchiseId
+        );
+      }
     ),
 
   updateApprovalStatus:
-    adminProcedure.partners.profile.updateApprovalStatus.handler(
-      async ({ input }) => {
+    verifyPartnerOps.partners.profile.updateApprovalStatus.handler(
+      async ({ input, context }) => {
+        const franchiseId = await resolveOperatorFranchiseId(
+          context.user.id,
+          context.user.role,
+          [StaffPermission.verify_partners, StaffPermission.manage_partners]
+        );
         const result = await PartnerProfileService.updateApprovalStatus(
           input.partnerId,
-          input.approvalStatus
+          input.approvalStatus,
+          context.user.id,
+          franchiseId
         );
         void NotificationEvents.partnerApprovalChanged(
           input.partnerId,
@@ -140,9 +180,19 @@ export const partnerProfilesRouter = o.partners.profile.router({
       }
     ),
 
-  updateStatus: adminProcedure.partners.profile.updateStatus.handler(
-    async ({ input }) =>
-      await PartnerProfileService.updateStatus(input.partnerId, input.status)
+  updateStatus: partnerOps.partners.profile.updateStatus.handler(
+    async ({ input, context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.manage_partners, StaffPermission.verify_partners]
+      );
+      return await PartnerProfileService.updateStatus(
+        input.partnerId,
+        input.status,
+        franchiseId
+      );
+    }
   ),
 
   getCommission: adminProcedure.partners.profile.getCommission.handler(
@@ -155,18 +205,33 @@ export const partnerProfilesRouter = o.partners.profile.router({
   ),
 
   getDocumentImageUrls:
-    adminProcedure.partners.profile.getDocumentImageUrls.handler(
-      async ({ input }) =>
-        await PartnerProfileService.getDocumentImageUrls(input.id)
+    verifyPartnerOps.partners.profile.getDocumentImageUrls.handler(
+      async ({ input, context }) => {
+        const franchiseId = await resolveOperatorFranchiseId(
+          context.user.id,
+          context.user.role,
+          [StaffPermission.verify_partners, StaffPermission.manage_partners]
+        );
+        return await PartnerProfileService.getDocumentImageUrls(
+          input.id,
+          franchiseId
+        );
+      }
     ),
 
-  verifyDocument: adminProcedure.partners.profile.verifyDocument.handler(
+  verifyDocument: verifyPartnerOps.partners.profile.verifyDocument.handler(
     async ({ input, context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        [StaffPermission.verify_partners, StaffPermission.manage_partners]
+      );
       const result = await PartnerProfileService.verifyDocument(
         input.documentId,
         input.verified,
         context.user.id,
-        input.reason
+        input.reason,
+        franchiseId
       );
       void NotificationEvents.documentVerified(
         input.documentId,

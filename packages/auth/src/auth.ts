@@ -12,9 +12,11 @@ import { APIError } from "better-auth/api";
 
 import { escapeHtml, sendEmail } from "./mailer";
 
-// Partner registration runs signUpEmail inside this context so the user-create
-// hook knows not to give the account a customer profile / customer welcome.
-export const signupContext = new AsyncLocalStorage<{ kind: "partner" }>();
+// Partner/franchise/staff registration runs signUpEmail inside this context so
+// the user-create hook skips creating a customer profile / customer welcome.
+export const signupContext = new AsyncLocalStorage<{
+  kind: "partner" | "franchise" | "staff";
+}>();
 
 const db = createDB();
 
@@ -24,6 +26,8 @@ export const webOrigins = [
   ...env.CORS_ORIGIN,
   ...(env.CORS_ORIGIN_PARTNER ?? []),
   ...(env.CORS_ORIGIN_ADMIN ?? []),
+  ...(env.CORS_ORIGIN_FRANCHISE ?? []),
+  ...(env.CORS_ORIGIN_STAFF ?? []),
 ];
 
 type AppScope = {
@@ -78,19 +82,50 @@ export function createAuth(scope?: AppScope) {
                 message: `This account cannot sign in here. Please use the ${account?.role ?? "correct"} app.`,
               });
             }
+            // Franchise owner / staff: member active ho aur franchise active ho.
+            if (account.role === Role.franchise || account.role === Role.staff) {
+              const member = await db.query.franchiseMembers.findFirst({
+                where: { userId: session.userId, isActive: true },
+                with: { franchise: true },
+              });
+              if (!member || member.franchise?.status !== "active") {
+                throw new APIError("FORBIDDEN", {
+                  message: "Your franchise account is not active.",
+                });
+              }
+            }
           },
         },
       },
       user: {
         create: {
           after: async (user) => {
-            // A partner account never gets a customer profile: the two
-            // identities stay separate.
-            if (signupContext.getStore()?.kind === "partner") {
+            const signupKind = signupContext.getStore()?.kind;
+
+            // Non-customer accounts never get a customer profile: identities stay separate.
+            if (signupKind === "partner") {
               void sendEmail({
                 to: user.email,
                 subject: "Welcome to Field Service — partner account",
                 html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your partner account is created. Upload your KYC documents and set your service area from your profile so we can approve you.</p></div>`,
+              });
+              return;
+            }
+
+            if (signupKind === "franchise") {
+              void sendEmail({
+                to: user.email,
+                subject: "Welcome to Field Service — Franchise Portal",
+                html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your franchise owner account is ready. Sign in to the Franchise Portal to manage partners, bookings, and territory operations.</p></div>`,
+              });
+              return;
+            }
+
+            if (signupKind === "staff") {
+              void sendEmail({
+                to: user.email,
+                subject: "Welcome to Field Service — Staff Portal",
+                html: `<div style="font-family:sans-serif;max-width:520px"><h2>Welcome, ${escapeHtml(user.name)}!</h2><p>Your staff account has been created. Sign in to the Staff Portal using your credentials.</p></div>`,
               });
               return;
             }
@@ -154,6 +189,8 @@ const scopedAuth = new Map(
       [env.CORS_ORIGIN, "ps-user", Role.customer],
       [env.CORS_ORIGIN_PARTNER, "ps-partner", Role.partner],
       [env.CORS_ORIGIN_ADMIN, "ps-admin", Role.admin],
+      [env.CORS_ORIGIN_FRANCHISE, "ps-franchise", Role.franchise],
+      [env.CORS_ORIGIN_STAFF, "ps-staff", Role.staff],
     ] as const
   ).flatMap(([origins, cookiePrefix, role]) => {
     const scoped = createAuth({ cookiePrefix, role });
