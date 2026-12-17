@@ -1,7 +1,8 @@
 import BookingPhotos from "@shared/components/booking/booking-photos";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { PaymentStatus } from "@repo/shared/enums";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { Loader2, PackageSearch } from "lucide-react";
+import { CheckCircle2, CreditCard, Loader2, PackageSearch } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -26,10 +27,52 @@ const BookingDetailsModal = ({
   bookingId,
   onClose,
 }: BookingDetailsModalProps) => {
+  const queryClient = useQueryClient();
   const bookingQuery = rpc.bookings.getMyBookingById.queryOptions({
     input: { id: bookingId },
   });
   const { data: booking, isLoading } = useQuery(bookingQuery);
+
+  const paymentsQuery = useQuery({
+    ...rpc.payments.forBooking.queryOptions({
+      input: { bookingId },
+    }),
+    enabled: booking !== undefined,
+  });
+
+  const payMutation = useMutation(
+    rpc.payments.pay.mutationOptions({
+      meta: { successMessage: "Payment completed successfully" },
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: rpc.payments.forBooking.queryKey({ input: { bookingId } }),
+        });
+        await queryClient.invalidateQueries({
+          queryKey: bookingQuery.queryKey,
+        });
+      },
+    }),
+  );
+
+  const paidPayment = (paymentsQuery.data ?? []).find(
+    (p) => p.status === PaymentStatus.success,
+  );
+  const canPay =
+    booking !== undefined &&
+    paidPayment === undefined &&
+    booking.status !== "cancelled" &&
+    booking.status !== "refunded";
+
+  let paymentSubtitle = "Payment not required for this status";
+  if (paidPayment !== undefined) {
+    const txn =
+      paidPayment.gatewayTransactionId === null
+        ? ""
+        : ` · ${paidPayment.gatewayTransactionId}`;
+    paymentSubtitle = `${formatCurrency(paidPayment.amount)} via ${paidPayment.gateway}${txn}`;
+  } else if (booking !== undefined && canPay) {
+    paymentSubtitle = `Pay ${formatCurrency(booking.totalAmount)} securely`;
+  }
 
   const items = booking?.items ?? [];
   const packageQueries = useQueries({
@@ -180,6 +223,61 @@ const BookingDetailsModal = ({
                   value={formatCurrency(booking.totalAmount)}
                   emphasize
                 />
+              </div>
+
+              {/* Payment Status & Pay Action */}
+              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                        paidPayment === undefined
+                          ? "bg-orange-50 text-[#ff8c00]"
+                          : "bg-emerald-50 text-emerald-600"
+                      }`}
+                    >
+                      {paidPayment === undefined ? (
+                        <CreditCard size={18} />
+                      ) : (
+                        <CheckCircle2 size={18} />
+                      )}
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">
+                        {paidPayment === undefined
+                          ? "Online Payment"
+                          : "Payment Completed"}
+                      </p>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        {paymentSubtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  {canPay && (
+                    <button
+                      type="button"
+                      disabled={payMutation.isPending}
+                      onClick={() => {
+                        payMutation.mutate({ bookingId: booking.id });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
+                    >
+                      {payMutation.isPending && (
+                        <Loader2 size={13} className="animate-spin" />
+                      )}
+                      <span>
+                        {payMutation.isPending ? "Processing..." : "Pay Now"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                {payMutation.isError && (
+                  <p className="mt-2 text-xs font-semibold text-rose-600">
+                    {payMutation.error.message}
+                  </p>
+                )}
               </div>
 
               {["accepted", "partner_arrived", "in_progress"].includes(

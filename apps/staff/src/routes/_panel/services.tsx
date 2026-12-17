@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import ServicesTable from "@/components/staff/services-table";
+import { CatalogManagedNotice } from "@/components/staff/shared/catalog-managed-notice";
 
 export const Route = createFileRoute("/_panel/services")({
   component: ServicesPage,
 });
 
 function ServicesPage() {
-  return <ServicesTable />;
+  return <CatalogManagedNotice section="Services & Packages" />;
 }

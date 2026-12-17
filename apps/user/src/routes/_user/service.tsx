@@ -28,6 +28,7 @@ import { authClient } from "@shared/lib/auth-client";
 import { useCart } from "@/hooks/use-cart";
 import type { CartAddon } from "@/hooks/use-cart";
 import { useActiveCategories } from "@/components/user/home-service-page";
+import { useActivePostalCode } from "@/hooks/use-active-postal-code";
 
 export const Route = createFileRoute("/_user/service")({
   validateSearch: (search): { city: string; id?: string; slug?: string } => ({
@@ -371,6 +372,7 @@ function ServiceDetailsPage() {
     void navigate({ to: "/cart" });
   };
 
+  const postalCode = useActivePostalCode();
   const { id, slug } = Route.useSearch();
   const subCategorySearch = getSubCategorySearch(id, slug);
 
@@ -387,6 +389,7 @@ function ServiceDetailsPage() {
         page: 1,
         pageSize: 50,
         subCategory: { id: subCategory?.id ?? "" },
+        ...(postalCode === undefined ? {} : { postalCode }),
       },
       enabled: subCategory !== undefined,
     }),
@@ -399,6 +402,7 @@ function ServiceDetailsPage() {
         page: 1,
         pageSize: 50,
         category: { id: subCategory?.categoryId ?? "" },
+        ...(postalCode === undefined ? {} : { postalCode }),
       },
       enabled: subCategory !== undefined,
     }),
@@ -407,7 +411,10 @@ function ServiceDetailsPage() {
 
   const { data: bannersData } = useQuery(
     rpc.banners.forSubCategory.queryOptions({
-      input: { subCategoryId: subCategory?.id ?? "" },
+      input: {
+        subCategoryId: subCategory?.id ?? "",
+        ...(postalCode === undefined ? {} : { postalCode }),
+      },
       enabled: subCategory !== undefined,
     }),
   );

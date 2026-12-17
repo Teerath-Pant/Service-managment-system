@@ -13,7 +13,10 @@ import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as PanelRouteRouteImport } from './routes/_panel/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as PanelIndexRouteImport } from './routes/_panel/index'
+import { Route as PanelBannersRouteImport } from './routes/_panel/banners'
 import { Route as PanelBookingsRouteImport } from './routes/_panel/bookings'
+import { Route as PanelCatalogRouteImport } from './routes/_panel/catalog'
+import { Route as PanelCouponsRouteImport } from './routes/_panel/coupons'
 import { Route as PanelCustomersRouteImport } from './routes/_panel/customers'
 import { Route as PanelEarningsRouteImport } from './routes/_panel/earnings'
 import { Route as PanelPartnersRouteImport } from './routes/_panel/partners'
@@ -41,9 +44,24 @@ const PanelIndexRoute = PanelIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelBannersRoute = PanelBannersRouteImport.update({
+  id: '/banners',
+  path: '/banners',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 const PanelBookingsRoute = PanelBookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
+const PanelCatalogRoute = PanelCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
+const PanelCouponsRoute = PanelCouponsRouteImport.update({
+  id: '/coupons',
+  path: '/coupons',
   getParentRoute: () => PanelRouteRoute,
 } as any)
 const PanelCustomersRoute = PanelCustomersRouteImport.update({
@@ -90,7 +108,10 @@ const PanelSupportRoute = PanelSupportRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
   '/login': typeof AuthLoginRoute
+  '/banners': typeof PanelBannersRoute
   '/bookings': typeof PanelBookingsRoute
+  '/catalog': typeof PanelCatalogRoute
+  '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
   '/earnings': typeof PanelEarningsRoute
   '/partners': typeof PanelPartnersRoute
@@ -103,7 +124,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
   '/login': typeof AuthLoginRoute
+  '/banners': typeof PanelBannersRoute
   '/bookings': typeof PanelBookingsRoute
+  '/catalog': typeof PanelCatalogRoute
+  '/coupons': typeof PanelCouponsRoute
   '/customers': typeof PanelCustomersRoute
   '/earnings': typeof PanelEarningsRoute
   '/partners': typeof PanelPartnersRoute
@@ -118,7 +142,10 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_panel': typeof PanelRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
+  '/_panel/banners': typeof PanelBannersRoute
   '/_panel/bookings': typeof PanelBookingsRoute
+  '/_panel/catalog': typeof PanelCatalogRoute
+  '/_panel/coupons': typeof PanelCouponsRoute
   '/_panel/customers': typeof PanelCustomersRoute
   '/_panel/earnings': typeof PanelEarningsRoute
   '/_panel/partners': typeof PanelPartnersRoute
@@ -134,7 +161,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/banners'
     | '/bookings'
+    | '/catalog'
+    | '/coupons'
     | '/customers'
     | '/earnings'
     | '/partners'
@@ -147,7 +177,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/banners'
     | '/bookings'
+    | '/catalog'
+    | '/coupons'
     | '/customers'
     | '/earnings'
     | '/partners'
@@ -161,7 +194,10 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_panel'
     | '/_auth/login'
+    | '/_panel/banners'
     | '/_panel/bookings'
+    | '/_panel/catalog'
+    | '/_panel/coupons'
     | '/_panel/customers'
     | '/_panel/earnings'
     | '/_panel/partners'
@@ -208,11 +244,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelIndexRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/banners': {
+      id: '/_panel/banners'
+      path: '/banners'
+      fullPath: '/banners'
+      preLoaderRoute: typeof PanelBannersRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
     '/_panel/bookings': {
       id: '/_panel/bookings'
       path: '/bookings'
       fullPath: '/bookings'
       preLoaderRoute: typeof PanelBookingsRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
+    '/_panel/catalog': {
+      id: '/_panel/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof PanelCatalogRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
+    '/_panel/coupons': {
+      id: '/_panel/coupons'
+      path: '/coupons'
+      fullPath: '/coupons'
+      preLoaderRoute: typeof PanelCouponsRouteImport
       parentRoute: typeof PanelRouteRoute
     }
     '/_panel/customers': {
@@ -287,7 +344,10 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 interface PanelRouteRouteChildren {
+  PanelBannersRoute: typeof PanelBannersRoute
   PanelBookingsRoute: typeof PanelBookingsRoute
+  PanelCatalogRoute: typeof PanelCatalogRoute
+  PanelCouponsRoute: typeof PanelCouponsRoute
   PanelCustomersRoute: typeof PanelCustomersRoute
   PanelEarningsRoute: typeof PanelEarningsRoute
   PanelPartnersRoute: typeof PanelPartnersRoute
@@ -300,7 +360,10 @@ interface PanelRouteRouteChildren {
 }
 
 const PanelRouteRouteChildren: PanelRouteRouteChildren = {
+  PanelBannersRoute: PanelBannersRoute,
   PanelBookingsRoute: PanelBookingsRoute,
+  PanelCatalogRoute: PanelCatalogRoute,
+  PanelCouponsRoute: PanelCouponsRoute,
   PanelCustomersRoute: PanelCustomersRoute,
   PanelEarningsRoute: PanelEarningsRoute,
   PanelPartnersRoute: PanelPartnersRoute,

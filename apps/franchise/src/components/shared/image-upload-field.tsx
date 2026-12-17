@@ -1,7 +1,6 @@
 import { fileToBase64 } from "@shared/lib/file-to-base64";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { ChangeEvent } from "react";
 
 interface ImageUploadFieldProps {
   label: string;
@@ -17,7 +16,7 @@ export function ImageUploadField({
   const [preview, setPreview] = useState<string | null>(existingUrl);
   const [removed, setRemoved] = useState(false);
 
-  const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
       return;
@@ -36,9 +35,9 @@ export function ImageUploadField({
 
   return (
     <div className="space-y-1.5">
-      <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
         {label}
-      </span>
+      </label>
       {preview !== null && !removed ? (
         <div className="flex items-center gap-3">
           <img
@@ -48,7 +47,7 @@ export function ImageUploadField({
           />
           <button
             type="button"
-            aria-label={`Remove ${label}`}
+            aria-label="Remove image"
             onClick={handleRemove}
             className="rounded-lg p-2 text-rose-500 transition-colors hover:bg-rose-50"
           >
@@ -56,7 +55,7 @@ export function ImageUploadField({
           </button>
         </div>
       ) : (
-        <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-orange-700 transition hover:bg-orange-100">
+        <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-orange-50 px-3 py-2 text-xs font-bold text-[#e67300] transition hover:bg-orange-100">
           <ImagePlus size={14} />
           <span>Upload Image</span>
           <input

@@ -10,6 +10,7 @@ import BlueSquareTemplate from "@/components/user/categoryTemplates/blue-square-
 import OrangeBorderedTemplate from "@/components/user/categoryTemplates/orange-bordered-template";
 import TealOverlayTemplate from "@/components/user/categoryTemplates/teal-overlay-template";
 import type { CategoryTemplateProps } from "@/components/user/categoryTemplates/shared";
+import { useActivePostalCode } from "@/hooks/use-active-postal-code";
 
 const TEMPLATES: ComponentType<CategoryTemplateProps>[] = [
   PremiumTemplate,
@@ -22,7 +23,10 @@ const TEMPLATES: ComponentType<CategoryTemplateProps>[] = [
 ];
 
 const FeaturedCategoriesSection = () => {
-  const homeFeaturedQuery = rpc.services.categories.homeFeatured.queryOptions();
+  const postalCode = useActivePostalCode();
+  const homeFeaturedQuery = rpc.services.categories.homeFeatured.queryOptions({
+    input: postalCode === undefined ? undefined : { postalCode },
+  });
   const { data, isLoading } = useQuery(homeFeaturedQuery);
 
   if (isLoading) {
