@@ -1,6 +1,6 @@
 import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { authForOrigin, webOrigins } from "@repo/auth";
+import { authForRequest, webOrigins } from "@repo/auth";
 import { parseCheckError } from "@repo/db/errors/check-constraint-error";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import { parseForeignKeyError } from "@repo/db/errors/foreign-key-constraint-error";
@@ -37,7 +37,7 @@ app.on(
   ["POST", "GET"],
   "/api/auth/*",
   async (c) =>
-    await authForOrigin(c.req.header("origin")).handler(c.req.raw)
+    await authForRequest(c.req.raw.headers).handler(c.req.raw)
 );
 
 export const rpcHandler = new RPCHandler(rpcRouter, {

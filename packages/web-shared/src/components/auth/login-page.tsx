@@ -19,11 +19,17 @@ const defaultValues: z.input<typeof SignInSchema> = {
 type Props = {
   // Page to return to after signing in.
   redirect?: string;
+  // Where to go when there is no `redirect`. Defaults to "/".
+  defaultRedirect?: string;
   // Extra line under the heading, e.g. the sign-up link (customer app only).
   prompt?: React.ReactNode;
 };
 
-export default function LoginPage({ redirect, prompt }: Props) {
+export default function LoginPage({
+  redirect,
+  defaultRedirect = "/",
+  prompt,
+}: Props) {
   const [form, setForm] = useState(defaultValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
@@ -55,7 +61,10 @@ export default function LoginPage({ redirect, prompt }: Props) {
             return;
           }
           await navigate({
-            to: redirect === undefined || redirect === "" ? "/" : redirect,
+            to:
+              redirect === undefined || redirect === ""
+                ? defaultRedirect
+                : redirect,
           });
           toast.success("Account signed in successfully!");
         },

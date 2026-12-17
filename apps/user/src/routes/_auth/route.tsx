@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_auth")({
   beforeLoad: async () => {
     const session = await authClient.getSession();
     if (session.data?.user.role === "customer") {
-      throw redirect({ to: "/" });
+      throw redirect({ to: "/services-page" });
     }
   },
 });

@@ -1,11 +1,19 @@
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@shared/components/ui/alert-dialog";
+import { authClient } from "@shared/lib/auth-client";
+import { partnerUrl } from "@shared/lib/urls";
 import { useNavigate } from "@tanstack/react-router";
+import { Briefcase } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
-const handleClick = () => {
-  document.querySelector("#our-services")?.scrollIntoView({
-    behavior: "smooth",
-    block: "start",
-  });
-};
+const partnerSignupUrl = `${partnerUrl}/signup`;
 
 const stats = [
   { k: "4.8", v: "Average rating of service" },
@@ -38,11 +46,35 @@ const collage = [
 
 export default function HeroBanner() {
   const navigate = useNavigate();
+  const [signOutPromptOpen, setSignOutPromptOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
-  const handleBecomePartnerClick = () => {
-    void navigate({
-      to: "/become-partner",
-    });
+  // Signed out: go register. Signed in: straight to the services list.
+  const handleStartClick = async () => {
+    const session = await authClient.getSession();
+    await navigate({ to: session.data ? "/services-page" : "/signup" });
+  };
+
+  // Partner accounts are separate from customer accounts, so a signed-in
+  // customer is asked to sign out first. The partner app has its own signup.
+  const handleBecomePartnerClick = async () => {
+    const session = await authClient.getSession();
+    if (session.data) {
+      setSignOutPromptOpen(true);
+      return;
+    }
+    window.location.assign(partnerSignupUrl);
+  };
+
+  const confirmSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      window.location.assign(partnerSignupUrl);
+    } catch {
+      setSigningOut(false);
+      toast.error("Could not sign you out. Please try again.");
+    }
   };
 
   return (
@@ -114,14 +146,18 @@ export default function HeroBanner() {
 
           <div className="mt-6 flex max-w-sm flex-col gap-4 sm:max-w-none sm:flex-row sm:items-center sm:justify-start">
             <button
-              onClick={handleClick}
+              onClick={() => {
+                void handleStartClick();
+              }}
               className="inline-flex w-full items-center justify-center rounded-full bg-linear-to-r from-[#ff8c00] to-[#e67300] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00] sm:w-auto"
             >
               Book a Service
             </button>
 
             <button
-              onClick={handleClick}
+              onClick={() => {
+                void handleStartClick();
+              }}
               className="inline-flex w-full items-center justify-center rounded-full border border-[#ff8c00] bg-white px-7 py-3.5 text-sm font-bold text-[#b85f00] transition duration-300 hover:-translate-y-0.5 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00] sm:w-auto"
             >
               Find a Pro in Your Area
@@ -143,7 +179,9 @@ export default function HeroBanner() {
             <p className="mt-6 text-sm text-slate-600">
               Are you a pro?{" "}
               <button
-                onClick={handleBecomePartnerClick}
+                onClick={() => {
+                  void handleBecomePartnerClick();
+                }}
                 className="font-bold text-[#b85f00] underline decoration-[#ff8c00]/60 decoration-2 underline-offset-4 transition hover:text-[#8f4800] hover:decoration-[#ff8c00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
               >
                 Partner up
@@ -186,6 +224,52 @@ export default function HeroBanner() {
           </div>
         </div>
       </div>
+      <AlertDialog
+        open={signOutPromptOpen}
+        onOpenChange={(open) => {
+          if (!signingOut) {
+            setSignOutPromptOpen(open);
+          }
+        }}
+      >
+        <AlertDialogContent className="bg-white rounded-2xl p-6 ring-slate-100 shadow-xl sm:max-w-md">
+          <AlertDialogHeader className="sm:place-items-start sm:text-left">
+            <div className="mb-1 inline-flex size-11 items-center justify-center rounded-xl bg-orange-50">
+              <Briefcase className="text-[#ff8f00]" size={22} />
+            </div>
+            <AlertDialogTitle className="text-lg font-bold text-slate-900">
+              Sign out to become a partner?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-slate-500">
+              You are signed in as a customer. A partner account is a separate,
+              new account, so you will be signed out and taken to the partner
+              registration page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="-mx-6 -mb-6 mt-2 rounded-b-2xl border-slate-100 bg-slate-50/70 px-6 py-4">
+            <button
+              type="button"
+              onClick={() => {
+                setSignOutPromptOpen(false);
+              }}
+              disabled={signingOut}
+              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              No, stay signed in
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void confirmSignOut();
+              }}
+              disabled={signingOut}
+              className="rounded-xl bg-[#ff8f00] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/10 transition hover:bg-[#e68000] active:scale-[0.98] disabled:opacity-50"
+            >
+              {signingOut ? "Signing out..." : "Yes, sign out"}
+            </button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

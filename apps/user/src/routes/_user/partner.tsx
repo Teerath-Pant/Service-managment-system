@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
+import { partnerUrl } from "@shared/lib/urls";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -661,7 +662,7 @@ function BecomePartnerPage() {
               approved within X working days.”]
             </p>
             <p className="mt-8">
-              <a href="#partner-application" className={primaryBtn}>
+              <a href={`${partnerUrl}/signup`} className={primaryBtn}>
                 Start Registration
                 <ArrowRight className="h-4 w-4" />
               </a>

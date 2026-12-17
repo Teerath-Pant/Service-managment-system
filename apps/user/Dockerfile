@@ -1,4 +1,6 @@
-FROM node:24-slim AS builder
+# The user app is a TanStack Start SSR build: dist/client (static) + dist/server
+# (fetch handler). It needs Node at runtime, so there is no nginx stage here.
+FROM node:24-slim
 RUN npm install -g pnpm
 WORKDIR /app
 ENV SKIP_ENV_VALIDATION=1
@@ -13,8 +15,7 @@ ENV VITE_PARTNER_URL=${VITE_PARTNER_URL}
 ENV NODE_ENV=production
 RUN cd apps/user && pnpm run build
 
-FROM nginx:alpine AS runner
-COPY --from=builder /app/apps/user/dist /usr/share/nginx/html
-COPY apps/user/nginx.conf /etc/nginx/conf.d/default.conf
+ENV PORT=80
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+WORKDIR /app/apps/user
+CMD ["node", "serve.mjs"]

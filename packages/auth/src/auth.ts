@@ -201,3 +201,23 @@ const scopedAuth = new Map(
 /** The auth instance (and therefore cookie) for the app that sent a request. */
 export const authForOrigin = (origin: string | null | undefined) =>
   scopedAuth.get(origin ?? "") ?? auth;
+
+/**
+ * The auth instance for a request. Browsers leave out the Origin header on
+ * same-origin GET requests (e.g. /api/auth/get-session when the app and the
+ * API share a domain behind nginx), so fall back to the host the request was
+ * made to. Without this, sign-in sets the scoped cookie but get-session looks
+ * for the unscoped one and the user never appears signed in.
+ */
+export const authForRequest = (headers: Headers) => {
+  const origin = headers.get("origin");
+  if (origin) {
+    return authForOrigin(origin);
+  }
+  const host = headers.get("x-forwarded-host") ?? headers.get("host");
+  if (!host) {
+    return auth;
+  }
+  const proto = (headers.get("x-forwarded-proto") ?? "http").split(",")[0]?.trim();
+  return authForOrigin(`${proto}://${host}`);
+};

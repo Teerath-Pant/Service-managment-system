@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { authClient } from "@shared/lib/auth-client";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 // import { createPageSeoHead } from "@/lib/seo";
 import { useEffect, useState } from "react";
 import {
@@ -414,7 +415,7 @@ const features = [
     icon: CalendarCheck,
     title: "For homes in Your City",
     body: "You can book AC repair and servicing, a plumber, an electrician, home deep cleaning, house painting or pest control from one place. Each service shows its price before you confirm. You see who is coming, pick a time that suits you, and follow the job until it's finished. For urgent jobs like a leaking pipe or a tripped circuit, look for a same-day slot.",
-    links: [{ label: "Book a Service", to: "/", hash: "our-services" }],
+    links: [{ label: "Book a Service", to: "/", book: true }],
   },
   {
     icon: BarChart3,
@@ -522,6 +523,13 @@ function AboutUsPage() {
   }, []);
 
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const navigate = useNavigate();
+
+  // Signed in: services list. Signed out: customer registration.
+  const handleBookClick = async () => {
+    const session = await authClient.getSession();
+    await navigate({ to: session.data ? "/services-page" : "/signup" });
+  };
 
   return (
     <div
@@ -566,7 +574,14 @@ function AboutUsPage() {
               run their work in one place.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link to="/" hash="our-services" className={primaryBtn}>
+              <Link
+                to="/signup"
+                onClick={(e) => {
+                  e.preventDefault();
+                  void handleBookClick();
+                }}
+                className={primaryBtn}
+              >
                 Book a Service
                 <ArrowRight className="h-4 w-4" />
               </Link>
@@ -728,11 +743,25 @@ function AboutUsPage() {
                       {body}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-                      {links.map((l) => (
-                        <Link key={l.label} to={l.to} className={inlineLink}>
-                          {l.label}
-                        </Link>
-                      ))}
+                      {links.map((l) =>
+                        "book" in l ? (
+                          <Link
+                            key={l.label}
+                            to="/signup"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              void handleBookClick();
+                            }}
+                            className={inlineLink}
+                          >
+                            {l.label}
+                          </Link>
+                        ) : (
+                          <Link key={l.label} to={l.to} className={inlineLink}>
+                            {l.label}
+                          </Link>
+                        ),
+                      )}
                     </div>
                   </div>
                 </li>
