@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarDays,
   Layers,
+  LayoutGrid,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -42,6 +43,7 @@ const NAV_GROUPS = [
     items: [
       { to: "/partners", label: "Partners", icon: Briefcase, exact: false },
       { to: "/services", label: "Services", icon: Layers, exact: false },
+      { to: "/catalog", label: "My Catalog", icon: LayoutGrid, exact: false },
       { to: "/customers", label: "Customers", icon: Users, exact: false },
       { to: "/staff", label: "Staff Members", icon: UserCheck, exact: false },
       { to: "/support", label: "Support Tickets", icon: LifeBuoy, exact: false },

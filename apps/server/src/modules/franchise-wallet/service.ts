@@ -32,7 +32,7 @@ import { paginate } from "@/utils/pagination";
 type Client = Pick<typeof db, "select">;
 const money = (value: Decimal) => value.toFixed(2);
 
-async function summaryOf(
+export async function franchiseSummaryOf(
   client: Client,
   franchiseId: string
 ): Promise<FranchiseWalletSummaryOutput> {
@@ -92,7 +92,7 @@ async function summaryOf(
 }
 
 export const FranchiseWalletService = {
-  summary: async (franchiseId: string) => await summaryOf(db, franchiseId),
+  summary: async (franchiseId: string) => await franchiseSummaryOf(db, franchiseId),
 
   transactions: async (
     franchiseId: string,
@@ -179,7 +179,7 @@ export const FranchiseWalletService = {
         .where(eq(franchises.id, franchiseId))
         .for("update");
 
-      const summary = await summaryOf(tx, franchiseId);
+      const summary = await franchiseSummaryOf(tx, franchiseId);
       if (!summary.hasBankAccount) {
         throw new ORPCError("BAD_REQUEST", {
           message: "Add a bank account before withdrawing",

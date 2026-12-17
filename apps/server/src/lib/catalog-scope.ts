@@ -1,6 +1,8 @@
 import { ORPCError } from "@orpc/server";
 import { db } from "@repo/db";
 import {
+  packageAddons,
+  packageFeatures,
   serviceCategories,
   servicePackages,
   serviceSubCategories,
@@ -9,7 +11,7 @@ import { Role } from "@repo/shared/enums";
 import { eq, isNull, or } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
-import { browseFranchiseId } from "@/lib/franchise-services";
+import { browseFranchiseId, customerPostalCode } from "@/lib/franchise-services";
 import { resolveOperatorFranchiseId } from "@/rpc/procedures";
 
 /** Who writes the catalog: admin (global) or a franchise owner (own items only). */
@@ -96,7 +98,9 @@ export async function viewerOf(
     const franchiseId = await resolveOperatorFranchiseId(user.id, user.role, []);
     return { all: false, franchiseId: franchiseId ?? null };
   }
-  return { all: false, franchiseId: (await browseFranchiseId(postalCode)) ?? null };
+  // An explicit postal code wins; else a signed-in customer's own address decides.
+  const code = postalCode ?? (user ? await customerPostalCode(user.id) : undefined);
+  return { all: false, franchiseId: (await browseFranchiseId(code)) ?? null };
 }
 
 /** Same rule as visibleTo, for rows already loaded. */
@@ -113,3 +117,30 @@ export const visibleTo = (column: PgColumn, viewer: Viewer) => {
     ? isNull(column)
     : or(isNull(column), eq(column, viewer.franchiseId));
 };
+
+/**
+ * Features and add-ons belong to a package: change them only where the package
+ * itself is editable (own package for a franchise, any for the admin).
+ */
+export async function assertPackageEditableFor(
+  user: { id: string; role?: string | null },
+  packageId: string
+) {
+  await assertEditable(servicePackages, packageId, await writeScopeOf(user));
+}
+
+/** Same, starting from a feature / add-on row id. */
+export async function packageIdOf(
+  table: typeof packageFeatures | typeof packageAddons,
+  id: string
+): Promise<string> {
+  const [row] = await db
+    .select({ packageId: table.packageId })
+    .from(table)
+    .where(eq(table.id, id))
+    .limit(1);
+  if (!row) {
+    throw new ORPCError("NOT_FOUND", { message: "Not found" });
+  }
+  return row.packageId;
+}

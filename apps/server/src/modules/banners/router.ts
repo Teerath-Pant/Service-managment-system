@@ -1,4 +1,5 @@
 import { StaffPermission } from "@repo/shared/enums";
+import { viewerOf } from "@/lib/catalog-scope";
 import { o } from "@/rpc";
 import {
   operatorProcedure,
@@ -37,7 +38,12 @@ export const bannersRouter = o.banners.router({
   ),
 
   forSubCategory: publicProcedure.banners.forSubCategory.handler(
-    async ({ input }) =>
-      await BannerService.forSubCategory(input.subCategoryId, input.postalCode)
+    async ({ input, context }) => {
+      const viewer = await viewerOf(context.session?.user, input.postalCode);
+      return await BannerService.forSubCategory(
+        input.subCategoryId,
+        viewer.all ? undefined : (viewer.franchiseId ?? undefined)
+      );
+    }
   ),
 });

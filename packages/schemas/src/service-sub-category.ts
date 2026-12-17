@@ -11,7 +11,13 @@ const fields = {
   isActive: z.boolean().default(true),
 };
 
-export const serviceSubCategorySchemas = createCrudSchemas(fields, ["slug"]);
+const crud = createCrudSchemas(fields, ["slug"]);
+
+// franchiseId: null = a global item, set = the franchise that owns it.
+export const serviceSubCategorySchemas = {
+  ...crud,
+  outputSchema: crud.outputSchema.extend({ franchiseId: z.uuid().nullable() }),
+};
 
 export type CreateServiceSubCategoryInput = z.input<
   typeof serviceSubCategorySchemas.createSchema
