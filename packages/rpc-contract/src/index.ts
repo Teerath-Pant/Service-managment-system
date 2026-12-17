@@ -26,6 +26,9 @@ import { partnerWalletContract, payoutsContract } from "./partner-wallet";
 import { walletContract } from "./wallet";
 import { franchiseServicesContract } from "./franchise-services";
 import { balanceAdjustmentsContract } from "./balance-adjustments";
+import { franchiseCustomersContract } from "./franchise-customers";
+import { franchisePartnersContract } from "./franchise-partners";
+import { franchiseReportsContract } from "./franchise-reports";
 import { paymentsContract } from "./payments";
 import { franchisePayoutsContract, franchiseWalletContract } from "./franchise-wallet";
 
@@ -64,6 +67,9 @@ export const rpcContract = {
   franchiseWallet: franchiseWalletContract,
   franchisePayouts: franchisePayoutsContract,
   payments: paymentsContract,
+  franchiseReports: franchiseReportsContract,
+  franchisePartners: franchisePartnersContract,
+  franchiseCustomers: franchiseCustomersContract,
   balanceAdjustments: balanceAdjustmentsContract,
 };
 

@@ -3,15 +3,11 @@ import AddressForm from "@shared/components/address/address-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, CalendarClock, Loader2 } from "lucide-react";
-import {
-  isInServiceArea,
-  MIN_NOTICE_HOURS,
-  SERVICE_AREA,
-} from "@repo/shared/service-area";
+import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
 import { gstInside } from "@repo/shared/gst";
 import { rpc } from "@shared/lib/rpc";
 import { authClient } from "@shared/lib/auth-client";
-
+import { useServedPostalCodes } from "@/hooks/use-served-postal-codes";
 
 // Visit hours: 9 AM to 7 PM, today and the next 5 days.
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
@@ -105,7 +101,8 @@ const ServiceRequest = ({
     }),
   );
   const addresses = addressesQuery.data?.items ?? [];
-  const served = addresses.filter((a) => isInServiceArea(a));
+  const { isServed } = useServedPostalCodes(addresses);
+  const served = addresses.filter((a) => isServed(a));
   const addressId =
     picked ?? (served.find((a) => a.isDefault) ?? served[0])?.id ?? null;
 
@@ -176,8 +173,7 @@ const ServiceRequest = ({
       {header}
 
       <p className="text-xs font-semibold text-slate-600 bg-orange-50 rounded-xl p-3">
-        Available in {SERVICE_AREA.city}. Our team picks the right professional
-        for you.
+        Our team picks the right professional for you.
       </p>
 
       <PriceList
@@ -322,7 +318,7 @@ const ServiceRequest = ({
               <p className="text-sm text-slate-500">
                 {addresses.length === 0
                   ? "No saved address."
-                  : `None of your addresses is in ${SERVICE_AREA.city}.`}{" "}
+                  : "None of your saved addresses is in an area we serve yet."}{" "}
               </p>
             )}
             {served.map((a) => (

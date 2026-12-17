@@ -92,6 +92,9 @@ export const adminBookingOutputSchema = bookingOutputSchema.extend({
   assignedPartnerName: z.string().nullable().optional(),
   // Only filled by getById; opens the partner's profile from the booking.
   assignedPartnerId: z.uuid().nullable().optional(),
+  // Set once the job is completed: the franchise's net and our royalty on it.
+  franchiseAmount: z.string().nullable().optional(),
+  royaltyAmount: z.string().nullable().optional(),
   customerName: z.string(),
   customerEmail: z.email(),
   customerPhone: z.string().nullable().optional(),

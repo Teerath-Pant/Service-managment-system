@@ -62,7 +62,7 @@ export function CustomersView() {
           <EmptyState
             icon={Users}
             title="No Customers Found"
-            description="Customers who book services in your franchise territory will appear here once connected to the backend API."
+            description="Customers who book in your service area, or live in it, appear here."
           />
         )}
 

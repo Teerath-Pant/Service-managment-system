@@ -111,6 +111,16 @@ export const franchiseOutputSchema = z.object({
   updatedAt: z.date(),
 });
 
+// Which of these postal codes does an active franchise serve? Lets an app warn about an
+// address before booking, using the same rule the booking itself is checked with.
+export const servedPostalCodesInputSchema = z.object({
+  postalCodes: z.array(z.string()).max(100),
+});
+
+export const servedPostalCodesOutputSchema = z.object({
+  served: z.array(z.string()),
+});
+
 export type CreateFranchiseInput = z.input<typeof createFranchiseSchema>;
 export type CreateFranchiseParsed = z.output<typeof createFranchiseSchema>;
 export type UpdateFranchiseInput = z.input<typeof updateFranchiseSchema>;

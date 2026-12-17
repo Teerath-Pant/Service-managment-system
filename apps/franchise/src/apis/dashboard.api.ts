@@ -1,23 +1,23 @@
-import { queryOptions } from "@tanstack/react-query";
-import { throwApiNotConnected } from "@/apis/unconnected";
+import { rpc } from "@shared/lib/rpc";
+import type { RPCClientOutputs } from "@shared/lib/rpc";
 import type { FranchiseDashboardOverview } from "@/schema/dashboard.schema";
 
 export const franchiseDashboardKeys = {
   all: ["franchise", "dashboard"] as const,
-  overview: () => [...franchiseDashboardKeys.all, "overview"] as const,
 };
 
-export async function fetchFranchiseDashboardOverview(): Promise<FranchiseDashboardOverview> {
-  return await Promise.reject(
-    throwApiNotConnected("Dashboard overview endpoint"),
-  );
-}
+const toOverview = (
+  data: RPCClientOutputs["franchiseReports"]["overview"]
+): FranchiseDashboardOverview => ({
+  stats: data.stats,
+  revenueSeries: data.revenueSeries,
+  recentBookings: data.recentBookings.map((b) => ({
+    ...b,
+    scheduledAt: b.scheduledAt.toISOString(),
+  })),
+});
 
 export const franchiseDashboardQueries = {
   overview: () =>
-    queryOptions({
-      queryKey: franchiseDashboardKeys.overview(),
-      queryFn: fetchFranchiseDashboardOverview,
-      enabled: false,
-    }),
+    rpc.franchiseReports.overview.queryOptions({ select: toOverview }),
 };

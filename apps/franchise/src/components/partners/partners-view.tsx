@@ -68,19 +68,6 @@ export function PartnersView() {
             {data?.total ?? 0} partners
           </span>
         }
-        actions={
-          <button
-            type="button"
-            onClick={() => {
-              setEditingPartner(null);
-              setShowFormModal(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e67e00] active:scale-[0.98]"
-          >
-            <Plus size={14} className="stroke-[2.5]" />
-            <span>Add Partner</span>
-          </button>
-        }
       />
 
       {/* Search & Filters */}
@@ -167,20 +154,7 @@ export function PartnersView() {
           <EmptyState
             icon={Briefcase}
             title="No Partners Found"
-            description="Your franchise partner directory is currently empty. Add a partner to manage documents, availability, service assignments, and earnings."
-            action={
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingPartner(null);
-                  setShowFormModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67e00]"
-              >
-                <Plus size={14} />
-                <span>Add Partner</span>
-              </button>
-            }
+            description="No partners yet. Partners join from the partner app using your service-area pincode, then appear here for you to approve."
           />
         )}
 
@@ -292,7 +266,7 @@ export function PartnersView() {
         </div>
       </div>
 
-      {showFormModal && (
+      {showFormModal && editingPartner !== null && (
         <PartnerFormModal
           initialData={editingPartner}
           onClose={() => {

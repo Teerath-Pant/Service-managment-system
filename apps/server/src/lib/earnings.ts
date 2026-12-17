@@ -196,6 +196,10 @@ export async function earningTotals(
     released: new Decimal(row?.released ?? 0),
     held: new Decimal(row?.held ?? 0),
     // Still owed back: clawed back minus what was recovered / written off.
-    clawedBack: new Decimal(row?.clawedBack ?? 0).minus(adj?.value ?? 0),
+    // Never below zero: an adjustment can cancel a debt, but not create credit.
+    clawedBack: Decimal.max(
+      new Decimal(row?.clawedBack ?? 0).minus(adj?.value ?? 0),
+      0
+    ),
   };
 }

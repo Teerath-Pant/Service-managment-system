@@ -12,6 +12,16 @@ declare module "@tanstack/react-query" {
   }
 }
 
+// What a customer sees (catalog, prices, banners, cart) depends on the franchise of their
+// address, so any change to the addresses makes all of it stale. Keys match by prefix:
+// oRPC keys look like [["services", "packages", "list"], { type: "query", input }].
+const ADDRESS_BOUND_KEYS: QueryKey[] = [[["services"]], [["banners"]], [["cart"]]];
+
+const isAddressMutation = (key: readonly unknown[] | undefined) => {
+  const path: unknown = key?.[0];
+  return Array.isArray(path) && path[0] === "addresses";
+};
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -38,6 +48,12 @@ export const queryClient = new QueryClient({
 
   mutationCache: new MutationCache({
     onSuccess: (data, _vars, _ctx, mutation) => {
+      if (isAddressMutation(mutation.options.mutationKey)) {
+        for (const queryKey of ADDRESS_BOUND_KEYS) {
+          void queryClient.invalidateQueries({ queryKey });
+        }
+      }
+
       if (mutation.meta?.successMessage !== undefined) {
         toast.success(mutation.meta.successMessage);
         return;

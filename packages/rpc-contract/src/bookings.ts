@@ -106,8 +106,13 @@ export const bookingsContract = {
     .input(
       offsetPaginationInputSchema.extend({
         status: z.enum(BookingStatus.values).optional(),
+        statuses: z.array(z.enum(BookingStatus.values)).optional(),
         customerId: z.uuid().optional(),
         partnerId: z.uuid().optional(),
+        // Booking number, customer name or email, or the partner's name.
+        search: z.string().trim().max(100).optional(),
+        dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        dateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
     .output(offsetPaginationOutputSchema(adminBookingOutputSchema)),

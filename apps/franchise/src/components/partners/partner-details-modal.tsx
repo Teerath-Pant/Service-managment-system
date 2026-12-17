@@ -1,4 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { rpc } from "@shared/lib/rpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Briefcase,
   CalendarClock,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import {
+  franchisePartnerKeys,
   franchisePartnerMutations,
   franchisePartnerQueries,
 } from "@/apis/partners.api";
@@ -23,7 +25,6 @@ import {
   KycStatusBadge,
   PartnerApprovalBadge,
   PartnerStatusBadge,
-  PayoutStatusBadge,
 } from "@/components/shared/status-badges";
 import type { FranchisePartner } from "@/schema/partner.schema";
 
@@ -47,13 +48,42 @@ export function PartnerDetailsModal({
     franchisePartnerQueries.detail(partner.id),
   );
 
-  const toggleAvailability = useMutation(
-    franchisePartnerMutations.toggleAvailability(),
+  const queryClient = useQueryClient();
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: franchisePartnerKeys.all });
+    await queryClient.invalidateQueries({ queryKey: rpc.franchisePartners.key() });
+  };
+  const toggleAvailability = useMutation({
+    ...franchisePartnerMutations.toggleAvailability(),
+    onSuccess: refresh,
+  });
+  const verifyDocument = useMutation({
+    ...franchisePartnerMutations.verifyDocument(),
+    meta: { successMessage: "Document updated" },
+    onSuccess: refresh,
+  });
+  const assignService = useMutation({
+    ...franchisePartnerMutations.assignService(),
+    meta: { successMessage: "Service assigned" },
+    onSuccess: async () => {
+      setServiceIdInput("");
+      await refresh();
+    },
+  });
+  const setApproval = useMutation({
+    ...franchisePartnerMutations.updateApproval(),
+    meta: { successMessage: "Approval updated" },
+    onSuccess: refresh,
+  });
+  const setStatus = useMutation({
+    ...franchisePartnerMutations.updateStatus(),
+    meta: { successMessage: "Status updated" },
+    onSuccess: refresh,
+  });
+  // Services this franchise can give a partner: the platform's plus its own.
+  const { data: packages } = useQuery(
+    rpc.services.packages.list.queryOptions({ input: { page: 1, pageSize: 100 } }),
   );
-  const verifyDocument = useMutation(
-    franchisePartnerMutations.verifyDocument(),
-  );
-  const assignService = useMutation(franchisePartnerMutations.assignService());
 
   const activePartner = details?.partner ?? partner;
   const documents = details?.documents ?? [];
@@ -92,7 +122,65 @@ export function PartnerDetailsModal({
               {activePartner.onlineStatus ? "Online" : "Offline"}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {activePartner.approvalStatus !== "approved" && (
+              <button
+                type="button"
+                disabled={setApproval.isPending}
+                onClick={() => {
+                  setApproval.mutate({
+                    partnerId: activePartner.id,
+                    approvalStatus: "approved",
+                  });
+                }}
+                className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                Approve
+              </button>
+            )}
+            {activePartner.approvalStatus === "pending" && (
+              <button
+                type="button"
+                disabled={setApproval.isPending}
+                onClick={() => {
+                  setApproval.mutate({
+                    partnerId: activePartner.id,
+                    approvalStatus: "rejected",
+                  });
+                }}
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              >
+                Reject
+              </button>
+            )}
+            {activePartner.approvalStatus === "approved" && (
+              <button
+                type="button"
+                disabled={setApproval.isPending}
+                onClick={() => {
+                  setApproval.mutate({
+                    partnerId: activePartner.id,
+                    approvalStatus: "suspended",
+                  });
+                }}
+                className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-100 disabled:opacity-50"
+              >
+                Suspend
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={setStatus.isPending}
+              onClick={() => {
+                setStatus.mutate({
+                  partnerId: activePartner.id,
+                  status: activePartner.status === "active" ? "inactive" : "active",
+                });
+              }}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              {activePartner.status === "active" ? "Deactivate" : "Activate"}
+            </button>
             <button
               type="button"
               disabled={toggleAvailability.isPending}
@@ -288,15 +376,21 @@ export function PartnerDetailsModal({
         {!isLoading && tab === "services" && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-              <input
-                type="text"
+              <select
+                aria-label="Service to assign"
                 value={serviceIdInput}
                 onChange={(e) => {
                   setServiceIdInput(e.target.value);
                 }}
-                placeholder="Enter Service ID to assign…"
                 className="min-w-48 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none"
-              />
+              >
+                <option value="">Choose a service to assign…</option>
+                {packages?.items.map((pkg) => (
+                  <option key={pkg.id} value={pkg.id}>
+                    {pkg.name}
+                  </option>
+                ))}
+              </select>
               <button
                 type="button"
                 disabled={
@@ -382,7 +476,7 @@ export function PartnerDetailsModal({
                       <th className="px-4 py-2.5">Service</th>
                       <th className="px-4 py-2.5">Net Earning</th>
                       <th className="px-4 py-2.5">Status</th>
-                      <th className="px-4 py-2.5">Payout</th>
+                      <th className="px-4 py-2.5">Withdrawal</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -401,7 +495,21 @@ export function PartnerDetailsModal({
                           <EarningsStatusBadge status={row.status} />
                         </td>
                         <td className="px-4 py-2.5">
-                          <PayoutStatusBadge status={row.payoutStatus} />
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                              row.status === "reversed"
+                                ? "bg-rose-50 text-rose-700"
+                                : row.held
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-emerald-50 text-emerald-700"
+                            }`}
+                          >
+                            {row.status === "reversed"
+                              ? "Refunded"
+                              : row.held
+                                ? "On hold"
+                                : "Withdrawable"}
+                          </span>
                         </td>
                       </tr>
                     ))}

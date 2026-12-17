@@ -1,6 +1,5 @@
-import type { OffsetPaginationResult } from "@repo/schemas/pagination";
-import { queryOptions } from "@tanstack/react-query";
-import { throwApiNotConnected } from "@/apis/unconnected";
+import { rpc } from "@shared/lib/rpc";
+import type { RPCClientOutputs } from "@shared/lib/rpc";
 import type {
   FranchiseCustomer,
   FranchiseCustomerDetails,
@@ -9,37 +8,38 @@ import type {
 
 export const franchiseCustomerKeys = {
   all: ["franchise", "customers"] as const,
-  list: (params: FranchiseCustomerListParams) =>
-    [...franchiseCustomerKeys.all, "list", params] as const,
-  detail: (customerId: string) =>
-    [...franchiseCustomerKeys.all, "detail", customerId] as const,
 };
 
-export async function fetchFranchiseCustomers(
-  _params: FranchiseCustomerListParams,
-): Promise<OffsetPaginationResult<FranchiseCustomer>> {
-  return await Promise.reject(throwApiNotConnected("Customers list endpoint"));
-}
+type ServerCustomer = RPCClientOutputs["franchiseCustomers"]["list"]["items"][number];
+type ServerDetails = RPCClientOutputs["franchiseCustomers"]["details"];
 
-export async function fetchFranchiseCustomerDetails(
-  _customerId: string,
-): Promise<FranchiseCustomerDetails> {
-  return await Promise.reject(
-    throwApiNotConnected("Customer details endpoint"),
-  );
-}
+const toCustomer = (c: ServerCustomer): FranchiseCustomer => ({
+  ...c,
+  lastBookingAt: c.lastBookingAt?.toISOString() ?? null,
+  joinedAt: c.joinedAt.toISOString(),
+});
+
+const toDetails = (d: ServerDetails): FranchiseCustomerDetails => ({
+  customer: toCustomer(d.customer),
+  bookings: d.bookings.map((b) => ({
+    ...b,
+    scheduledAt: b.scheduledAt.toISOString(),
+  })),
+});
 
 export const franchiseCustomerQueries = {
   list: (params: FranchiseCustomerListParams) =>
-    queryOptions({
-      queryKey: franchiseCustomerKeys.list(params),
-      queryFn: async () => await fetchFranchiseCustomers(params),
-      enabled: false,
+    rpc.franchiseCustomers.list.queryOptions({
+      input: {
+        page: params.page,
+        pageSize: params.pageSize,
+        search: params.search,
+      },
+      select: (data) => ({ ...data, items: data.items.map(toCustomer) }),
     }),
   detail: (customerId: string) =>
-    queryOptions({
-      queryKey: franchiseCustomerKeys.detail(customerId),
-      queryFn: async () => await fetchFranchiseCustomerDetails(customerId),
-      enabled: false,
+    rpc.franchiseCustomers.details.queryOptions({
+      input: { id: customerId },
+      select: toDetails,
     }),
 };

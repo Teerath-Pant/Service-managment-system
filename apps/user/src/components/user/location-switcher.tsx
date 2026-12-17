@@ -8,7 +8,7 @@ import {
   Plus,
   TriangleAlert,
 } from "lucide-react";
-import { isInServiceArea, SERVICE_AREA } from "@repo/shared/service-area";
+import { SERVICE_AREA } from "@repo/shared/service-area";
 import AddressForm from "@shared/components/address/address-form";
 import {
   Dialog,
@@ -21,6 +21,7 @@ import { rpc } from "@shared/lib/rpc";
 import ChooseAddressModal, {
   ChooseAddressButton,
 } from "@/components/address/choose-address-modal";
+import { useServedPostalCodes } from "@/hooks/use-served-postal-codes";
 
 const DISPLAY_LOCATION_KEY = "hovisu-display-location";
 
@@ -164,6 +165,7 @@ const LocationSwitcher = () => {
   );
   const addresses = data?.items ?? [];
   const current = addresses.find((a) => a.isDefault) ?? addresses[0] ?? null;
+  const { isServed } = useServedPostalCodes(current === null ? [] : [current]);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: rpc.addresses.key() });
@@ -340,11 +342,11 @@ const LocationSwitcher = () => {
                 />
                 {displayLocation === null &&
                   current !== null &&
-                  !isInServiceArea(current) && (
+                  !isServed(current) && (
                     <p className="flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
                       <TriangleAlert size={14} className="shrink-0" />
                       <span>
-                        Outside {SERVICE_AREA.city}: service not available here
+                        Service is not available for pincode {current.postalCode} yet
                       </span>
                     </p>
                   )}
@@ -414,7 +416,7 @@ const LocationSwitcher = () => {
         open={choosingAddress}
         selectedId={current?.id ?? null}
         title="Choose Your Address"
-        subtitle={`We serve ${SERVICE_AREA.city} only for now.`}
+        subtitle="Pick the address where you want the service."
         confirmLabel="Confirm"
         isConfirming={choose.isPending}
         errorMessage={choose.isError ? choose.error.message : null}

@@ -160,7 +160,7 @@ export function ReportsView() {
                 <EmptyState
                   icon={CalendarDays}
                   title="No Booking Report Data"
-                  description="Booking volume, completion rates, and cancellation trends will render here once connected to the reporting API."
+                  description="No bookings in this period."
                 />
               )}
             {!bookingsReport.isLoading &&
@@ -213,7 +213,7 @@ export function ReportsView() {
                 <EmptyState
                   icon={IndianRupee}
                   title="No Revenue Report Data"
-                  description="Period-wise gross revenue, discounts, taxes, and net revenue totals will appear here once backend reporting is wired."
+                  description="No completed bookings in this period."
                 />
               )}
             {!revenueReport.isLoading &&

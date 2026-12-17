@@ -4,7 +4,6 @@ import type {
   DocumentType,
   EarningsStatus,
   KycStatus,
-  PayoutStatus,
 } from "@repo/shared/enums";
 import type { OffsetPaginationInput } from "@repo/schemas/pagination";
 import { z } from "zod";
@@ -86,7 +85,8 @@ export interface FranchisePartnerEarningRecord {
   commissionAmount: string;
   netEarning: string;
   status: EarningsStatus;
-  payoutStatus: PayoutStatus;
+  /** Inside the hold period: not withdrawable yet. */
+  held: boolean;
   createdAt: string;
 }
 

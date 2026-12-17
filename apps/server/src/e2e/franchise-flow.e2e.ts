@@ -10,16 +10,19 @@ import assert from "node:assert/strict";
 
 import { db } from "@repo/db";
 import {
+  balanceAdjustments,
   bookings,
   franchisePayouts,
   franchises as franchisesTable,
+  notifications as notificationsTable,
   partnerPayouts,
   partnerBankAccounts,
   partnerEarnings,
   partnerProfiles,
   serviceCategories,
+  users,
 } from "@repo/db/schema";
-import { eq, like } from "drizzle-orm";
+import { and, eq, gte, like, sql } from "drizzle-orm";
 
 const API = process.env.E2E_API ?? "http://localhost:3000";
 // The env lists several origins separated by commas: the first one is used.
@@ -175,14 +178,22 @@ async function main() {
     })
     .onConflictDoNothing();
   // Clean slate for the money checks.
+  // The partner's earnings from every franchise: a run that failed halfway may have left one
+  // under another franchise, and it would still count in this partner's wallet.
   await db.delete(partnerEarnings).where(eq(partnerEarnings.franchiseId, franchise.id));
+  await db.delete(partnerEarnings).where(eq(partnerEarnings.partnerId, partner.id));
   await db.delete(partnerPayouts).where(eq(partnerPayouts.partnerId, partner.id));
   await db.update(franchisesTable).set({ payoutBank: null }).where(eq(franchisesTable.id, franchise.id));
   await db.delete(franchisePayouts).where(eq(franchisePayouts.franchiseId, franchise.id));
+  await db.delete(balanceAdjustments).where(eq(balanceAdjustments.partnerId, partner.id));
+  await db.delete(balanceAdjustments).where(eq(balanceAdjustments.franchiseId, franchise.id));
   check("franchise royalty 20% / partner share 70% saved", () => {});
 
-  const addresses = await rpc("customer", "addresses/list", { page: 1, pageSize: 5 });
-  const addressId = addresses.items[0].id as string;
+  // The Rudrapur address (the franchise under test): Rahul may have added others by hand.
+  const addresses = await rpc("customer", "addresses/list", { page: 1, pageSize: 50 });
+  const rudrapurAddress = addresses.items.find((a: any) => a.postalCode === "263153");
+  assert.ok(rudrapurAddress, "Rahul needs an address with pincode 263153 (the seed has one)");
+  const addressId = rudrapurAddress.id as string;
   const packages = await rpc("customer", "services/packages/list", { page: 1, pageSize: 5 });
   const pkg = packages.items[0];
   assert.ok(pkg, "a seeded package");
@@ -451,6 +462,232 @@ async function main() {
   check("staff coupon is listed for the franchise", () =>
     assert.ok(staffCoupons.items.some((c: any) => c.code === code))
   );
+
+  // ------------------------------------------- franchise panel pages
+  step("Franchise panel: dashboard, reports, bookings, partners, customers");
+  const overview = await rpc("franchise", "franchiseReports/overview");
+  check("dashboard overview has real counts and money", () => {
+    assert.ok(overview.stats.totalBookings >= 1);
+    assert.ok(overview.stats.completedBookings >= 1);
+    assert.ok(overview.stats.totalPartners >= 1);
+    assert.ok(overview.stats.totalServices >= 1);
+    const gross = Number(overview.stats.totalRevenue);
+    assert.ok(gross > 0);
+    assert.ok(Number(overview.stats.companyCommission) + Number(overview.stats.franchiseEarnings) < gross);
+  });
+  check("dashboard recent bookings carry service and partner names", () => {
+    assert.ok(overview.recentBookings.length > 0);
+    assert.ok(overview.recentBookings.some((b: any) => b.partnerName !== null));
+    assert.ok(overview.recentBookings.every((b: any) => b.serviceName.length > 0));
+  });
+  const commission = await rpc("franchise", "franchiseReports/commission", {});
+  check("commission report: gross = royalty + franchise + partner in every row", () => {
+    assert.ok(commission.length > 0);
+    for (const r of commission) {
+      const sum = Number(r.companyCommission) + Number(r.franchiseEarnings) + Number(r.partnerEarnings);
+      assert.equal(sum.toFixed(2), Number(r.grossRevenue).toFixed(2));
+    }
+  });
+  const day = new Date().toISOString().slice(0, 10);
+  const dayRows = await rpc("franchise", "franchiseReports/bookings", { dateFrom: day, dateTo: day });
+  const nothing = await rpc("franchise", "franchiseReports/bookings", { dateFrom: "2000-01-01", dateTo: "2000-01-02" });
+  check("booking report: date range filters, completion rate is a percentage", () => {
+    assert.ok(dayRows.length === 0 || /^\d+(\.\d)?$/.test(dayRows[0].completionRate));
+    assert.equal(nothing.length, 0);
+  });
+  const revenueRows = await rpc("franchise", "franchiseReports/revenue", {});
+  const partnerRows = await rpc("franchise", "franchiseReports/partners", {});
+  const serviceRows = await rpc("franchise", "franchiseReports/services", {});
+  check("revenue, partner and service reports return rows", () => {
+    assert.ok(revenueRows.length > 0 && Number(revenueRows[0].netRevenue) > 0);
+    assert.ok(partnerRows.some((p: any) => p.partnerId === partner.id));
+    assert.ok(serviceRows.some((r: any) => r.serviceId === pkg.id && r.bookingsCount >= 1));
+  });
+  await rejects(rpc("admin", "franchiseReports/overview"), "FORBIDDEN")
+    .then(() => check("admin (no franchise) cannot open franchise reports", () => {}));
+  await rejects(rpc("customer", "franchiseReports/overview"), "FORBIDDEN")
+    .then(() => check("a customer cannot open franchise reports", () => {}));
+
+  const done = await rpc("franchise", "bookings/listAll", { page: 1, pageSize: 20, statuses: ["completed"] });
+  check("bookings list: status filter and partner name", () => {
+    assert.ok(done.items.length > 0);
+    assert.ok(done.items.every((b: any) => b.status === "completed"));
+    assert.ok(done.items.some((b: any) => b.assignedPartnerName === "Amit Kumar" || b.assignedPartnerName));
+  });
+  const one = done.items[0];
+  const found = await rpc("franchise", "bookings/listAll", { page: 1, pageSize: 20, search: one.bookingNumber });
+  const byPartner = await rpc("franchise", "bookings/listAll", { page: 1, pageSize: 20, search: done.items.find((b: any) => b.assignedPartnerName).assignedPartnerName });
+  const none = await rpc("franchise", "bookings/listAll", { page: 1, pageSize: 20, search: "zzz-no-such" });
+  check("bookings search: by number, by partner name, and no match", () => {
+    assert.ok(found.items.some((b: any) => b.id === one.id));
+    assert.ok(byPartner.items.length > 0);
+    assert.equal(none.total, 0);
+  });
+  check("a completed booking shows the franchise net and our royalty", () => {
+    const withMoney = done.items.find((b: any) => b.franchiseAmount !== null && b.franchiseAmount !== undefined);
+    assert.ok(withMoney);
+    assert.equal(
+      (Number(withMoney.franchiseAmount) + Number(withMoney.royaltyAmount) > 0),
+      true
+    );
+  });
+
+  const plist = await rpc("franchise", "franchisePartners/list", { page: 1, pageSize: 20 });
+  check("partners list: only this franchise's partners, with earnings", () => {
+    const me = plist.items.find((p: any) => p.id === partner.id);
+    assert.ok(me);
+    assert.ok(Number(me.totalEarned) > 0);
+  });
+  const psearch = await rpc("franchise", "franchisePartners/list", { page: 1, pageSize: 20, search: "zzz-no-such" });
+  check("partners search with no match is empty", () => assert.equal(psearch.total, 0));
+  const pdetail = await rpc("franchise", "franchisePartners/details", { id: partner.id });
+  check("partner details: documents, services and earnings arrays", () => {
+    assert.ok(Array.isArray(pdetail.documents));
+    assert.ok(Array.isArray(pdetail.assignedServices));
+    assert.ok(pdetail.earnings.length > 0);
+    assert.ok(pdetail.earnings.every((e: any) => typeof e.held === "boolean" && e.serviceName.length > 0));
+  });
+  await rpc("franchise", "franchisePartners/setOnline", { partnerId: partner.id, online: false });
+  const off = await rpc("franchise", "franchisePartners/details", { id: partner.id });
+  await rpc("franchise", "franchisePartners/setOnline", { partnerId: partner.id, online: true });
+  check("franchise can set a partner offline and back online", () => assert.equal(off.partner.onlineStatus, false));
+  await rpc("franchise", "franchisePartners/assignService", { partnerId: partner.id, packageId: pkg.id });
+  const withService = await rpc("franchise", "franchisePartners/details", { id: partner.id });
+  check("assigning a service shows it on the partner", () =>
+    assert.ok(withService.assignedServices.some((s: any) => s.serviceId === pkg.id && s.isActive))
+  );
+  const edited = await rpc("franchise", "franchisePartners/update", { id: partner.id, experienceYears: 7 });
+  check("franchise can edit a partner's profile", () => assert.equal(edited.experienceYears, 7));
+  await rejects(rpc("franchise", "franchisePartners/details", { id: "00000000-0000-4000-8000-000000000000" }), "NOT_FOUND")
+    .then(() => check("an unknown partner is NOT_FOUND", () => {}));
+  await rpc("franchise", "partners/profile/updateApprovalStatus", { partnerId: partner.id, approvalStatus: "approved" });
+  check("franchise can approve a partner through the existing endpoint", () => {});
+
+  const clist = await rpc("franchise", "franchiseCustomers/list", { page: 1, pageSize: 20 });
+  check("customers list: Rahul with booking count and spend", () => {
+    const rahul = clist.items.find((c: any) => c.email === "rahul@premiumserve.test");
+    assert.ok(rahul);
+    assert.ok(rahul.totalBookings >= 1);
+    assert.ok(rahul.lastBookingAt !== null);
+  });
+  const csearch = await rpc("franchise", "franchiseCustomers/list", { page: 1, pageSize: 20, search: "rahul" });
+  check("customers search works", () => assert.ok(csearch.items.length >= 1 && csearch.items.every((c: any) => /rahul/i.test(c.fullName + c.email))));
+  const rahulId = clist.items.find((c: any) => c.email === "rahul@premiumserve.test").id;
+  const cdetail = await rpc("franchise", "franchiseCustomers/details", { id: rahulId });
+  check("customer details: booking history with service names", () => {
+    assert.ok(cdetail.bookings.length > 0);
+    assert.ok(cdetail.bookings.every((b: any) => b.serviceName.length > 0));
+  });
+  await rejects(rpc("franchise", "franchiseCustomers/details", { id: "00000000-0000-4000-8000-000000000000" }), "NOT_FOUND")
+    .then(() => check("an unknown customer is NOT_FOUND", () => {}));
+
+  // ------------------------------------------- partner sign-up picks the franchise by pincode
+  step("Partner sign-up: the pincode decides the franchise");
+  const stamp = Date.now();
+  const signup = (postalCode?: string) => ({
+    fullName: "E2E Signup Partner",
+    phone: `98${String(stamp).slice(-8)}`,
+    alternatePhone: null,
+    bio: null,
+    experienceYears: 1,
+    email: `e2e.signup.${stamp}@premiumserve.test`,
+    password: "Password@123",
+    ...(postalCode === undefined ? {} : { postalCode }),
+  });
+  await rejects(rpc("guest", "partners/profile/register", signup()))
+    .then(() => check("no pincode: refused (no silent default franchise)", () => {}));
+  const unknownPin = await rejects(rpc("guest", "partners/profile/register", signup("999999")), "BAD_REQUEST");
+  check("a pincode no franchise serves: refused with a clear message", () =>
+    assert.match(unknownPin.message, /No franchise serves pincode 999999/)
+  );
+  const ramnager = franchises.items.find((f: any) => f.name === "Ramnager");
+  assert.ok(ramnager, "seeded Ramnager franchise");
+  await rpc("guest", "partners/profile/register", signup("244715"));
+  const [joined] = await db.select().from(partnerProfiles).where(eq(partnerProfiles.phone, signup().phone));
+  check("a partner who gives a Ramnager pincode joins Ramnager (not Rudrapur)", () => {
+    assert.ok(joined);
+    assert.equal(joined.franchiseId, ramnager.id);
+  });
+  // Leave nothing behind: the account and its profile.
+  await db.delete(partnerProfiles).where(eq(partnerProfiles.phone, signup().phone));
+  await db.delete(users).where(eq(users.email, signup().email));
+
+  // ------------------------------------------- which pincodes are served
+  step("Served pincodes (the address warning in the apps)");
+  const servedAsked = await rpc("customer", "franchises/servedPostalCodes", {
+    postalCodes: ["263153", " 244715 ", "000000", "263153"],
+  });
+  check("pincodes of active franchises are served, an unknown one is not", () => {
+    assert.deepEqual([...servedAsked.served].sort(), ["244715", "263153"]);
+  });
+  const servedNone = await rpc("customer", "franchises/servedPostalCodes", { postalCodes: [] });
+  check("no pincodes asked, none served", () => assert.deepEqual(servedNone.served, []));
+  await rejects(rpc("guest", "franchises/servedPostalCodes", { postalCodes: ["263153"] }), "UNAUTHORIZED")
+    .then(() => check("a guest cannot ask", () => {}));
+
+  // ------------------------------------------- notifications: last 24 hours only
+  step("Notifications: only the last day is shown");
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const ago = (ms: number) => new Date(Date.now() - ms);
+  const dropE2eNotifications = () =>
+    db.delete(notificationsTable).where(like(notificationsTable.title, "E2E notice%"));
+  await dropE2eNotifications();
+  const [, , readTrigger] = await db
+    .insert(notificationsTable)
+    .values([
+      { userId: rahulId, title: "E2E notice old", message: "2 days old", type: "system", createdAt: ago(2 * DAY_MS) },
+      { userId: rahulId, title: "E2E notice just under a day", message: "23 hours old", type: "system", createdAt: ago(DAY_MS - 60 * 60 * 1000) },
+      { userId: rahulId, title: "E2E notice fresh", message: "now", type: "system" },
+    ])
+    .returning({ id: notificationsTable.id });
+  // Rows written straight to the table skip the unread-count cache: marking one read clears it.
+  await rpc("customer", "notifications/markRead", { id: readTrigger!.id });
+
+  // Every e2e run adds many notifications for Rahul, so one page may not hold the whole day.
+  const shownItems: any[] = [];
+  let shownTotal = 0;
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    const res = await rpc("customer", "notifications/list", { page, pageSize: 100 });
+    shownItems.push(...res.items);
+    shownTotal = res.total;
+    pages = res.totalPages;
+  }
+  const mine = shownItems.filter((n) => n.title.startsWith("E2E notice"));
+  check("the list has the fresh and the 23-hour-old notice, not the 2-day-old one", () => {
+    assert.deepEqual(mine.map((n) => n.title).sort(), ["E2E notice fresh", "E2E notice just under a day"]);
+  });
+  check("nothing older than a day comes back in any page of the list", () => {
+    const cutoff = Date.now() - DAY_MS - 60_000;
+    assert.ok(shownItems.every((n) => new Date(n.createdAt).getTime() >= cutoff));
+  });
+  const countOf = async (opts: { unread: boolean; since?: Date }) => {
+    const [row] = await db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(notificationsTable)
+      .where(
+        and(
+          eq(notificationsTable.userId, rahulId),
+          opts.unread ? eq(notificationsTable.isRead, false) : undefined,
+          opts.since === undefined ? undefined : gte(notificationsTable.createdAt, opts.since)
+        )
+      );
+    return row?.value ?? 0;
+  };
+  const inDay = await countOf({ unread: false, since: ago(DAY_MS) });
+  const everSaved = await countOf({ unread: false });
+  check("the list total is the number of notifications from the last day (older ones are left out)", () => {
+    assert.ok(everSaved > inDay, "an old row must exist for this check to mean anything");
+    assert.equal(shownTotal, inDay);
+    assert.equal(shownItems.length, inDay);
+  });
+  const unreadInDay = await countOf({ unread: true, since: ago(DAY_MS) });
+  const unreadEver = await countOf({ unread: true });
+  const badge = await rpc("customer", "notifications/unreadCount");
+  check("the unread badge counts only the last day (the old unread one is left out)", () => {
+    assert.ok(unreadEver > unreadInDay, "the old unread row must exist for this check to mean anything");
+    assert.equal(badge.count, unreadInDay);
+  });
+  await dropE2eNotifications();
 
   console.log(`\nALL ${passed} CHECKS PASSED`);
   process.exit(0);

@@ -1,4 +1,3 @@
-import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
@@ -16,7 +15,7 @@ import type {
 } from "@/schema/partner.schema";
 
 interface PartnerFormModalProps {
-  initialData?: FranchisePartner | null;
+  initialData: FranchisePartner;
   onClose: () => void;
 }
 
@@ -28,7 +27,6 @@ export function PartnerFormModal({
   onClose,
 }: PartnerFormModalProps) {
   const queryClient = useQueryClient();
-  const isEdit = initialData !== null && initialData !== undefined;
 
   const [form, setForm] = useState<FranchisePartnerFormInput>({
     fullName: initialData?.fullName ?? "",
@@ -43,15 +41,6 @@ export function PartnerFormModal({
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const createMutation = useMutation({
-    ...franchisePartnerMutations.create(),
-    meta: { successMessage: "Partner created successfully" },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: franchisePartnerKeys.all });
-      onClose();
-    },
-  });
-
   const updateMutation = useMutation({
     ...franchisePartnerMutations.update(),
     meta: { successMessage: "Partner updated successfully" },
@@ -61,7 +50,7 @@ export function PartnerFormModal({
     },
   });
 
-  const isPending = createMutation.isPending || updateMutation.isPending;
+  const isPending = updateMutation.isPending;
 
   const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,28 +65,15 @@ export function PartnerFormModal({
     }
 
     setErrors({});
-    if (isEdit) {
-      updateMutation.mutate({ id: initialData.id, data: parsed.data });
-      return;
-    }
-    createMutation.mutate(parsed.data);
+    updateMutation.mutate({ id: initialData.id, data: parsed.data });
   };
 
-  let submitLabel = "Create Partner";
-  if (isPending) {
-    submitLabel = "Saving…";
-  } else if (isEdit) {
-    submitLabel = "Save Changes";
-  }
+  const submitLabel = isPending ? "Saving…" : "Save Changes";
 
   return (
     <FranchiseModal
-      title={isEdit ? "Edit Partner" : "Add New Partner"}
-      subtitle={
-        isEdit
-          ? "Update partner details, status, and availability."
-          : "Onboard a service partner under your franchise territory."
-      }
+      title="Edit Partner"
+      subtitle="Update the partner's contact details and profile. Approval, status and online/offline are set from the partner's detail page."
       maxWidthClass="max-w-2xl"
       onClose={onClose}
     >
@@ -143,11 +119,9 @@ export function PartnerFormModal({
               id="partner-email"
               type="email"
               value={form.email}
-              onChange={(e) => {
-                setForm((prev) => ({ ...prev, email: e.target.value }));
-              }}
-              placeholder="partner@example.com"
-              className={inputClass}
+              readOnly
+              title="The login email cannot be changed here"
+              className={`${inputClass} cursor-not-allowed opacity-70`}
             />
             {errors.email !== undefined && (
               <p className="mt-1 text-xs font-medium text-rose-500">
@@ -227,81 +201,6 @@ export function PartnerFormModal({
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="partner-status"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-            >
-              Account Status
-            </label>
-            <select
-              id="partner-status"
-              value={form.status}
-              onChange={(e) => {
-                const nextStatus = PartnerStatus.values.find(
-                  (v) => v === e.target.value,
-                );
-                if (nextStatus !== undefined) {
-                  setForm((prev) => ({ ...prev, status: nextStatus }));
-                }
-              }}
-              className={inputClass}
-            >
-              {PartnerStatus.values.map((status) => (
-                <option key={status} value={status}>
-                  {status.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="partner-approval"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
-            >
-              Approval Status
-            </label>
-            <select
-              id="partner-approval"
-              value={form.approvalStatus}
-              onChange={(e) => {
-                const nextApproval = PartnerApprovalStatus.values.find(
-                  (v) => v === e.target.value,
-                );
-                if (nextApproval !== undefined) {
-                  setForm((prev) => ({
-                    ...prev,
-                    approvalStatus: nextApproval,
-                  }));
-                }
-              }}
-              className={inputClass}
-            >
-              {PartnerApprovalStatus.values.map((status) => (
-                <option key={status} value={status}>
-                  {status.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex items-end pb-1">
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-bold text-slate-700">
-              <input
-                type="checkbox"
-                checked={form.onlineStatus}
-                onChange={(e) => {
-                  setForm((prev) => ({
-                    ...prev,
-                    onlineStatus: e.target.checked,
-                  }));
-                }}
-                className="h-4 w-4 rounded accent-[#ff8c00]"
-              />
-              <span>Available for Bookings (Online)</span>
-            </label>
-          </div>
         </div>
 
         <div>

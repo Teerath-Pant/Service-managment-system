@@ -19,10 +19,12 @@ export default function PartnerSignupScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [years, setYears] = useState('');
+  // The area the partner works in: it decides which franchise they join.
+  const [pincode, setPincode] = useState('');
   const [bio, setBio] = useState('');
   const [loading, setLoading] = useState(false);
   const { refetch } = useSessionUser();
-  const valid = fullName.trim().length >= 2 && isValidPhone(phone) && isValidEmail(email.trim()) && password.length >= MIN_PASSWORD;
+  const valid = fullName.trim().length >= 2 && isValidPhone(phone) && isValidEmail(email.trim()) && password.length >= MIN_PASSWORD && /^\d{6}$/.test(pincode);
 
   const submit = async () => {
     setLoading(true);
@@ -33,6 +35,7 @@ export default function PartnerSignupScreen() {
         alternatePhone: null,
         bio: bio.trim() || null,
         experienceYears: Number(years) || 0,
+        postalCode: pincode,
         email: email.trim(),
         password,
       });
@@ -71,6 +74,7 @@ export default function PartnerSignupScreen() {
       <TextField label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
       <TextField label="Password" placeholder={`At least ${MIN_PASSWORD} characters`} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
       <TextField label="Years of experience" placeholder="0" value={years} onChangeText={(v) => setYears(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" />
+      <TextField label="Work area pincode" placeholder="Where you will take jobs" value={pincode} onChangeText={(v) => setPincode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="postal-code" />
       <TextField label="About you (optional)" placeholder="What you do best" value={bio} onChangeText={setBio} multiline maxLength={300} />
     </AuthShell>
   );

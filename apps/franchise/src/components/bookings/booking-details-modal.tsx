@@ -1,5 +1,5 @@
-import { BookingStatus } from "@repo/shared/enums";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { rpc } from "@shared/lib/rpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Phone, User, UserCheck } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
@@ -21,17 +21,37 @@ export function BookingDetailsModal({
   const [selectedPartnerId, setSelectedPartnerId] = useState(
     booking.partnerId ?? "",
   );
-  const [assignNotes, setAssignNotes] = useState("");
-  const [nextStatus, setNextStatus] = useState<BookingStatus>(booking.status);
-  const [statusReason, setStatusReason] = useState("");
+  const queryClient = useQueryClient();
+  const [cancelReason, setCancelReason] = useState("");
+  const finished = ["completed", "cancelled", "refunded"].includes(booking.status);
 
-  const { data: partnersData } = useQuery(
-    franchisePartnerQueries.list({ page: 1, pageSize: 100 }),
+  // Only partners who can really be assigned: the server refuses a partner who is not
+  // approved and active, so listing the others would only end in an error.
+  const { data: partnersData, isLoading: partnersLoading } = useQuery(
+    franchisePartnerQueries.list({
+      page: 1,
+      pageSize: 100,
+      status: "active",
+      approvalStatus: "approved",
+    }),
   );
   const partners = partnersData?.items ?? [];
 
-  const assignMutation = useMutation(franchiseBookingMutations.assignPartner());
-  const statusMutation = useMutation(franchiseBookingMutations.updateStatus());
+  const done = async () => {
+    await queryClient.invalidateQueries({ queryKey: rpc.bookings.key() });
+    await queryClient.invalidateQueries({ queryKey: rpc.franchiseReports.key() });
+    onClose();
+  };
+  const assignMutation = useMutation({
+    ...franchiseBookingMutations.assignPartner(),
+    meta: { successMessage: "Partner assigned" },
+    onSuccess: done,
+  });
+  const cancelMutation = useMutation({
+    ...franchiseBookingMutations.cancel(),
+    meta: { successMessage: "Booking cancelled" },
+    onSuccess: done,
+  });
 
   const handleAssign = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,16 +61,17 @@ export function BookingDetailsModal({
     assignMutation.mutate({
       bookingId: booking.id,
       partnerId: selectedPartnerId.trim(),
-      notes: assignNotes.trim() === "" ? undefined : assignNotes.trim(),
     });
   };
 
-  const handleStatusUpdate = (e: SyntheticEvent<HTMLFormElement>) => {
+  const handleCancel = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    statusMutation.mutate({
+    if (cancelReason.trim() === "") {
+      return;
+    }
+    cancelMutation.mutate({
       bookingId: booking.id,
-      status: nextStatus,
-      reason: statusReason.trim() === "" ? undefined : statusReason.trim(),
+      reason: cancelReason.trim(),
     });
   };
 
@@ -143,7 +164,7 @@ export function BookingDetailsModal({
           </table>
         </div>
 
-        {/* Assign Partner & Update Status */}
+        {/* Assign Partner & Cancel */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <form
             onSubmit={(e) => {
@@ -163,9 +184,11 @@ export function BookingDetailsModal({
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none"
             >
               <option value="">
-                {partners.length > 0
-                  ? "Choose a partner"
-                  : "No partners loaded"}
+                {partnersLoading
+                  ? "Loading partners…"
+                  : partners.length > 0
+                    ? "Choose a partner"
+                    : "No approved partner available"}
               </option>
               {partners.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -173,18 +196,15 @@ export function BookingDetailsModal({
                 </option>
               ))}
             </select>
-            <input
-              type="text"
-              value={assignNotes}
-              onChange={(e) => {
-                setAssignNotes(e.target.value);
-              }}
-              placeholder="Dispatch notes (optional)"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none"
-            />
+            {!partnersLoading && partners.length === 0 && (
+              <p className="text-[11px] font-medium leading-snug text-slate-500">
+                Only approved, active partners of your franchise are listed. Approve
+                a partner on the Partners page, and give them this service there.
+              </p>
+            )}
             <button
               type="submit"
-              disabled={assignMutation.isPending || selectedPartnerId === ""}
+              disabled={finished || assignMutation.isPending || selectedPartnerId === ""}
               className="w-full rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white hover:bg-[#e67e00] disabled:opacity-50"
             >
               {assignMutation.isPending ? "Assigning…" : "Assign Partner"}
@@ -193,47 +213,32 @@ export function BookingDetailsModal({
 
           <form
             onSubmit={(e) => {
-              handleStatusUpdate(e);
+              handleCancel(e);
             }}
             className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-4"
           >
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-              Booking Status Management
+              Cancel Booking
             </h4>
-            <select
-              aria-label="Booking status"
-              value={nextStatus}
-              onChange={(e) => {
-                const matched = BookingStatus.values.find(
-                  (v) => v === e.target.value,
-                );
-                if (matched !== undefined) {
-                  setNextStatus(matched);
-                }
-              }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none"
-            >
-              {BookingStatus.values.map((st) => (
-                <option key={st} value={st}>
-                  {st.replaceAll("_", " ").toUpperCase()}
-                </option>
-              ))}
-            </select>
+            <p className="text-[11px] font-medium text-slate-500">
+              The job moves forward by itself as the partner works on it. Cancelling refunds the customer to their wallet.
+            </p>
             <input
               type="text"
-              value={statusReason}
+              value={cancelReason}
+              disabled={finished}
               onChange={(e) => {
-                setStatusReason(e.target.value);
+                setCancelReason(e.target.value);
               }}
-              placeholder="Status note or cancellation reason"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none"
+              placeholder="Reason for cancelling"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none disabled:opacity-50"
             />
             <button
               type="submit"
-              disabled={statusMutation.isPending}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              disabled={finished || cancelMutation.isPending || cancelReason.trim() === ""}
+              className="w-full rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
             >
-              {statusMutation.isPending ? "Updating…" : "Update Status"}
+              {cancelMutation.isPending ? "Cancelling…" : "Cancel Booking"}
             </button>
           </form>
         </div>

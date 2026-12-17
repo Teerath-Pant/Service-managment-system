@@ -2,7 +2,7 @@ import { ORPCError } from "@orpc/server";
 import type { DbClient } from "@repo/db";
 import { franchiseAreas, franchises } from "@repo/db/schema";
 import { FranchiseStatus } from "@repo/shared/enums";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 /**
  * Resolves the active franchise covering a customer or partner postal code.
@@ -32,8 +32,8 @@ export async function resolveFranchiseForPostalCode(
 }
 
 /**
- * Resolves an active franchise for partner onboarding (by explicit ID, postal
- * code, or defaulting to the first active franchise until selection UI exists).
+ * Resolves an active franchise for partner onboarding: by explicit ID, or by the
+ * pincode of the area the partner works in. One of the two is required.
  */
 export async function resolveFranchiseForPartner(
   client: DbClient,
@@ -55,21 +55,21 @@ export async function resolveFranchiseForPartner(
   }
 
   if (opts.postalCode !== undefined) {
-    return await resolveFranchiseForPostalCode(client, opts.postalCode);
+    try {
+      return await resolveFranchiseForPostalCode(client, opts.postalCode);
+    } catch (error) {
+      if (error instanceof ORPCError) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `No franchise serves pincode ${opts.postalCode.trim()} yet, so partners cannot join there.`,
+        });
+      }
+      throw error;
+    }
   }
 
-  const [fallback] = await client
-    .select({ id: franchises.id })
-    .from(franchises)
-    .where(eq(franchises.status, FranchiseStatus.active))
-    .orderBy(asc(franchises.createdAt))
-    .limit(1);
-
-  if (!fallback) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "No active franchise is available for partner registration.",
-    });
-  }
-
-  return fallback.id;
+  // No silent default: a partner who joins the wrong franchise cannot be given jobs by the
+  // right one. The sign-up asks for the pincode of the area the partner works in.
+  throw new ORPCError("BAD_REQUEST", {
+    message: "Enter the pincode of the area where you will work.",
+  });
 }

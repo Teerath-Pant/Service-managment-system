@@ -1,76 +1,78 @@
-import type { OffsetPaginationResult } from "@repo/schemas/pagination";
+import { rpc } from "@shared/lib/rpc";
+import type { RPCClientOutputs } from "@shared/lib/rpc";
 import type { BookingStatus } from "@repo/shared/enums";
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
-import { throwApiNotConnected } from "@/apis/unconnected";
 import type {
   FranchiseBooking,
   FranchiseBookingListParams,
+  FranchiseBookingTab,
 } from "@/schema/booking.schema";
 
 export const franchiseBookingKeys = {
   all: ["franchise", "bookings"] as const,
-  list: (params: FranchiseBookingListParams) =>
-    [...franchiseBookingKeys.all, "list", params] as const,
-  detail: (bookingId: string) =>
-    [...franchiseBookingKeys.all, "detail", bookingId] as const,
 };
 
-export async function fetchFranchiseBookings(
-  _params: FranchiseBookingListParams,
-): Promise<OffsetPaginationResult<FranchiseBooking>> {
-  return await Promise.reject(throwApiNotConnected("Bookings list endpoint"));
-}
+type ServerBooking = RPCClientOutputs["bookings"]["listAll"]["items"][number];
 
-export async function fetchFranchiseBookingDetail(
-  _bookingId: string,
-): Promise<FranchiseBooking> {
-  return await Promise.reject(
-    throwApiNotConnected("Booking details endpoint"),
-  );
-}
+// A tab is a group of real booking statuses.
+const TAB_STATUSES: Record<FranchiseBookingTab, BookingStatus[] | undefined> = {
+  all: undefined,
+  new: ["pending"],
+  pending: ["assigned"],
+  assigned: ["accepted", "partner_arrived"],
+  in_progress: ["in_progress"],
+  completed: ["completed"],
+  cancelled: ["cancelled", "refunded"],
+};
 
-export async function assignBookingPartner(_input: {
-  bookingId: string;
-  partnerId: string;
-  notes?: string;
-}): Promise<void> {
-  return await Promise.reject(
-    throwApiNotConnected("Assign booking partner endpoint"),
-  );
-}
-
-export async function updateFranchiseBookingStatus(_input: {
-  bookingId: string;
-  status: BookingStatus;
-  reason?: string;
-}): Promise<void> {
-  return await Promise.reject(
-    throwApiNotConnected("Update booking status endpoint"),
-  );
-}
+export const toFranchiseBooking = (b: ServerBooking): FranchiseBooking => ({
+  id: b.id,
+  bookingNumber: b.bookingNumber,
+  customerId: b.customerId,
+  customerName: b.customerName,
+  customerPhone: b.customerPhone ?? null,
+  customerEmail: b.customerEmail,
+  addressLine: b.addressLine ?? "",
+  partnerId: b.assignedPartnerId ?? null,
+  partnerName: b.assignedPartnerName ?? null,
+  status: b.status,
+  scheduledAt: b.scheduledAt.toISOString(),
+  subtotal: b.subtotal,
+  discountAmount: b.discountAmount,
+  taxAmount: b.taxAmount,
+  totalAmount: b.totalAmount,
+  // Known once the job is completed; until then nothing is earned yet.
+  franchiseCommission: b.franchiseAmount ?? "0.00",
+  companyCommission: b.royaltyAmount ?? "0.00",
+  notes: b.notes,
+  cancelReason: b.cancelReason,
+  items: b.items.map((i) => ({
+    id: i.id,
+    serviceName: i.packageName,
+    quantity: i.quantity,
+    unitPrice: i.unitPrice,
+    totalPrice: i.totalPrice,
+  })),
+  createdAt: b.createdAt.toISOString(),
+});
 
 export const franchiseBookingQueries = {
   list: (params: FranchiseBookingListParams) =>
-    queryOptions({
-      queryKey: franchiseBookingKeys.list(params),
-      queryFn: async () => await fetchFranchiseBookings(params),
-      enabled: false,
-    }),
-  detail: (bookingId: string) =>
-    queryOptions({
-      queryKey: franchiseBookingKeys.detail(bookingId),
-      queryFn: async () => await fetchFranchiseBookingDetail(bookingId),
-      enabled: false,
+    rpc.bookings.listAll.queryOptions({
+      input: {
+        page: params.page,
+        pageSize: params.pageSize,
+        statuses: TAB_STATUSES[params.tab ?? "all"],
+        search: params.search,
+        dateFrom: params.dateFrom,
+        dateTo: params.dateTo,
+      },
+      select: (data) => ({ ...data, items: data.items.map(toFranchiseBooking) }),
     }),
 };
 
+// Real job states (accepted, arrived, in progress, completed) are moved by the partner.
+// The franchise assigns a partner and can cancel (the customer is refunded to the wallet).
 export const franchiseBookingMutations = {
-  assignPartner: () =>
-    mutationOptions({
-      mutationFn: assignBookingPartner,
-    }),
-  updateStatus: () =>
-    mutationOptions({
-      mutationFn: updateFranchiseBookingStatus,
-    }),
+  assignPartner: () => rpc.bookings.assign.mutationOptions(),
+  cancel: () => rpc.bookings.adminCancel.mutationOptions(),
 };

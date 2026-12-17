@@ -22,6 +22,9 @@ import {
 import { adminWalletRouter } from "@/modules/admin-wallet/router";
 import { walletRouter } from "@/modules/wallet/router";
 import { balanceAdjustmentsRouter } from "@/modules/balance-adjustments/router";
+import { franchiseCustomersRouter } from "@/modules/franchise-customers/router";
+import { franchisePartnersRouter } from "@/modules/franchise-partners/router";
+import { franchiseReportsRouter } from "@/modules/franchise-reports/router";
 import { paymentsRouter } from "@/modules/payments/router";
 import { franchiseServicesRouter } from "@/modules/franchise-services/router";
 import {
@@ -53,6 +56,9 @@ export const rpcRouter = o.router({
   franchiseWallet: franchiseWalletRouter,
   franchisePayouts: franchisePayoutsRouter,
   payments: paymentsRouter,
+  franchiseReports: franchiseReportsRouter,
+  franchisePartners: franchisePartnersRouter,
+  franchiseCustomers: franchiseCustomersRouter,
   balanceAdjustments: balanceAdjustmentsRouter,
   services: o.services.router({
     categories: serviceCategoriesRouter,

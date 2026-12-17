@@ -1,7 +1,7 @@
-import type { OffsetPaginationResult } from "@repo/schemas/pagination";
+import { rpc } from "@shared/lib/rpc";
+import type { RPCClientOutputs } from "@shared/lib/rpc";
 import type { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
-import { throwApiNotConnected } from "@/apis/unconnected";
+import { mutationOptions } from "@tanstack/react-query";
 import type {
   FranchisePartner,
   FranchisePartnerDetails,
@@ -11,132 +11,114 @@ import type {
 
 export const franchisePartnerKeys = {
   all: ["franchise", "partners"] as const,
-  list: (params: FranchisePartnerListParams) =>
-    [...franchisePartnerKeys.all, "list", params] as const,
-  detail: (partnerId: string) =>
-    [...franchisePartnerKeys.all, "detail", partnerId] as const,
 };
 
-export async function fetchFranchisePartners(
-  _params: FranchisePartnerListParams,
-): Promise<OffsetPaginationResult<FranchisePartner>> {
-  return await Promise.reject(throwApiNotConnected("Partners list endpoint"));
-}
+type ServerPartner = RPCClientOutputs["franchisePartners"]["list"]["items"][number];
+type ServerDetails = RPCClientOutputs["franchisePartners"]["details"];
 
-export async function fetchFranchisePartnerDetails(
-  _partnerId: string,
-): Promise<FranchisePartnerDetails> {
-  return await Promise.reject(
-    throwApiNotConnected("Partner details endpoint"),
-  );
-}
+const toPartner = (p: ServerPartner): FranchisePartner => ({
+  ...p,
+  createdAt: p.createdAt.toISOString(),
+});
 
-export async function createFranchisePartner(
-  _input: FranchisePartnerFormInput,
-): Promise<FranchisePartner> {
-  return await Promise.reject(
-    throwApiNotConnected("Create partner endpoint"),
-  );
-}
-
-export async function updateFranchisePartner(_input: {
-  id: string;
-  data: FranchisePartnerFormInput;
-}): Promise<FranchisePartner> {
-  return await Promise.reject(
-    throwApiNotConnected("Update partner endpoint"),
-  );
-}
-
-export async function updateFranchisePartnerStatus(_input: {
-  partnerId: string;
-  status: PartnerStatus;
-}): Promise<void> {
-  return await Promise.reject(
-    throwApiNotConnected("Update partner status endpoint"),
-  );
-}
-
-export async function updateFranchisePartnerApproval(_input: {
-  partnerId: string;
-  approvalStatus: PartnerApprovalStatus;
-}): Promise<void> {
-  return await Promise.reject(
-    throwApiNotConnected("Update partner approval endpoint"),
-  );
-}
-
-export async function toggleFranchisePartnerAvailability(_input: {
-  partnerId: string;
-  onlineStatus: boolean;
-}): Promise<void> {
-  return await Promise.reject(
-    throwApiNotConnected("Toggle partner availability endpoint"),
-  );
-}
-
-export async function verifyFranchisePartnerDocument(_input: {
-  partnerId: string;
-  documentId: string;
-  verified: boolean;
-  reason?: string;
-}): Promise<void> {
-  return await Promise.reject(
-    throwApiNotConnected("Verify partner document endpoint"),
-  );
-}
-
-export async function assignFranchisePartnerService(_input: {
-  partnerId: string;
-  serviceId: string;
-}): Promise<void> {
-  return await Promise.reject(
-    throwApiNotConnected("Assign service to partner endpoint"),
-  );
-}
+const toDetails = (d: ServerDetails): FranchisePartnerDetails => ({
+  partner: toPartner(d.partner),
+  documents: d.documents.map((doc) => ({
+    ...doc,
+    updatedAt: doc.updatedAt.toISOString(),
+  })),
+  availability: d.availability,
+  assignedServices: d.assignedServices.map((s) => ({
+    ...s,
+    assignedAt: s.assignedAt.toISOString(),
+  })),
+  earnings: d.earnings.map((e) => ({
+    ...e,
+    createdAt: e.createdAt.toISOString(),
+  })),
+});
 
 export const franchisePartnerQueries = {
   list: (params: FranchisePartnerListParams) =>
-    queryOptions({
-      queryKey: franchisePartnerKeys.list(params),
-      queryFn: async () => await fetchFranchisePartners(params),
-      enabled: false,
+    rpc.franchisePartners.list.queryOptions({
+      input: {
+        page: params.page,
+        pageSize: params.pageSize,
+        search: params.search,
+        status: params.status === "all" ? undefined : params.status,
+        approvalStatus:
+          params.approvalStatus === "all" ? undefined : params.approvalStatus,
+        online:
+          params.availability === undefined || params.availability === "all"
+            ? undefined
+            : params.availability === "online",
+      },
+      select: (data) => ({ ...data, items: data.items.map(toPartner) }),
     }),
   detail: (partnerId: string) =>
-    queryOptions({
-      queryKey: franchisePartnerKeys.detail(partnerId),
-      queryFn: async () => await fetchFranchisePartnerDetails(partnerId),
-      enabled: false,
+    rpc.franchisePartners.details.queryOptions({
+      input: { id: partnerId },
+      select: toDetails,
     }),
 };
 
+// Partners join through the partner app with the franchise's pincode; the franchise
+// reviews them here (approve, suspend, verify documents) and edits their profile.
 export const franchisePartnerMutations = {
-  create: () =>
-    mutationOptions({
-      mutationFn: createFranchisePartner,
-    }),
   update: () =>
     mutationOptions({
-      mutationFn: updateFranchisePartner,
+      mutationFn: async (input: { id: string; data: FranchisePartnerFormInput }) =>
+        toPartner(
+          await rpc.franchisePartners.update.call({
+            id: input.id,
+            fullName: input.data.fullName,
+            phone: input.data.phone,
+            alternatePhone: input.data.alternatePhone ?? null,
+            bio: input.data.bio ?? null,
+            experienceYears: input.data.experienceYears,
+          })
+        ),
     }),
   updateStatus: () =>
     mutationOptions({
-      mutationFn: updateFranchisePartnerStatus,
+      mutationFn: async (input: { partnerId: string; status: PartnerStatus }) =>
+        await rpc.partners.profile.updateStatus.call(input),
     }),
   updateApproval: () =>
     mutationOptions({
-      mutationFn: updateFranchisePartnerApproval,
+      mutationFn: async (input: {
+        partnerId: string;
+        approvalStatus: PartnerApprovalStatus;
+      }) => await rpc.partners.profile.updateApprovalStatus.call(input),
     }),
   toggleAvailability: () =>
     mutationOptions({
-      mutationFn: toggleFranchisePartnerAvailability,
+      mutationFn: async (input: { partnerId: string; onlineStatus: boolean }) =>
+        await rpc.franchisePartners.setOnline.call({
+          partnerId: input.partnerId,
+          online: input.onlineStatus,
+        }),
     }),
   verifyDocument: () =>
     mutationOptions({
-      mutationFn: verifyFranchisePartnerDocument,
+      mutationFn: async (input: {
+        partnerId: string;
+        documentId: string;
+        verified: boolean;
+        reason?: string;
+      }) =>
+        await rpc.partners.profile.verifyDocument.call({
+          documentId: input.documentId,
+          verified: input.verified,
+          reason: input.reason,
+        }),
     }),
   assignService: () =>
     mutationOptions({
-      mutationFn: assignFranchisePartnerService,
+      mutationFn: async (input: { partnerId: string; serviceId: string }) =>
+        await rpc.franchisePartners.assignService.call({
+          partnerId: input.partnerId,
+          packageId: input.serviceId,
+        }),
     }),
 };

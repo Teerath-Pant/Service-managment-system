@@ -9,7 +9,6 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
-import { isInServiceArea, SERVICE_AREA } from "@repo/shared/service-area";
 import AddressForm from "@shared/components/address/address-form";
 import { rpc } from "@shared/lib/rpc";
 import {
@@ -20,6 +19,7 @@ import {
   DialogTitle,
 } from "@shared/components/ui/dialog";
 import ConfirmDeleteAddressDialog from "@/components/address/confirm-delete-address-dialog";
+import { useServedPostalCodes } from "@/hooks/use-served-postal-codes";
 
 export interface SelectableAddress {
   id: string;
@@ -112,7 +112,7 @@ const ChooseAddressModal = ({
   open,
   selectedId = null,
   title = "Choose Your Address",
-  subtitle = `Select a saved address or add a new one (${SERVICE_AREA.city}).`,
+  subtitle = "Select a saved address or add a new one.",
   confirmLabel = "Confirm",
   isConfirming = false,
   errorMessage = null,
@@ -216,6 +216,7 @@ const ChooseAddressDialogBody = ({
     rpc.addresses.list.queryOptions({ input: { page: 1, pageSize: 50 } }),
   );
   const addresses: SelectableAddress[] = data?.items ?? [];
+  const { isServed } = useServedPostalCodes(addresses);
 
   const pickedAddress =
     addresses.find((a) => a.id === pickedId) ?? null;
@@ -278,7 +279,7 @@ const ChooseAddressDialogBody = ({
           {!isLoading && addresses.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
               {addresses.map((address) => {
-                const served = isInServiceArea(address);
+                const served = isServed(address);
                 const selected = address.id === pickedAddress?.id;
                 return (
                   <div
@@ -344,7 +345,7 @@ const ChooseAddressDialogBody = ({
                       <p className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
                         <TriangleAlert size={13} className="shrink-0" />
                         <span>
-                          Outside {SERVICE_AREA.city}: service not available here
+                          Service is not available for pincode {address.postalCode} yet
                         </span>
                       </p>
                     )}

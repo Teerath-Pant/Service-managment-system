@@ -92,7 +92,7 @@ export function CustomerDetailsModal({
               compact
               icon={CalendarDays}
               title="No Booking History Found"
-              description="Previous and upcoming bookings placed by this customer will appear here once connected."
+              description="This customer has no bookings with your franchise yet."
             />
           )}
           {!isLoading && bookings.length > 0 && (

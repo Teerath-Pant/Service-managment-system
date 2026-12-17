@@ -17,6 +17,7 @@ const SignupSchema = z
     phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
     email: z.email("Enter a valid email"),
     experienceYears: z.string().regex(/^\d{1,2}$/, "Enter years of experience"),
+    postalCode: z.string().regex(/^\d{6}$/, "Enter the 6-digit pincode of your work area"),
     bio: z.string().max(300),
     password: z.string().min(8, "At least 8 characters"),
     confirmPassword: z.string(),
@@ -33,6 +34,7 @@ const defaults: Form = {
   phone: "",
   email: "",
   experienceYears: "",
+  postalCode: "",
   bio: "",
   password: "",
   confirmPassword: "",
@@ -79,6 +81,7 @@ function PartnerSignup() {
         alternatePhone: null,
         bio: d.bio.trim() === "" ? null : d.bio.trim(),
         experienceYears: Number(d.experienceYears),
+        postalCode: d.postalCode,
         email: d.email,
         password: d.password,
       });
@@ -214,6 +217,15 @@ function PartnerSignup() {
                 inputMode: "numeric",
                 maxLength: 2,
               })}
+              {field("postalCode", "Work Area Pincode", {
+                placeholder: "6-digit pincode",
+                inputMode: "numeric",
+                maxLength: 6,
+                autoComplete: "postal-code",
+              })}
+              <p className="-mt-2 text-xs text-slate-500">
+                The pincode where you will take jobs. It decides which franchise you join.
+              </p>
               <div>
                 <label htmlFor="bio" className={labelCls}>
                   About you (optional)

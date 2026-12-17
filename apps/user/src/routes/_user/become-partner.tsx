@@ -15,7 +15,7 @@ import { partnerUrl } from "@shared/lib/urls";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
-import { Briefcase, User, Phone, FileText, AlertCircle, Mail, Lock } from "lucide-react";
+import { Briefcase, User, Phone, FileText, AlertCircle, Mail, Lock, MapPin } from "lucide-react";
 
 const partnerSchema = z
   .object({
@@ -47,6 +47,10 @@ const partnerSchema = z
     .int("Enter whole years")
     .min(0, "Experience cannot be negative")
     .max(99, "Enter a valid number of years"),
+  // The area the partner works in: it decides which franchise they join.
+  postalCode: z
+    .string()
+    .regex(/^\d{6}$/u, "Enter the 6-digit pincode of your work area"),
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ["confirmPassword"],
@@ -150,6 +154,7 @@ function CreatePartnerProfile() {
   const [alternatePhone, setAlternatePhone] = useState("");
   const [bio, setBio] = useState("");
   const [experienceYears, setExperienceYears] = useState<number>(0);
+  const [postalCode, setPostalCode] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const createPartnerMutation = useMutation(
@@ -177,6 +182,7 @@ function CreatePartnerProfile() {
       alternatePhone,
       bio,
       experienceYears,
+      postalCode,
     };
 
     const result = partnerSchema.safeParse(formData);
@@ -198,6 +204,7 @@ function CreatePartnerProfile() {
       alternatePhone: result.data.alternatePhone ?? null,
       bio: result.data.bio ?? null,
       experienceYears: result.data.experienceYears,
+      postalCode: result.data.postalCode,
     });
   };
 
@@ -374,6 +381,41 @@ function CreatePartnerProfile() {
             {formErrors.experienceYears && (
               <p className="text-red-500 text-xs font-medium flex items-center gap-1 mt-1">
                 <AlertCircle size={12} /> {formErrors.experienceYears}
+              </p>
+            )}
+          </div>
+
+          {/* Work area pincode: picks the franchise the partner joins */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="postalCode"
+              className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5"
+            >
+              <MapPin size={14} className="text-slate-400" /> Work Area Pincode *
+            </label>
+            <input
+              id="postalCode"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="6-digit pincode"
+              autoComplete="postal-code"
+              value={postalCode}
+              onChange={(e) => {
+                setPostalCode(e.target.value.replace(/\D/gu, "").slice(0, 6));
+              }}
+              className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
+                formErrors.postalCode
+                  ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                  : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+              }`}
+            />
+            <p className="text-xs text-slate-400">
+              The pincode where you will take jobs. It decides which franchise you join.
+            </p>
+            {formErrors.postalCode && (
+              <p className="text-red-500 text-xs font-medium flex items-center gap-1 mt-1">
+                <AlertCircle size={12} /> {formErrors.postalCode}
               </p>
             )}
           </div>

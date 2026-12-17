@@ -184,6 +184,25 @@ async function getByIdOrThrow(
 }
 
 export const FranchiseService = {
+  /** The postal codes (of those asked) that an ACTIVE franchise covers: the booking's own rule. */
+  servedPostalCodes: async (postalCodes: string[]): Promise<{ served: string[] }> => {
+    const codes = normalizePostalCodes(postalCodes);
+    if (codes.length === 0) {
+      return { served: [] };
+    }
+    const rows = await db
+      .selectDistinct({ postalCode: franchiseAreas.postalCode })
+      .from(franchiseAreas)
+      .innerJoin(franchises, eq(franchises.id, franchiseAreas.franchiseId))
+      .where(
+        and(
+          inArray(franchiseAreas.postalCode, codes),
+          eq(franchises.status, FranchiseStatus.active)
+        )
+      );
+    return { served: rows.map((row) => row.postalCode) };
+  },
+
   list: async (
     input: ListFranchisesParsed
   ): Promise<OffsetPaginationResult<FranchiseOutput>> => {

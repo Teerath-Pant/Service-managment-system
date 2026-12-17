@@ -11,7 +11,7 @@ import type {
   OffsetPaginationResult,
 } from "@repo/schemas/pagination";
 import { NotificationType, Role } from "@repo/shared/enums";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gte } from "drizzle-orm";
 
 import { cached, invalidateCache } from "@/lib/cache";
 import { logger } from "@/lib/logger";
@@ -23,6 +23,12 @@ import { sendPush } from "./push";
 
 const UNREAD_TTL_SECONDS = 5;
 const unreadKey = (userId: string) => `notifications:unread:${userId}`;
+
+// Only the last day is shown. Older rows stay in the table but no API returns or counts them
+// (the websocket carries no notification data, only a "refetch" signal, so it is covered too).
+const VISIBLE_FOR_MS = 24 * 60 * 60 * 1000;
+const isRecent = () =>
+  gte(notifications.createdAt, new Date(Date.now() - VISIBLE_FOR_MS));
 
 type NotifyArgs = {
   userId: string;
@@ -118,7 +124,7 @@ export const NotificationService = {
     input: OffsetPaginationParsed,
     userId: string
   ): Promise<OffsetPaginationResult<NotificationOutput>> => {
-    const where = eq(notifications.userId, userId);
+    const where = and(eq(notifications.userId, userId), isRecent());
 
     return await paginate({
       query: db
@@ -147,7 +153,11 @@ export const NotificationService = {
         .select({ value: count() })
         .from(notifications)
         .where(
-          and(eq(notifications.userId, userId), eq(notifications.isRead, false))
+          and(
+            eq(notifications.userId, userId),
+            eq(notifications.isRead, false),
+            isRecent()
+          )
         );
       return { count: row?.value ?? 0 };
     }),

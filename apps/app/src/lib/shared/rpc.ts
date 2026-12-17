@@ -47,9 +47,25 @@ export function morePages(q: { hasNextPage: boolean; isFetchingNextPage: boolean
   };
 }
 
+// What a customer sees (catalog, prices, banners, cart) depends on the franchise of their
+// address, so any change to the addresses makes all of it stale. Keys match by prefix:
+// oRPC keys look like [['services', 'packages', 'list'], { type: 'query', input }].
+const ADDRESS_BOUND_KEYS = [[['services']], [['banners']], [['cart']]];
+
+const isAddressMutation = (key: readonly unknown[] | undefined) => {
+  const path: unknown = key?.[0];
+  return Array.isArray(path) && path[0] === 'addresses';
+};
+
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
   queryCache: new QueryCache({ onError: (e) => toast.error(e.message) }),
   // meta.silent: the mutation shows its own errors.
-  mutationCache: new MutationCache({ onError: (e, _v, _c, m) => void (m.meta?.silent || toast.error(e.message)) }),
+  mutationCache: new MutationCache({
+    onSuccess: (_d, _v, _c, m) => {
+      if (!isAddressMutation(m.options.mutationKey)) return;
+      for (const queryKey of ADDRESS_BOUND_KEYS) void queryClient.invalidateQueries({ queryKey });
+    },
+    onError: (e, _v, _c, m) => void (m.meta?.silent || toast.error(e.message)),
+  }),
 });

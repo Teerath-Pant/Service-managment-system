@@ -39,7 +39,12 @@ export const partnerRegisterSchema = partnerProfileSchemas.createSchema.extend({
   email: z.email(),
   password: z.string().min(8).max(128),
   franchiseId: z.uuid().optional(),
-  postalCode: z.string().trim().min(1).optional(),
+  // The area the partner works in: it decides which franchise the partner joins.
+  postalCode: z
+    .string()
+    .trim()
+    .min(4, "Enter the pincode of your work area")
+    .max(12, "Pincode is too long"),
 });
 
 export type PartnerRegisterInput = z.input<typeof partnerRegisterSchema>;

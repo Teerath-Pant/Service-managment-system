@@ -39,6 +39,76 @@ const inputClass =
 const labelClass =
   "block text-xs font-bold uppercase tracking-wider text-slate-400";
 
+const hintClass = "text-[11px] font-medium leading-snug text-slate-400";
+
+const EXAMPLE_BOOKING = 1000;
+
+/** "" or out-of-range is not a usable percentage. */
+const asPercent = (value: string): number | null => {
+  const text = value.trim();
+  if (text === "") {
+    return null;
+  }
+  const n = Number(text);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+};
+
+const rupees = (n: number) =>
+  `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+/** Same order as the server: booking -> partner -> franchise earning -> our royalty -> franchise keeps. */
+function EarningExample({
+  partnerShare,
+  royalty,
+}: {
+  partnerShare: string;
+  royalty: string;
+}) {
+  const share = asPercent(partnerShare);
+  const rate = asPercent(royalty);
+
+  if (share === null || rate === null) {
+    return (
+      <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-500">
+        Type a partner share and a royalty (0 to 100) to see how a{" "}
+        {rupees(EXAMPLE_BOOKING)} booking would be split. With the partner share
+        left blank, the platform default is used instead.
+      </p>
+    );
+  }
+
+  const partner = (EXAMPLE_BOOKING * share) / 100;
+  const franchiseEarns = EXAMPLE_BOOKING - partner;
+  const ours = (franchiseEarns * rate) / 100;
+  const franchiseKeeps = franchiseEarns - ours;
+
+  const rows: [label: string, amount: number, note: string][] = [
+    ["Partner gets", partner, `${share}% of the booking`],
+    ["Franchise earns", franchiseEarns, "the rest of the booking"],
+    ["Our royalty", ours, `${rate}% of what the franchise earns`],
+    ["Franchise keeps", franchiseKeeps, "after our royalty"],
+  ];
+
+  return (
+    <div className="space-y-1.5 rounded-xl bg-slate-50 px-3.5 py-3 text-xs">
+      <p className="font-bold text-slate-600">
+        Example: on a {rupees(EXAMPLE_BOOKING)} booking
+      </p>
+      {rows.map(([label, amount, note]) => (
+        <div key={label} className="flex items-baseline justify-between gap-3">
+          <span className="font-semibold text-slate-700">
+            {label}{" "}
+            <span className="font-medium text-slate-400">({note})</span>
+          </span>
+          <span className="font-bold tabular-nums text-slate-900">
+            {rupees(amount)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ErrorText({ message }: { message?: string }) {
   if (message === undefined || message === "") {
     return null;
@@ -325,25 +395,8 @@ export default function FranchiseFormModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="franchise-commission" className={labelClass}>
-                Our Royalty (% of franchise earning)
-              </label>
-              <input
-                id="franchise-commission"
-                type="text"
-                value={form.commissionPercentage}
-                onChange={(e) => {
-                  setField("commissionPercentage", e.target.value);
-                }}
-                placeholder="0"
-                className={inputClass}
-              />
-              <ErrorText message={errors.commissionPercentage} />
-            </div>
-
-            <div className="space-y-1.5">
               <label htmlFor="franchise-partner-share" className={labelClass}>
-                Partner Share (%) — blank = platform default
+                Partner Share (%)
               </label>
               <input
                 id="franchise-partner-share"
@@ -355,7 +408,32 @@ export default function FranchiseFormModal({
                 placeholder="Platform default"
                 className={inputClass}
               />
+              <p className={hintClass}>
+                Part of every booking amount that goes to the service partner.
+                Leave blank to use the platform-wide default.
+              </p>
               <ErrorText message={errors.partnerSharePercentage} />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="franchise-commission" className={labelClass}>
+                Our Royalty (%)
+              </label>
+              <input
+                id="franchise-commission"
+                type="text"
+                value={form.commissionPercentage}
+                onChange={(e) => {
+                  setField("commissionPercentage", e.target.value);
+                }}
+                placeholder="0"
+                className={inputClass}
+              />
+              <p className={hintClass}>
+                Our cut of what the franchise earns (booking amount minus the
+                partner share). 0 means we take nothing.
+              </p>
+              <ErrorText message={errors.commissionPercentage} />
             </div>
 
             <div className="space-y-1.5">
@@ -376,6 +454,11 @@ export default function FranchiseFormModal({
               </select>
             </div>
           </div>
+
+          <EarningExample
+            partnerShare={form.partnerSharePercentage}
+            royalty={form.commissionPercentage}
+          />
 
           <div className="space-y-1.5">
             <label htmlFor="franchise-postal-input" className={labelClass}>

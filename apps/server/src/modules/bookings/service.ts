@@ -16,6 +16,7 @@ import {
   cartItems,
   coupons,
   couponUsages,
+  partnerEarnings,
   partnerLocations,
   partnerProfiles,
   partnerServices,
@@ -73,8 +74,10 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
+  lt,
   notInArray,
   or,
   type SQL,
@@ -1996,11 +1999,17 @@ export const BookingService = {
   listAll: async (
     input: OffsetPaginationParsed & {
       status?: BookingStatus;
+      statuses?: BookingStatus[];
       customerId?: string;
+      partnerId?: string;
+      search?: string;
+      /** YYYY-MM-DD, inclusive; matched against the scheduled time. */
+      dateFrom?: string;
+      dateTo?: string;
     },
     franchiseId?: string
   ): Promise<OffsetPaginationResult<AdminBookingOutput>> => {
-    const { page, pageSize, status, customerId } = input;
+    const { page, pageSize, status, statuses, customerId, partnerId, search, dateFrom, dateTo } = input;
 
     const filters = [];
     if (franchiseId !== undefined) {
@@ -2011,6 +2020,47 @@ export const BookingService = {
     }
     if (customerId !== undefined) {
       filters.push(eq(bookings.customerId, customerId));
+    }
+    if (statuses !== undefined && statuses.length > 0) {
+      filters.push(inArray(bookings.status, statuses));
+    }
+    if (partnerId !== undefined) {
+      filters.push(
+        inArray(
+          bookings.id,
+          db
+            .select({ id: bookingAssignments.bookingId })
+            .from(bookingAssignments)
+            .where(eq(bookingAssignments.partnerId, partnerId))
+        )
+      );
+    }
+    if (dateFrom !== undefined) {
+      filters.push(gte(bookings.scheduledAt, new Date(`${dateFrom}T00:00:00`)));
+    }
+    if (dateTo !== undefined) {
+      filters.push(
+        lt(
+          bookings.scheduledAt,
+          new Date(new Date(`${dateTo}T00:00:00`).getTime() + 86_400_000)
+        )
+      );
+    }
+    if (search !== undefined && search !== "") {
+      const term = `%${search}%`;
+      const byPartner = db
+        .select({ id: bookingAssignments.bookingId })
+        .from(bookingAssignments)
+        .innerJoin(partnerProfiles, eq(partnerProfiles.id, bookingAssignments.partnerId))
+        .where(ilike(partnerProfiles.fullName, term));
+      filters.push(
+        or(
+          ilike(bookings.bookingNumber, term),
+          ilike(users.name, term),
+          ilike(users.email, term),
+          inArray(bookings.id, byPartner)
+        ) as SQL
+      );
     }
     const where = filters.length > 0 ? and(...filters) : undefined;
 
@@ -2023,9 +2073,11 @@ export const BookingService = {
       .limit(pageSize)
       .offset((page - 1) * pageSize);
 
+    // The search joins users, so the count must too.
     const [countRow] = await db
       .select({ value: count() })
       .from(bookings)
+      .innerJoin(users, eq(bookings.customerId, users.id))
       .where(where);
 
     const total = countRow?.value ?? 0;
@@ -2073,14 +2125,52 @@ export const BookingService = {
 
     const details = await bookingContext(bookingIds);
 
-    const items: AdminBookingOutput[] = rows.map((r) => ({
-      ...r.bookings,
-      ...details.get(r.bookings.id),
-      hasReview: reviewedBookingIdSet.has(r.bookings.id),
-      customerName: r.users.name,
-      customerEmail: r.users.email,
-      items: itemsByBookingId.get(r.bookings.id) ?? [],
-    }));
+    // Who is on each booking, and what the job earned (the franchise's net and our royalty).
+    const partnerRows =
+      bookingIds.length === 0
+        ? []
+        : await db
+            .select({
+              bookingId: bookingAssignments.bookingId,
+              id: partnerProfiles.id,
+              name: partnerProfiles.fullName,
+            })
+            .from(bookingAssignments)
+            .innerJoin(partnerProfiles, eq(partnerProfiles.id, bookingAssignments.partnerId))
+            .where(
+              and(
+                inArray(bookingAssignments.bookingId, bookingIds),
+                inArray(bookingAssignments.status, ["assigned", "accepted"])
+              )
+            );
+    const earningRows =
+      bookingIds.length === 0
+        ? []
+        : await db
+            .select({
+              bookingId: partnerEarnings.bookingId,
+              franchiseFee: partnerEarnings.franchiseFee,
+              platformFee: partnerEarnings.platformFee,
+            })
+            .from(partnerEarnings)
+            .where(inArray(partnerEarnings.bookingId, bookingIds));
+
+    const items: AdminBookingOutput[] = rows.map((r) => {
+      const partner = partnerRows.find((p) => p.bookingId === r.bookings.id);
+      const earning = earningRows.find((e) => e.bookingId === r.bookings.id);
+      return {
+        ...r.bookings,
+        ...details.get(r.bookings.id),
+        hasReview: reviewedBookingIdSet.has(r.bookings.id),
+        customerName: r.users.name,
+        customerEmail: r.users.email,
+        assignedPartnerName: partner?.name ?? null,
+        assignedPartnerId: partner?.id ?? null,
+        franchiseAmount: earning?.franchiseFee ?? null,
+        royaltyAmount: earning?.platformFee ?? null,
+        items: itemsByBookingId.get(r.bookings.id) ?? [],
+      };
+    });
 
     return {
       items,

@@ -48,7 +48,7 @@ export function DashboardOverview() {
             Operations Summary
           </h2>
           <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
-            {data === undefined ? "Awaiting API connection" : "Live"}
+            {data === undefined ? "Loading…" : "Live"}
           </span>
         </div>
 
@@ -164,7 +164,7 @@ export function DashboardOverview() {
               compact
               icon={TrendingUp}
               title="No Revenue Chart Data Yet"
-              description="Revenue breakdown and commission trends will render here automatically once your backend dashboard API is connected."
+              description="Revenue and commission for the last 30 days show here after your first completed job."
             />
           )}
 
@@ -233,7 +233,7 @@ export function DashboardOverview() {
               compact
               icon={PieChart}
               title="No Booking Metrics Available"
-              description="Booking status breakdown appears here once booking APIs return live records."
+              description="Active and completed bookings show here once you have bookings."
             />
           ) : (
             <div className="mt-5 space-y-3">
@@ -292,7 +292,7 @@ export function DashboardOverview() {
             compact
             icon={CalendarDays}
             title="No Recent Bookings Found"
-            description="New bookings assigned to your franchise area will appear in this list once connected."
+            description="New bookings in your service area appear here."
             action={
               <Link
                 to="/bookings"

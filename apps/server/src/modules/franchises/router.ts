@@ -2,6 +2,7 @@ import { o } from "@/rpc";
 import {
   adminProcedure,
   franchiseProcedure,
+  protectedProcedure,
   staffProcedure,
 } from "@/rpc/procedures";
 
@@ -28,6 +29,10 @@ export const franchisesRouter = o.franchises.router({
 
   delete: adminProcedure.franchises.delete.handler(
     async ({ input }) => await FranchiseService.delete(input.id)
+  ),
+
+  servedPostalCodes: protectedProcedure.franchises.servedPostalCodes.handler(
+    async ({ input }) => await FranchiseService.servedPostalCodes(input.postalCodes)
   ),
 
   getMy: franchiseProcedure.franchises.getMy.handler(

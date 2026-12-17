@@ -18,6 +18,11 @@ const TABS: { id: Tab; label: string }[] = [
 
 const ALL = { page: 1, pageSize: 100 };
 
+/** A-Z by name (case-insensitive); returns a copy so the query cache is not mutated. */
+function byName<T extends { name: string }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+}
+
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20";
 const labelClass = "mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500";
@@ -141,32 +146,35 @@ function CategoriesTab({ franchiseId }: { franchiseId: string | null }) {
     onSuccess: refresh,
   });
   const [adding, setAdding] = useState(false);
-  const items = list.data?.items ?? [];
+  const items = byName(list.data?.items ?? []);
   return (
-    <Section title="Categories" onAdd={() => { setAdding(true); }} loading={list.isLoading} empty={items.length === 0}>
+    <Section
+      title="Categories"
+      headers={["Category", "Owner", "Status", "Actions"]}
+      onAdd={() => { setAdding(true); }}
+      loading={list.isLoading}
+      empty={items.length === 0}
+      modal={adding && <CategoryModal onClose={() => { setAdding(false); }} />}
+    >
       {items.map((c) => {
         const own = c.franchiseId !== null && c.franchiseId === franchiseId;
         return (
-          <Row key={c.id}>
-            <span className="flex-1 font-bold text-slate-800">
-              {c.name}
-              <OwnerBadge own={own} />
-            </span>
-            {own && (
-              <>
-                <ActiveSwitch active={c.isActive} label={`Toggle ${c.name}`} disabled={update.isPending} onToggle={() => { update.mutate({ id: c.id, isActive: !c.isActive }); }} />
-                <DeleteButton name={c.name} busy={remove.isPending} onConfirm={() => { remove.mutate({ id: c.id }); }} />
-              </>
-            )}
-          </Row>
+          <tr key={c.id} className="hover:bg-slate-50/60">
+            <Td><Thumb src={c.image} name={c.name} /></Td>
+            <Td><span className="font-bold text-slate-800">{c.name}</span></Td>
+            <Td><OwnerBadge own={own} /></Td>
+            <Td>
+              <StatusCell active={c.isActive} own={own} label={c.name} busy={update.isPending} onToggle={() => { update.mutate({ id: c.id, isActive: !c.isActive }); }} />
+            </Td>
+            <Td right>
+              {own && <DeleteButton name={c.name} busy={remove.isPending} onConfirm={() => { remove.mutate({ id: c.id }); }} />}
+            </Td>
+          </tr>
         );
       })}
-      {adding && <CategoryModal onClose={() => { setAdding(false); }} />}
     </Section>
   );
 }
-
-// ---------------- sub-categories ----------------
 
 function SubCategoryModal({ onClose }: { onClose: () => void }) {
   const refresh = useRefresh();
@@ -222,35 +230,40 @@ function SubCategoriesTab({ franchiseId }: { franchiseId: string | null }) {
   const refresh = useRefresh();
   const list = useQuery(rpc.services.subCategories.list.queryOptions({ input: ALL }));
   const categories = useQuery(rpc.services.categories.list.queryOptions({ input: ALL }));
-  const nameOf = (id: string) => categories.data?.items.find((c) => c.id === id)?.name ?? "";
+  const nameOf = (id: string) => categories.data?.items.find((c) => c.id === id)?.name ?? "-";
   const update = useMutation({ ...rpc.services.subCategories.update.mutationOptions(), onSuccess: refresh });
   const remove = useMutation({
     ...rpc.services.subCategories.delete.mutationOptions({ meta: { successMessage: "Sub-category deleted" } }),
     onSuccess: refresh,
   });
   const [adding, setAdding] = useState(false);
-  const items = list.data?.items ?? [];
+  const items = byName(list.data?.items ?? []);
   return (
-    <Section title="Sub-categories" onAdd={() => { setAdding(true); }} loading={list.isLoading} empty={items.length === 0}>
+    <Section
+      title="Sub-categories"
+      headers={["Sub-category", "Category", "Owner", "Status", "Actions"]}
+      onAdd={() => { setAdding(true); }}
+      loading={list.isLoading}
+      empty={items.length === 0}
+      modal={adding && <SubCategoryModal onClose={() => { setAdding(false); }} />}
+    >
       {items.map((s) => {
         const own = s.franchiseId !== null && s.franchiseId === franchiseId;
         return (
-          <Row key={s.id}>
-            <span className="flex-1 font-bold text-slate-800">
-              {s.name}
-              <OwnerBadge own={own} />
-              <span className="ml-2 text-xs font-medium text-slate-400">{nameOf(s.categoryId)}</span>
-            </span>
-            {own && (
-              <>
-                <ActiveSwitch active={s.isActive} label={`Toggle ${s.name}`} disabled={update.isPending} onToggle={() => { update.mutate({ id: s.id, isActive: !s.isActive }); }} />
-                <DeleteButton name={s.name} busy={remove.isPending} onConfirm={() => { remove.mutate({ id: s.id }); }} />
-              </>
-            )}
-          </Row>
+          <tr key={s.id} className="hover:bg-slate-50/60">
+            <Td><Thumb src={s.image} name={s.name} /></Td>
+            <Td><span className="font-bold text-slate-800">{s.name}</span></Td>
+            <Td><span className="text-xs font-semibold text-slate-600">{nameOf(s.categoryId)}</span></Td>
+            <Td><OwnerBadge own={own} /></Td>
+            <Td>
+              <StatusCell active={s.isActive} own={own} label={s.name} busy={update.isPending} onToggle={() => { update.mutate({ id: s.id, isActive: !s.isActive }); }} />
+            </Td>
+            <Td right>
+              {own && <DeleteButton name={s.name} busy={remove.isPending} onConfirm={() => { remove.mutate({ id: s.id }); }} />}
+            </Td>
+          </tr>
         );
       })}
-      {adding && <SubCategoryModal onClose={() => { setAdding(false); }} />}
     </Section>
   );
 }
@@ -339,29 +352,45 @@ function PackageModal({ onClose }: { onClose: () => void }) {
 function PackagesTab({ franchiseId }: { franchiseId: string | null }) {
   const refresh = useRefresh();
   const list = useQuery(rpc.services.packages.list.queryOptions({ input: ALL }));
+  const subs = useQuery(rpc.services.subCategories.list.queryOptions({ input: ALL }));
+  const subName = (id: string) => subs.data?.items.find((x) => x.id === id)?.name ?? "-";
   const update = useMutation({ ...rpc.services.packages.update.mutationOptions(), onSuccess: refresh });
   const [adding, setAdding] = useState(false);
-  const items = list.data?.items ?? [];
+  const items = byName(list.data?.items ?? []);
   return (
-    <Section title="Services" onAdd={() => { setAdding(true); }} loading={list.isLoading} empty={items.length === 0}>
+    <Section
+      title="Services"
+      headers={["Service", "Sub-category", "Price", "Duration", "Owner", "Status"]}
+      onAdd={() => { setAdding(true); }}
+      loading={list.isLoading}
+      empty={items.length === 0}
+      modal={adding && <PackageModal onClose={() => { setAdding(false); }} />}
+    >
       {items.map((p) => {
         const own = p.franchiseId !== null && p.franchiseId === franchiseId;
         return (
-          <Row key={p.id}>
-            <span className="flex-1 font-bold text-slate-800">
-              {p.name}
-              <OwnerBadge own={own} />
-              <span className="ml-2 text-xs font-medium text-slate-400">₹{p.discountPrice ?? p.basePrice}</span>
-            </span>
-            {own ? (
-              <ActiveSwitch active={p.isActive} label={`Toggle ${p.name}`} disabled={update.isPending} onToggle={() => { update.mutate({ id: p.id, isActive: !p.isActive }); }} />
-            ) : (
-              <span className="text-[11px] font-semibold text-slate-400">Price &amp; on/off: Services page</span>
-            )}
-          </Row>
+          <tr key={p.id} className="hover:bg-slate-50/60">
+            <Td><Thumb src={p.image} name={p.name} /></Td>
+            <Td><span className="font-bold text-slate-800">{p.name}</span></Td>
+            <Td><span className="text-xs font-semibold text-slate-600">{subName(p.subcategoryId)}</span></Td>
+            <Td>
+              <span className="text-xs font-bold text-slate-900">₹{p.discountPrice ?? p.basePrice}</span>
+              {p.discountPrice !== null && (
+                <span className="ml-1.5 text-xs text-slate-400 line-through">₹{p.basePrice}</span>
+              )}
+            </Td>
+            <Td><span className="text-xs text-slate-600">{p.durationMinutes} min</span></Td>
+            <Td><OwnerBadge own={own} /></Td>
+            <Td>
+              {own ? (
+                <StatusCell active={p.isActive} own label={p.name} busy={update.isPending} onToggle={() => { update.mutate({ id: p.id, isActive: !p.isActive }); }} />
+              ) : (
+                <span className="text-[11px] font-semibold text-slate-400">Set on Services page</span>
+              )}
+            </Td>
+          </tr>
         );
       })}
-      {adding && <PackageModal onClose={() => { setAdding(false); }} />}
     </Section>
   );
 }
@@ -370,15 +399,20 @@ function PackagesTab({ franchiseId }: { franchiseId: string | null }) {
 
 function Section({
   title,
+  headers,
   onAdd,
   loading,
   empty,
+  modal,
   children,
 }: {
   title: string;
+  headers: string[];
   onAdd: () => void;
   loading: boolean;
   empty: boolean;
+  /** The add form; kept outside the table so the markup stays valid. */
+  modal: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -397,14 +431,70 @@ function Section({
       {!loading && empty && (
         <EmptyState icon={LayoutGrid} title={`No ${title.toLowerCase()} yet`} description="Add your first one." />
       )}
-      <div className="divide-y divide-slate-100">{children}</div>
+      {!loading && !empty && (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse whitespace-nowrap text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {/* The first header sits over the picture and the name together. */}
+                <th className="px-6 py-3" colSpan={2}>{headers[0]}</th>
+                {headers.slice(1).map((h, i) => (
+                  <th key={h} className={`px-4 py-3 ${i === headers.length - 2 && h === "Actions" ? "text-right" : ""}`}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">{children}</tbody>
+          </table>
+        </div>
+      )}
+      {modal}
     </div>
   );
 }
 
-const Row = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex items-center gap-3 px-6 py-3.5 text-sm">{children}</div>
+const Td = ({ children, right }: { children?: React.ReactNode; right?: boolean }) => (
+  <td className={`px-4 py-3 first:pl-6 ${right ? "text-right" : ""}`}>{children}</td>
 );
+
+function Thumb({ src, name }: { src: string | null; name: string }) {
+  return src === null ? (
+    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-xs font-extrabold text-slate-400">
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  ) : (
+    <img src={src} alt="" className="h-9 w-9 rounded-lg object-cover" />
+  );
+}
+
+// Own items can be switched on and off; the platform's are shown as they are.
+function StatusCell({
+  active,
+  own,
+  label,
+  busy,
+  onToggle,
+}: {
+  active: boolean;
+  own: boolean;
+  label: string;
+  busy: boolean;
+  onToggle: () => void;
+}) {
+  if (!own) {
+    return (
+      <span
+        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+          active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+        }`}
+      >
+        {active ? "Active" : "Inactive"}
+      </span>
+    );
+  }
+  return <ActiveSwitch active={active} label={`Toggle ${label}`} disabled={busy} onToggle={onToggle} />;
+}
 
 function DeleteButton({ name, busy, onConfirm }: { name: string; busy: boolean; onConfirm: () => void }) {
   return (

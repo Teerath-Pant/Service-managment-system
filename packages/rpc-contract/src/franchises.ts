@@ -3,6 +3,8 @@ import {
   createFranchiseSchema,
   franchiseOutputSchema,
   listFranchisesSchema,
+  servedPostalCodesInputSchema,
+  servedPostalCodesOutputSchema,
   updateFranchiseSchema,
   updateMyFranchiseSchema,
 } from "@repo/schemas/franchise";
@@ -30,6 +32,11 @@ export const franchisesContract = {
   update: oc.input(updateFranchiseSchema).output(franchiseOutputSchema),
 
   delete: oc.input(idInputSchema).output(z.object({ ok: z.literal(true) })),
+
+  // Any signed-in user: which of these postal codes is served by an active franchise.
+  servedPostalCodes: oc
+    .input(servedPostalCodesInputSchema)
+    .output(servedPostalCodesOutputSchema),
 
   // Logged-in Franchise Owner
   getMy: oc.output(franchiseOutputSchema),
