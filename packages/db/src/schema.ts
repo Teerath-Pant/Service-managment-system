@@ -1323,6 +1323,35 @@ export const franchisePayouts = d.snakeCase.table(
   ]
 );
 
+// An admin settles a negative balance (a refund came after the payout):
+// "recovery" = the money was collected back, "write_off" = the company absorbs it.
+// Either way the amount is added back to that partner's / franchise's balance.
+export const balanceAdjustments = d.snakeCase.table(
+  "balance_adjustments",
+  {
+    ...baseColumns,
+    partnerId: d.uuid().references(() => partnerProfiles.id, { onDelete: "restrict" }),
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "restrict" }),
+    kind: d.text().notNull(),
+    amount: d.decimal({ precision: 12, scale: 2 }).notNull(),
+    note: d.text(),
+    createdBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    d.check("ck_balance_adjustments_amount_positive", sql`${t.amount} > 0`),
+    d.check(
+      "ck_balance_adjustments_kind",
+      sql`${t.kind} in ('recovery', 'write_off')`
+    ),
+    d.check(
+      "ck_balance_adjustments_one_owner",
+      sql`(${t.partnerId} is not null) <> (${t.franchiseId} is not null)`
+    ),
+    d.index("idx_balance_adjustments_partner_id").on(t.partnerId),
+    d.index("idx_balance_adjustments_franchise_id").on(t.franchiseId),
+  ]
+);
+
 // -------------------------------
 // System
 // -------------------------------

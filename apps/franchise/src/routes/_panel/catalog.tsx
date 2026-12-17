@@ -1,10 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FranchiseCatalogView } from "@/components/catalog/catalog-view";
+import { CatalogView } from "@/components/catalog/catalog-view";
 
 export const Route = createFileRoute("/_panel/catalog")({
-  component: FranchiseCatalogPage,
+  component: CatalogView,
 });
-
-function FranchiseCatalogPage() {
-  return <FranchiseCatalogView />;
-}

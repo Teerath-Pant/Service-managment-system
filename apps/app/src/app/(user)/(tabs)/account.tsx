@@ -11,6 +11,7 @@ import { AddressSheet } from '@/components/user/address-sheet';
 import { Button } from '@/components/shared/ui/button';
 import { Tap } from '@/components/shared/ui/tap';
 import { APP_NAME } from '@/constants/app';
+import { LogoMark } from '@/components/shared/ui/logo';
 import { common } from '@/constants/colors';
 import { useUnreadCount } from '@/lib/shared/notifications';
 import { PullScrollView } from '@/components/user/pull-scroll-view';
@@ -117,9 +118,12 @@ export default function AccountScreen() {
             <Button label="Log in" onPress={() => router.push('/login')} />
           </View>
         )}
-        <Text style={[styles.version, { color: theme.faint }]}>
-          {APP_NAME} v{Constants.expoConfig?.version ?? '1.0.0'} · Made in India
-        </Text>
+        <View style={styles.brand}>
+          <LogoMark size={22} />
+          <Text style={[styles.version, { color: theme.faint }]}>
+            {APP_NAME} v{Constants.expoConfig?.version ?? '1.0.0'} · Made in India
+          </Text>
+        </View>
       </PullScrollView>
 
       <AddressSheet
@@ -158,5 +162,6 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] },
   statLabel: { fontSize: 12.5, marginTop: 2 },
   action: { marginTop: 4 },
+  brand: { alignItems: 'center', gap: 8 },
   version: { fontSize: 12, textAlign: 'center' },
 });

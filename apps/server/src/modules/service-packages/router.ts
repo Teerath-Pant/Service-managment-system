@@ -28,7 +28,11 @@ export const servicePackagesRouter = o.services.packages.router({
   ),
 
   get: publicProcedure.services.packages.get.handler(
-    async ({ input }) => await ServicePackageService.get(input)
+    async ({ input, context }) =>
+      await ServicePackageService.get(
+        input,
+        await viewerOf(context.session?.user)
+      )
   ),
 
   features: packageFeaturesRouter,

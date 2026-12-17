@@ -1,34 +1,92 @@
-import { useEffect, useRef } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  Easing,
+  FadeInDown,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
-import { Check, MapPin, Wallet } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import { Button } from '@/components/shared/ui/button';
+import { bookingGst } from '@repo/shared/gst';
+import { BillCard } from '@/components/user/bill-card';
+import { ACTION_BAR_H, ActionBar } from '@/components/user/cart/action-bar';
+import { CartSection } from '@/components/user/cart/cart-section';
+import { OrderLines } from '@/components/shared/order-lines';
+import { SuccessMark } from '@/components/user/checkout/success-mark';
+import { common, SUCCESS_GREEN } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useMyBooking } from '@/lib/shared/bookings';
-import { SuccessMark } from '@/components/user/checkout/success-mark';
 import { dayLabel, money, timeLabel } from '@/lib/shared/format';
 
 // Original two-note chime made for this app.
 const CHIME = require('@/assets/sounds/payment-success.wav');
 
-type StepState = 'done' | 'next' | 'todo';
+// Deep green behind white text in both themes (white on #16883F is 4.6:1).
+const HERO = [SUCCESS_GREEN, '#0B6630'] as const;
+// The green fills the screen while the tick plays, then folds up into a header.
+const HOLD_MS = 1500;
+const FOLD_MS = 650;
+const HERO_H = 300;
+const OVERLAP = 28;
 
-/** Shown right after a booking is placed; our team then assigns a professional. */
+type StepState = 'done' | 'next' | 'todo';
+const STEPS: { title: string; state: StepState }[] = [
+  { title: 'Placed', state: 'done' },
+  { title: 'Pro assigned', state: 'next' },
+  { title: 'Service', state: 'todo' },
+];
+
+const enter = (ms: number) => FadeInDown.delay(ms).duration(420).easing(Easing.out(Easing.cubic));
+
+/**
+ * Shown right after a booking is placed, like Blinkit or Zomato: the screen fills green while the tick bursts in
+ * with a chime, then the green folds up into a header and white cards rise in on the grey page: the visit and
+ * its live status, the address, the services and the bill.
+ */
 export default function BookingConfirmedScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { height: windowH } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const booking = useMyBooking(id);
   const chime = useAudioPlayer(CHIME);
   const { isLoaded } = useAudioPlayerStatus(chime);
   const celebrated = useRef(false);
+  const reduced = useReducedMotion();
+  const [folded, setFolded] = useState(false);
+  const settled = folded || reduced;
   const b = booking.data;
+  const loaded = !!b;
+  const shown = useCountUp(Number(b?.totalAmount ?? 0), loaded, reduced ? 0 : 1100);
+
+  // 1 = full-screen green, 0 = header.
+  const full = useSharedValue(reduced ? 0 : 1);
+  const heroH = insets.top + HERO_H;
+  // The page's real height: the window height can leave out the Android nav bar, which showed as a grey strip.
+  const pageH = useSharedValue(windowH + insets.bottom);
+  const heroStyle = useAnimatedStyle(() => ({ height: heroH + (pageH.get() - heroH) * full.get() }));
+  useEffect(() => {
+    if (!loaded || reduced) return;
+    full.set(
+      withDelay(HOLD_MS, withTiming(0, { duration: FOLD_MS, easing: Easing.inOut(Easing.cubic) }, (ok) => {
+        if (ok) scheduleOnRN(setFolded, true);
+      })),
+    );
+  }, [loaded, reduced, full]);
+  useEffect(() => {
+    if (folded) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  }, [folded]);
 
   // Chime and a success buzz once, as the tick draws in. The chime respects the iOS silent switch.
   useEffect(() => {
@@ -43,188 +101,212 @@ export default function BookingConfirmedScreen() {
   if (booking.isError) return <Redirect href="/bookings" />;
   if (!b) {
     return (
-      <View style={[styles.screen, styles.center, { backgroundColor: theme.bg }]}>
-        <ActivityIndicator color={theme.muted} />
+      <View style={[styles.screen, styles.center, { backgroundColor: HERO[0] }]}>
+        <StatusBar style="light" />
+        <ActivityIndicator color={common.white} />
       </View>
     );
   }
 
   const when = new Date(b.scheduledAt);
-  const total = money(Number(b.totalAmount));
-  const card = [styles.card, { backgroundColor: theme.field }];
-  const steps: { title: string; note: string; state: StepState }[] = [
-    { title: 'Booking placed', note: 'Just now', state: 'done' },
-    { title: 'Professional assigned', note: 'You get a notification once someone is on it', state: 'next' },
-    { title: 'Service at your home', note: `${dayLabel(when)}, ${timeLabel(when)}`, state: 'todo' },
-    { title: 'Pay after the service', note: `${total} by cash or UPI`, state: 'todo' },
-  ];
+  const count = b.items.length === 0 ? 1 : b.items.reduce((n, i) => n + i.quantity, 0);
+  const items =
+    b.items.length === 0
+      ? [{ id: 'visit', name: `${b.serviceName ?? 'Service'} visit`, detail: 'Service request', price: Number(b.subtotal), qty: 1 }]
+      : b.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
+  const gst = bookingGst(b);
+  const bill = {
+    subtotal: Number(b.subtotal),
+    discount: Number(b.discountAmount),
+    taxes: gst.amount,
+    total: Number(b.totalAmount),
+    taxRate: gst.rate,
+    taxIncluded: gst.included,
+  };
+  const a = b.address;
+  // Cards wait for the fold, so they rise in as the green moves up.
+  const base = reduced ? 0 : HOLD_MS + 200;
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-      {/* Soft green wash behind the tick, fading into the page. */}
-      <LinearGradient colors={[theme.goodSoft, theme.bg]} style={[styles.wash, { height: insets.top + 330 }]} pointerEvents="none" />
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
-        <View style={styles.hero}>
-          <SuccessMark />
-          <Animated.Text entering={FadeInDown.delay(250).duration(400)} role="heading" style={[styles.title, { color: theme.fg }]}>
-            Booking placed!
-          </Animated.Text>
-          <Animated.Text entering={FadeInDown.delay(320).duration(400)} style={[styles.subtitle, { color: theme.muted }]}>
-            Sit back. We’ll assign a trusted professional and keep you posted.
-          </Animated.Text>
-          <Animated.View entering={FadeInDown.delay(380).duration(400)} style={[styles.idPill, { backgroundColor: theme.surface }]}>
-            <Text style={[styles.idLabel, { color: theme.muted }]}>Booking ID</Text>
-            <Text style={[styles.idValue, { color: theme.fg }]}>{b.bookingNumber}</Text>
-          </Animated.View>
-        </View>
-
-        {/* When and where, with a calendar tile. */}
-        <Animated.View entering={FadeInDown.delay(440).duration(400)} style={[card, styles.visit]}>
-          <View style={[styles.dateTile, { backgroundColor: theme.brandSoft }]}>
-            <Text style={[styles.dateMonth, { color: theme.brandInk }]}>{when.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</Text>
-            <Text style={[styles.dateDay, { color: theme.brandInk }]}>{when.getDate()}</Text>
+    <View onLayout={(e) => pageH.set(e.nativeEvent.layout.height)} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+      <StatusBar style="light" />
+      <ScrollView scrollEnabled={settled} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + ACTION_BAR_H + 24 }}>
+        <Animated.View style={[styles.hero, heroStyle]}>
+          <LinearGradient colors={HERO} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <View style={[styles.heroInner, { paddingTop: insets.top, paddingBottom: OVERLAP }]}>
+            <SuccessMark inverse={HERO[0]} />
+            <Animated.Text entering={enter(300)} role="heading" style={styles.heroTitle}>
+              Booking confirmed!
+            </Animated.Text>
+            <Animated.Text entering={enter(380)} style={styles.heroSub}>
+              {money(Math.round(shown))} · {count} {count === 1 ? 'service' : 'services'}
+            </Animated.Text>
+            <Animated.View entering={enter(460)} style={styles.idPill}>
+              <Text style={styles.idText}>ID {b.bookingNumber}</Text>
+            </Animated.View>
           </View>
-          <View style={styles.flex}>
-            <Text style={[styles.kicker, { color: theme.muted }]}>VISIT</Text>
-            <Text style={[styles.visitTime, { color: theme.fg }]}>
-              {dayLabel(when)}, {timeLabel(when)}
-            </Text>
-            <View style={styles.address}>
-              <MapPin size={13} color={theme.muted} strokeWidth={2.2} />
-              <Text numberOfLines={1} style={[styles.addressText, { color: theme.muted }]}>
-                {b.address.label ?? 'Address'} · {b.address.addressLine1}, {b.address.city}
+        </Animated.View>
+
+        <View style={styles.body}>
+          {/* Lead card, overlapping the green: when the visit is, and where the booking stands. */}
+          <Animated.View entering={enter(base)} style={[styles.lead, { backgroundColor: theme.surface, shadowColor: theme.fg }]}>
+            <View>
+              <Text style={[styles.kicker, { color: theme.muted }]}>Visit scheduled</Text>
+              <Text style={[styles.when, { color: theme.fg }]}>
+                {dayLabel(when)}
+                <Text style={{ color: theme.muted }}> · {timeLabel(when)}</Text>
               </Text>
             </View>
-          </View>
-        </Animated.View>
+            <Stepper go={settled} />
+          </Animated.View>
 
-        {/* What happens next. */}
-        <Animated.View entering={FadeInDown.delay(500).duration(400)} style={card}>
-          <Text style={[styles.kicker, styles.cardHead, { color: theme.muted }]}>WHAT HAPPENS NEXT</Text>
-          {steps.map((s, i) => (
-            <View key={s.title} style={styles.step}>
-              <View style={styles.rail}>
-                <StepDot state={s.state} />
-                {i < steps.length - 1 ? <View style={[styles.connector, { backgroundColor: s.state === 'done' ? theme.good : theme.track }]} /> : null}
-              </View>
-              <View style={[styles.flex, styles.stepText]}>
-                <Text style={[styles.stepTitle, { color: s.state === 'todo' ? theme.muted : theme.fg }]}>{s.title}</Text>
-                <Text style={[styles.stepNote, { color: s.state === 'next' ? theme.icon : theme.muted }]}>{s.note}</Text>
-              </View>
+          <CartSection title="Service address" delay={base + 90}>
+            <View>
+              <Text style={[styles.addrTitle, { color: theme.fg }]}>{a.label ?? 'Address'}</Text>
+              <Text style={[styles.addrLine, { color: theme.muted }]}>{[a.addressLine1, a.addressLine2, a.city, a.postalCode].filter(Boolean).join(', ')}</Text>
             </View>
-          ))}
-        </Animated.View>
+          </CartSection>
 
-        {/* What was booked and what it costs. */}
-        <Animated.View entering={FadeInDown.delay(560).duration(400)} style={card}>
-          <Text style={[styles.kicker, styles.cardHead, { color: theme.muted }]}>ORDER SUMMARY</Text>
-          <View style={styles.items}>
-            {b.items.map((i) => (
-              <View key={i.id} style={styles.line}>
-                <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
-                  {i.packageName}
-                  {i.quantity > 1 ? <Text style={{ color: theme.muted }}> × {i.quantity}</Text> : null}
-                </Text>
-                <Text style={[styles.price, { color: theme.fg }]}>{money(Number(i.totalPrice))}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={[styles.divider, { backgroundColor: theme.track }]} />
-          <View style={styles.line}>
-            <Text style={[styles.totalLabel, { color: theme.fg }]}>Total</Text>
-            <Text style={[styles.total, { color: theme.fg }]}>{total}</Text>
-          </View>
-          <View style={[styles.payChip, { backgroundColor: theme.goodSoft }]}>
-            <Wallet size={14} color={theme.good} strokeWidth={2.3} />
-            <Text style={[styles.payText, { color: theme.good }]}>Nothing to pay now · pay after the service</Text>
-          </View>
-        </Animated.View>
+          <CartSection title="Services booked" note={`${count} ${count === 1 ? 'service' : 'services'}`} delay={base + 180}>
+            <OrderLines items={items} />
+          </CartSection>
+
+          <CartSection title="Bill summary" delay={base + 270}>
+            <BillCard bill={bill} count={count} bare />
+          </CartSection>
+
+          <Animated.Text entering={enter(base + 360)} style={[styles.foot, { color: theme.muted }]}>
+            Need a change? Reschedule or cancel from the booking details.
+          </Animated.Text>
+        </View>
       </ScrollView>
 
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 10, borderTopColor: theme.line, backgroundColor: theme.bg }]}>
-        <View style={styles.flex}>
-          <Button label="Done" variant="outline" onPress={() => router.replace('/bookings')} />
-        </View>
-        <View style={styles.wide}>
-          <Button label="View booking" onPress={() => router.replace({ pathname: '/booking/[id]', params: { id: b.id } })} />
-        </View>
+      <ActionBar
+        delay={base + 200}
+        actions={[
+          { label: 'Done', tone: 'ghost', onPress: () => router.replace('/bookings') },
+          { label: 'View booking', onPress: () => router.replace({ pathname: '/booking/[id]', params: { id: b.id } }) },
+        ]}
+      />
+    </View>
+  );
+}
+
+/** Counts from 0 up to `target` with an ease-out once `run` turns true; `ms` 0 shows the target at once. */
+function useCountUp(target: number, run: boolean, ms: number) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!run || ms === 0) return;
+    const start = Date.now();
+    let frame = 0;
+    const step = () => {
+      const t = Math.min(1, (Date.now() - start) / ms);
+      setValue(target * (1 - (1 - t) ** 3));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target, run, ms]);
+  if (ms === 0) return target;
+  return run ? value : 0;
+}
+
+/** Three steps on one line: small dots joined by a thin line, labels under the ends and the middle. */
+function Stepper({ go }: { go: boolean }) {
+  const theme = useTheme();
+  const tone = (state: StepState) => (state === 'done' ? theme.good : state === 'next' ? theme.icon : theme.track);
+  return (
+    <View>
+      <View style={styles.track}>
+        {STEPS.map((s, i) => (
+          <View key={s.title} style={[styles.trackStep, i < STEPS.length - 1 && styles.flex]}>
+            <View>
+              {s.state === 'next' ? <Pulse color={theme.icon} /> : null}
+              <View style={[styles.dot, { backgroundColor: tone(s.state) }]} />
+            </View>
+            {i < STEPS.length - 1 ? <Link fill={s.state === 'done'} go={go} /> : null}
+          </View>
+        ))}
+      </View>
+      <View style={styles.labels}>
+        {STEPS.map((s, i) => (
+          <Text
+            key={s.title}
+            style={[
+              styles.stepLabel,
+              { textAlign: i === 0 ? 'left' : i === STEPS.length - 1 ? 'right' : 'center' },
+              { color: s.state === 'todo' ? theme.muted : s.state === 'next' ? theme.icon : theme.fg },
+              s.state === 'next' && styles.stepNow,
+            ]}
+          >
+            {s.title}
+          </Text>
+        ))}
       </View>
     </View>
   );
 }
 
-/** Green tick when done, a pulsing blue dot for the step in progress, an empty ring for later. */
-function StepDot({ state }: { state: StepState }) {
-  const theme = useTheme();
-  if (state === 'done') {
-    return (
-      <View style={[styles.dot, { backgroundColor: theme.good }]}>
-        <Check size={12} color={theme.onPrimary} strokeWidth={3.4} />
-      </View>
-    );
-  }
-  if (state === 'next') return <PulseDot color={theme.icon} soft={theme.iconSoft} />;
-  return <View style={[styles.dot, styles.ring, { borderColor: theme.track }]} />;
-}
-
-function PulseDot({ color, soft }: { color: string; soft: string }) {
+function Pulse({ color }: { color: string }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.set(withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1));
+    t.set(withRepeat(withTiming(1, { duration: 1500, easing: Easing.out(Easing.quad) }), -1));
   }, [t]);
-  const halo = useAnimatedStyle(() => ({ opacity: 1 - t.get(), transform: [{ scale: 1 + 0.8 * t.get() }] }));
+  const style = useAnimatedStyle(() => ({ opacity: 0.4 * (1 - t.get()), transform: [{ scale: 1 + 1.4 * t.get() }] }));
+  return <Animated.View style={[styles.dot, styles.pulse, { backgroundColor: color }, style]} />;
+}
+
+/** Line between two dots: green and filling when done, a dashed grey line otherwise. */
+function Link({ fill, go }: { fill: boolean; go: boolean }) {
+  const theme = useTheme();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (fill && go) t.set(withDelay(300, withTiming(1, { duration: 700, easing: Easing.inOut(Easing.cubic) })));
+  }, [fill, go, t]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scaleX: t.get() }] }));
+  if (!fill) return <View style={[styles.link, { backgroundColor: theme.track }]} />;
   return (
-    <View style={[styles.dot, { backgroundColor: soft }]}>
-      <Animated.View style={[styles.dot, styles.halo, { backgroundColor: soft }, halo]} />
-      <View style={[styles.core, { backgroundColor: color }]} />
+    <View style={[styles.link, { backgroundColor: theme.track }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.fromLeft, { backgroundColor: theme.good }, style]} />
     </View>
   );
 }
 
-const DOT = 22;
+const DOT = 10;
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  wide: { flex: 1.5 },
-  wash: { position: 'absolute', top: 0, left: 0, right: 0 },
-  content: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
-  hero: { alignItems: 'center', paddingTop: 8, paddingBottom: 12 },
-  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.9, marginTop: -4 },
-  subtitle: { fontSize: 14.5, lineHeight: 21, marginTop: 6, textAlign: 'center', maxWidth: 290 },
-  idPill: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, paddingHorizontal: 14, height: 34, borderRadius: 17 },
-  idLabel: { fontSize: 12.5, fontWeight: '600' },
-  idValue: { fontSize: 13.5, fontWeight: '800', letterSpacing: 0.3, fontVariant: ['tabular-nums'] },
-  card: { borderRadius: 18, padding: 16 },
-  cardHead: { marginBottom: 12 },
-  kicker: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.8 },
-  visit: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  dateTile: { width: 58, height: 62, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  dateMonth: { fontSize: 11.5, fontWeight: '800', letterSpacing: 0.8 },
-  dateDay: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6, marginTop: -1, fontVariant: ['tabular-nums'] },
-  visitTime: { fontSize: 16.5, fontWeight: '800', letterSpacing: -0.3, marginTop: 3 },
-  address: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  addressText: { flex: 1, fontSize: 13 },
-  step: { flexDirection: 'row', gap: 12 },
-  rail: { width: DOT, alignItems: 'center' },
-  connector: { width: 2, flex: 1, minHeight: 16, marginVertical: 3, borderRadius: 1 },
-  stepText: { paddingBottom: 16, paddingTop: 1 },
-  stepTitle: { fontSize: 14.5, fontWeight: '700' },
-  stepNote: { fontSize: 12.5, marginTop: 2 },
-  dot: { width: DOT, height: DOT, borderRadius: DOT / 2, alignItems: 'center', justifyContent: 'center' },
-  ring: { borderWidth: 2 },
-  halo: { position: 'absolute' },
-  core: { width: 10, height: 10, borderRadius: 5 },
-  items: { gap: 10 },
-  line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  name: { flex: 1, fontSize: 14, fontWeight: '600' },
-  price: { fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  divider: { height: StyleSheet.hairlineWidth, marginVertical: 14 },
-  totalLabel: { fontSize: 15, fontWeight: '800' },
-  total: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
-  payChip: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 14, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12 },
-  payText: { flex: 1, fontSize: 12.5, fontWeight: '700' },
-  bar: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  // Solid green under the gradient, in case the gradient draws a frame late.
+  hero: { overflow: 'hidden', backgroundColor: SUCCESS_GREEN },
+  heroInner: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 26, fontWeight: '800', letterSpacing: -0.6, color: common.white, marginTop: 2 },
+  heroSub: { fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.88)', marginTop: 4, fontVariant: ['tabular-nums'] },
+  idPill: { marginTop: 12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.16)' },
+  idText: { fontSize: 12.5, fontWeight: '700', letterSpacing: 0.4, color: common.white, fontVariant: ['tabular-nums'] },
+  body: { marginTop: -OVERLAP, paddingHorizontal: 14, gap: 12 },
+  lead: {
+    borderRadius: 18,
+    padding: 16,
+    gap: 18,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  kicker: { fontSize: 12.5, fontWeight: '600' },
+  when: { fontSize: 19, fontWeight: '800', letterSpacing: -0.4, marginTop: 3 },
+  track: { flexDirection: 'row', alignItems: 'center' },
+  trackStep: { flexDirection: 'row', alignItems: 'center' },
+  link: { flex: 1, height: 2, marginHorizontal: 4, borderRadius: 1, overflow: 'hidden' },
+  fromLeft: { transformOrigin: 'left' },
+  labels: { flexDirection: 'row', marginTop: 8 },
+  stepLabel: { flex: 1, fontSize: 12, fontWeight: '600' },
+  stepNow: { fontWeight: '700' },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
+  pulse: { position: 'absolute' },
+  addrTitle: { fontSize: 15, fontWeight: '700' },
+  addrLine: { fontSize: 13, lineHeight: 18, marginTop: 3 },
+  foot: { fontSize: 12.5, textAlign: 'center', marginTop: 4, paddingHorizontal: 20 },
 });

@@ -12,7 +12,13 @@ const fields = {
   sortOrder: z.number().default(0),
 };
 
-export const serviceCategorySchemas = createCrudSchemas(fields, ["slug"]);
+const crud = createCrudSchemas(fields, ["slug"]);
+
+// franchiseId: null = a global item, set = the franchise that owns it.
+export const serviceCategorySchemas = {
+  ...crud,
+  outputSchema: crud.outputSchema.extend({ franchiseId: z.uuid().nullable() }),
+};
 
 export type CreateServiceCategoryInput = z.input<
   typeof serviceCategorySchemas.createSchema

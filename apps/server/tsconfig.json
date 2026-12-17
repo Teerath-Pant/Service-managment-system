@@ -1,7 +1,10 @@
 {
   "extends": "@repo/config/tsconfig.base.json",
   "compilerOptions": {
-    "composite": true,
+    // Nothing imports the server's types, and its router type is too large to emit as .d.ts.
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
     "outDir": "dist",
     "paths": {
       "@/*": ["./src/*"]

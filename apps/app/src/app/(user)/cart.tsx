@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
-import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { billFor } from '@/lib/user/pricing';
 import { BillCard } from '@/components/user/bill-card';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useCoupon } from '@/lib/user/cart';
+import { AddressSheet } from '@/components/user/address-sheet';
 import { CartHeader } from '@/components/user/cart/cart-header';
 import { CartItemCard } from '@/components/user/cart/cart-item-card';
+import { CartSection } from '@/components/user/cart/cart-section';
 import { CHECKOUT_BAR_H, CheckoutBar } from '@/components/user/cart/checkout-bar';
 import { EmptyCart } from '@/components/user/cart/empty-cart';
 import { CartSkeleton } from '@/components/user/screen-skeletons';
@@ -18,10 +22,13 @@ import { useAppStore } from '@/lib/shared/app-store';
 
 const MOVE = LinearTransition.duration(260);
 
+/** Blinkit-style cart: white blocks on a grey page (services, suggestions, coupon, bill), then address and total at the bottom. */
 export default function CartScreen() {
   const theme = useTheme();
-  const { cart, cartLines, cartLoading, cartCount, cartTotal, setQty, setAddons, clearCart } = useAppStore();
+  const insets = useSafeAreaInsets();
+  const { cart, cartLines, cartLoading, cartCount, cartTotal, setQty, setAddons, clearCart, address, setAddressId } = useAppStore();
   const [code, setCode] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const coupon = useCoupon(code, cartTotal);
   // An estimate with the server's rules; the booking the server creates is the final price.
   const bill = billFor(cartLines, coupon.discount);
@@ -30,7 +37,7 @@ export default function CartScreen() {
   const checkout = () => router.push({ pathname: '/checkout', params: { code: code && coupon.discount ? code : undefined } });
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <CartHeader count={cartCount} onClear={clearCart} />
 
       {cartLoading ? (
@@ -39,29 +46,54 @@ export default function CartScreen() {
         <EmptyCart />
       ) : (
         <>
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: CHECKOUT_BAR_H + 48 }]}>
-            {cart.map((item, i) => (
-              <Animated.View key={item.id} entering={FadeInDown.delay(i * 50).duration(360)} exiting={FadeOut.duration(180)} layout={MOVE}>
-                <CartItemCard
-                  item={item}
-                  onQty={(qty) => setQty(item.id, qty)}
-                  onRemoveAddon={(addonId) => setAddons(item.id, (item.addonIds ?? []).filter((x) => x !== addonId))}
-                />
-              </Animated.View>
-            ))}
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[styles.content, { paddingBottom: CHECKOUT_BAR_H + insets.bottom + 24 }]}
+          >
+            <CartSection
+              title="Your services"
+              note={`${cartCount} ${cartCount === 1 ? 'service' : 'services'} · pick a time at checkout`}
+            >
+              <View style={styles.lines}>
+                {cart.map((item) => (
+                  <Animated.View key={item.id} exiting={FadeOut.duration(180)} layout={MOVE}>
+                    <CartItemCard
+                      item={item}
+                      onQty={(qty) => setQty(item.id, qty)}
+                      onRemoveAddon={(addonId) => setAddons(item.id, (item.addonIds ?? []).filter((x) => x !== addonId))}
+                    />
+                  </Animated.View>
+                ))}
+              </View>
+            </CartSection>
 
-            <Animated.View entering={FadeInDown.delay(120).duration(360)} layout={MOVE}>
+            <CartSuggestions />
+
+            <Animated.View layout={MOVE}>
               <PromoRow code={code} discount={coupon.discount} checking={coupon.checking} problem={coupon.error} onApply={setCode} onRemove={() => setCode(null)} />
             </Animated.View>
 
-            <Animated.View entering={FadeInDown.delay(180).duration(360)} layout={MOVE}>
-              <BillCard bill={bill} count={cartCount} />
-            </Animated.View>
-
-            <CartSuggestions />
+            <CartSection title="Bill details" delay={160}>
+              <BillCard bill={bill} count={cartCount} bare />
+            </CartSection>
           </ScrollView>
 
-          <CheckoutBar total={bill.total} onCheckout={checkout} />
+          <CheckoutBar
+            address={address}
+            onAddress={() => (address ? setPicking(true) : router.push('/address-form'))}
+            action="Select a time slot"
+            onPress={checkout}
+          />
+          <AddressSheet
+            open={picking}
+            selected={address?.id ?? null}
+            onClose={() => setPicking(false)}
+            onSelect={(id) => {
+              setAddressId(id);
+              setPicking(false);
+            }}
+          />
         </>
       )}
     </KeyboardAvoidingView>
@@ -70,6 +102,6 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  // Room under the dark header before the first card.
-  content: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
+  content: { paddingHorizontal: 16, paddingTop: 14, gap: 12 },
+  lines: { gap: 18 },
 });

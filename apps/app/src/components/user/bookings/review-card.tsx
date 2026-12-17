@@ -14,7 +14,7 @@ export function ReviewCard({ rating, review, createdAt }: { rating: number; revi
   return (
     <Animated.View entering={FadeInDown.duration(350)}>
       <Text style={[styles.kicker, { color: theme.muted }]}>YOUR REVIEW</Text>
-      <View style={[styles.card, { backgroundColor: theme.field }]}>
+      <View style={[styles.card, { backgroundColor: theme.surface }]}>
         <View style={styles.top}>
           <View style={styles.stars} aria-label={`${rating} out of 5 stars`}>
             {[1, 2, 3, 4, 5].map((n) => (

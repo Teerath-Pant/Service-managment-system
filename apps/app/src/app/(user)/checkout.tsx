@@ -1,43 +1,39 @@
-import { useCallback, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { Plus, Truck } from 'lucide-react-native';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Wallet } from 'lucide-react-native';
 
 import { billFor } from '@/lib/user/pricing';
 import { BillCard } from '@/components/user/bill-card';
 import { DayPicker } from '@/components/user/day-picker';
 import { SlotPicker } from '@/components/user/slot-picker';
-import { Button } from '@/components/shared/ui/button';
-import { ScreenHeader } from '@/components/shared/ui/screen-header';
 import { TextField } from '@/components/shared/ui/text-field';
 import { useTheme } from '@/lib/shared/use-theme';
 import { bookingDays, pastSlots, SLOT_HOURS, slotLabel, slotTime, useBookByCart } from '@/lib/shared/bookings';
 import { useCoupon } from '@/lib/user/cart';
-import { ChoiceCard } from '@/components/user/checkout/choice-card';
+import { AddressSheet } from '@/components/user/address-sheet';
+import { CartSection } from '@/components/user/cart/cart-section';
+import { CHECKOUT_BAR_H, CheckoutBar } from '@/components/user/cart/checkout-bar';
+import { PageBar } from '@/components/user/cart/page-bar';
 import { OrderLines } from '@/components/shared/order-lines';
 import { useAppStore } from '@/lib/shared/app-store';
-import { dayLabel, money } from '@/lib/shared/format';
+import { dayLabel } from '@/lib/shared/format';
 
 const LABELS = SLOT_HOURS.map(slotLabel);
 
-/** Where, when and notes for the visit; places the booking from the server cart. */
+/**
+ * When and notes for the visit, in the cart's style (white blocks on grey); places the booking from the server cart.
+ * The address was picked on the cart; the bottom bar shows it with Change, as on the cart.
+ */
 export default function CheckoutScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ code?: string }>();
-  const { user, addresses, cartId, cart, cartLines, cartCount, cartTotal, address, setAddressId } = useAppStore();
+  const { user, cartId, cart, cartLines, cartCount, cartTotal, address, setAddressId } = useAppStore();
   const book = useBookByCart();
-
-  // White status bar icons over the dark header while checkout is on screen.
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setStyle('light');
-      return () => StatusBar.setStyle('auto');
-    }, []),
-  );
+  const [picking, setPicking] = useState(false);
 
   const code = params.code || null;
   const coupon = useCoupon(code, cartTotal);
@@ -57,7 +53,7 @@ export default function CheckoutScreen() {
   // A note is required in the app: the professional knows what to expect.
   const note = notes.trim();
   const ready = !!cartId && !!address && !!pickedSlot && !!note;
-  const label = !address ? 'Add an address' : !pickedSlot ? 'Pick a time' : !note ? 'Add a note' : `Place booking · ${money(bill.total)}`;
+  const action = !address ? 'Add an address' : !pickedSlot ? 'Pick a time' : !note ? 'Add a note' : 'Place booking';
 
   const place = () => {
     if (!cartId || !address || !pickedSlot || !note) return;
@@ -80,76 +76,75 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader title="Checkout" fill={theme.live} />
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.canvas }]}>
+      <PageBar title="Checkout" note={`${cartCount} ${cartCount === 1 ? 'service' : 'services'}`} />
 
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <Section title="Service at" delay={0}>
-          {addresses.map((a) => (
-            <ChoiceCard key={a.id} icon={a.icon} title={`${a.label} · ${a.street}`} note={a.detail} selected={a.id === address?.id} onPress={() => setAddressId(a.id)} />
-          ))}
-          <Pressable role="button" onPress={() => router.push('/address-form')} style={({ pressed }) => [styles.add, { opacity: pressed ? 0.55 : 1 }]}>
-            <Plus size={17} color={theme.accentInk} strokeWidth={2.6} />
-            <Text style={[styles.addLabel, { color: theme.accentInk }]}>{addresses.length ? 'Add another address' : 'Add an address'}</Text>
-          </Pressable>
-        </Section>
-
-        <Section title={`When · ${dayLabel(day)}${pickedSlot ? `, ${pickedSlot}` : ''}`} delay={60}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.content, { paddingBottom: CHECKOUT_BAR_H + insets.bottom + 24 }]}
+      >
+        <CartSection title="When" note={pickedSlot ? `${dayLabel(day)}, ${pickedSlot}` : `${dayLabel(day)} · pick a time`}>
           <DayPicker days={days} selected={day} onSelect={setDay} disabled={(d) => !open.includes(d)} />
           <SlotPicker slots={LABELS} booked={taken} selected={pickedSlot ?? ''} onSelect={setSlot} />
-        </Section>
+        </CartSection>
 
-        <Section title="Notes for the professional" delay={120}>
-          <TextField label="Required" placeholder="e.g. Tap is leaking, pet dog at home, ring the top bell" value={notes} onChangeText={setNotes} multiline maxLength={300} />
-        </Section>
+        <CartSection title="Notes for the professional" note="Required, so they come ready" delay={60}>
+          <TextField label="Your note" placeholder="e.g. Tap is leaking, pet dog at home, ring the top bell" value={notes} onChangeText={setNotes} multiline maxLength={300} />
+        </CartSection>
 
-        <Section title={`Summary · ${cartCount} ${cartCount === 1 ? 'service' : 'services'}`} delay={180}>
-          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-            <OrderLines items={cart} />
-          </View>
-          <BillCard bill={bill} count={cartCount} />
-          {/* ponytail: the backend has no payment API yet, so every booking is paid after the service. */}
-          <View style={[styles.card, styles.pay, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-            <Truck size={18} color={theme.fg} strokeWidth={2.1} />
+        <CartSection title="Summary" note={`${cartCount} ${cartCount === 1 ? 'service' : 'services'}`} delay={120}>
+          <OrderLines items={cart} />
+          <View style={[styles.rule, { backgroundColor: theme.line }]} />
+          <BillCard bill={bill} count={cartCount} bare />
+        </CartSection>
+
+        {/* ponytail: the backend has no payment API yet, so every booking is paid after the service. */}
+        <CartSection title="Payment" delay={180}>
+          <View style={styles.pay}>
+            <View style={[styles.payIcon, { backgroundColor: theme.goodSoft }]}>
+              <Wallet size={18} color={theme.good} strokeWidth={2.1} />
+            </View>
             <View style={styles.flex}>
               <Text style={[styles.payTitle, { color: theme.fg }]}>Pay after service</Text>
               <Text style={[styles.payNote, { color: theme.muted }]}>Cash or UPI to the professional once the job is done</Text>
             </View>
           </View>
-          <Text style={[styles.note, { color: theme.muted }]}>Our team assigns a professional near you.</Text>
-        </Section>
+        </CartSection>
+
+        <Text style={[styles.note, { color: theme.muted }]}>Our team assigns a professional near you.</Text>
       </ScrollView>
 
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 10, backgroundColor: theme.bg, borderTopColor: theme.line }]}>
-        <Button label={label} onPress={place} disabled={!ready} loading={book.isPending} />
-      </View>
+      <CheckoutBar
+        total={bill.total}
+        address={address}
+        onAddress={() => (address ? setPicking(true) : router.push('/address-form'))}
+        action={action}
+        onPress={place}
+        disabled={!ready}
+        loading={book.isPending}
+      />
+      <AddressSheet
+        open={picking}
+        selected={address?.id ?? null}
+        onClose={() => setPicking(false)}
+        onSelect={(id) => {
+          setAddressId(id);
+          setPicking(false);
+        }}
+      />
     </KeyboardAvoidingView>
-  );
-}
-
-function Section({ title, delay, children }: { title: string; delay: number; children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <Animated.View entering={FadeInDown.delay(delay).duration(360)} style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: theme.fg }]}>{title}</Text>
-      {children}
-    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  // Room under the dark header before the first section.
-  content: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 24 },
-  section: { gap: 10 },
-  sectionTitle: { fontSize: 15, fontWeight: '800', letterSpacing: -0.2, paddingHorizontal: 2 },
-  add: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  addLabel: { fontSize: 14.5, fontWeight: '700' },
-  card: { padding: 14, borderRadius: 18, borderWidth: 1 },
-  pay: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  payTitle: { fontSize: 14, fontWeight: '700' },
+  content: { paddingHorizontal: 16, paddingTop: 14, gap: 12 },
+  rule: { height: StyleSheet.hairlineWidth },
+  pay: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  payIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  payTitle: { fontSize: 14.5, fontWeight: '700' },
   payNote: { fontSize: 12.5, marginTop: 2 },
-  note: { fontSize: 12.5, textAlign: 'center' },
-  bar: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  note: { fontSize: 12.5, textAlign: 'center', marginTop: 4 },
 });

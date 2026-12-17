@@ -1,595 +1,464 @@
-import type { ServiceCategoryOutput } from "@repo/schemas/service-category";
-import type { ServicePackageOutput } from "@repo/schemas/service-package";
-import type { ServiceSubCategoryOutput } from "@repo/schemas/service-sub-category";
-import Pagination from "@shared/components/pagination";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  AlertCircle,
-  Edit2,
-  Package,
-  Plus,
-  Shapes,
-  Trash2,
-} from "lucide-react";
-import { useMemo, useState } from "react";
+import { LayoutGrid, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import type { SyntheticEvent } from "react";
 import { EmptyState, LoadingState } from "@/components/shared/empty-state";
 import { FranchiseModal } from "@/components/shared/franchise-modal";
+import { ImageUploadField } from "@/components/shared/image-upload-field";
 import { PageHeader } from "@/components/shared/page-header";
-import {
-  CategoryFormModal,
-  PackageFormModal,
-  SubCategoryFormModal,
-} from "./catalog-modals";
 
-type CatalogTab = "categories" | "subCategories" | "packages";
-const PAGE_SIZE = 10;
+type Tab = "categories" | "subCategories" | "packages";
 
-export function FranchiseCatalogView() {
+const TABS: { id: Tab; label: string }[] = [
+  { id: "categories", label: "Categories" },
+  { id: "subCategories", label: "Sub-categories" },
+  { id: "packages", label: "Services" },
+];
+
+const ALL = { page: 1, pageSize: 100 };
+
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20";
+const labelClass = "mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500";
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className={labelClass}>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+const SubmitButton = ({ busy, label }: { busy: boolean; label: string }) => (
+  <button
+    type="submit"
+    disabled={busy}
+    className="w-full rounded-xl bg-[#ff8c00] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#e67300] disabled:opacity-50"
+  >
+    {busy ? "Saving…" : label}
+  </button>
+);
+
+// What the franchise created is editable; the platform's own items are shown
+// so you can build on them, but only the admin changes those.
+const OwnerBadge = ({ own }: { own: boolean }) => (
+  <span
+    className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+      own ? "bg-orange-50 text-[#e67300]" : "bg-slate-100 text-slate-500"
+    }`}
+  >
+    {own ? "Yours" : "Platform"}
+  </span>
+);
+
+function ActiveSwitch({
+  active,
+  label,
+  disabled,
+  onToggle,
+}: {
+  active: boolean;
+  label: string;
+  disabled: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={active}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onToggle}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors ${
+        active ? "bg-emerald-500" : "bg-slate-300"
+      }`}
+    >
+      <span
+        className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+          active ? "translate-x-5" : "translate-x-0"
+        }`}
+      />
+    </button>
+  );
+}
+
+function useRefresh() {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<CatalogTab>("categories");
-  const [page, setPage] = useState(1);
-  const [categoryFilter, setCategoryFilter] = useState("");
-
-  const [categoryModal, setCategoryModal] = useState<
-    "add" | ServiceCategoryOutput | null
-  >(null);
-  const [subCategoryModal, setSubCategoryModal] = useState<
-    "add" | ServiceSubCategoryOutput | null
-  >(null);
-  const [packageModal, setPackageModal] = useState<
-    "add" | ServicePackageOutput | null
-  >(null);
-  const [deleteTarget, setDeleteTarget] = useState<{
-    kind: "category" | "subCategory";
-    id: string;
-    name: string;
-  } | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-
-  const categoriesQuery = useQuery(
-    rpc.services.categories.list.queryOptions({
-      input: { page: tab === "categories" ? page : 1, pageSize: 50 },
-    }),
-  );
-
-  const subCategoriesQuery = useQuery(
-    rpc.services.subCategories.list.queryOptions({
-      input: {
-        page: tab === "subCategories" ? page : 1,
-        pageSize: 50,
-        ...(tab === "subCategories" && categoryFilter !== ""
-          ? { category: { id: categoryFilter } }
-          : {}),
-      },
-    }),
-  );
-
-  const packagesQuery = useQuery(
-    rpc.services.packages.list.queryOptions({
-      input: { page: tab === "packages" ? page : 1, pageSize: PAGE_SIZE },
-      enabled: tab === "packages",
-    }),
-  );
-
-  const franchiseServicesQuery = useQuery(
-    rpc.franchiseServices.list.queryOptions({
-      input: { page: 1, pageSize: 200 },
-      enabled: tab === "packages",
-    }),
-  );
-
-  const ownPackageIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const item of franchiseServicesQuery.data?.items ?? []) {
-      if (item.isOwn) {
-        ids.add(item.packageId);
-      }
-    }
-    return ids;
-  }, [franchiseServicesQuery.data]);
-
-  const categories = categoriesQuery.data?.items ?? [];
-  const subCategories = subCategoriesQuery.data?.items ?? [];
-  const packages = packagesQuery.data?.items ?? [];
-
-  const categoryNameById = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const c of categoriesQuery.data?.items ?? []) {
-      map.set(c.id, c.name);
-    }
-    return map;
-  }, [categoriesQuery.data]);
-
-  const subCategoryNameById = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const s of subCategoriesQuery.data?.items ?? []) {
-      map.set(s.id, s.name);
-    }
-    return map;
-  }, [subCategoriesQuery.data]);
-
-  const invalidateCatalog = async () => {
+  return async () => {
     await queryClient.invalidateQueries({ queryKey: rpc.services.key() });
-    await queryClient.invalidateQueries({
-      queryKey: rpc.franchiseServices.key(),
+    await queryClient.invalidateQueries({ queryKey: rpc.franchiseServices.key() });
+  };
+}
+
+// ---------------- categories ----------------
+
+function CategoryModal({ onClose }: { onClose: () => void }) {
+  const refresh = useRefresh();
+  const [name, setName] = useState("");
+  const [image, setImage] = useState<string | null>(null);
+  const create = useMutation({
+    ...rpc.services.categories.create.mutationOptions({
+      meta: { successMessage: "Category created" },
+    }),
+    onSuccess: async () => {
+      await refresh();
+      onClose();
+    },
+  });
+  const submit = (e: SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    create.mutate({
+      name: name.trim(),
+      icon: null,
+      image,
+      isActive: true,
+      isFeatured: false,
+      sortOrder: 0,
     });
   };
-
-  const deleteCategoryMutation = useMutation(
-    rpc.services.categories.delete.mutationOptions({
-      meta: { successMessage: "Category deleted" },
-      onSuccess: async () => {
-        setDeleteTarget(null);
-        setActionError(null);
-        await invalidateCatalog();
-      },
-      onError: (err) => {
-        setActionError(err.message);
-      },
-    }),
+  return (
+    <FranchiseModal title="New category" subtitle="Visible only in your service areas." onClose={onClose}>
+      <form className="space-y-4" onSubmit={submit}>
+        <Field label="Name">
+          <input required value={name} onChange={(e) => { setName(e.target.value); }} className={inputClass} placeholder="e.g. Water Purifier" />
+        </Field>
+        <ImageUploadField label="Image" existingUrl={null} onChange={(v) => { setImage(v ?? null); }} />
+        <SubmitButton busy={create.isPending || name.trim() === ""} label="Create category" />
+      </form>
+    </FranchiseModal>
   );
+}
 
-  const deleteSubCategoryMutation = useMutation(
-    rpc.services.subCategories.delete.mutationOptions({
-      meta: { successMessage: "Sub-category deleted" },
-      onSuccess: async () => {
-        setDeleteTarget(null);
-        setActionError(null);
-        await invalidateCatalog();
-      },
-      onError: (err) => {
-        setActionError(err.message);
-      },
-    }),
+function CategoriesTab({ franchiseId }: { franchiseId: string | null }) {
+  const refresh = useRefresh();
+  const list = useQuery(rpc.services.categories.list.queryOptions({ input: ALL }));
+  const update = useMutation({ ...rpc.services.categories.update.mutationOptions(), onSuccess: refresh });
+  const remove = useMutation({
+    ...rpc.services.categories.delete.mutationOptions({ meta: { successMessage: "Category deleted" } }),
+    onSuccess: refresh,
+  });
+  const [adding, setAdding] = useState(false);
+  const items = list.data?.items ?? [];
+  return (
+    <Section title="Categories" onAdd={() => { setAdding(true); }} loading={list.isLoading} empty={items.length === 0}>
+      {items.map((c) => {
+        const own = c.franchiseId !== null && c.franchiseId === franchiseId;
+        return (
+          <Row key={c.id}>
+            <span className="flex-1 font-bold text-slate-800">
+              {c.name}
+              <OwnerBadge own={own} />
+            </span>
+            {own && (
+              <>
+                <ActiveSwitch active={c.isActive} label={`Toggle ${c.name}`} disabled={update.isPending} onToggle={() => { update.mutate({ id: c.id, isActive: !c.isActive }); }} />
+                <DeleteButton name={c.name} busy={remove.isPending} onConfirm={() => { remove.mutate({ id: c.id }); }} />
+              </>
+            )}
+          </Row>
+        );
+      })}
+      {adding && <CategoryModal onClose={() => { setAdding(false); }} />}
+    </Section>
   );
+}
 
-  let addButtonLabel = "Add Package";
-  if (tab === "categories") {
-    addButtonLabel = "Add Category";
-  } else if (tab === "subCategories") {
-    addButtonLabel = "Add Sub-Category";
-  }
+// ---------------- sub-categories ----------------
 
-  const handleAddClick = () => {
-    setActionError(null);
-    if (tab === "categories") {
-      setCategoryModal("add");
-    } else if (tab === "subCategories") {
-      setSubCategoryModal("add");
-    } else {
-      setPackageModal("add");
-    }
+function SubCategoryModal({ onClose }: { onClose: () => void }) {
+  const refresh = useRefresh();
+  const categories = useQuery(rpc.services.categories.list.queryOptions({ input: ALL }));
+  const [name, setName] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [description, setDescription] = useState("");
+  const [image, setImage] = useState<string | null>(null);
+  const create = useMutation({
+    ...rpc.services.subCategories.create.mutationOptions({
+      meta: { successMessage: "Sub-category created" },
+    }),
+    onSuccess: async () => {
+      await refresh();
+      onClose();
+    },
+  });
+  const submit = (e: SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    create.mutate({
+      categoryId,
+      name: name.trim(),
+      description: description.trim() === "" ? null : description.trim(),
+      image,
+      isActive: true,
+    });
   };
+  return (
+    <FranchiseModal title="New sub-category" onClose={onClose}>
+      <form className="space-y-4" onSubmit={submit}>
+        <Field label="Category">
+          <select required value={categoryId} onChange={(e) => { setCategoryId(e.target.value); }} className={inputClass}>
+            <option value="">Select…</option>
+            {categories.data?.items.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Name">
+          <input required value={name} onChange={(e) => { setName(e.target.value); }} className={inputClass} />
+        </Field>
+        <Field label="Description">
+          <textarea rows={2} value={description} onChange={(e) => { setDescription(e.target.value); }} className={inputClass} />
+        </Field>
+        <ImageUploadField label="Image" existingUrl={null} onChange={(v) => { setImage(v ?? null); }} />
+        <SubmitButton busy={create.isPending || name.trim() === "" || categoryId === ""} label="Create sub-category" />
+      </form>
+    </FranchiseModal>
+  );
+}
+
+function SubCategoriesTab({ franchiseId }: { franchiseId: string | null }) {
+  const refresh = useRefresh();
+  const list = useQuery(rpc.services.subCategories.list.queryOptions({ input: ALL }));
+  const categories = useQuery(rpc.services.categories.list.queryOptions({ input: ALL }));
+  const nameOf = (id: string) => categories.data?.items.find((c) => c.id === id)?.name ?? "";
+  const update = useMutation({ ...rpc.services.subCategories.update.mutationOptions(), onSuccess: refresh });
+  const remove = useMutation({
+    ...rpc.services.subCategories.delete.mutationOptions({ meta: { successMessage: "Sub-category deleted" } }),
+    onSuccess: refresh,
+  });
+  const [adding, setAdding] = useState(false);
+  const items = list.data?.items ?? [];
+  return (
+    <Section title="Sub-categories" onAdd={() => { setAdding(true); }} loading={list.isLoading} empty={items.length === 0}>
+      {items.map((s) => {
+        const own = s.franchiseId !== null && s.franchiseId === franchiseId;
+        return (
+          <Row key={s.id}>
+            <span className="flex-1 font-bold text-slate-800">
+              {s.name}
+              <OwnerBadge own={own} />
+              <span className="ml-2 text-xs font-medium text-slate-400">{nameOf(s.categoryId)}</span>
+            </span>
+            {own && (
+              <>
+                <ActiveSwitch active={s.isActive} label={`Toggle ${s.name}`} disabled={update.isPending} onToggle={() => { update.mutate({ id: s.id, isActive: !s.isActive }); }} />
+                <DeleteButton name={s.name} busy={remove.isPending} onConfirm={() => { remove.mutate({ id: s.id }); }} />
+              </>
+            )}
+          </Row>
+        );
+      })}
+      {adding && <SubCategoryModal onClose={() => { setAdding(false); }} />}
+    </Section>
+  );
+}
+
+// ---------------- services (packages) ----------------
+
+function PackageModal({ onClose }: { onClose: () => void }) {
+  const refresh = useRefresh();
+  const subs = useQuery(rpc.services.subCategories.list.queryOptions({ input: ALL }));
+  const [form, setForm] = useState({
+    subcategoryId: "",
+    name: "",
+    description: "",
+    durationMinutes: "60",
+    basePrice: "",
+    discountPrice: "",
+    taxPercentage: "18",
+  });
+  const [image, setImage] = useState<string | null>(null);
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+  };
+  const create = useMutation({
+    ...rpc.services.packages.create.mutationOptions({
+      meta: { successMessage: "Service created" },
+    }),
+    onSuccess: async () => {
+      await refresh();
+      onClose();
+    },
+  });
+  const submit = (e: SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    create.mutate({
+      subcategoryId: form.subcategoryId,
+      name: form.name.trim(),
+      description: form.description.trim() === "" ? null : form.description.trim(),
+      image,
+      durationMinutes: Number(form.durationMinutes),
+      basePrice: form.basePrice.trim(),
+      discountPrice: form.discountPrice.trim() === "" ? null : form.discountPrice.trim(),
+      taxPercentage: form.taxPercentage.trim() === "" ? "0" : form.taxPercentage.trim(),
+      isActive: true,
+      isFeatured: false,
+    });
+  };
+  const ready = form.subcategoryId !== "" && form.name.trim() !== "" && form.basePrice.trim() !== "";
+  return (
+    <FranchiseModal title="New service" subtitle="Your own service, offered only in your areas." maxWidthClass="max-w-xl" onClose={onClose}>
+      <form className="space-y-4" onSubmit={submit}>
+        <Field label="Sub-category">
+          <select required value={form.subcategoryId} onChange={set("subcategoryId")} className={inputClass}>
+            <option value="">Select…</option>
+            {subs.data?.items.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Name">
+          <input required value={form.name} onChange={set("name")} className={inputClass} />
+        </Field>
+        <Field label="Description">
+          <textarea rows={2} value={form.description} onChange={set("description")} className={inputClass} />
+        </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Price (₹)">
+            <input required inputMode="decimal" value={form.basePrice} onChange={set("basePrice")} className={inputClass} />
+          </Field>
+          <Field label="Offer price (₹, optional)">
+            <input inputMode="decimal" value={form.discountPrice} onChange={set("discountPrice")} className={inputClass} />
+          </Field>
+          <Field label="Duration (minutes)">
+            <input required inputMode="numeric" value={form.durationMinutes} onChange={set("durationMinutes")} className={inputClass} />
+          </Field>
+          <Field label="Tax %">
+            <input inputMode="decimal" value={form.taxPercentage} onChange={set("taxPercentage")} className={inputClass} />
+          </Field>
+        </div>
+        <ImageUploadField label="Image" existingUrl={null} onChange={(v) => { setImage(v ?? null); }} />
+        <SubmitButton busy={create.isPending || !ready} label="Create service" />
+      </form>
+    </FranchiseModal>
+  );
+}
+
+function PackagesTab({ franchiseId }: { franchiseId: string | null }) {
+  const refresh = useRefresh();
+  const list = useQuery(rpc.services.packages.list.queryOptions({ input: ALL }));
+  const update = useMutation({ ...rpc.services.packages.update.mutationOptions(), onSuccess: refresh });
+  const [adding, setAdding] = useState(false);
+  const items = list.data?.items ?? [];
+  return (
+    <Section title="Services" onAdd={() => { setAdding(true); }} loading={list.isLoading} empty={items.length === 0}>
+      {items.map((p) => {
+        const own = p.franchiseId !== null && p.franchiseId === franchiseId;
+        return (
+          <Row key={p.id}>
+            <span className="flex-1 font-bold text-slate-800">
+              {p.name}
+              <OwnerBadge own={own} />
+              <span className="ml-2 text-xs font-medium text-slate-400">₹{p.discountPrice ?? p.basePrice}</span>
+            </span>
+            {own ? (
+              <ActiveSwitch active={p.isActive} label={`Toggle ${p.name}`} disabled={update.isPending} onToggle={() => { update.mutate({ id: p.id, isActive: !p.isActive }); }} />
+            ) : (
+              <span className="text-[11px] font-semibold text-slate-400">Price &amp; on/off: Services page</span>
+            )}
+          </Row>
+        );
+      })}
+      {adding && <PackageModal onClose={() => { setAdding(false); }} />}
+    </Section>
+  );
+}
+
+// ---------------- shared bits ----------------
+
+function Section({
+  title,
+  onAdd,
+  loading,
+  empty,
+  children,
+}: {
+  title: string;
+  onAdd: () => void;
+  loading: boolean;
+  empty: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <p className="text-sm font-bold text-slate-800">{title}</p>
+        <button
+          type="button"
+          onClick={onAdd}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#e67300]"
+        >
+          <Plus size={14} /> Add
+        </button>
+      </div>
+      {loading && <LoadingState label={`Loading ${title.toLowerCase()}…`} />}
+      {!loading && empty && (
+        <EmptyState icon={LayoutGrid} title={`No ${title.toLowerCase()} yet`} description="Add your first one." />
+      )}
+      <div className="divide-y divide-slate-100">{children}</div>
+    </div>
+  );
+}
+
+const Row = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex items-center gap-3 px-6 py-3.5 text-sm">{children}</div>
+);
+
+function DeleteButton({ name, busy, onConfirm }: { name: string; busy: boolean; onConfirm: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={`Delete ${name}`}
+      disabled={busy}
+      onClick={() => {
+        if (window.confirm(`Delete "${name}"? This also removes what is inside it.`)) {
+          onConfirm();
+        }
+      }}
+      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+    >
+      <Trash2 size={15} />
+    </button>
+  );
+}
+
+// The franchise owner's own catalog: its own categories, sub-categories and
+// services, next to the platform's. Staff do not manage the catalog.
+export function CatalogView() {
+  const [tab, setTab] = useState<Tab>("categories");
+  const franchise = useQuery(rpc.franchises.getMy.queryOptions());
+  const franchiseId = franchise.data?.id ?? null;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        icon={Shapes}
-        title="Own Catalog"
-        description="Browse global platform categories or create and manage categories, sub-categories, and packages exclusive to your franchise."
-        actions={
-          <button
-            type="button"
-            onClick={handleAddClick}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67300]"
-          >
-            <Plus size={15} />
-            <span>{addButtonLabel}</span>
-          </button>
-        }
+        icon={LayoutGrid}
+        title="My Catalog"
+        description="Add your own categories, sub-categories and services. They show only in your service areas. Platform items can be used but not changed."
       />
-
-      <div className="rounded-2xl border border-orange-200/70 bg-orange-50/60 px-4 py-3 text-xs font-medium text-amber-900">
-        Platform-wide items belong to Admin and are read-only here (use{" "}
-        <span className="font-bold">Services &amp; Pricing</span> to toggle or
-        override prices). Items you create here are scoped to your franchise
-        service pincodes.
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200/80 bg-white p-1 shadow-2xs">
-          {(
-            [
-              { id: "categories", label: "Categories" },
-              { id: "subCategories", label: "Sub-Categories" },
-              { id: "packages", label: "Packages" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setTab(item.id);
-                setPage(1);
-                setActionError(null);
-              }}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-                tab === item.id
-                  ? "bg-[#ff8c00] text-white shadow-xs"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        {tab === "subCategories" && (
-          <select
-            aria-label="Filter by category"
-            value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
-              setPage(1);
+      <div className="flex gap-2">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => {
+              setTab(t.id);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
+            className={`rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
+              tab === t.id
+                ? "bg-orange-50 text-[#e67300] ring-1 ring-orange-200/70"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
           >
-            <option value="">All categories</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-        )}
+            {t.label}
+          </button>
+        ))}
       </div>
-
-      {actionError !== null && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
-          <AlertCircle size={15} />
-          <span>{actionError}</span>
-        </div>
-      )}
-
-      {tab === "categories" && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-          {categoriesQuery.isLoading && (
-            <LoadingState label="Loading categories…" />
-          )}
-          {!categoriesQuery.isLoading && categories.length === 0 && (
-            <EmptyState
-              icon={Shapes}
-              title="No categories found"
-              description="Add your first franchise category to group specialized local services."
-            />
-          )}
-          {!categoriesQuery.isLoading && categories.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full whitespace-nowrap text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <tr>
-                    <th className="px-6 py-3">Category</th>
-                    <th className="px-4 py-3">Slug</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {categories.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-slate-50/60">
-                      <td className="px-6 py-3.5">
-                        <div className="flex items-center gap-3">
-                          {cat.image !== null && cat.image !== "" ? (
-                            <img
-                              src={cat.image}
-                              alt={cat.name}
-                              className="h-9 w-9 rounded-lg border border-slate-200 object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500">
-                              {cat.icon ?? cat.name.slice(0, 2).toUpperCase()}
-                            </div>
-                          )}
-                          <span className="font-bold text-slate-800">
-                            {cat.name}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-slate-500">
-                        /{cat.slug}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            cat.isActive
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-slate-100 text-slate-500"
-                          }`}
-                        >
-                          {cat.isActive ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td className="px-6 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            aria-label={`Edit ${cat.name}`}
-                            onClick={() => {
-                              setActionError(null);
-                              setCategoryModal(cat);
-                            }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                          >
-                            <Edit2 size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${cat.name}`}
-                            onClick={() => {
-                              setActionError(null);
-                              setDeleteTarget({
-                                kind: "category",
-                                id: cat.id,
-                                name: cat.name,
-                              });
-                            }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab === "subCategories" && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-          {subCategoriesQuery.isLoading && (
-            <LoadingState label="Loading sub-categories…" />
-          )}
-          {!subCategoriesQuery.isLoading && subCategories.length === 0 && (
-            <EmptyState
-              icon={Shapes}
-              title="No sub-categories found"
-              description="Create a sub-category under a global or franchise category."
-            />
-          )}
-          {!subCategoriesQuery.isLoading && subCategories.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full whitespace-nowrap text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <tr>
-                    <th className="px-6 py-3">Sub-Category</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {subCategories.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-slate-50/60">
-                      <td className="px-6 py-3.5 font-bold text-slate-800">
-                        {sub.name}
-                      </td>
-                      <td className="px-4 py-3.5 text-xs font-semibold text-slate-600">
-                        {categoryNameById.get(sub.categoryId) ?? "—"}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            sub.isActive
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-slate-100 text-slate-500"
-                          }`}
-                        >
-                          {sub.isActive ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td className="px-6 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            aria-label={`Edit ${sub.name}`}
-                            onClick={() => {
-                              setActionError(null);
-                              setSubCategoryModal(sub);
-                            }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                          >
-                            <Edit2 size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${sub.name}`}
-                            onClick={() => {
-                              setActionError(null);
-                              setDeleteTarget({
-                                kind: "subCategory",
-                                id: sub.id,
-                                name: sub.name,
-                              });
-                            }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab === "packages" && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-          {packagesQuery.isLoading && <LoadingState label="Loading packages…" />}
-          {!packagesQuery.isLoading && packages.length === 0 && (
-            <EmptyState
-              icon={Package}
-              title="No packages found"
-              description="Create a franchise service package under any visible sub-category."
-            />
-          )}
-          {!packagesQuery.isLoading && packages.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full whitespace-nowrap text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <tr>
-                    <th className="px-6 py-3">Package</th>
-                    <th className="px-4 py-3">Sub-Category</th>
-                    <th className="px-4 py-3">Price</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Edit</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {packages.map((pkg) => {
-                    const isOwn = ownPackageIds.has(pkg.id);
-                    return (
-                      <tr key={pkg.id} className="hover:bg-slate-50/60">
-                        <td className="px-6 py-3.5 font-bold text-slate-800">
-                          {pkg.name}
-                          {isOwn && (
-                            <span className="ml-2 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-[#e67300]">
-                              Yours
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 text-xs font-semibold text-slate-600">
-                          {subCategoryNameById.get(pkg.subcategoryId) ?? "—"}
-                        </td>
-                        <td className="px-4 py-3.5 text-xs font-bold text-slate-700">
-                          ₹{pkg.discountPrice ?? pkg.basePrice}
-                          {pkg.discountPrice !== null && (
-                            <span className="ml-1.5 font-normal text-slate-400 line-through">
-                              ₹{pkg.basePrice}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                              pkg.isActive
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {pkg.isActive ? "Active" : "Inactive"}
-                          </span>
-                        </td>
-                        <td className="px-6 py-3.5 text-right">
-                          <button
-                            type="button"
-                            aria-label={`Edit ${pkg.name}`}
-                            onClick={() => {
-                              setActionError(null);
-                              setPackageModal(pkg);
-                            }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                          >
-                            <Edit2 size={15} />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {packagesQuery.data !== undefined && packages.length > 0 && (
-            <div className="border-t border-slate-100 px-6 py-3">
-              <Pagination
-                page={packagesQuery.data.page}
-                totalPages={packagesQuery.data.totalPages}
-                pageSize={PAGE_SIZE}
-                totalItems={packagesQuery.data.total}
-                itemsCount={packages.length}
-                onPageChange={setPage}
-              />
-            </div>
-          )}
-        </div>
-      )}
-
-      {categoryModal !== null && (
-        <CategoryFormModal
-          initialData={categoryModal === "add" ? undefined : categoryModal}
-          onClose={() => {
-            setCategoryModal(null);
-          }}
-        />
-      )}
-
-      {subCategoryModal !== null && (
-        <SubCategoryFormModal
-          categories={categories}
-          initialData={
-            subCategoryModal === "add" ? undefined : subCategoryModal
-          }
-          onClose={() => {
-            setSubCategoryModal(null);
-          }}
-        />
-      )}
-
-      {packageModal !== null && (
-        <PackageFormModal
-          subCategories={subCategories}
-          initialData={packageModal === "add" ? undefined : packageModal}
-          onClose={() => {
-            setPackageModal(null);
-          }}
-        />
-      )}
-
-      {deleteTarget !== null && (
-        <FranchiseModal
-          title={`Delete ${deleteTarget.kind === "category" ? "Category" : "Sub-Category"}`}
-          subtitle={`Are you sure you want to delete "${deleteTarget.name}"?`}
-          maxWidthClass="max-w-md"
-          onClose={() => {
-            setDeleteTarget(null);
-          }}
-        >
-          <div className="space-y-4">
-            <p className="text-xs text-slate-500">
-              Only franchise-created items with no existing bookings can be
-              deleted. Global items belong to Admin and cannot be deleted.
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteTarget(null);
-                }}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={
-                  deleteCategoryMutation.isPending ||
-                  deleteSubCategoryMutation.isPending
-                }
-                onClick={() => {
-                  if (deleteTarget.kind === "category") {
-                    deleteCategoryMutation.mutate({ id: deleteTarget.id });
-                  } else {
-                    deleteSubCategoryMutation.mutate({ id: deleteTarget.id });
-                  }
-                }}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </FranchiseModal>
-      )}
+      {tab === "categories" && <CategoriesTab franchiseId={franchiseId} />}
+      {tab === "subCategories" && <SubCategoriesTab franchiseId={franchiseId} />}
+      {tab === "packages" && <PackagesTab franchiseId={franchiseId} />}
     </div>
   );
 }

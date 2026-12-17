@@ -9,7 +9,6 @@ import type {
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
 import { ORPCError } from "@orpc/server";
 
-import { browseFranchiseId } from "@/lib/franchise-services";
 
 import { imageUploader } from "@/utils/image-uploader";
 
@@ -111,9 +110,8 @@ export const BannerService = {
 
   forSubCategory: async (
     subCategoryId: string,
-    postalCode?: string
+    franchiseId?: string
   ): Promise<BannerOutput[]> => {
-    const franchiseId = await browseFranchiseId(postalCode);
     return await db
       .select()
       .from(banners)
