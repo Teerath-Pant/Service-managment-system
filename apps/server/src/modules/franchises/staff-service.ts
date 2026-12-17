@@ -4,8 +4,10 @@ import { db } from "@repo/db";
 import type { DbClient } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import {
+  auditLogs,
   franchises,
   franchiseMembers,
+  sessions,
   supportMessages,
   users,
 } from "@repo/db/schema";
@@ -18,10 +20,58 @@ import type {
 } from "@repo/schemas/franchise-staff";
 import type { OffsetPaginationResult } from "@repo/schemas/pagination";
 import { FranchiseStatus, Role } from "@repo/shared/enums";
-import { and, count, desc, eq, ilike, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 import { paginate } from "@/utils/pagination";
+
+async function lastActiveMapFor(userIds: string[]): Promise<Map<string, Date>> {
+  const map = new Map<string, Date>();
+  if (userIds.length === 0) {
+    return map;
+  }
+
+  const [sessionRows, auditRows] = await Promise.all([
+    db
+      .select({
+        userId: sessions.userId,
+        lastAt: sql<Date>`MAX(${sessions.updatedAt})`,
+      })
+      .from(sessions)
+      .where(inArray(sessions.userId, userIds))
+      .groupBy(sessions.userId),
+    db
+      .select({
+        userId: auditLogs.userId,
+        lastAt: sql<Date>`MAX(${auditLogs.createdAt})`,
+      })
+      .from(auditLogs)
+      .where(inArray(auditLogs.userId, userIds))
+      .groupBy(auditLogs.userId),
+  ]);
+
+  const mergeDate = (userId: string, raw: Date | string | null | undefined) => {
+    if (raw === null || raw === undefined) {
+      return;
+    }
+    const dt = raw instanceof Date ? raw : new Date(raw);
+    const prev = map.get(userId);
+    if (prev === undefined || dt.getTime() > prev.getTime()) {
+      map.set(userId, dt);
+    }
+  };
+
+  for (const row of sessionRows) {
+    mergeDate(row.userId, row.lastAt);
+  }
+  for (const row of auditRows) {
+    if (row.userId !== null) {
+      mergeDate(row.userId, row.lastAt);
+    }
+  }
+
+  return map;
+}
 
 async function resolveOwnerFranchise(userId: string) {
   const [row] = await db
@@ -132,7 +182,7 @@ export const FranchiseStaffService = {
 
     const where = and(...conditions);
 
-    return await paginate({
+    const result = await paginate({
       query: db
         .select({
           id: franchiseMembers.id,
@@ -160,6 +210,18 @@ export const FranchiseStaffService = {
       page: input.page,
       pageSize: input.pageSize,
     });
+
+    const activeMap = await lastActiveMapFor(
+      result.items.map((item) => item.userId)
+    );
+
+    return {
+      ...result,
+      items: result.items.map((item) => ({
+        ...item,
+        lastActiveAt: activeMap.get(item.userId) ?? null,
+      })),
+    };
   },
 
   create: async (

@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { StaffDashboardStats } from "@/components/staff/dashboard/staff-dashboard-stats";
+import { StaffPersonalSummary } from "@/components/staff/dashboard/staff-personal-summary";
 import { StaffRecentBookings } from "@/components/staff/dashboard/staff-recent-bookings";
 import { StaffRecentSupport } from "@/components/staff/dashboard/staff-recent-support";
 import { PageHeader } from "@/components/staff/shared/page-header";
@@ -105,6 +106,8 @@ function StaffDashboardIndex() {
           </>
         }
       />
+
+      <StaffPersonalSummary />
 
       <StaffDashboardStats />
 

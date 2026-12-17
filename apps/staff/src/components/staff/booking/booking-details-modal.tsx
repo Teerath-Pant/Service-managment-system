@@ -461,6 +461,9 @@ const BookingDetailsModal = ({
       {showCancel && (
         <CancelBookingDialog
           bookingId={bookingId}
+          totalAmount={booking?.totalAmount}
+          paymentStatus={booking?.payment?.status ?? null}
+          paymentGateway={booking?.payment?.gateway ?? null}
           onClose={() => {
             setShowCancel(false);
           }}

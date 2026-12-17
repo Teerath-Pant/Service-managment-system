@@ -22,4 +22,18 @@ export const dashboardRouter = o.dashboard.router({
       );
     }
   ),
+
+  getStaffOverview: operatorProcedure().dashboard.getStaffOverview.handler(
+    async ({ context }) => {
+      const franchiseId = await resolveOperatorFranchiseId(
+        context.user.id,
+        context.user.role,
+        []
+      );
+      return await DashboardService.getStaffOverview(
+        context.user.id,
+        franchiseId
+      );
+    }
+  ),
 });

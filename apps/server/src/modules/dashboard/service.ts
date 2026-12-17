@@ -1,15 +1,37 @@
 import { db } from "@repo/db";
 import {
   addresses,
+  auditLogs,
   bookings,
+  bookingStatusHistory,
   customerProfiles,
   franchiseAreas,
   partnerProfiles,
+  supportTickets,
   users,
 } from "@repo/db/schema";
-import type { AdminDashboardStats } from "@repo/schemas/dashboard";
-import { BookingStatus, PartnerApprovalStatus, Role } from "@repo/shared/enums";
-import { and, count, eq, inArray, or, sum } from "drizzle-orm";
+import type {
+  AdminDashboardStats,
+  StaffPersonalOverview,
+} from "@repo/schemas/dashboard";
+import {
+  BookingStatus,
+  PartnerApprovalStatus,
+  Role,
+  TicketStatus,
+} from "@repo/shared/enums";
+import {
+  and,
+  count,
+  countDistinct,
+  eq,
+  gte,
+  inArray,
+  lt,
+  or,
+  sql,
+  sum,
+} from "drizzle-orm";
 
 // Booking statuses that mean work is currently in flight
 const ACTIVE_STATUSES = [
@@ -135,6 +157,125 @@ export const DashboardService = {
       activeBookings: activeRow?.value ?? 0,
       completedBookings: completedRow?.value ?? 0,
       totalRevenue: revenueRow?.value ?? "0.00",
+    };
+  },
+
+  getStaffOverview: async (
+    userId: string,
+    franchiseId?: string
+  ): Promise<StaffPersonalOverview> => {
+    const istToday = new Date(Date.now() + 5.5 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+    const todayStart = new Date(`${istToday}T00:00:00.000+05:30`);
+    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+
+    const bookingBase =
+      franchiseId === undefined ? undefined : eq(bookings.franchiseId, franchiseId);
+
+    const pendingWhere =
+      bookingBase === undefined
+        ? eq(bookings.status, BookingStatus.pending)
+        : and(bookingBase, eq(bookings.status, BookingStatus.pending));
+
+    const todayUnassignedWhere = and(
+      pendingWhere,
+      or(
+        and(
+          gte(bookings.scheduledAt, todayStart),
+          lt(bookings.scheduledAt, todayEnd)
+        ),
+        and(gte(bookings.createdAt, todayStart), lt(bookings.createdAt, todayEnd))
+      )
+    );
+
+    const openTicketsWhere = and(
+      franchiseId === undefined
+        ? undefined
+        : eq(supportTickets.franchiseId, franchiseId),
+      inArray(supportTickets.status, [
+        TicketStatus.open,
+        TicketStatus.in_progress,
+      ])
+    );
+
+    const pendingPartnersWhere = and(
+      franchiseId === undefined
+        ? undefined
+        : eq(partnerProfiles.franchiseId, franchiseId),
+      eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.pending)
+    );
+
+    const [
+      todayUnassignedRow,
+      totalPendingRow,
+      openTicketsRow,
+      pendingPartnersRow,
+      assignedTodayRow,
+      closedTicketsTodayRow,
+    ] = await Promise.all([
+      db
+        .select({ value: count() })
+        .from(bookings)
+        .where(todayUnassignedWhere)
+        .then((r) => r[0]),
+      db
+        .select({ value: count() })
+        .from(bookings)
+        .where(pendingWhere)
+        .then((r) => r[0]),
+      db
+        .select({ value: count() })
+        .from(supportTickets)
+        .where(openTicketsWhere)
+        .then((r) => r[0]),
+      db
+        .select({ value: count() })
+        .from(partnerProfiles)
+        .where(pendingPartnersWhere)
+        .then((r) => r[0]),
+      db
+        .select({ value: countDistinct(bookingStatusHistory.bookingId) })
+        .from(bookingStatusHistory)
+        .innerJoin(bookings, eq(bookings.id, bookingStatusHistory.bookingId))
+        .where(
+          and(
+            bookingBase,
+            eq(bookingStatusHistory.changedBy, userId),
+            eq(bookingStatusHistory.newStatus, BookingStatus.assigned),
+            gte(bookingStatusHistory.createdAt, todayStart),
+            lt(bookingStatusHistory.createdAt, todayEnd)
+          )
+        )
+        .then((r) => r[0]),
+      db
+        .select({ value: count() })
+        .from(auditLogs)
+        .where(
+          and(
+            eq(auditLogs.userId, userId),
+            eq(auditLogs.entityType, "support"),
+            gte(auditLogs.createdAt, todayStart),
+            lt(auditLogs.createdAt, todayEnd),
+            or(
+              eq(auditLogs.action, "close"),
+              and(
+                eq(auditLogs.action, "update"),
+                sql`${auditLogs.metadata}->>'status' IN ('closed', 'resolved')`
+              )
+            )
+          )
+        )
+        .then((r) => r[0]),
+    ]);
+
+    return {
+      todayUnassignedBookings: todayUnassignedRow?.value ?? 0,
+      totalPendingBookings: totalPendingRow?.value ?? 0,
+      openTickets: openTicketsRow?.value ?? 0,
+      pendingPartnerVerifications: pendingPartnersRow?.value ?? 0,
+      myAssignedToday: assignedTodayRow?.value ?? 0,
+      myTicketsClosedToday: closedTicketsTodayRow?.value ?? 0,
     };
   },
 };
