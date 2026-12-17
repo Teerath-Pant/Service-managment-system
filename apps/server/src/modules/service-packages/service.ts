@@ -15,14 +15,19 @@ import type {
 import type { SQL } from "drizzle-orm";
 import { eq, count, and, desc, getColumns } from "drizzle-orm";
 
+import { assertEditable, assertParentUsable, visibleTo } from "@/lib/catalog-scope";
+import type { Viewer, WriteScope } from "@/lib/catalog-scope";
+import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
 
 export const ServicePackageService = {
   create: async (
-    input: CreateServicePackageInput
-  ): Promise<ServicePackageOutput> =>
-    await imageUploader.publicWithRollback(
+    input: CreateServicePackageInput,
+    scope: WriteScope = {}
+  ): Promise<ServicePackageOutput> => {
+    await assertParentUsable(serviceSubCategories, input.subcategoryId, scope);
+    return await imageUploader.publicWithRollback(
       input.image === null ? [] : [input.image],
       "service-packages",
       async ([uploadedResult]) => {
@@ -31,6 +36,7 @@ export const ServicePackageService = {
           .insert(servicePackages)
           .values({
             ...rest,
+            franchiseId: scope.franchiseId ?? null,
             image: uploadedResult?.url,
             basePrice: basePrice.toString(),
             discountPrice: discountPrice?.toString(),
@@ -49,12 +55,15 @@ export const ServicePackageService = {
         return created;
       },
       slugify(input.name)
-    ),
+    );
+  },
 
   update: async (
-    input: UpdateServicePackageInput
+    input: UpdateServicePackageInput,
+    scope: WriteScope = {}
   ): Promise<ServicePackageOutput> => {
     const { id, basePrice, taxPercentage, discountPrice, ...rest } = input;
+    await assertEditable(servicePackages, id, scope);
 
     const existing = await ServicePackageService.get({ id });
 
@@ -93,7 +102,8 @@ export const ServicePackageService = {
     input: OffsetPaginationParsed & {
       subCategory?: IdOrSlugInputParsed;
       isFeatured?: boolean;
-    }
+    },
+    viewer: Viewer = { all: true }
   ): Promise<OffsetPaginationResult<ServicePackageOutput>> => {
     const { page, pageSize, subCategory, isFeatured } = input;
 
@@ -112,9 +122,15 @@ export const ServicePackageService = {
       filters.push(eq(servicePackages.isFeatured, isFeatured));
     }
 
+    filters.push(
+      ...[
+        visibleTo(servicePackages.franchiseId, viewer),
+        visibleTo(serviceSubCategories.franchiseId, viewer),
+      ].filter((f): f is SQL => f !== undefined)
+    );
     const where = and(...filters);
 
-    return await paginate({
+    const result = await paginate({
       query: db
         .select({
           ...getColumns(servicePackages),
@@ -137,6 +153,22 @@ export const ServicePackageService = {
       page,
       pageSize,
     });
+
+    // In a franchise area the franchise's own prices replace the global ones.
+    if (viewer.all || viewer.franchiseId === null) {
+      return result;
+    }
+    const overrides = await franchisePriceOverrides(
+      db,
+      viewer.franchiseId,
+      result.items.map((item) => item.id)
+    );
+    return {
+      ...result,
+      items: result.items.map((item) =>
+        withFranchisePrice(item, overrides.get(item.id))
+      ),
+    };
   },
 
   get: async (input: IdInputParsed): Promise<ServicePackageOutput> => {

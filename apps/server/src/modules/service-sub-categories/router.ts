@@ -1,23 +1,29 @@
-import { StaffPermission } from "@repo/shared/enums";
 import { o } from "@/rpc";
-import { operatorProcedure, publicProcedure } from "@/rpc/procedures";
+import { catalogProcedure, publicProcedure } from "@/rpc/procedures";
+import { viewerOf, writeScopeOf } from "@/lib/catalog-scope";
 
 import { deleteSubCategory } from "@/modules/service-categories/delete";
 import { ServiceSubCategoryService } from "./service";
 
-const manageServices = operatorProcedure(StaffPermission.manage_services);
+const manageServices = catalogProcedure;
 
 export const serviceSubCategoriesRouter = o.services.subCategories.router({
   create: manageServices.services.subCategories.create.handler(
-    async ({ input }) => await ServiceSubCategoryService.create(input)
+    async ({ input, context }) =>
+      await ServiceSubCategoryService.create(input, await writeScopeOf(context.user))
   ),
 
   update: manageServices.services.subCategories.update.handler(
-    async ({ input }) => await ServiceSubCategoryService.update(input)
+    async ({ input, context }) =>
+      await ServiceSubCategoryService.update(input, await writeScopeOf(context.user))
   ),
 
   list: publicProcedure.services.subCategories.list.handler(
-    async ({ input }) => await ServiceSubCategoryService.list(input)
+    async ({ input, context }) =>
+      await ServiceSubCategoryService.list(
+        input,
+        await viewerOf(context.session?.user, input.postalCode)
+      )
   ),
 
   get: publicProcedure.services.subCategories.get.handler(
@@ -25,6 +31,7 @@ export const serviceSubCategoriesRouter = o.services.subCategories.router({
   ),
 
   delete: manageServices.services.subCategories.delete.handler(
-    async ({ input }) => await deleteSubCategory(input.id)
+    async ({ input, context }) =>
+      await deleteSubCategory(input.id, await writeScopeOf(context.user))
   ),
 });

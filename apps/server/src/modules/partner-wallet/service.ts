@@ -25,6 +25,7 @@ import type {
 import { PayoutStatus } from "@repo/shared/enums";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
+import { earningTotals } from "@/lib/earnings";
 import { paginate } from "@/utils/pagination";
 
 type Client = Pick<typeof db, "select">;
@@ -51,17 +52,16 @@ async function bankAccountOf(client: Client, partnerId: string) {
   return bank ?? null;
 }
 
-// Earned (after our commission) minus everything already paid or requested.
+// Released earnings (hold over) minus clawbacks and everything already paid or requested.
 async function summaryOf(
   client: Client,
   partnerId: string
 ): Promise<PartnerWalletSummaryOutput> {
-  const [earned] = await client
-    .select({
-      value: sql<string>`coalesce(sum(${partnerEarnings.netAmount}), 0)`,
-    })
-    .from(partnerEarnings)
-    .where(eq(partnerEarnings.partnerId, partnerId));
+  const { released, held, clawedBack } = await earningTotals(client, {
+    by: partnerEarnings.partnerId,
+    id: partnerId,
+    amount: partnerEarnings.netAmount,
+  });
 
   const payouts = await client
     .select({
@@ -77,15 +77,17 @@ async function summaryOf(
       .filter((p) => statuses.includes(p.status))
       .reduce((total, p) => total.plus(p.value), new Decimal(0));
 
-  const totalEarned = new Decimal(earned?.value ?? 0);
   const withdrawn = sumOf(PayoutStatus.paid);
   const pending = sumOf(PayoutStatus.pending, PayoutStatus.processing);
+  // Can go below zero after a refund that came after the hold.
+  const available = released.minus(clawedBack).minus(withdrawn).minus(pending);
 
   return {
-    availableBalance: money(totalEarned.minus(withdrawn).minus(pending)),
-    totalEarned: money(totalEarned),
+    availableBalance: money(available),
+    totalEarned: money(released.plus(held)),
     totalWithdrawn: money(withdrawn),
     pendingWithdrawal: money(pending),
+    heldBalance: money(held),
     hasBankAccount: (await bankAccountOf(client, partnerId)) !== null,
   };
 }
@@ -113,6 +115,7 @@ export const PartnerWalletService = {
           platformFee: partnerEarnings.platformFee,
           netAmount: partnerEarnings.netAmount,
           status: partnerEarnings.status,
+          availableAt: partnerEarnings.availableAt,
           createdAt: partnerEarnings.createdAt,
         })
         .from(partnerEarnings)
@@ -175,7 +178,9 @@ export const PartnerWalletService = {
       const amount = new Decimal(input.amount);
       if (amount.greaterThan(availableBalance)) {
         throw new ORPCError("BAD_REQUEST", {
-          message: `You can withdraw up to ₹${availableBalance}`,
+          message: new Decimal(availableBalance).lessThanOrEqualTo(0)
+            ? "Nothing to withdraw yet. Earnings can be withdrawn after the hold period."
+            : `You can withdraw up to ₹${availableBalance}`,
         });
       }
 

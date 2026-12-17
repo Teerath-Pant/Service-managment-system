@@ -8,6 +8,9 @@ const commissionSchema = nonNegativeDecimalSchema({
   fieldName: "Commission Percentage",
 }).refine((value) => Number(value) <= 100, "Cannot be more than 100");
 
+// Partner's share of a job for this franchise. Null = use the platform-wide share.
+const partnerShareSchema = commissionSchema.nullable();
+
 const postalCodeSchema = z
   .string()
   .trim()
@@ -26,6 +29,7 @@ export const createFranchiseSchema = z.object({
   contactEmail: z.email("Enter a valid contact email"),
   status: z.enum(FranchiseStatus.values).default(FranchiseStatus.active),
   commissionPercentage: commissionSchema.default("0"),
+  partnerSharePercentage: partnerShareSchema.optional(),
   postalCodes: z
     .array(postalCodeSchema)
     .min(1, "Add at least one service postal code")
@@ -52,6 +56,7 @@ export const updateFranchiseSchema = z.object({
   contactEmail: z.email().optional(),
   status: z.enum(FranchiseStatus.values).optional(),
   commissionPercentage: commissionSchema.optional(),
+  partnerSharePercentage: partnerShareSchema.optional(),
   postalCodes: z
     .array(postalCodeSchema)
     .min(1, "Add at least one service postal code")
@@ -97,6 +102,7 @@ export const franchiseOutputSchema = z.object({
   contactEmail: z.string(),
   status: z.enum(FranchiseStatus.values),
   commissionPercentage: z.string(),
+  partnerSharePercentage: z.string().nullable(),
   postalCodes: z.array(z.string()),
   owner: franchiseOwnerOutputSchema.nullable(),
   partnerCount: z.number().int(),

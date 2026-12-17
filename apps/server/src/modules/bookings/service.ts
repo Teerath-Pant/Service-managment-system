@@ -16,8 +16,6 @@ import {
   cartItems,
   coupons,
   couponUsages,
-  franchises,
-  partnerEarnings,
   partnerLocations,
   partnerProfiles,
   partnerServices,
@@ -65,7 +63,6 @@ import type {
 import {
   BookingAssignmentStatus,
   BookingStatus,
-  EarningsStatus,
   PartnerApprovalStatus,
   PartnerStatus,
   Role,
@@ -84,6 +81,8 @@ import {
   sql,
 } from "drizzle-orm";
 
+import { recordEarning, reverseEarning } from "@/lib/earnings";
+import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 import { WalletService } from "@/modules/wallet/service";
@@ -138,7 +137,11 @@ async function createBookingInternal(
     );
   }
 
-  const packageMap = new Map(packages.map((p) => [p.id, p]));
+  // The franchise's own price (if it set one) replaces the global price.
+  const overrides = await franchisePriceOverrides(tx, franchiseId, packageIds);
+  const packageMap = new Map(
+    packages.map((p) => [p.id, withFranchisePrice(p, overrides.get(p.id))])
+  );
 
   const allAddonIds = input.items.flatMap((item) => item.addonIds ?? []);
   const addonMap = new Map<string, typeof packageAddons.$inferSelect>();
@@ -238,6 +241,15 @@ async function createBookingInternal(
     if (!coupon) {
       throw new DatabaseError(
         "Coupon code is invalid or inactive",
+        "NOT_FOUND",
+        "coupons"
+      );
+    }
+
+    // A franchise's coupon works only on bookings of that franchise.
+    if (coupon.franchiseId !== null && coupon.franchiseId !== franchiseId) {
+      throw new DatabaseError(
+        "Coupon is not valid in your area",
         "NOT_FOUND",
         "coupons"
       );
@@ -626,6 +638,10 @@ export const BookingService = {
             and(eq(coupons.id, booking.couponId), sql`${coupons.usedCount} > 0`)
           );
       }
+
+      // A completed job that gets cancelled: the partner / franchise share is
+      // cancelled (inside the hold) or clawed back from their next earnings.
+      await reverseEarning(tx, booking.id);
 
       // Cancelled by our team: whatever was paid from the wallet goes back.
       await WalletService.refundBooking(
@@ -1317,39 +1333,13 @@ export const BookingService = {
       });
 
       if (input.status === BookingStatus.completed) {
-        const grossAmount = new Decimal(booking.totalAmount);
-        const commissionRate = new Decimal(
-          partner.commissionPercentage
-        ).dividedBy(100);
-        const platformFee = grossAmount.times(commissionRate);
-
-        const [franchise] = await tx
-          .select({ commissionPercentage: franchises.commissionPercentage })
-          .from(franchises)
-          .where(eq(franchises.id, booking.franchiseId))
-          .limit(1);
-        const franchiseRate = new Decimal(
-          franchise?.commissionPercentage ?? "0"
-        ).dividedBy(100);
-        const franchiseFee = grossAmount.times(franchiseRate);
-
-        if (platformFee.plus(franchiseFee).greaterThan(grossAmount)) {
-          throw new ORPCError("BAD_REQUEST", {
-            message: "Platform and franchise fees exceed booking total amount",
-          });
-        }
-
-        const netAmount = grossAmount.minus(platformFee).minus(franchiseFee);
-
-        await tx.insert(partnerEarnings).values({
-          partnerId: partner.id,
+        // Partner share, our royalty and the franchise net are frozen now and
+        // held for the hold period (see lib/earnings.ts).
+        await recordEarning(tx, {
           bookingId: booking.id,
+          partnerId: partner.id,
           franchiseId: booking.franchiseId,
-          grossAmount: grossAmount.toFixed(2),
-          platformFee: platformFee.toFixed(2),
-          franchiseFee: franchiseFee.toFixed(2),
-          netAmount: netAmount.toFixed(2),
-          status: EarningsStatus.pending,
+          grossAmount: booking.totalAmount,
         });
       }
 

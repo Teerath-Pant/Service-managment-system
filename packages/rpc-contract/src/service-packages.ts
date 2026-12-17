@@ -21,6 +21,7 @@ export const servicePackagesContract = {
       offsetPaginationInputSchema.extend({
         subCategory: idOrSlugInputSchema.optional(),
         isFeatured: z.boolean().optional(),
+        postalCode: z.string().optional(),
       })
     )
     .output(offsetPaginationOutputSchema(servicePackageSchemas.outputSchema)),

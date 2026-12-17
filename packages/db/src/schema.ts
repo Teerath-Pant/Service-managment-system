@@ -473,6 +473,8 @@ export const serviceCategories = d.snakeCase.table(
     isActive: d.boolean().notNull().default(true),
     isFeatured: d.boolean().default(false).notNull(),
     sortOrder: d.integer().notNull().default(0),
+    // Null = global (admin). Set = this franchise's own, visible in its area only.
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "cascade" }),
   },
   (t) => [
     d.unique("uq_service_categories_name").on(t.name),
@@ -493,6 +495,7 @@ export const serviceSubCategories = d.snakeCase.table(
     description: d.text(),
     image: d.text(),
     isActive: d.boolean().notNull().default(true),
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "cascade" }),
   },
   (t) => [
     d.unique("uq_service_sub_categories_slug").on(t.slug),
@@ -542,6 +545,7 @@ export const servicePackages = d.snakeCase.table(
       .default("18"),
     isActive: d.boolean().notNull().default(true),
     isFeatured: d.boolean().default(false).notNull(),
+    franchiseId: d.uuid().references(() => franchises.id, { onDelete: "cascade" }),
   },
   (t) => [
     d
@@ -1003,8 +1007,19 @@ export const platformSettings = d.snakeCase.table(
       .numeric({ precision: 5, scale: 2 })
       .notNull()
       .default("10"),
+    // Partner's cut of every job (franchise-wise value wins when set).
+    partnerSharePercentage: d
+      .numeric({ precision: 5, scale: 2 })
+      .notNull()
+      .default("80"),
+    // Days an earning is held before the partner / franchise can take it.
+    holdDays: d.integer().notNull().default(7),
   },
   (t) => [
+    d.check(
+      "ck_platform_settings_partner_share_0_to_100",
+      sql`${t.partnerSharePercentage} BETWEEN 0 AND 100`
+    ),
     d.check(
       "ck_platform_settings_commission_0_to_100",
       sql`${t.commissionPercentage} BETWEEN 0 AND 100`
@@ -1234,8 +1249,14 @@ export const partnerEarnings = d.snakeCase.table(
     platformFee: d.decimal({ precision: 12, scale: 2 }).notNull(),
     franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict" }),
     franchiseFee: d.decimal({ precision: 12, scale: 2 }).notNull().default("0"),
+    // grossAmount = netAmount (partner) + franchiseFee (franchise net) + platformFee (our royalty)
     netAmount: d.decimal({ precision: 12, scale: 2 }).notNull(),
     status: earningsStatusEnum().notNull(),
+    // Held until this time (job completed + hold days). pending + availableAt <= now = withdrawable.
+    availableAt: d.timestamp().notNull().defaultNow(),
+    // A refund after the hold: the share is clawed back from the next earning / payout.
+    reversedAfterRelease: d.boolean().notNull().default(false),
+    reversedAt: d.timestamp(),
   },
   (t) => [
     d.unique("uq_partner_earnings_booking_id").on(t.bookingId),
@@ -1284,6 +1305,24 @@ export const partnerPayouts = d.snakeCase.table(
   ]
 );
 
+// Money we pay out to a franchise (its net share, after the hold). Same flow as partner payouts.
+export const franchisePayouts = d.snakeCase.table(
+  "franchise_payouts",
+  {
+    ...baseColumns,
+    franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict" }),
+    amount: d.decimal({ precision: 12, scale: 2 }).notNull(),
+    status: payoutStatusEnum().notNull(),
+    referenceId: d.text(),
+    processedAt: d.timestamp(),
+    requestedBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    d.check("ck_franchise_payouts_amount_positive", sql`${t.amount} > 0`),
+    d.index("idx_franchise_payouts_franchise_id").on(t.franchiseId),
+  ]
+);
+
 // -------------------------------
 // System
 // -------------------------------
@@ -1320,7 +1359,16 @@ export const franchises = d.snakeCase.table(
     contactPhone: d.text().notNull(),
     contactEmail: d.text().notNull(),
     status: franchiseStatusEnum().notNull().default("active"),
+    // Our royalty: % of the franchise's earning (after the partner share) that stays with us.
     commissionPercentage: d.numeric({ precision: 5, scale: 2 }).notNull().default("0"),
+    // Null = use the platform-wide partner share.
+    partnerSharePercentage: d.numeric({ precision: 5, scale: 2 }),
+    payoutBank: d.jsonb().$type<{
+      accountHolderName: string;
+      accountNumber: string;
+      ifscCode: string;
+      bankName: string;
+    }>(),
   },
   (t) => [
     d.unique("uq_franchises_contact_email").on(t.contactEmail),
@@ -1378,6 +1426,9 @@ export const franchiseServices = d.snakeCase.table(
       .notNull()
       .references(() => servicePackages.id, { onDelete: "cascade" }),
     status: franchiseServiceStatusEnum().notNull().default("active"),
+    // This franchise's own price. Null = the global package price.
+    priceOverrideBase: d.decimal({ precision: 12, scale: 2 }),
+    priceOverrideDiscount: d.decimal({ precision: 12, scale: 2 }),
   },
   (t) => [
     d

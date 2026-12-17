@@ -2,6 +2,8 @@ import { oc } from "@orpc/contract";
 import {
   franchiseServiceOutputSchema,
   listFranchiseServicesSchema,
+  setFranchiseServicePriceOutputSchema,
+  setFranchiseServicePriceSchema,
   setFranchiseServiceStatusOutputSchema,
   setFranchiseServiceStatusSchema,
   setManyFranchiseServiceStatusOutputSchema,
@@ -18,6 +20,11 @@ export const franchiseServicesContract = {
   setStatus: oc
     .input(setFranchiseServiceStatusSchema)
     .output(setFranchiseServiceStatusOutputSchema),
+
+  // This franchise's own price for a package (null base = global price again)
+  setPrice: oc
+    .input(setFranchiseServicePriceSchema)
+    .output(setFranchiseServicePriceOutputSchema),
 
   // "Sab select": ek saath kai packages
   setMany: oc

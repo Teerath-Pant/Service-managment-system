@@ -129,7 +129,7 @@ export const PayoutStatus = defineEnum([
 ]);
 export type PayoutStatus = typeof PayoutStatus.$type;
 
-export const EarningsStatus = defineEnum(["pending", "settled"]);
+export const EarningsStatus = defineEnum(["pending", "settled", "reversed"]);
 export type EarningsStatus = typeof EarningsStatus.$type;
 
 export const DayOfWeek = defineEnum([

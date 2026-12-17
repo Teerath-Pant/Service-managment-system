@@ -9,12 +9,13 @@ import {
 import type {
   FranchiseServiceOutput,
   ListFranchiseServicesParsed,
+  SetFranchiseServicePriceParsed,
   SetFranchiseServiceStatusParsed,
   SetManyFranchiseServiceStatusParsed,
 } from "@repo/schemas/franchise-service";
 import type { OffsetPaginationResult } from "@repo/schemas/pagination";
 import type { FranchiseServiceStatus } from "@repo/shared/enums";
-import { and, asc, count, eq, ilike, inArray, sql } from "drizzle-orm";
+import { and, asc, count, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 import { paginate } from "@/utils/pagination";
@@ -27,7 +28,11 @@ export const FranchiseCatalogService = {
     // Row nahi hai to active.
     const effective = sql<FranchiseServiceStatus>`coalesce(${franchiseServices.status}, 'active')`;
 
-    const conditions: SQL[] = [eq(servicePackages.isActive, true)];
+    // Global packages and this franchise's own; another franchise's are not shown.
+    const conditions: SQL[] = [
+      eq(servicePackages.isActive, true),
+      or(isNull(servicePackages.franchiseId), eq(servicePackages.franchiseId, franchiseId)) as SQL,
+    ];
     conditions.push(
       input.status === undefined
         ? sql`${effective} <> 'removed'`
@@ -62,6 +67,9 @@ export const FranchiseCatalogService = {
           categoryId: serviceCategories.id,
           categoryName: serviceCategories.name,
           status: effective,
+          priceOverrideBase: franchiseServices.priceOverrideBase,
+          priceOverrideDiscount: franchiseServices.priceOverrideDiscount,
+          isOwn: sql<boolean>`${servicePackages.franchiseId} is not null`,
         })
         .from(servicePackages)
         .innerJoin(
@@ -118,6 +126,38 @@ export const FranchiseCatalogService = {
       });
 
     return { updated: ids.length };
+  },
+
+  setPrice: async (franchiseId: string, input: SetFranchiseServicePriceParsed) => {
+    const [pkg] = await db
+      .select({ id: servicePackages.id, franchiseId: servicePackages.franchiseId })
+      .from(servicePackages)
+      .where(and(eq(servicePackages.id, input.packageId), eq(servicePackages.isActive, true)));
+    if (!pkg || (pkg.franchiseId !== null && pkg.franchiseId !== franchiseId)) {
+      throw new ORPCError("BAD_REQUEST", { message: "This service is invalid or inactive" });
+    }
+    const [row] = await db
+      .insert(franchiseServices)
+      .values({
+        franchiseId,
+        packageId: input.packageId,
+        priceOverrideBase: input.basePrice,
+        priceOverrideDiscount: input.discountPrice,
+      })
+      .onConflictDoUpdate({
+        target: [franchiseServices.franchiseId, franchiseServices.packageId],
+        set: {
+          priceOverrideBase: input.basePrice,
+          priceOverrideDiscount: input.discountPrice,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return {
+      packageId: input.packageId,
+      priceOverrideBase: row?.priceOverrideBase ?? null,
+      priceOverrideDiscount: row?.priceOverrideDiscount ?? null,
+    };
   },
 
   setStatus: async (

@@ -7,28 +7,47 @@ import type {
   UpdateBannerInput,
 } from "@repo/schemas/banner";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
+import { ORPCError } from "@orpc/server";
+
+import { browseFranchiseId } from "@/lib/franchise-services";
 
 import { imageUploader } from "@/utils/image-uploader";
 
-const getBanner = async (id: string): Promise<BannerOutput> => {
+// franchiseId = the franchise team member's franchise; undefined = admin (global banners).
+const getBanner = async (
+  id: string,
+  franchiseId?: string
+): Promise<BannerOutput> => {
   const [banner] = await db.select().from(banners).where(eq(banners.id, id));
 
   if (!banner) {
     throw new DatabaseError("Banner not found", "NOT_FOUND", "banners");
+  }
+  if (franchiseId !== undefined && banner.franchiseId !== franchiseId) {
+    throw new ORPCError("FORBIDDEN", {
+      message: "This banner belongs to someone else.",
+    });
   }
 
   return banner;
 };
 
 export const BannerService = {
-  create: async (input: CreateBannerInput): Promise<BannerOutput> =>
+  create: async (
+    input: CreateBannerInput,
+    franchiseId?: string
+  ): Promise<BannerOutput> =>
     await imageUploader.publicWithRollback(
       input.image === null ? [] : [input.image],
       "banners",
       async ([uploadedResult]) => {
         const [banner] = await db
           .insert(banners)
-          .values({ ...input, image: uploadedResult?.url ?? null })
+          .values({
+            ...input,
+            franchiseId: franchiseId ?? null,
+            image: uploadedResult?.url ?? null,
+          })
           .returning();
 
         if (!banner) {
@@ -43,9 +62,12 @@ export const BannerService = {
       }
     ),
 
-  update: async (input: UpdateBannerInput): Promise<BannerOutput> => {
+  update: async (
+    input: UpdateBannerInput,
+    franchiseId?: string
+  ): Promise<BannerOutput> => {
     const { id, ...rest } = input;
-    const existing = await getBanner(id);
+    const existing = await getBanner(id, franchiseId);
 
     return await imageUploader.updatePublicWithRollback({
       image: input.image,
@@ -74,20 +96,25 @@ export const BannerService = {
     });
   },
 
-  delete: async (id: string): Promise<{ ok: true }> => {
-    await getBanner(id);
+  delete: async (id: string, franchiseId?: string): Promise<{ ok: true }> => {
+    await getBanner(id, franchiseId);
     await db.delete(banners).where(eq(banners.id, id));
     return { ok: true };
   },
 
-  list: async (): Promise<BannerOutput[]> =>
+  list: async (franchiseId?: string): Promise<BannerOutput[]> =>
     await db
       .select()
       .from(banners)
+      .where(franchiseId === undefined ? undefined : eq(banners.franchiseId, franchiseId))
       .orderBy(asc(banners.sortOrder), desc(banners.createdAt)),
 
-  forSubCategory: async (subCategoryId: string): Promise<BannerOutput[]> =>
-    await db
+  forSubCategory: async (
+    subCategoryId: string,
+    postalCode?: string
+  ): Promise<BannerOutput[]> => {
+    const franchiseId = await browseFranchiseId(postalCode);
+    return await db
       .select()
       .from(banners)
       .where(
@@ -96,8 +123,13 @@ export const BannerService = {
           or(
             eq(banners.subCategoryId, subCategoryId),
             isNull(banners.subCategoryId)
-          )
+          ),
+          // Global banners, plus the ones of the franchise serving this area.
+          franchiseId === undefined
+            ? isNull(banners.franchiseId)
+            : or(isNull(banners.franchiseId), eq(banners.franchiseId, franchiseId))
         )
       )
-      .orderBy(asc(banners.sortOrder), desc(banners.createdAt)),
+      .orderBy(asc(banners.sortOrder), desc(banners.createdAt));
+  },
 };

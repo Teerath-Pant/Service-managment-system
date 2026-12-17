@@ -199,3 +199,26 @@ export const operatorProcedure = (
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return proc as typeof protectedProcedure;
 };
+
+/**
+ * Catalog (categories, sub-categories, packages and their features / addons):
+ * admin and the franchise owner only. Staff run banners and coupons, not the
+ * catalog. Write scope (global vs own) comes from writeScopeOf.
+ */
+const ownerCatalogProcedure = () => {
+  const proc = protectedProcedure.use(async ({ context, next, path }, input) => {
+    if (context.user.role === Role.staff) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "Staff cannot manage the catalog.",
+      });
+    }
+    await resolveOperatorFranchiseId(context.user.id, context.user.role, []);
+    const result = await next();
+    void recordAuditIfWrite(context.user.id, path, input, result.output);
+    return result;
+  });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  return proc as typeof protectedProcedure;
+};
+
+export const catalogProcedure: typeof protectedProcedure = ownerCatalogProcedure();

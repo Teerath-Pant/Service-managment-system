@@ -20,6 +20,7 @@ export const serviceSubCategoriesContract = {
     .input(
       offsetPaginationInputSchema.extend({
         category: idOrSlugInputSchema.optional(),
+        postalCode: z.string().optional(),
       })
     )
     .output(

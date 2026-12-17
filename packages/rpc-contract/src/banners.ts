@@ -20,6 +20,8 @@ export const bannersContract = {
   // Active banners for one service page: that sub-category's own, plus the
   // ones meant for every page.
   forSubCategory: oc
-    .input(z.object({ subCategoryId: z.uuid() }))
+    .input(
+      z.object({ subCategoryId: z.uuid(), postalCode: z.string().optional() })
+    )
     .output(z.array(bannerSchemas.outputSchema)),
 };

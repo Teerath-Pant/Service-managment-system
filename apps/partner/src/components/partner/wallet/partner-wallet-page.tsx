@@ -2,7 +2,7 @@ import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDownLeft, Banknote, Loader2, Wallet } from "lucide-react";
+import { ArrowDownLeft, Banknote, Clock, Loader2, Wallet } from "lucide-react";
 import Pagination from "@shared/components/pagination";
 import { rpc } from "@shared/lib/rpc";
 import noDataAnim from "@/assets/lottie/no-data.lottie";
@@ -72,7 +72,7 @@ const PartnerWalletPage = () => {
         description="Track your net earnings after commission and withdraw payouts to your bank account."
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <PartnerStatCard
           featured
           label="Available Balance"
@@ -81,6 +81,14 @@ const PartnerWalletPage = () => {
           badge="Withdrawable"
           icon={Wallet}
           tone="orange"
+        />
+        <PartnerStatCard
+          label="On Hold"
+          value={`₹${summary.data?.heldBalance ?? "0.00"}`}
+          note="Released 7 days after each job is completed"
+          badge="7-day hold"
+          icon={Clock}
+          tone="amber"
         />
         <PartnerStatCard
           label="Total Earned"

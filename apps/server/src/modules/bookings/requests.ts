@@ -23,6 +23,7 @@ import type {
   RequestPartnerOutput,
 } from "@repo/schemas/booking-assignment";
 import type { BookingOutput } from "@repo/schemas/bookings";
+import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { imageUploader } from "@/utils/image-uploader";
 import { BookingStatus, PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
 import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
@@ -133,7 +134,12 @@ export const RequestService = {
       );
     }
 
-    const unitPrice = new Decimal(pkg.discountPrice ?? pkg.basePrice);
+    // The franchise's own price (if it set one) replaces the global price.
+    const priced = withFranchisePrice(
+      pkg,
+      (await franchisePriceOverrides(db, franchiseId, [pkg.id])).get(pkg.id)
+    );
+    const unitPrice = new Decimal(priced.discountPrice ?? priced.basePrice);
     const taxRate = new Decimal(pkg.taxPercentage);
     // GST inside the price
     const taxAmount = unitPrice.times(taxRate).dividedBy(taxRate.plus(100));
