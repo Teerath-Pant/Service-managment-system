@@ -14,12 +14,15 @@ import type {
   OffsetPaginationParsed,
   OffsetPaginationResult,
 } from "@repo/schemas/pagination";
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 
 import { paginate } from "@/utils/pagination";
 
 export const CouponService = {
-  create: async (input: CreateCouponParsed): Promise<CouponOutput> => {
+  create: async (
+    input: CreateCouponParsed,
+    franchiseId?: string
+  ): Promise<CouponOutput> => {
     const existing = await db.query.coupons.findFirst({
       where: {
         code: input.code,
@@ -36,6 +39,7 @@ export const CouponService = {
       .insert(coupons)
       .values({
         code: input.code,
+        franchiseId: franchiseId ?? null,
         title: input.title,
         discountType: input.discountType,
         discountValue: input.discountValue,
@@ -126,23 +130,34 @@ export const CouponService = {
   },
 
   list: async (
-    input: OffsetPaginationParsed
+    input: OffsetPaginationParsed,
+    franchiseId?: string
   ): Promise<OffsetPaginationResult<CouponOutput>> => {
     const { page, pageSize } = input;
+    const where =
+      franchiseId === undefined ? undefined : eq(coupons.franchiseId, franchiseId);
 
     return await paginate({
-      query: db.select().from(coupons).orderBy(desc(coupons.createdAt)),
-      countQuery: db.select({ value: count() }).from(coupons),
+      query: db.select().from(coupons).where(where).orderBy(desc(coupons.createdAt)),
+      countQuery: db.select({ value: count() }).from(coupons).where(where),
       page,
       pageSize,
     });
   },
 
-  deactivate: async (input: IdInputParsed): Promise<CouponOutput> => {
+  deactivate: async (
+    input: IdInputParsed,
+    franchiseId?: string
+  ): Promise<CouponOutput> => {
     const [coupon] = await db
       .update(coupons)
       .set({ isActive: false })
-      .where(eq(coupons.id, input.id))
+      .where(
+        and(
+          eq(coupons.id, input.id),
+          franchiseId === undefined ? undefined : eq(coupons.franchiseId, franchiseId)
+        )
+      )
       .returning();
 
     if (!coupon) {

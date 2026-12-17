@@ -1,10 +1,9 @@
-import { StaffPermission } from "@repo/shared/enums";
 import { o } from "@/rpc";
-import { operatorProcedure, publicProcedure } from "@/rpc/procedures";
+import { catalogProcedure, publicProcedure } from "@/rpc/procedures";
 
 import { PackageFeatureService } from "./service";
 
-const manageServices = operatorProcedure(StaffPermission.manage_services);
+const manageServices = catalogProcedure;
 
 export const packageFeaturesRouter = o.services.packages.features.router({
   create: manageServices.services.packages.features.create.handler(

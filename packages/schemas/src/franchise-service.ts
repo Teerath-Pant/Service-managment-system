@@ -34,6 +34,40 @@ export const franchiseServiceOutputSchema = z.object({
   categoryId: z.uuid(),
   categoryName: z.string(),
   status: statusSchema,
+  /** This franchise's own price. Null = the global package price is used. */
+  priceOverrideBase: z.string().nullable(),
+  priceOverrideDiscount: z.string().nullable(),
+  /** The package is this franchise's own (not a global one). */
+  isOwn: z.boolean(),
+});
+
+const priceString = z
+  .string()
+  .regex(/^\d{1,9}(\.\d{1,2})?$/, "Enter a valid price");
+
+// basePrice null = back to the global price.
+export const setFranchiseServicePriceSchema = z
+  .object({
+    packageId: z.uuid(),
+    basePrice: priceString.nullable(),
+    discountPrice: priceString.nullable().default(null),
+  })
+  .refine(
+    (v) => v.basePrice !== null || v.discountPrice === null,
+    "Set a base price with the discount price"
+  )
+  .refine(
+    (v) =>
+      v.basePrice === null ||
+      v.discountPrice === null ||
+      Number(v.discountPrice) <= Number(v.basePrice),
+    "Discount price cannot be more than the base price"
+  );
+
+export const setFranchiseServicePriceOutputSchema = z.object({
+  packageId: z.uuid(),
+  priceOverrideBase: z.string().nullable(),
+  priceOverrideDiscount: z.string().nullable(),
 });
 
 export const setFranchiseServiceStatusOutputSchema = z.object({
@@ -53,6 +87,9 @@ export type SetFranchiseServiceStatusParsed = z.output<
 >;
 export type SetManyFranchiseServiceStatusParsed = z.output<
   typeof setManyFranchiseServiceStatusSchema
+>;
+export type SetFranchiseServicePriceParsed = z.output<
+  typeof setFranchiseServicePriceSchema
 >;
 export type FranchiseServiceOutput = z.output<
   typeof franchiseServiceOutputSchema

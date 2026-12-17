@@ -43,6 +43,11 @@ export const franchiseServicesRouter = o.franchiseServices.router({
       )
   ),
 
+  setPrice: manage.franchiseServices.setPrice.handler(
+    async ({ input, context }) =>
+      await FranchiseCatalogService.setPrice(await franchiseOf(context.user), input)
+  ),
+
   setMany: manage.franchiseServices.setMany.handler(
     async ({ input, context }) =>
       await FranchiseCatalogService.setMany(

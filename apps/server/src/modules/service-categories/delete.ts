@@ -15,6 +15,9 @@ import {
 } from "@repo/db/schema";
 import { eq, inArray, or } from "drizzle-orm";
 
+import { assertEditable } from "@/lib/catalog-scope";
+import type { WriteScope } from "@/lib/catalog-scope";
+
 /** Package ids of these sub-categories; throws if any booking used them. */
 const packagesIfUnused = async (subCategoryIds: string[], what: string) => {
   if (subCategoryIds.length === 0) {
@@ -51,7 +54,8 @@ const packagesIfUnused = async (subCategoryIds: string[], what: string) => {
   return packageIds;
 };
 
-export const deleteSubCategory = async (id: string) => {
+export const deleteSubCategory = async (id: string, scope: WriteScope = {}) => {
+  await assertEditable(serviceSubCategories, id, scope);
   const sub = await db.query.serviceSubCategories.findFirst({
     where: { id },
     columns: { id: true },
@@ -81,7 +85,8 @@ export const deleteSubCategory = async (id: string) => {
   return { ok: true as const };
 };
 
-export const deleteCategory = async (id: string) => {
+export const deleteCategory = async (id: string, scope: WriteScope = {}) => {
+  await assertEditable(serviceCategories, id, scope);
   const category = await db.query.serviceCategories.findFirst({
     where: { id },
     columns: { id: true },

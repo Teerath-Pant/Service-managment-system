@@ -27,7 +27,9 @@ function StaffDashboardIndex() {
     StaffPermission.verify_partners,
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
-  const canServices = hasPermission(StaffPermission.manage_services);
+  // The catalog (categories, services, packages) belongs to the admin and the
+  // franchise owner. Staff run banners and coupons.
+  const canServices = false;
   const canSupport = hasPermission(StaffPermission.manage_support);
 
   return (

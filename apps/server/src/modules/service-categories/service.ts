@@ -15,12 +15,16 @@ import type { ServicePackageOutput } from "@repo/schemas/service-package";
 import { slugify } from "@repo/shared/utils/slug";
 import { eq, count, asc } from "drizzle-orm";
 
+import { assertEditable, canSee, visibleTo } from "@/lib/catalog-scope";
+import type { Viewer, WriteScope } from "@/lib/catalog-scope";
+
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
 
 export const ServiceCategoryService = {
   create: async (
-    input: CreateServiceCategoryInput
+    input: CreateServiceCategoryInput,
+    scope: WriteScope = {}
   ): Promise<ServiceCategoryOutput> =>
     await imageUploader.publicWithRollback(
       input.image === null ? [] : [input.image],
@@ -30,6 +34,7 @@ export const ServiceCategoryService = {
           .insert(serviceCategories)
           .values({
             ...input,
+            franchiseId: scope.franchiseId ?? null,
             image: uploadedResult?.url ?? null,
             slug: slugify(input.name),
           })
@@ -49,9 +54,11 @@ export const ServiceCategoryService = {
     ),
 
   update: async (
-    input: UpdateServiceCategoryInput
+    input: UpdateServiceCategoryInput,
+    scope: WriteScope = {}
   ): Promise<ServiceCategoryOutput> => {
     const { id, ...rest } = input;
+    await assertEditable(serviceCategories, id, scope);
 
     const existing = await ServiceCategoryService.get({ id });
 
@@ -86,16 +93,19 @@ export const ServiceCategoryService = {
   },
 
   list: async (
-    input: OffsetPaginationParsed
+    input: OffsetPaginationParsed,
+    viewer: Viewer = { all: true }
   ): Promise<OffsetPaginationResult<ServiceCategoryOutput>> => {
     const { page, pageSize } = input;
+    const where = visibleTo(serviceCategories.franchiseId, viewer);
 
     return await paginate({
       query: db
         .select()
         .from(serviceCategories)
+        .where(where)
         .orderBy(asc(serviceCategories.sortOrder)),
-      countQuery: db.select({ value: count() }).from(serviceCategories),
+      countQuery: db.select({ value: count() }).from(serviceCategories).where(where),
       page,
       pageSize,
     });
@@ -117,7 +127,7 @@ export const ServiceCategoryService = {
     return serviceCategory;
   },
 
-  homeFeatured: async (): Promise<
+  homeFeatured: async (viewer: Viewer = { all: true }): Promise<
     (ServiceCategoryOutput & { packages: ServicePackageOutput[] })[]
   > => {
     const results = await db.query.serviceCategories.findMany({
@@ -135,8 +145,14 @@ export const ServiceCategoryService = {
       },
     });
 
-    return results.map((category) => {
-      const packages = category.subCategories.flatMap((sub) => sub.packages);
+    return results
+      .filter((category) => canSee(category.franchiseId, viewer))
+      .map((category) => {
+      const packages = category.subCategories
+        .filter((sub) => canSee(sub.franchiseId, viewer))
+        .flatMap((sub) =>
+          sub.packages.filter((pkg) => canSee(pkg.franchiseId, viewer))
+        );
       return {
         id: category.id,
         name: category.name,

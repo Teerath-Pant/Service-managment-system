@@ -24,6 +24,7 @@ type FormState = {
   contactEmail: string;
   status: FranchiseStatus;
   commissionPercentage: string;
+  partnerSharePercentage: string;
   postalCodes: string[];
   ownerName: string;
   ownerPhone: string;
@@ -72,6 +73,7 @@ export default function FranchiseFormModal({
     contactEmail: initial?.contactEmail ?? "",
     status: initial?.status ?? FranchiseStatus.active,
     commissionPercentage: initial?.commissionPercentage ?? "0",
+    partnerSharePercentage: initial?.partnerSharePercentage ?? "",
     postalCodes: initial?.postalCodes ?? [],
     ownerName: initial?.owner?.fullName ?? "",
     ownerPhone: initial?.owner?.phone ?? "",
@@ -159,6 +161,8 @@ export default function FranchiseFormModal({
         contactEmail: form.contactEmail,
         status: form.status,
         commissionPercentage: form.commissionPercentage,
+        partnerSharePercentage:
+          form.partnerSharePercentage.trim() === "" ? null : form.partnerSharePercentage,
         postalCodes: mergedCodes,
         ...(initial.owner
           ? {
@@ -193,6 +197,8 @@ export default function FranchiseFormModal({
       contactEmail: form.contactEmail,
       status: form.status,
       commissionPercentage: form.commissionPercentage,
+      partnerSharePercentage:
+        form.partnerSharePercentage.trim() === "" ? null : form.partnerSharePercentage,
       postalCodes: mergedCodes,
       ownerName: form.ownerName,
       ownerPhone: form.ownerPhone,
@@ -320,7 +326,7 @@ export default function FranchiseFormModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="franchise-commission" className={labelClass}>
-                Franchise Commission (%)
+                Our Royalty (% of franchise earning)
               </label>
               <input
                 id="franchise-commission"
@@ -333,6 +339,23 @@ export default function FranchiseFormModal({
                 className={inputClass}
               />
               <ErrorText message={errors.commissionPercentage} />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="franchise-partner-share" className={labelClass}>
+                Partner Share (%) — blank = platform default
+              </label>
+              <input
+                id="franchise-partner-share"
+                type="text"
+                value={form.partnerSharePercentage}
+                onChange={(e) => {
+                  setField("partnerSharePercentage", e.target.value);
+                }}
+                placeholder="Platform default"
+                className={inputClass}
+              />
+              <ErrorText message={errors.partnerSharePercentage} />
             </div>
 
             <div className="space-y-1.5">

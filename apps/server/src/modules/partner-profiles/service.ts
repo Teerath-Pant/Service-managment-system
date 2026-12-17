@@ -47,6 +47,7 @@ import type {
 } from "@repo/shared/enums";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
+import { DEFAULT_PARTNER_SHARE } from "@/lib/earnings";
 import { resolveFranchiseForPartner } from "@/lib/franchise";
 import { storage } from "@/lib/storage";
 import { imageUploader } from "@/utils/image-uploader";
@@ -767,26 +768,30 @@ export const PartnerProfileService = {
     return updated;
   },
 
-  getCommission: async () => ({
-    commissionPercentage: await platformCommission(db),
-    updated: 0,
-  }),
+  // The "commission" the admin sets is the PARTNER SHARE of a job (platform
+  // wide). A franchise can set its own; that wins. Applies to newly completed
+  // jobs only; earlier earnings keep the rates frozen on them.
+  getCommission: async () => {
+    const [row] = await db
+      .select({ value: platformSettings.partnerSharePercentage })
+      .from(platformSettings)
+      .limit(1);
+    return {
+      commissionPercentage: row?.value ?? DEFAULT_PARTNER_SHARE,
+      updated: 0,
+    };
+  },
 
-  // Saves the platform commission and puts it on every partner profile.
-  setCommission: async (commissionPercentage: string) =>
+  setCommission: async (partnerSharePercentage: string) =>
     await db.transaction(async (tx) => {
       const [existing] = await tx.select({ id: platformSettings.id }).from(platformSettings).limit(1);
       await (existing
         ? tx
             .update(platformSettings)
-            .set({ commissionPercentage })
+            .set({ partnerSharePercentage })
             .where(eq(platformSettings.id, existing.id))
-        : tx.insert(platformSettings).values({ commissionPercentage }));
-      const updated = await tx
-        .update(partnerProfiles)
-        .set({ commissionPercentage })
-        .returning({ id: partnerProfiles.id });
-      return { commissionPercentage, updated: updated.length };
+        : tx.insert(platformSettings).values({ partnerSharePercentage }));
+      return { commissionPercentage: partnerSharePercentage, updated: 0 };
     }),
 
   verifyDocument: async (

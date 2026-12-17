@@ -15,14 +15,18 @@ import { slugify } from "@repo/shared/utils/slug";
 import type { SQL } from "drizzle-orm";
 import { eq, count, and, desc } from "drizzle-orm";
 
+import { assertEditable, assertParentUsable, visibleTo } from "@/lib/catalog-scope";
+import type { Viewer, WriteScope } from "@/lib/catalog-scope";
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
 
 export const ServiceSubCategoryService = {
   create: async (
-    input: CreateServiceSubCategoryInput
-  ): Promise<ServiceSubCategoryOutput> =>
-    await imageUploader.publicWithRollback(
+    input: CreateServiceSubCategoryInput,
+    scope: WriteScope = {}
+  ): Promise<ServiceSubCategoryOutput> => {
+    await assertParentUsable(serviceCategories, input.categoryId, scope);
+    return await imageUploader.publicWithRollback(
       input.image === null ? [] : [input.image],
       "service-sub-categories",
       async ([uploadedResult]) => {
@@ -30,6 +34,7 @@ export const ServiceSubCategoryService = {
           .insert(serviceSubCategories)
           .values({
             ...input,
+            franchiseId: scope.franchiseId ?? null,
             image: uploadedResult?.url ?? null,
             slug: slugify(input.name),
           })
@@ -46,12 +51,15 @@ export const ServiceSubCategoryService = {
         return serviceSubCategory;
       },
       slugify(input.name)
-    ),
+    );
+  },
 
   update: async (
-    input: UpdateServiceSubCategoryInput
+    input: UpdateServiceSubCategoryInput,
+    scope: WriteScope = {}
   ): Promise<ServiceSubCategoryOutput> => {
     const { id, ...rest } = input;
+    await assertEditable(serviceSubCategories, id, scope);
 
     const existing = await ServiceSubCategoryService.get({ id });
 
@@ -86,7 +94,8 @@ export const ServiceSubCategoryService = {
   },
 
   list: async (
-    input: OffsetPaginationParsed & { category?: IdOrSlugInputParsed }
+    input: OffsetPaginationParsed & { category?: IdOrSlugInputParsed },
+    viewer: Viewer = { all: true }
   ): Promise<OffsetPaginationResult<ServiceSubCategoryOutput>> => {
     const { page, pageSize, category } = input;
 
@@ -101,6 +110,12 @@ export const ServiceSubCategoryService = {
       }
     }
 
+    filters.push(
+      ...[
+        visibleTo(serviceSubCategories.franchiseId, viewer),
+        visibleTo(serviceCategories.franchiseId, viewer),
+      ].filter((f): f is SQL => f !== undefined)
+    );
     const where = and(...filters);
 
     return await paginate({

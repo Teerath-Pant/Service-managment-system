@@ -22,7 +22,9 @@ import { useStaffContext } from "@/hooks/use-staff-context";
 export function StaffDashboardStats() {
   const { hasPermission } = useStaffContext();
   const canBookings = hasPermission(StaffPermission.manage_bookings);
-  const canServices = hasPermission(StaffPermission.manage_services);
+  // The catalog (categories, services, packages) belongs to the admin and the
+  // franchise owner. Staff run banners and coupons.
+  const canServices = false;
   const canPartners = hasPermission(
     StaffPermission.manage_partners,
     StaffPermission.verify_partners,

@@ -18,7 +18,9 @@ export const serviceCategoriesContract = {
     .output(serviceCategorySchemas.outputSchema),
 
   list: oc
-    .input(offsetPaginationInputSchema)
+    .input(
+      offsetPaginationInputSchema.extend({ postalCode: z.string().optional() })
+    )
     .output(offsetPaginationOutputSchema(serviceCategorySchemas.outputSchema)),
 
   // Deletes its sub-categories and packages too. Refused once any booking
@@ -29,7 +31,8 @@ export const serviceCategoriesContract = {
     .input(idOrSlugInputSchema)
     .output(serviceCategorySchemas.outputSchema),
 
-  homeFeatured: oc.input(z.void()).output(
+  homeFeatured: oc
+    .input(z.object({ postalCode: z.string().optional() }).optional()).output(
     z.array(
       serviceCategorySchemas.outputSchema.extend({
         packages: z.array(servicePackageSchemas.outputSchema),

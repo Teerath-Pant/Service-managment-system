@@ -52,7 +52,9 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
   const canSupport = hasPermission(StaffPermission.manage_support);
-  const canServices = hasPermission(StaffPermission.manage_services);
+  // The catalog (categories, services, packages) belongs to the admin and the
+  // franchise owner. Staff run banners and coupons.
+  const canServices = false;
   const canBanners = hasPermission(StaffPermission.manage_banners);
   const canCoupons = hasPermission(StaffPermission.manage_coupons);
   const showCatalogSection = canServices || canBanners || canCoupons;

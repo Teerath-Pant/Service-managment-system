@@ -14,8 +14,8 @@ import type {
   AdminWalletSummaryOutput,
 } from "@repo/schemas/admin-wallet";
 import type { OffsetPaginationResult } from "@repo/schemas/pagination";
-import { PaymentStatus, PayoutStatus } from "@repo/shared/enums";
-import { count, desc, eq, sql } from "drizzle-orm";
+import { EarningsStatus, PaymentStatus, PayoutStatus } from "@repo/shared/enums";
+import { count, desc, eq, ne, sql } from "drizzle-orm";
 
 import { paginate } from "@/utils/pagination";
 
@@ -44,11 +44,13 @@ export const AdminWalletService = {
       db
         .select({ value: sql<string>`coalesce(sum(${partnerEarnings.netAmount}), 0)` })
         .from(partnerEarnings)
+        .where(ne(partnerEarnings.status, EarningsStatus.reversed))
     );
     const commission = await total(
       db
         .select({ value: sql<string>`coalesce(sum(${partnerEarnings.platformFee}), 0)` })
         .from(partnerEarnings)
+        .where(ne(partnerEarnings.status, EarningsStatus.reversed))
     );
     const customers = await total(
       db

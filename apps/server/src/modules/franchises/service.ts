@@ -320,6 +320,7 @@ export const FranchiseService = {
             contactEmail: input.contactEmail,
             status: input.status,
             commissionPercentage: input.commissionPercentage,
+            partnerSharePercentage: input.partnerSharePercentage ?? null,
           })
           .returning();
 
@@ -407,6 +408,9 @@ export const FranchiseService = {
       }
       if (input.commissionPercentage !== undefined) {
         updates.commissionPercentage = input.commissionPercentage;
+      }
+      if (input.partnerSharePercentage !== undefined) {
+        updates.partnerSharePercentage = input.partnerSharePercentage;
       }
 
       if (Object.keys(updates).length > 0) {

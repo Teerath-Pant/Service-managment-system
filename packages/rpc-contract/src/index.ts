@@ -25,6 +25,8 @@ import { adminWalletContract } from "./admin-wallet";
 import { partnerWalletContract, payoutsContract } from "./partner-wallet";
 import { walletContract } from "./wallet";
 import { franchiseServicesContract } from "./franchise-services";
+import { paymentsContract } from "./payments";
+import { franchisePayoutsContract, franchiseWalletContract } from "./franchise-wallet";
 
 export const rpcContract = {
   healthCheck: oc.output(healthCheckOutputSchema),
@@ -58,6 +60,9 @@ export const rpcContract = {
   payouts: payoutsContract,
   adminWallet: adminWalletContract,
   franchiseServices: franchiseServicesContract,
+  franchiseWallet: franchiseWalletContract,
+  franchisePayouts: franchisePayoutsContract,
+  payments: paymentsContract,
 };
 
 export type RpcContract = typeof rpcContract;

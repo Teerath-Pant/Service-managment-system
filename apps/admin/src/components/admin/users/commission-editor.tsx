@@ -15,7 +15,7 @@ export function PlatformCommission() {
 
   const save = useMutation(
     rpc.partners.profile.setCommission.mutationOptions({
-      meta: { successMessage: "Commission updated for all partners" },
+      meta: { successMessage: "Partner share updated" },
       onSuccess: async () => {
         setValue(null);
         setConfirming(false);
@@ -40,14 +40,14 @@ export function PlatformCommission() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-slate-800">
-                Platform Commission Rate
+                Partner Share (global)
               </span>
               <span className="rounded-full border border-orange-200 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#e67300]">
                 Global
               </span>
             </div>
             <p className="text-[11px] font-medium text-slate-500">
-              Applies to every partner on newly completed jobs. Earlier jobs keep their original rate.
+              Partner's share of every completed job. A franchise's own share (if set) wins. Earlier jobs keep their original rate.
             </p>
           </div>
         </div>
@@ -57,7 +57,7 @@ export function PlatformCommission() {
             <input
               value={shown}
               inputMode="decimal"
-              aria-label="Commission percent"
+              aria-label="Partner share percent"
               onChange={(event) => {
                 setValue(event.target.value);
                 setConfirming(false);
@@ -99,7 +99,7 @@ export function PlatformCommission() {
               }}
               className="rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
             >
-              Save Rate
+              Save Share
             </button>
           )}
         </div>

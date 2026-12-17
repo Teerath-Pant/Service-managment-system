@@ -19,6 +19,8 @@ export const partnerWalletSummaryOutputSchema = z.object({
   totalWithdrawn: z.string(),
   /** Requested but not paid yet. */
   pendingWithdrawal: z.string(),
+  /** Earned on completed jobs but still inside the hold period. */
+  heldBalance: z.string(),
   hasBankAccount: z.boolean(),
 });
 
@@ -31,6 +33,8 @@ export const partnerEarningOutputSchema = z.object({
   platformFee: z.string(),
   netAmount: z.string(),
   status: z.enum(EarningsStatus.values),
+  /** From this time the amount can be withdrawn. */
+  availableAt: z.date(),
   createdAt: z.date(),
 });
 

@@ -462,6 +462,7 @@ import {
   coupons,
   customerProfiles,
   franchiseAreas,
+  franchiseMembers,
   franchises,
   partnerAvailability,
   partnerLocations,
@@ -797,7 +798,7 @@ async function seedPartnerServices() {
 }
 
 /** A user with an email/password login (as better-auth stores it); null if the email is taken. */
-async function insertLoginUser(u: { name: string; email: string; phone: string; role: "customer" | "partner" | "admin" }, passwordHash: string) {
+async function insertLoginUser(u: { name: string; email: string; phone: string; role: "customer" | "partner" | "admin" | "franchise" | "staff" }, passwordHash: string) {
   const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, u.email));
   if (taken) return null;
   const [user] = await db
@@ -827,6 +828,8 @@ async function seedFranchise() {
           state: RUDRAPUR.state,
           contactPhone: "9876500200",
           contactEmail: email,
+          // Our royalty on the franchise earning; the partner share is the platform default.
+          commissionPercentage: "20",
         })
         .returning({ id: franchises.id })
     )[0]!.id;
@@ -845,6 +848,25 @@ async function seedAccounts() {
   let created = 0;
 
   if (await insertLoginUser({ name: "Admin", email: "admin@premiumserve.test", phone: "9876500000", role: "admin" }, passwordHash)) created++;
+
+  const owner = await insertLoginUser({ name: "Franchise Owner", email: "franchise@premiumserve.test", phone: "9876500300", role: "franchise" }, passwordHash);
+  if (owner) {
+    await db.insert(franchiseMembers).values({ userId: owner.id, franchiseId, fullName: owner.name, phone: "9876500300", designation: "Owner" });
+    created++;
+  }
+
+  const staff = await insertLoginUser({ name: "Staff Member", email: "staff@premiumserve.test", phone: "9876500400", role: "staff" }, passwordHash);
+  if (staff) {
+    await db.insert(franchiseMembers).values({
+      userId: staff.id,
+      franchiseId,
+      fullName: staff.name,
+      phone: "9876500400",
+      designation: "Staff",
+      permissions: ["manage_bookings", "manage_services", "manage_partners", "manage_customers", "manage_support", "verify_partners", "manage_coupons", "manage_banners", "view_reports", "manage_franchise_services"],
+    });
+    created++;
+  }
 
   for (const c of customers) {
     const user = await insertLoginUser({ ...c, role: "customer" }, passwordHash);
