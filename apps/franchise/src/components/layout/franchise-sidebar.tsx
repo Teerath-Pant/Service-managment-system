@@ -11,7 +11,6 @@ import {
   LogOut,
   Megaphone,
   Settings,
-  Shapes,
   Ticket,
   UserCheck,
   Users,
@@ -45,7 +44,6 @@ const NAV_GROUPS = [
     items: [
       { to: "/partners", label: "Partners", icon: Briefcase, exact: false },
       { to: "/services", label: "Services & Pricing", icon: Layers, exact: false },
-      { to: "/catalog", label: "Own Catalog", icon: Shapes, exact: false },
       { to: "/banners", label: "Banners", icon: Megaphone, exact: false },
       { to: "/coupons", label: "Coupons", icon: Ticket, exact: false },
       { to: "/customers", label: "Customers", icon: Users, exact: false },

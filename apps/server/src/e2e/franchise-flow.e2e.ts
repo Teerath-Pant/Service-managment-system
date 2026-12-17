@@ -17,9 +17,8 @@ import {
   partnerBankAccounts,
   partnerEarnings,
   partnerProfiles,
-  serviceCategories,
 } from "@repo/db/schema";
-import { eq, like } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 const API = process.env.E2E_API ?? "http://localhost:3000";
 // The env lists several origins separated by commas: the first one is used.
@@ -326,23 +325,17 @@ async function main() {
   );
 
   // ----------------------------------------------- phase 3/4: catalog
-  step("Phase 3/4: franchise catalog, staff scope, banners and coupons");
-  await db.delete(serviceCategories).where(like(serviceCategories.name, "E2E %"));
-  const own = await rpc("franchise", "services/categories/create", {
-    name: "E2E Franchise Category",
-    icon: null,
-    image: null,
-  });
+  step("Phase 3/4: admin-only catalog, franchise/staff toggle & remove, banners and coupons");
   const globalList = await rpc("customer", "services/categories/list", { page: 1, pageSize: 50 });
-  check("a customer without a pincode does not see the franchise category", () =>
-    assert.ok(!globalList.items.some((c: any) => c.id === own.id))
-  );
-  const areaList = await rpc("customer", "services/categories/list", { page: 1, pageSize: 50, postalCode: "263153" });
-  check("a customer in the franchise area sees it, plus the global ones", () => {
-    assert.ok(areaList.items.some((c: any) => c.id === own.id));
-    assert.ok(areaList.items.length > 1);
-  });
   const globalCat = globalList.items[0];
+  await rejects(
+    rpc("franchise", "services/categories/create", {
+      name: "E2E Franchise Category",
+      icon: null,
+      image: null,
+    }),
+    "FORBIDDEN"
+  ).then(() => check("franchise cannot create catalog items", () => {}));
   await rejects(
     rpc("franchise", "services/categories/update", { id: globalCat.id, name: "Hacked" }),
     "FORBIDDEN"
@@ -351,8 +344,28 @@ async function main() {
     rpc("staff", "services/categories/create", { name: "E2E Staff Category", icon: null, image: null }),
     "FORBIDDEN"
   ).then(() => check("staff cannot create catalog items", () => {}));
-  await rpc("franchise", "services/categories/delete", { id: own.id });
-  check("franchise deleted its own category", () => {});
+
+  await rpc("staff", "franchiseServices/setStatus", {
+    packageId: pkg.id,
+    status: "removed",
+  });
+  const afterRemoveArea = await rpc("customer", "services/packages/list", { page: 1, pageSize: 50, postalCode: "263153" });
+  check("removed package is hidden for customers in that area", () =>
+    assert.ok(!afterRemoveArea.items.some((p: any) => p.id === pkg.id))
+  );
+  await rejects(
+    rpc("customer", "bookings/create", {
+      addressId,
+      scheduledAt: new Date(Date.now() + 30 * 60 * 60 * 1000),
+      items: [{ packageId: pkg.id, quantity: 1 }],
+    }),
+    "BAD_REQUEST"
+  ).then(() => check("booking rejected when package removed by franchise/staff", () => {}));
+  await rpc("franchise", "franchiseServices/setStatus", {
+    packageId: pkg.id,
+    status: "active",
+  });
+  check("franchise restored the package to active", () => {});
 
   const banner = await rpc("staff", "banners/create", { title: "E2E Staff Banner", subtitle: null, image: null, subCategoryId: null, sortOrder: 0, isActive: true });
   const staffBanners = await rpc("staff", "banners/list");

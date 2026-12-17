@@ -15,7 +15,7 @@ import type {
 } from "@repo/schemas/franchise-service";
 import type { OffsetPaginationResult } from "@repo/schemas/pagination";
 import type { FranchiseServiceStatus } from "@repo/shared/enums";
-import { and, asc, count, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 import { paginate } from "@/utils/pagination";
@@ -28,10 +28,10 @@ export const FranchiseCatalogService = {
     // Row nahi hai to active.
     const effective = sql<FranchiseServiceStatus>`coalesce(${franchiseServices.status}, 'active')`;
 
-    // Global packages and this franchise's own; another franchise's are not shown.
+    // Only admin-managed global catalog packages can be enabled/priced per franchise.
     const conditions: SQL[] = [
       eq(servicePackages.isActive, true),
-      or(isNull(servicePackages.franchiseId), eq(servicePackages.franchiseId, franchiseId)) as SQL,
+      isNull(servicePackages.franchiseId),
     ];
     conditions.push(
       input.status === undefined
@@ -107,7 +107,11 @@ export const FranchiseCatalogService = {
       .select({ id: servicePackages.id })
       .from(servicePackages)
       .where(
-        and(inArray(servicePackages.id, ids), eq(servicePackages.isActive, true))
+        and(
+          inArray(servicePackages.id, ids),
+          eq(servicePackages.isActive, true),
+          isNull(servicePackages.franchiseId)
+        )
       );
     if (found.length !== ids.length) {
       throw new ORPCError("BAD_REQUEST", {
@@ -132,8 +136,14 @@ export const FranchiseCatalogService = {
     const [pkg] = await db
       .select({ id: servicePackages.id, franchiseId: servicePackages.franchiseId })
       .from(servicePackages)
-      .where(and(eq(servicePackages.id, input.packageId), eq(servicePackages.isActive, true)));
-    if (!pkg || (pkg.franchiseId !== null && pkg.franchiseId !== franchiseId)) {
+      .where(
+        and(
+          eq(servicePackages.id, input.packageId),
+          eq(servicePackages.isActive, true),
+          isNull(servicePackages.franchiseId)
+        )
+      );
+    if (!pkg) {
       throw new ORPCError("BAD_REQUEST", { message: "This service is invalid or inactive" });
     }
     const [row] = await db

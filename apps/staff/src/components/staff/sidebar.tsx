@@ -12,7 +12,6 @@ import {
   LifeBuoy,
   LogOut,
   Megaphone,
-  Shapes,
   ShieldCheck,
   Ticket,
   Users,
@@ -52,12 +51,12 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
   const canSupport = hasPermission(StaffPermission.manage_support);
-  // The catalog (categories, services, packages) belongs to the admin and the
-  // franchise owner. Staff run banners and coupons.
-  const canServices = false;
+  const canFranchiseServices = hasPermission(
+    StaffPermission.manage_franchise_services,
+  );
   const canBanners = hasPermission(StaffPermission.manage_banners);
   const canCoupons = hasPermission(StaffPermission.manage_coupons);
-  const showCatalogSection = canServices || canBanners || canCoupons;
+  const showCatalogSection = canFranchiseServices || canBanners || canCoupons;
 
   const handleSignOut = async () => {
     await signOutStaff();
@@ -182,34 +181,19 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
             </div>
           )}
 
-          {canServices && (
-            <>
-              <Link
-                to="/categories"
-                onClick={() => {
-                  setSidebarOpen(false);
-                }}
-                className={navLinkBase}
-                inactiveProps={{ className: navInactive }}
-                activeProps={{ className: navActive }}
-              >
-                <Shapes className="h-4.5 w-4.5 shrink-0" />
-                <span>Categories</span>
-              </Link>
-
-              <Link
-                to="/services"
-                onClick={() => {
-                  setSidebarOpen(false);
-                }}
-                className={navLinkBase}
-                inactiveProps={{ className: navInactive }}
-                activeProps={{ className: navActive }}
-              >
-                <Layers className="h-4.5 w-4.5 shrink-0" />
-                <span>Services</span>
-              </Link>
-            </>
+          {canFranchiseServices && (
+            <Link
+              to="/services"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <Layers className="h-4.5 w-4.5 shrink-0" />
+              <span>Services &amp; Pricing</span>
+            </Link>
           )}
 
           {canBanners && (

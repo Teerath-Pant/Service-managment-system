@@ -12,6 +12,7 @@ import type {
 } from "@repo/schemas/partner-service";
 import { and, count, desc, eq } from "drizzle-orm";
 
+import { assertPackagesEnabled } from "@/lib/franchise-services";
 import { paginate } from "@/utils/pagination";
 
 async function resolveApprovedPartnerId(userId: string): Promise<string> {
@@ -43,6 +44,13 @@ export const PartnerServicesService = {
     userId: string
   ): Promise<PartnerServiceOutput> => {
     const partnerId = await resolveApprovedPartnerId(userId);
+    const profile = await db.query.partnerProfiles.findFirst({
+      where: { id: partnerId },
+      columns: { franchiseId: true },
+    });
+    if (profile !== undefined) {
+      await assertPackagesEnabled(db, profile.franchiseId, [input.packageId]);
+    }
 
     const [service] = await db
       .insert(partnerServices)

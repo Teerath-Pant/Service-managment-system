@@ -18,8 +18,7 @@ function getActivePageQueryKeys(pathname: string) {
       rpc.dashboard.key(),
       rpc.bookings.listAll.key(),
       rpc.support.listAll.key(),
-      rpc.services.packages.list.key(),
-      rpc.services.categories.list.key(),
+      rpc.franchiseServices.key(),
       rpc.banners.key(),
       rpc.coupons.key(),
     ];
@@ -34,7 +33,7 @@ function getActivePageQueryKeys(pathname: string) {
     return [rpc.customerProfiles.key()];
   }
   if (pathname.startsWith("/services") || pathname.startsWith("/service/")) {
-    return [rpc.services.packages.key()];
+    return [rpc.franchiseServices.key()];
   }
   if (
     pathname.startsWith("/categories") ||

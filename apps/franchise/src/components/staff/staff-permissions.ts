@@ -11,9 +11,10 @@ export const STAFF_PERMISSION_META: {
     description: "View bookings, assign/unassign partners, and cancel orders.",
   },
   {
-    value: StaffPermission.manage_services,
-    label: "Services & Packages",
-    description: "Create and edit categories, sub-categories, and packages.",
+    value: StaffPermission.manage_franchise_services,
+    label: "Services & Pricing",
+    description:
+      "Add, remove, toggle active/inactive, and set pricing on platform services.",
   },
   {
     value: StaffPermission.manage_partners,
