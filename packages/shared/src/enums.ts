@@ -16,8 +16,16 @@ export const StaffPermission = defineEnum([
   "manage_coupons",
   "manage_banners",
   "view_reports",
+  "manage_franchise_services",
 ]);
 export type StaffPermission = typeof StaffPermission.$type;
+
+export const FranchiseServiceStatus = defineEnum([
+  "active",
+  "inactive",
+  "removed",
+]);
+export type FranchiseServiceStatus = typeof FranchiseServiceStatus.$type;
 
 export const Gender = defineEnum([
   "male",

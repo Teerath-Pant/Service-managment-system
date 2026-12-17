@@ -21,7 +21,8 @@ import {
   WalletTransactionType,
   WalletTransactionSource,
   FranchiseStatus,
-  StaffPermission
+  StaffPermission,
+  FranchiseServiceStatus
 } from "@repo/shared/enums";
 
 import { sql } from "drizzle-orm";
@@ -34,6 +35,10 @@ export const genderEnum = d.pgEnum("gender", Gender.values);
 
 export const documentTypeEnum = d.pgEnum("document_type", DocumentType.values);
 export const franchiseStatusEnum = d.pgEnum("franchise_status", FranchiseStatus.values);
+export const franchiseServiceStatusEnum = d.pgEnum(
+  "franchise_service_status",
+  FranchiseServiceStatus.values
+);
 
 export const partnerStatusEnum = d.pgEnum(
   "partner_status",
@@ -1356,5 +1361,30 @@ export const franchiseMembers = d.snakeCase.table(
     d.unique("uq_franchise_members_user_id").on(t.userId),
     d.unique("uq_franchise_members_phone").on(t.phone),
     d.index("idx_franchise_members_franchise_id").on(t.franchiseId, t.isActive),
+  ]
+);
+
+// Franchise kaunsi global services deta hai. Row nahi hai = active.
+export const franchiseServices = d.snakeCase.table(
+  "franchise_services",
+  {
+    ...baseColumns,
+    franchiseId: d
+      .uuid()
+      .notNull()
+      .references(() => franchises.id, { onDelete: "cascade" }),
+    packageId: d
+      .uuid()
+      .notNull()
+      .references(() => servicePackages.id, { onDelete: "cascade" }),
+    status: franchiseServiceStatusEnum().notNull().default("active"),
+  },
+  (t) => [
+    d
+      .unique("uq_franchise_services_franchise_id_package_id")
+      .on(t.franchiseId, t.packageId),
+    d
+      .index("idx_franchise_services_franchise_id_status")
+      .on(t.franchiseId, t.status),
   ]
 );
