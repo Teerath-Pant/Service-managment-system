@@ -2,12 +2,14 @@ import { FranchiseServiceStatus } from "@repo/shared/enums";
 import Pagination from "@shared/components/pagination";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import {
   Check,
   Layers,
   Pencil,
-  Plus,
+  RotateCcw,
   Search,
+  Shapes,
   Trash2,
   X,
 } from "lucide-react";
@@ -113,7 +115,16 @@ export function ServicesView() {
       <PageHeader
         icon={Layers}
         title="Services & Pricing"
-        description="Add or remove platform services offered in your franchise area, toggle active/inactive, and override pricing."
+        description="Choose which services you offer and set your own price. If you do not set one, the platform price is used."
+        actions={
+          <Link
+            to="/catalog"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#ff8c00]/50 hover:text-[#e67300]"
+          >
+            <Shapes size={15} />
+            <span>Manage Own Catalog</span>
+          </Link>
+        }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -171,7 +182,7 @@ export function ServicesView() {
               className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               {statusTab === FranchiseServiceStatus.removed
-                ? "Add Selected"
+                ? "Restore Selected"
                 : "Enable Selected"}
             </button>
             {statusTab !== FranchiseServiceStatus.removed && (
@@ -260,6 +271,11 @@ export function ServicesView() {
                       </td>
                       <td className="px-4 py-3.5 font-bold text-slate-800">
                         {svc.packageName}
+                        {svc.isOwn && (
+                          <span className="ml-2 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-[#e67300]">
+                            Yours
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3.5 text-xs font-semibold text-slate-600">
                         {svc.categoryName}
@@ -396,8 +412,8 @@ export function ServicesView() {
                             }}
                             className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-[#e67300] hover:bg-orange-100 disabled:opacity-50"
                           >
-                            <Plus size={12} />
-                            <span>Add Service</span>
+                            <RotateCcw size={12} />
+                            <span>Restore</span>
                           </button>
                         ) : (
                           <button

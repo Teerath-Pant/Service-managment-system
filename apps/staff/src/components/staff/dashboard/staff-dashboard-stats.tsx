@@ -1,4 +1,4 @@
-import { FranchiseServiceStatus, StaffPermission } from "@repo/shared/enums";
+import { StaffPermission } from "@repo/shared/enums";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +11,7 @@ import {
   Layers,
   LifeBuoy,
   Megaphone,
+  Shapes,
   Ticket,
   Users,
 } from "lucide-react";
@@ -21,9 +22,9 @@ import { useStaffContext } from "@/hooks/use-staff-context";
 export function StaffDashboardStats() {
   const { hasPermission } = useStaffContext();
   const canBookings = hasPermission(StaffPermission.manage_bookings);
-  const canFranchiseServices = hasPermission(
-    StaffPermission.manage_franchise_services,
-  );
+  // The catalog (categories, services, packages) belongs to the admin and the
+  // franchise owner. Staff run banners and coupons.
+  const canServices = false;
   const canPartners = hasPermission(
     StaffPermission.manage_partners,
     StaffPermission.verify_partners,
@@ -40,14 +41,18 @@ export function StaffDashboardStats() {
   );
 
   const servicesQuery = useQuery(
-    rpc.franchiseServices.list.queryOptions({
-      input: {
-        page: 1,
-        pageSize: 1,
-        status: FranchiseServiceStatus.active,
-      },
+    rpc.services.packages.list.queryOptions({
+      input: { page: 1, pageSize: 1 },
       refetchInterval: pollEvery(30_000),
-      enabled: canFranchiseServices,
+      enabled: canServices,
+    }),
+  );
+
+  const categoriesQuery = useQuery(
+    rpc.services.categories.list.queryOptions({
+      input: { page: 1, pageSize: 1 },
+      refetchInterval: pollEvery(30_000),
+      enabled: canServices,
     }),
   );
 
@@ -145,13 +150,22 @@ export function StaffDashboardStats() {
       visible: canSupport,
     },
     {
-      label: "Active Services",
+      label: "Service Categories",
+      value: categoriesQuery.data?.total,
+      badge: "Taxonomy",
+      icon: Shapes,
+      tone: "slate",
+      to: "/categories",
+      visible: canServices,
+    },
+    {
+      label: "Total Services",
       value: servicesQuery.data?.total,
-      badge: "Offered",
+      badge: "Catalog",
       icon: Layers,
       tone: "blue",
       to: "/services",
-      visible: canFranchiseServices,
+      visible: canServices,
     },
     {
       label: "Banners",

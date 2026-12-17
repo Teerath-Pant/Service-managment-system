@@ -23,7 +23,6 @@ import type {
   RequestPartnerOutput,
 } from "@repo/schemas/booking-assignment";
 import type { BookingOutput } from "@repo/schemas/bookings";
-import { assertPackagesEnabled } from "@/lib/franchise-services";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { imageUploader } from "@/utils/image-uploader";
 import { BookingStatus, PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
@@ -134,8 +133,6 @@ export const RequestService = {
         "servicePackages"
       );
     }
-
-    await assertPackagesEnabled(db, franchiseId, [pkg.id]);
 
     // The franchise's own price (if it set one) replaces the global price.
     const priced = withFranchisePrice(

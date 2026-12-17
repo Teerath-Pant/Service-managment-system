@@ -12,7 +12,7 @@ import type { PgColumn } from "drizzle-orm/pg-core";
 import { browseFranchiseId } from "@/lib/franchise-services";
 import { resolveOperatorFranchiseId } from "@/rpc/procedures";
 
-/** Who writes the catalog: admin only (global catalog). */
+/** Who writes the catalog: admin (global) or a franchise owner (own items only). */
 export interface WriteScope {
   /** Undefined = admin: may change anything. */
   franchiseId?: string;
@@ -25,8 +25,15 @@ export async function writeScopeOf(user: {
   if (user.role === Role.admin) {
     return {};
   }
+  if (user.role === Role.franchise) {
+    const franchiseId = await resolveOperatorFranchiseId(user.id, user.role, []);
+    if (franchiseId !== undefined) {
+      return { franchiseId };
+    }
+  }
+  // Staff run banners / coupons, not the catalog.
   throw new ORPCError("FORBIDDEN", {
-    message: "Only the admin can manage the global catalog.",
+    message: "Only the admin or the franchise owner can manage the catalog.",
   });
 }
 
@@ -75,38 +82,21 @@ export async function assertParentUsable(
   }
 }
 
-/** What a reader may see: everything (admin), or global + one franchise's enabled items. */
-export type Viewer =
-  | { all: true; filterEnabled: false }
-  | { all: false; franchiseId: string | null; filterEnabled: boolean };
+/** What a reader may see: everything (admin), or global + one franchise's own. */
+export type Viewer = { all: true } | { all: false; franchiseId: string | null };
 
 export async function viewerOf(
   user: { id: string; role?: string | null } | null | undefined,
   postalCode?: string
 ): Promise<Viewer> {
   if (user?.role === Role.admin) {
-    return { all: true, filterEnabled: false };
+    return { all: true };
   }
   if (user?.role === Role.franchise || user?.role === Role.staff) {
     const franchiseId = await resolveOperatorFranchiseId(user.id, user.role, []);
-    return { all: false, franchiseId: franchiseId ?? null, filterEnabled: false };
+    return { all: false, franchiseId: franchiseId ?? null };
   }
-  if (user?.role === Role.partner) {
-    const profile = await db.query.partnerProfiles.findFirst({
-      where: { userId: user.id },
-      columns: { franchiseId: true },
-    });
-    return {
-      all: false,
-      franchiseId: profile?.franchiseId ?? null,
-      filterEnabled: true,
-    };
-  }
-  return {
-    all: false,
-    franchiseId: (await browseFranchiseId(postalCode)) ?? null,
-    filterEnabled: true,
-  };
+  return { all: false, franchiseId: (await browseFranchiseId(postalCode)) ?? null };
 }
 
 /** Same rule as visibleTo, for rows already loaded. */

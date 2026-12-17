@@ -82,7 +82,6 @@ import {
 } from "drizzle-orm";
 
 import { recordEarning, reverseEarning } from "@/lib/earnings";
-import { assertPackagesEnabled } from "@/lib/franchise-services";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
@@ -137,8 +136,6 @@ async function createBookingInternal(
       "servicePackages"
     );
   }
-
-  await assertPackagesEnabled(tx, franchiseId, packageIds);
 
   // The franchise's own price (if it set one) replaces the global price.
   const overrides = await franchisePriceOverrides(tx, franchiseId, packageIds);

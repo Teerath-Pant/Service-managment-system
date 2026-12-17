@@ -17,7 +17,6 @@ import { eq, count, and, desc } from "drizzle-orm";
 
 import { assertEditable, assertParentUsable, visibleTo } from "@/lib/catalog-scope";
 import type { Viewer, WriteScope } from "@/lib/catalog-scope";
-import { subCategoryHasEnabledPackage } from "@/lib/franchise-services";
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
 
@@ -96,7 +95,7 @@ export const ServiceSubCategoryService = {
 
   list: async (
     input: OffsetPaginationParsed & { category?: IdOrSlugInputParsed },
-    viewer: Viewer = { all: true, filterEnabled: false }
+    viewer: Viewer = { all: true }
   ): Promise<OffsetPaginationResult<ServiceSubCategoryOutput>> => {
     const { page, pageSize, category } = input;
 
@@ -117,9 +116,6 @@ export const ServiceSubCategoryService = {
         visibleTo(serviceCategories.franchiseId, viewer),
       ].filter((f): f is SQL => f !== undefined)
     );
-    if (!viewer.all && viewer.filterEnabled && viewer.franchiseId !== null) {
-      filters.push(subCategoryHasEnabledPackage(viewer.franchiseId));
-    }
     const where = and(...filters);
 
     return await paginate({
