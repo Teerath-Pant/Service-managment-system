@@ -7,7 +7,7 @@ import {
 } from "@shared/components/ui/dialog";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, MapPin } from "lucide-react";
 import { useState } from "react";
 
 type AssignPartnerDialogProps = {
@@ -78,34 +78,50 @@ const AssignPartnerDialog = ({
         )}
 
         <ul className="space-y-2">
-          {partners?.map((p) => (
-            <li key={p.partnerId}>
-              <button
-                type="button"
-                onClick={() => {
-                  setPartnerId(p.partnerId);
-                }}
-                className={`w-full rounded-xl border p-3 text-left ${
-                  partnerId === p.partnerId
-                    ? "border-[#ff8f00] bg-orange-50/50"
-                    : "border-slate-200"
-                }`}
-              >
-                <span className="block text-sm font-bold text-slate-900">
-                  {p.fullName}
-                  {p.onlineStatus && (
-                    <span className="ml-2 text-[10px] text-emerald-600">
-                      ● Online
+          {partners?.map((p, index) => {
+            const isNearest = index === 0 && p.distanceKm !== null;
+            return (
+              <li key={p.partnerId}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPartnerId(p.partnerId);
+                  }}
+                  className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                    partnerId === p.partnerId
+                      ? "border-[#ff8f00] bg-orange-50/50"
+                      : "border-slate-200 hover:bg-slate-50/70"
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span>{p.fullName}</span>
+                      {p.onlineStatus && (
+                        <span className="text-[10px] text-emerald-600">
+                          ● Online
+                        </span>
+                      )}
+                      {isNearest && (
+                        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold text-[#e67300]">
+                          Nearest
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                <span className="block text-xs text-slate-500">
-                  {p.phone} · ★ {Number(p.averageRating).toFixed(1)} ·{" "}
-                  {p.completedJobs} jobs
-                </span>
-              </button>
-            </li>
-          ))}
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-600 tabular-nums">
+                      <MapPin size={12} className="text-slate-400" />
+                      {p.distanceKm === null
+                        ? "No location"
+                        : `${p.distanceKm.toFixed(1)} km away`}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    {p.phone} · ★ {Number(p.averageRating).toFixed(1)} ·{" "}
+                    {p.completedJobs} jobs
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
 
         <p className="text-[11px] text-slate-400">

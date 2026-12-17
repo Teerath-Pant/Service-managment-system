@@ -29,6 +29,29 @@ const filterPills: { value: StatusFilter; label: string }[] = [
   { value: "inactive", label: "Inactive" },
 ];
 
+const formatLastActive = (date: Date | null | undefined) => {
+  if (date === null || date === undefined) {
+    return "Never signed in";
+  }
+  const diffMs = Date.now() - date.getTime();
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 2) {
+    return "Just now";
+  }
+  if (mins < 60) {
+    return `${mins}m ago`;
+  }
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+};
+
 export function StaffView() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -180,6 +203,7 @@ export function StaffView() {
                   <th className="px-6 py-3.5">Staff Member</th>
                   <th className="px-6 py-3.5">Portal Login</th>
                   <th className="px-6 py-3.5">Permissions</th>
+                  <th className="px-6 py-3.5">Last Active</th>
                   <th className="px-6 py-3.5">Active</th>
                   <th className="px-6 py-3.5 text-right">Actions</th>
                 </tr>
@@ -219,6 +243,10 @@ export function StaffView() {
                           </span>
                         ))}
                       </div>
+                    </td>
+
+                    <td className="px-6 py-4 text-xs font-semibold text-slate-600">
+                      {formatLastActive(member.lastActiveAt)}
                     </td>
 
                     <td className="px-6 py-4">

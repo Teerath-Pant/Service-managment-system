@@ -105,7 +105,11 @@ export const BannerService = {
     await db
       .select()
       .from(banners)
-      .where(franchiseId === undefined ? undefined : eq(banners.franchiseId, franchiseId))
+      .where(
+        franchiseId === undefined
+          ? undefined
+          : or(isNull(banners.franchiseId), eq(banners.franchiseId, franchiseId))
+      )
       .orderBy(asc(banners.sortOrder), desc(banners.createdAt)),
 
   forSubCategory: async (

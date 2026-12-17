@@ -1,3 +1,4 @@
+import { EarningsStatus } from "@repo/shared/enums";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +22,37 @@ const STATUS_STYLE = {
   paid: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
   failed: "bg-rose-50 text-rose-700 border-rose-200/70",
 } as const;
+
+const EARNING_STATUS_STYLE: Record<
+  EarningsStatus,
+  { label: string; badge: string }
+> = {
+  pending: {
+    label: "On Hold",
+    badge: "bg-amber-50 text-amber-700 border-amber-200/70",
+  },
+  settled: {
+    label: "Settled",
+    badge: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+  },
+  reversed: {
+    label: "Reversed",
+    badge: "bg-rose-50 text-rose-700 border-rose-200/70",
+  },
+};
+
+function getEarningBadge(status: EarningsStatus, availableAt: Date) {
+  if (
+    status === EarningsStatus.pending &&
+    availableAt.getTime() <= Date.now()
+  ) {
+    return {
+      label: "Available",
+      badge: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+    };
+  }
+  return EARNING_STATUS_STYLE[status];
+}
 
 const PartnerWalletPage = () => {
   const queryClient = useQueryClient();
@@ -114,6 +146,13 @@ const PartnerWalletPage = () => {
 
       <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <p className="text-sm font-bold text-slate-900">Request Withdrawal</p>
+        {Number(available) < 0 && (
+          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+            Your balance is currently negative (₹{available}) due to a
+            post-payout refund reversal. New completed jobs will offset this
+            before your next withdrawal.
+          </p>
+        )}
         {summary.data?.hasBankAccount === false && (
           <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
             Add a bank account first before withdrawing.{" "}
@@ -213,32 +252,57 @@ const PartnerWalletPage = () => {
           earnings.data !== undefined &&
           earnings.data.items.length > 0 && (
             <ul className="space-y-2.5">
-              {earnings.data.items.map((e) => (
-                <li
-                  key={e.id}
-                  className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-bold capitalize text-slate-800">
-                        {e.serviceName ?? "Service"}
+              {earnings.data.items.map((e) => {
+                const statusInfo = getEarningBadge(e.status, e.availableAt);
+                const isHeld =
+                  e.status === EarningsStatus.pending &&
+                  e.availableAt.getTime() > Date.now();
+                const isReversed =
+                  e.status === EarningsStatus.reversed ||
+                  Number(e.netAmount) < 0;
+                const amountLabel = isReversed
+                  ? `-₹${Math.abs(Number(e.netAmount)).toFixed(2)}`
+                  : `+₹${e.netAmount}`;
+
+                return (
+                  <li
+                    key={e.id}
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold capitalize text-slate-800">
+                          {e.serviceName ?? "Service"}
+                        </p>
+                        <span className="inline-block whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-500">
+                          {e.bookingNumber}
+                        </span>
+                        <span
+                          className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusInfo.badge}`}
+                        >
+                          {statusInfo.label}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-slate-500">
+                        Job amount ₹{e.grossAmount} − commission ₹{e.platformFee}
                       </p>
-                      <span className="inline-block whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-500">
-                        {e.bookingNumber}
-                      </span>
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        {when(e.createdAt)}
+                        {isHeld && ` · Releases ${when(e.availableAt)}`}
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs text-slate-500">
-                      Job amount ₹{e.grossAmount} − commission ₹{e.platformFee}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
-                      {when(e.createdAt)}
-                    </p>
-                  </div>
-                  <span className="shrink-0 whitespace-nowrap rounded-xl border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-sm font-extrabold text-emerald-600 tabular-nums">
-                    +₹{e.netAmount}
-                  </span>
-                </li>
-              ))}
+                    <span
+                      className={`shrink-0 whitespace-nowrap rounded-xl border px-2.5 py-1 text-sm font-extrabold tabular-nums ${
+                        isReversed
+                          ? "border-rose-200/70 bg-rose-50 text-rose-600"
+                          : "border-emerald-200/70 bg-emerald-50 text-emerald-600"
+                      }`}
+                    >
+                      {amountLabel}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
 

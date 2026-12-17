@@ -19,6 +19,7 @@ import {
   ChevronRight,
   LifeBuoy,
   Loader2,
+  MessageSquareReply,
   ShieldAlert,
   UserCheck,
   UserRound,
@@ -55,6 +56,8 @@ function SupportPage() {
 
   const [status, setStatus] = useState<"all" | TicketStatus>("all");
   const [priority, setPriority] = useState<"all" | TicketPriority>("all");
+  const [assignedToMe, setAssignedToMe] = useState(false);
+  const [sortBy, setSortBy] = useState<"updatedAt" | "priority">("updatedAt");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -65,6 +68,10 @@ function SupportPage() {
         pageSize: PAGE_SIZE,
         ...(status === "all" ? {} : { status }),
         ...(priority === "all" ? {} : { priority }),
+        ...(assignedToMe && staff !== undefined
+          ? { assignedStaffId: staff.userId }
+          : {}),
+        sortBy,
       },
     }),
     enabled: canManageSupport,
@@ -145,23 +152,59 @@ function SupportPage() {
           ))}
         </div>
 
-        <select
-          aria-label="Filter by priority"
-          value={priority}
-          onChange={(e) => {
-            setPriority(
-              TicketPriority.values.find((v) => v === e.target.value) ?? "all",
-            );
-            setPage(1);
-          }}
-          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
-        >
-          {priorityFilters.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          {staff !== undefined && (
+            <button
+              type="button"
+              onClick={() => {
+                setAssignedToMe((prev) => !prev);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                assignedToMe
+                  ? "border-emerald-600 bg-emerald-600 text-white shadow-xs"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <UserCheck size={13} />
+              Assigned to Me
+            </button>
+          )}
+
+          <select
+            aria-label="Sort tickets"
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(
+                e.target.value === "priority" ? "priority" : "updatedAt",
+              );
+              setPage(1);
+            }}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
+          >
+            <option value="updatedAt">Sort: Latest Reply</option>
+            <option value="priority">Sort: Priority (Urgent first)</option>
+          </select>
+
+          <select
+            aria-label="Filter by priority"
+            value={priority}
+            onChange={(e) => {
+              setPriority(
+                TicketPriority.values.find((v) => v === e.target.value) ??
+                  "all",
+              );
+              setPage(1);
+            }}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
+          >
+            {priorityFilters.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
@@ -179,7 +222,7 @@ function SupportPage() {
         {!query.isLoading && items.length > 0 && (
           <div className="divide-y divide-slate-100">
             {items.map((ticket) => {
-              const assignedToMe =
+              const isTicketAssignedToMe =
                 ticket.assignedStaffId !== null &&
                 staff !== undefined &&
                 ticket.assignedStaffId === staff.userId;
@@ -200,18 +243,19 @@ function SupportPage() {
                       </span>
                       <TicketStatusBadge status={ticket.status} />
                       <TicketPriorityBadge priority={ticket.priority} />
-                      {assignedToMe && (
+                      {isTicketAssignedToMe && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
                           <UserCheck size={11} />
                           Assigned to you
                         </span>
                       )}
-                      {!assignedToMe && ticket.assignedStaffId !== null && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                          <UserCheck size={11} />
-                          Staff assigned
-                        </span>
-                      )}
+                      {!isTicketAssignedToMe &&
+                        ticket.assignedStaffId !== null && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                            <UserCheck size={11} />
+                            Staff assigned
+                          </span>
+                        )}
                     </div>
                     <p className="line-clamp-1 text-xs text-slate-500">
                       {ticket.description}
@@ -230,6 +274,16 @@ function SupportPage() {
                           <CalendarCheck size={12} /> #{ticket.bookingNumber}
                         </span>
                       )}
+                      {ticket.lastReplyByName !== null &&
+                        ticket.lastReplyByName !== undefined && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600">
+                            <MessageSquareReply size={11} />
+                            Last reply: {ticket.lastReplyByName}
+                            {ticket.lastReplyByRole !== null &&
+                              ticket.lastReplyByRole !== undefined &&
+                              ` (${ticket.lastReplyByRole})`}
+                          </span>
+                        )}
                       <span>Updated {formatWhen(ticket.updatedAt)}</span>
                     </div>
                   </div>

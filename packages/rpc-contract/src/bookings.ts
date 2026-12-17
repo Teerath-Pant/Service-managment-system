@@ -108,6 +108,12 @@ export const bookingsContract = {
         status: z.enum(BookingStatus.values).optional(),
         customerId: z.uuid().optional(),
         partnerId: z.uuid().optional(),
+        search: z.string().trim().min(1).optional(),
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/u)
+          .optional(),
+        todayUnassigned: z.boolean().optional(),
       })
     )
     .output(offsetPaginationOutputSchema(adminBookingOutputSchema)),

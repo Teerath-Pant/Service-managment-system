@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown,
@@ -17,12 +17,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@shared/components/ui/dialog";
+import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 import ChooseAddressModal, {
   ChooseAddressButton,
 } from "@/components/address/choose-address-modal";
-
-const DISPLAY_LOCATION_KEY = "hovisu-display-location";
+import type { DisplayLocation } from "@/lib/location-store";
+import {
+  useDisplayLocation,
+  writeStoredDisplayLocation,
+} from "@/lib/location-store";
 
 const SERVICE_CITIES = [
   "Rudrapur",
@@ -35,80 +39,8 @@ const SERVICE_CITIES = [
   "Gadarpur",
 ] as const;
 
-interface DisplayLocation {
-  label: string;
-  city: string;
-  isCurrent?: boolean;
-}
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
-
-const DISPLAY_LOCATION_EVENT = "hovisu-display-location-change";
-
-const parseDisplayLocation = (raw: string | null): DisplayLocation | null => {
-  if (raw === null || raw === "") {
-    return null;
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      isRecord(parsed) &&
-      typeof parsed.label === "string" &&
-      typeof parsed.city === "string"
-    ) {
-      return {
-        label: parsed.label,
-        city: parsed.city,
-        isCurrent: parsed.isCurrent === true,
-      };
-    }
-  } catch {
-    return null;
-  }
-  return null;
-};
-
-const subscribeDisplayLocation = (onStoreChange: () => void) => {
-  if (typeof window === "undefined") {
-    return onStoreChange;
-  }
-  window.addEventListener(DISPLAY_LOCATION_EVENT, onStoreChange);
-  window.addEventListener("storage", onStoreChange);
-  return () => {
-    window.removeEventListener(DISPLAY_LOCATION_EVENT, onStoreChange);
-    window.removeEventListener("storage", onStoreChange);
-  };
-};
-
-const getDisplayLocationSnapshot = (): string | null => {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  try {
-    return localStorage.getItem(DISPLAY_LOCATION_KEY);
-  } catch {
-    return null;
-  }
-};
-
-const getServerDisplayLocationSnapshot = (): string | null => null;
-
-const writeStoredDisplayLocation = (loc: DisplayLocation | null) => {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    if (loc === null) {
-      localStorage.removeItem(DISPLAY_LOCATION_KEY);
-    } else {
-      localStorage.setItem(DISPLAY_LOCATION_KEY, JSON.stringify(loc));
-    }
-    window.dispatchEvent(new Event(DISPLAY_LOCATION_EVENT));
-  } catch {
-    // Ignore storage quota / privacy mode failures.
-  }
-};
 
 const pickText = (
   obj: Record<string, unknown>,
@@ -124,49 +56,65 @@ const pickText = (
   return fallback;
 };
 
-async function reverseGeocodeCity(lat: number, lng: number): Promise<string> {
+async function reverseGeocodeArea(
+  lat: number,
+  lng: number,
+): Promise<{ city: string; postalCode?: string }> {
   try {
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
     );
     const json: unknown = await res.json();
     if (isRecord(json) && isRecord(json.address)) {
-      return pickText(
+      const city = pickText(
         json.address,
         ["city", "town", "village", "suburb", "state_district"],
         SERVICE_AREA.city,
       );
+      const rawPostcode = json.address.postcode;
+      const postalCode =
+        typeof rawPostcode === "string" && rawPostcode.trim() !== ""
+          ? rawPostcode.trim()
+          : undefined;
+      return {
+        city,
+        ...(postalCode === undefined ? {} : { postalCode }),
+      };
     }
   } catch {
     // Offline or blocked geocoder — fall back cleanly.
   }
-  return SERVICE_AREA.city;
+  return { city: SERVICE_AREA.city };
 }
 
 // "Where do you want the service?" in the navbar. Only "Add new address" saves
-// to the DB; current location and city pills update the navbar display only.
+// to the DB; current location, pincode browse, and city pills update the display & catalog scope.
 const LocationSwitcher = () => {
   const queryClient = useQueryClient();
+  const { data: sessionData } = authClient.useSession();
+  const isCustomer = sessionData?.user.role === "customer";
+
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [choosingAddress, setChoosingAddress] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [pincodeInput, setPincodeInput] = useState("");
   const [locationError, setLocationError] = useState("");
-  const rawDisplayLocation = useSyncExternalStore(
-    subscribeDisplayLocation,
-    getDisplayLocationSnapshot,
-    getServerDisplayLocationSnapshot,
-  );
-  const displayLocation = parseDisplayLocation(rawDisplayLocation);
+  const displayLocation = useDisplayLocation();
 
-  const { data, isLoading } = useQuery(
-    rpc.addresses.list.queryOptions({ input: { page: 1, pageSize: 50 } }),
-  );
+  const { data, isLoading } = useQuery({
+    ...rpc.addresses.list.queryOptions({ input: { page: 1, pageSize: 50 } }),
+    enabled: isCustomer,
+  });
   const addresses = data?.items ?? [];
   const current = addresses.find((a) => a.isDefault) ?? addresses[0] ?? null;
 
   const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: rpc.addresses.key() });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: rpc.addresses.key() }),
+      queryClient.invalidateQueries({ queryKey: rpc.services.key() }),
+      queryClient.invalidateQueries({ queryKey: rpc.banners.key() }),
+    ]);
   };
 
   const choose = useMutation(
@@ -182,6 +130,8 @@ const LocationSwitcher = () => {
 
   const setTemporaryLocation = (loc: DisplayLocation) => {
     writeStoredDisplayLocation(loc);
+    void queryClient.invalidateQueries({ queryKey: rpc.services.key() });
+    void queryClient.invalidateQueries({ queryKey: rpc.banners.key() });
     setOpen(false);
   };
 
@@ -201,11 +151,14 @@ const LocationSwitcher = () => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
         void (async () => {
-          const city = await reverseGeocodeCity(lat, lng);
+          const area = await reverseGeocodeArea(lat, lng);
           setLocating(false);
           setTemporaryLocation({
             label: "Current",
-            city,
+            city: area.city,
+            ...(area.postalCode === undefined
+              ? {}
+              : { postalCode: area.postalCode }),
             isCurrent: true,
           });
         })();
@@ -229,6 +182,23 @@ const LocationSwitcher = () => {
     });
   };
 
+  const handleApplyPincode = (e: React.SyntheticEvent) => {
+    e.preventDefault();
+    const cleaned = pincodeInput.trim();
+    if (!/^[a-zA-Z0-9\-\s]{3,12}$/u.test(cleaned)) {
+      setLocationError("Please enter a valid postal code / pincode.");
+      return;
+    }
+    setLocationError("");
+    setTemporaryLocation({
+      label: "Pincode",
+      city: cleaned,
+      postalCode: cleaned,
+      isCurrent: false,
+    });
+    setPincodeInput("");
+  };
+
   const close = () => {
     setOpen(false);
     setAdding(false);
@@ -239,14 +209,20 @@ const LocationSwitcher = () => {
 
   let locationLabel = "Add location";
   if (displayLocation !== null) {
-    locationLabel =
-      displayLocation.isCurrent === true
-        ? `Current · ${displayLocation.city}`
-        : displayLocation.city;
+    if (displayLocation.isCurrent === true) {
+      locationLabel =
+        displayLocation.postalCode === undefined
+          ? `Current · ${displayLocation.city}`
+          : `Current · ${displayLocation.city} (${displayLocation.postalCode})`;
+    } else if (displayLocation.label === "Pincode") {
+      locationLabel = `PIN · ${displayLocation.postalCode ?? displayLocation.city}`;
+    } else {
+      locationLabel = displayLocation.city;
+    }
   } else if (isLoading) {
     locationLabel = "…";
   } else if (current !== null) {
-    locationLabel = `${current.label ?? "Home"} · ${current.city}`;
+    locationLabel = `${current.label ?? "Home"} · ${current.city} (${current.postalCode})`;
   }
 
   return (
@@ -325,30 +301,61 @@ const LocationSwitcher = () => {
                 </span>
               </button>
 
-              {/* 2. Choose Saved Address */}
-              <div className="space-y-2">
+              {/* 1b. Browse by Pincode (scopes franchise services, banners, and pricing) */}
+              <form onSubmit={handleApplyPincode} className="space-y-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  Saved Address
+                  Browse by Pincode
                 </p>
-                <ChooseAddressButton
-                  selectedAddress={current}
-                  onClick={() => {
-                    choose.reset();
-                    setLocationError("");
-                    setChoosingAddress(true);
-                  }}
-                />
-                {displayLocation === null &&
-                  current !== null &&
-                  !isInServiceArea(current) && (
-                    <p className="flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
-                      <TriangleAlert size={14} className="shrink-0" />
-                      <span>
-                        Outside {SERVICE_AREA.city}: service not available here
-                      </span>
-                    </p>
-                  )}
-              </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={12}
+                    value={pincodeInput}
+                    onChange={(e) => {
+                      setPincodeInput(e.target.value);
+                      if (locationError !== "") {
+                        setLocationError("");
+                      }
+                    }}
+                    placeholder="Enter pincode (e.g. 263153)"
+                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="shrink-0 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] cursor-pointer"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </form>
+
+              {/* 2. Choose Saved Address */}
+              {isCustomer && (
+                <div className="space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    Saved Address
+                  </p>
+                  <ChooseAddressButton
+                    selectedAddress={current}
+                    onClick={() => {
+                      choose.reset();
+                      setLocationError("");
+                      setChoosingAddress(true);
+                    }}
+                  />
+                  {displayLocation === null &&
+                    current !== null &&
+                    !isInServiceArea(current) && (
+                      <p className="flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                        <TriangleAlert size={14} className="shrink-0" />
+                        <span>
+                          Outside {SERVICE_AREA.city}: service not available here
+                        </span>
+                      </p>
+                    )}
+                </div>
+              )}
 
               {/* 3. Nearby Service Cities Pills (display only) */}
               <div className="space-y-2">

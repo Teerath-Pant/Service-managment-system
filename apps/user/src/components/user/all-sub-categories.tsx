@@ -9,11 +9,19 @@ import { useActiveCategories } from "@/components/user/home-service-page";
  * when no sub-category is picked (e.g. from an offer's "Book now").
  */
 export default function AllSubCategories() {
-  const { categories, isLoading: categoriesLoading } = useActiveCategories();
+  const {
+    categories,
+    isLoading: categoriesLoading,
+    postalCode,
+  } = useActiveCategories();
 
   const { data, isLoading: subCategoriesLoading } = useQuery(
     rpc.services.subCategories.list.queryOptions({
-      input: { page: 1, pageSize: 100 },
+      input: {
+        page: 1,
+        pageSize: 100,
+        ...(postalCode === undefined ? {} : { postalCode }),
+      },
     }),
   );
 

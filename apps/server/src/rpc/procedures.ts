@@ -50,7 +50,8 @@ const requireActiveFranchiseRole = (role: Role) =>
       throw new ORPCError("FORBIDDEN");
     }
     await resolveOperatorFranchiseId(context.user.id, context.user.role, []);
-    return next();
+    // oxlint-disable-next-line node/callback-return
+    return await next();
   });
 
 export const franchiseProcedure: typeof protectedProcedure =
@@ -88,6 +89,7 @@ const isRead = (name: string) =>
 
 const recordAuditIfWrite = async (
   actorId: string,
+  franchiseId: string | undefined,
   path: readonly string[],
   input: unknown,
   output: unknown
@@ -98,6 +100,7 @@ const recordAuditIfWrite = async (
   }
   await AuditService.record({
     actorId,
+    franchiseId: franchiseId ?? null,
     action: name,
     entityType: path.slice(0, -1).join("."),
     entityId: uuidOf(input) ?? uuidOf(output),
@@ -119,13 +122,18 @@ const adminOnly = protectedProcedure.use(
 
     // oxlint-disable-next-line node/callback-return
     const result = await next();
-    void recordAuditIfWrite(context.user.id, path, input, result.output);
+    void recordAuditIfWrite(
+      context.user.id,
+      undefined,
+      path,
+      input,
+      result.output
+    );
     return result;
   }
 );
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-export const adminProcedure = adminOnly as typeof protectedProcedure;
+export const adminProcedure = adminOnly;
 
 export async function resolveOperatorFranchiseId(
   userId: string,
@@ -186,18 +194,24 @@ export const operatorProcedure = (
 ) => {
   const proc = protectedProcedure.use(
     async ({ context, next, path }, input) => {
-      await resolveOperatorFranchiseId(
+      const franchiseId = await resolveOperatorFranchiseId(
         context.user.id,
         context.user.role,
         requiredPermissions
       );
+      // oxlint-disable-next-line node/callback-return
       const result = await next();
-      void recordAuditIfWrite(context.user.id, path, input, result.output);
+      void recordAuditIfWrite(
+        context.user.id,
+        franchiseId,
+        path,
+        input,
+        result.output
+      );
       return result;
     }
   );
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return proc as typeof protectedProcedure;
+  return proc;
 };
 
 /**
@@ -212,13 +226,23 @@ const ownerCatalogProcedure = () => {
         message: "Staff cannot manage the catalog.",
       });
     }
-    await resolveOperatorFranchiseId(context.user.id, context.user.role, []);
+    const franchiseId = await resolveOperatorFranchiseId(
+      context.user.id,
+      context.user.role,
+      []
+    );
+    // oxlint-disable-next-line node/callback-return
     const result = await next();
-    void recordAuditIfWrite(context.user.id, path, input, result.output);
+    void recordAuditIfWrite(
+      context.user.id,
+      franchiseId,
+      path,
+      input,
+      result.output
+    );
     return result;
   });
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return proc as typeof protectedProcedure;
+  return proc;
 };
 
 export const catalogProcedure: typeof protectedProcedure = ownerCatalogProcedure();

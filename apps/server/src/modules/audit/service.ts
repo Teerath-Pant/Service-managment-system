@@ -9,6 +9,7 @@ import { paginate } from "@/utils/pagination";
 
 type RecordArgs = {
   actorId: string;
+  franchiseId?: string | null;
   action: string;
   entityType: string;
   entityId?: string | null;
@@ -35,6 +36,7 @@ export const AuditService = {
   /** Never throws: an audit write must not fail the admin's action. */
   record: async ({
     actorId,
+    franchiseId,
     action,
     entityType,
     entityId,
@@ -43,6 +45,7 @@ export const AuditService = {
     try {
       await db.insert(auditLogs).values({
         userId: actorId,
+        franchiseId: franchiseId ?? null,
         action,
         entityType,
         entityId: entityId ?? null,
@@ -66,8 +69,10 @@ export const AuditService = {
     entityType?: string;
     entityId?: string;
     userId?: string;
+    franchiseId?: string;
   }): Promise<OffsetPaginationResult<AuditLogOutput>> => {
-    const { page, pageSize, entityType, entityId, userId } = input;
+    const { page, pageSize, entityType, entityId, userId, franchiseId } =
+      input;
 
     const filters = [];
     if (entityType !== undefined) {
@@ -79,6 +84,9 @@ export const AuditService = {
     if (userId !== undefined) {
       filters.push(eq(auditLogs.userId, userId));
     }
+    if (franchiseId !== undefined) {
+      filters.push(eq(auditLogs.franchiseId, franchiseId));
+    }
     const where = filters.length > 0 ? and(...filters) : undefined;
 
     return await paginate({
@@ -86,8 +94,10 @@ export const AuditService = {
         .select({
           id: auditLogs.id,
           userId: auditLogs.userId,
+          franchiseId: auditLogs.franchiseId,
           actorName: users.name,
           actorEmail: users.email,
+          actorRole: users.role,
           action: auditLogs.action,
           entityType: auditLogs.entityType,
           entityId: auditLogs.entityId,

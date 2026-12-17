@@ -3,9 +3,45 @@ import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
-import { Bell, Building2, Menu, RefreshCw, Shield } from "lucide-react";
-import { useState } from "react";
+import {
+  Bell,
+  Building2,
+  Menu,
+  RefreshCw,
+  Shield,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useStaffContext } from "@/hooks/use-staff-context";
+
+const SOUND_MUTE_STORAGE_KEY = "staff_notif_sound_muted";
+
+function playNotificationChime() {
+  try {
+    const AudioCtx = window.AudioContext;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [587.33, 880];
+    for (const [idx, freq] of notes.entries()) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.05, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.2);
+    }
+    setTimeout(() => {
+      void ctx.close();
+    }, 600);
+  } catch {
+    // Ignore audio context errors when browser blocks autoplay
+  }
+}
 
 type Props = {
   setSidebarOpen: (open: boolean) => void;
@@ -18,8 +54,8 @@ function getActivePageQueryKeys(pathname: string) {
       rpc.dashboard.key(),
       rpc.bookings.listAll.key(),
       rpc.support.listAll.key(),
-      rpc.services.packages.list.key(),
-      rpc.services.categories.list.key(),
+      rpc.franchiseServices.key(),
+      rpc.franchiseWallet.key(),
       rpc.banners.key(),
       rpc.coupons.key(),
     ];
@@ -33,15 +69,11 @@ function getActivePageQueryKeys(pathname: string) {
   if (pathname.startsWith("/customers")) {
     return [rpc.customerProfiles.key()];
   }
-  if (pathname.startsWith("/services") || pathname.startsWith("/service/")) {
-    return [rpc.services.packages.key()];
+  if (pathname.startsWith("/services")) {
+    return [rpc.franchiseServices.key()];
   }
-  if (
-    pathname.startsWith("/categories") ||
-    pathname.startsWith("/category/") ||
-    pathname.startsWith("/subcategory/")
-  ) {
-    return [rpc.services.key()];
+  if (pathname.startsWith("/reports")) {
+    return [rpc.dashboard.key(), rpc.franchiseWallet.key()];
   }
   if (pathname.startsWith("/banners")) {
     return [rpc.banners.key()];
@@ -78,6 +110,14 @@ export default function StaffHeader({
   const location = useLocation();
   const isFetching = useIsFetching();
   const [refreshing, setRefreshing] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(() => {
+    try {
+      return localStorage.getItem(SOUND_MUTE_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const prevUnreadRef = useRef<number | null>(null);
 
   const unreadQuery = useQuery(
     rpc.notifications.unreadCount.queryOptions({
@@ -85,6 +125,35 @@ export default function StaffHeader({
     }),
   );
   const unreadCount = unreadQuery.data?.count ?? 0;
+
+  useEffect(() => {
+    if (unreadQuery.isLoading) {
+      return;
+    }
+    if (
+      prevUnreadRef.current !== null &&
+      unreadCount > prevUnreadRef.current &&
+      !soundMuted
+    ) {
+      playNotificationChime();
+    }
+    prevUnreadRef.current = unreadCount;
+  }, [unreadCount, unreadQuery.isLoading, soundMuted]);
+
+  const toggleSoundMute = () => {
+    setSoundMuted((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SOUND_MUTE_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      if (!next) {
+        playNotificationChime();
+      }
+      return next;
+    });
+  };
 
   const handleRefreshPage = async () => {
     setRefreshing(true);
@@ -140,6 +209,32 @@ export default function StaffHeader({
           <RefreshCw
             className={`h-4 w-4 ${spinning ? "animate-spin text-[#ff8c00]" : ""}`}
           />
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleSoundMute}
+          title={
+            soundMuted
+              ? "Notification chime muted — click to enable"
+              : "Notification chime enabled — click to mute"
+          }
+          aria-label={
+            soundMuted
+              ? "Unmute notification alert sound"
+              : "Mute notification alert sound"
+          }
+          className={`rounded-xl border p-2 shadow-xs transition-colors ${
+            soundMuted
+              ? "border-slate-200/80 bg-white text-slate-400 hover:bg-slate-50"
+              : "border-orange-200/80 bg-orange-50/60 text-[#e67300] hover:bg-orange-100/70"
+          }`}
+        >
+          {soundMuted ? (
+            <VolumeX className="h-4 w-4" />
+          ) : (
+            <Volume2 className="h-4 w-4" />
+          )}
         </button>
 
         <button

@@ -6,17 +6,21 @@ import type {
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Building2,
   Edit2,
+  Eye,
+  Globe,
   ImageOff,
   Loader2,
   Megaphone,
   Plus,
+  ShieldCheck,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { z } from "zod";
-import { ErrorText, inputClass } from "./add-category-modal";
+import { ErrorText, inputClass } from "@/components/staff/shared/form-controls";
 import { ConfirmDeleteDialog } from "./shared/confirm-delete-dialog";
 import ImageUploadField from "./shared/image-upload-field";
 import { PageHeader } from "./shared/page-header";
@@ -39,6 +43,58 @@ const getBannerSubmitLabel = (isPending: boolean, isEditing: boolean) => {
   }
   return isEditing ? "Save Changes" : "Create Banner";
 };
+
+function BannerCustomerPreview({
+  title,
+  subtitle,
+  image,
+  targetLabel,
+}: {
+  title: string;
+  subtitle: string | null;
+  image: string | null | undefined;
+  targetLabel: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          Customer Page Preview
+        </span>
+        <span className="text-[11px] font-semibold text-[#e67300]">
+          {targetLabel}
+        </span>
+      </div>
+      <div className="relative overflow-hidden rounded-2xl border border-orange-100 bg-orange-50">
+        <div className="absolute inset-y-0 right-0 hidden w-1/2 bg-orange-100/60 sm:block" />
+        <div className="relative flex flex-col-reverse items-stretch sm:flex-row sm:items-center">
+          <div className="space-y-2 p-4 sm:w-1/2 sm:p-5">
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
+              <ShieldCheck size={11} /> 100% Verified
+            </span>
+            <p className="text-base font-extrabold leading-snug text-slate-900">
+              {title.trim() === "" ? "Banner Headline" : title}
+            </p>
+            {subtitle !== null && subtitle.trim() !== "" && (
+              <p className="line-clamp-2 text-xs text-slate-600">{subtitle}</p>
+            )}
+          </div>
+          <div className="flex h-28 items-center justify-center p-2.5 sm:h-36 sm:w-1/2">
+            {image === null || image === undefined || image === "" ? (
+              <ImageOff className="h-12 w-12 text-orange-200" />
+            ) : (
+              <img
+                src={image}
+                alt={title || "Banner preview"}
+                className="h-full w-full rounded-xl object-cover"
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function BannerModal({
   initial,
@@ -104,7 +160,7 @@ function BannerModal({
     }
 
     setErrors({});
-    if (isEditing && initial) {
+    if (initial !== undefined && initial !== null) {
       const payload: UpdateBannerInput = {
         id: initial.id,
         title: parsed.data.title,
@@ -250,6 +306,18 @@ function BannerModal({
           </label>
         </div>
 
+        <BannerCustomerPreview
+          title={form.title}
+          subtitle={form.subtitle}
+          image={form.image}
+          targetLabel={
+            form.subCategoryId !== null && form.subCategoryId !== ""
+              ? (subCategories.find((s) => s.id === form.subCategoryId)?.name ??
+                "Sub-category")
+              : "All Service Pages"
+          }
+        />
+
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
           <button
             type="button"
@@ -275,6 +343,7 @@ export default function BannersManager() {
   const [modalTarget, setModalTarget] = useState<"add" | BannerOutput | null>(
     null,
   );
+  const [previewTarget, setPreviewTarget] = useState<BannerOutput | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BannerOutput | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -361,16 +430,18 @@ export default function BannersManager() {
       {!bannersQuery.isLoading && banners.length > 0 && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {banners.map((banner) => {
-            const targetLabel = banner.subCategoryId
-              ? (subCategoryNames.get(banner.subCategoryId) ?? "Sub-category")
-              : "All Service Pages";
+            const targetLabel =
+              banner.subCategoryId !== null && banner.subCategoryId !== ""
+                ? (subCategoryNames.get(banner.subCategoryId) ?? "Sub-category")
+                : "All Service Pages";
+            const isGlobal = banner.franchiseId === null;
             return (
               <div
                 key={banner.id}
                 className="flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
               >
                 <div className="relative aspect-16/9 w-full bg-slate-100">
-                  {banner.image ? (
+                  {banner.image !== null && banner.image !== "" ? (
                     <img
                       src={banner.image}
                       alt={banner.title}
@@ -384,6 +455,23 @@ export default function BannersManager() {
                   <span className="absolute top-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-xs">
                     Order #{banner.sortOrder}
                   </span>
+                  <span
+                    className={`absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold backdrop-blur-xs ${
+                      isGlobal
+                        ? "bg-slate-900/75 text-white"
+                        : "bg-orange-500/90 text-white"
+                    }`}
+                  >
+                    {isGlobal ? (
+                      <>
+                        <Globe size={10} /> Global
+                      </>
+                    ) : (
+                      <>
+                        <Building2 size={10} /> Franchise
+                      </>
+                    )}
+                  </span>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-4">
@@ -394,7 +482,7 @@ export default function BannersManager() {
                     <h3 className="mt-1 text-base font-bold text-slate-900">
                       {banner.title}
                     </h3>
-                    {banner.subtitle && (
+                    {banner.subtitle !== null && banner.subtitle !== "" && (
                       <p className="mt-1 line-clamp-2 text-xs text-slate-500">
                         {banner.subtitle}
                       </p>
@@ -402,52 +490,72 @@ export default function BannersManager() {
                   </div>
 
                   <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={banner.isActive}
-                      aria-label={`Toggle ${banner.title}`}
-                      disabled={togglingId === banner.id}
-                      onClick={() => {
-                        setTogglingId(banner.id);
-                        toggleMutation.mutate({
-                          id: banner.id,
-                          isActive: !banner.isActive,
-                        });
-                      }}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none disabled:opacity-50 ${
-                        banner.isActive ? "bg-emerald-500" : "bg-slate-200"
-                      }`}
-                    >
-                      <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition ${
-                          banner.isActive ? "translate-x-5" : "translate-x-0"
+                    {isGlobal ? (
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">
+                        {banner.isActive ? "Active" : "Inactive"} · View only
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={banner.isActive}
+                        aria-label={`Toggle ${banner.title}`}
+                        disabled={togglingId === banner.id}
+                        onClick={() => {
+                          setTogglingId(banner.id);
+                          toggleMutation.mutate({
+                            id: banner.id,
+                            isActive: !banner.isActive,
+                          });
+                        }}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none disabled:opacity-50 ${
+                          banner.isActive ? "bg-emerald-500" : "bg-slate-200"
                         }`}
-                      />
-                    </button>
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition ${
+                            banner.isActive ? "translate-x-5" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    )}
 
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        aria-label={`Edit ${banner.title}`}
+                        aria-label={`Preview ${banner.title}`}
                         onClick={() => {
-                          setModalTarget(banner);
+                          setPreviewTarget(banner);
                         }}
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-orange-50 hover:text-[#e67300]"
                       >
-                        <Edit2 size={15} />
+                        <Eye size={15} />
                       </button>
-                      <button
-                        type="button"
-                        aria-label={`Delete ${banner.title}`}
-                        onClick={() => {
-                          setDeleteError(null);
-                          setDeleteTarget(banner);
-                        }}
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      {!isGlobal && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label={`Edit ${banner.title}`}
+                            onClick={() => {
+                              setModalTarget(banner);
+                            }}
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${banner.title}`}
+                            onClick={() => {
+                              setDeleteError(null);
+                              setDeleteTarget(banner);
+                            }}
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -464,6 +572,35 @@ export default function BannersManager() {
             setModalTarget(null);
           }}
         />
+      )}
+
+      {previewTarget !== null && (
+        <StaffModal
+          title="Customer Banner Preview"
+          onClose={() => {
+            setPreviewTarget(null);
+          }}
+        >
+          <div className="space-y-4">
+            <BannerCustomerPreview
+              title={previewTarget.title}
+              subtitle={previewTarget.subtitle}
+              image={previewTarget.image}
+              targetLabel={
+                previewTarget.subCategoryId !== null &&
+                previewTarget.subCategoryId !== ""
+                  ? (subCategoryNames.get(previewTarget.subCategoryId) ??
+                    "Sub-category")
+                  : "All Service Pages"
+              }
+            />
+            <p className="text-xs text-slate-500">
+              {previewTarget.franchiseId === null
+                ? "Managed by Super Admin globally across the platform."
+                : "Shown on your franchise area's customer service pages."}
+            </p>
+          </div>
+        </StaffModal>
       )}
 
       {deleteTarget !== null && (

@@ -17,12 +17,16 @@ import {
   coupons,
   couponUsages,
   partnerLocations,
+  partnerEarnings,
   partnerProfiles,
   partnerServices,
+  payments,
+  refunds,
   reviews,
   servicePackages,
   serviceSubCategories,
   users,
+  walletTransactions,
 } from "@repo/db/schema";
 import { Decimal } from "@repo/decimal";
 import type {
@@ -73,13 +77,16 @@ import {
   count,
   desc,
   eq,
+  exists,
+  gte,
   ilike,
   inArray,
+  lt,
   notInArray,
   or,
-  type SQL,
   sql,
 } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 
 import { recordEarning, reverseEarning } from "@/lib/earnings";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
@@ -96,6 +103,12 @@ function generateBookingNumber(): string {
   const ts = Date.now().toString(36).toUpperCase();
   const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `BK-${ts}-${rnd}`;
+}
+
+function dayBounds(isoDate: string) {
+  const start = new Date(`${isoDate}T00:00:00.000+05:30`);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  return { start, end };
 }
 
 async function createBookingInternal(
@@ -1997,20 +2010,81 @@ export const BookingService = {
     input: OffsetPaginationParsed & {
       status?: BookingStatus;
       customerId?: string;
+      partnerId?: string;
+      search?: string;
+      date?: string;
+      todayUnassigned?: boolean;
     },
     franchiseId?: string
   ): Promise<OffsetPaginationResult<AdminBookingOutput>> => {
-    const { page, pageSize, status, customerId } = input;
+    const {
+      page,
+      pageSize,
+      status,
+      customerId,
+      partnerId,
+      search,
+      date,
+      todayUnassigned,
+    } = input;
 
-    const filters = [];
+    const filters: SQL[] = [];
     if (franchiseId !== undefined) {
       filters.push(eq(bookings.franchiseId, franchiseId));
     }
-    if (status !== undefined) {
+    if (todayUnassigned === true) {
+      const istToday = new Date(Date.now() + 5.5 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+      const { start, end } = dayBounds(istToday);
+      filters.push(eq(bookings.status, BookingStatus.pending));
+      const todayCond = or(
+        and(gte(bookings.scheduledAt, start), lt(bookings.scheduledAt, end)),
+        and(gte(bookings.createdAt, start), lt(bookings.createdAt, end))
+      );
+      if (todayCond !== undefined) {
+        filters.push(todayCond);
+      }
+    } else if (status !== undefined) {
       filters.push(eq(bookings.status, status));
+    }
+    if (date !== undefined) {
+      const { start, end } = dayBounds(date);
+      filters.push(gte(bookings.scheduledAt, start), lt(bookings.scheduledAt, end));
     }
     if (customerId !== undefined) {
       filters.push(eq(bookings.customerId, customerId));
+    }
+    if (partnerId !== undefined) {
+      filters.push(
+        exists(
+          db
+            .select({ id: bookingAssignments.id })
+            .from(bookingAssignments)
+            .where(
+              and(
+                eq(bookingAssignments.bookingId, bookings.id),
+                eq(bookingAssignments.partnerId, partnerId),
+                inArray(bookingAssignments.status, [
+                  BookingAssignmentStatus.assigned,
+                  BookingAssignmentStatus.accepted,
+                ])
+              )
+            )
+        )
+      );
+    }
+    if (search !== undefined && search.trim() !== "") {
+      const pattern = `%${search.trim()}%`;
+      const searchCond = or(
+        ilike(bookings.bookingNumber, pattern),
+        ilike(users.name, pattern),
+        ilike(users.phone, pattern),
+        ilike(users.email, pattern)
+      );
+      if (searchCond !== undefined) {
+        filters.push(searchCond);
+      }
     }
     const where = filters.length > 0 ? and(...filters) : undefined;
 
@@ -2026,6 +2100,7 @@ export const BookingService = {
     const [countRow] = await db
       .select({ value: count() })
       .from(bookings)
+      .innerJoin(users, eq(bookings.customerId, users.id))
       .where(where);
 
     const total = countRow?.value ?? 0;
@@ -2071,16 +2146,59 @@ export const BookingService = {
       reviewedBookings.map((r) => r.bookingId)
     );
 
+    const activeAssignments =
+      bookingIds.length > 0
+        ? await db
+            .select({
+              bookingId: bookingAssignments.bookingId,
+              partnerId: bookingAssignments.partnerId,
+              fullName: partnerProfiles.fullName,
+            })
+            .from(bookingAssignments)
+            .innerJoin(
+              partnerProfiles,
+              eq(bookingAssignments.partnerId, partnerProfiles.id)
+            )
+            .where(
+              and(
+                inArray(bookingAssignments.bookingId, bookingIds),
+                inArray(bookingAssignments.status, [
+                  BookingAssignmentStatus.assigned,
+                  BookingAssignmentStatus.accepted,
+                ])
+              )
+            )
+            .orderBy(desc(bookingAssignments.assignedAt))
+        : [];
+
+    const assignedPartnerMap = new Map<
+      string,
+      { partnerId: string; fullName: string }
+    >();
+    for (const a of activeAssignments) {
+      if (!assignedPartnerMap.has(a.bookingId)) {
+        assignedPartnerMap.set(a.bookingId, {
+          partnerId: a.partnerId,
+          fullName: a.fullName,
+        });
+      }
+    }
+
     const details = await bookingContext(bookingIds);
 
-    const items: AdminBookingOutput[] = rows.map((r) => ({
-      ...r.bookings,
-      ...details.get(r.bookings.id),
-      hasReview: reviewedBookingIdSet.has(r.bookings.id),
-      customerName: r.users.name,
-      customerEmail: r.users.email,
-      items: itemsByBookingId.get(r.bookings.id) ?? [],
-    }));
+    const items: AdminBookingOutput[] = rows.map((r) => {
+      const partner = assignedPartnerMap.get(r.bookings.id);
+      return {
+        ...r.bookings,
+        ...details.get(r.bookings.id),
+        assignedPartnerId: partner?.partnerId ?? null,
+        assignedPartnerName: partner?.fullName ?? null,
+        hasReview: reviewedBookingIdSet.has(r.bookings.id),
+        customerName: r.users.name,
+        customerEmail: r.users.email,
+        items: itemsByBookingId.get(r.bookings.id) ?? [],
+      };
+    });
 
     return {
       items,
@@ -2150,6 +2268,79 @@ export const BookingService = {
       )
       .limit(1);
 
+    const [paymentRow] = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.bookingId, bookingId))
+      .orderBy(desc(payments.createdAt))
+      .limit(1);
+
+    let refundSummary: AdminBookingOutput["refund"] = null;
+    if (paymentRow !== undefined) {
+      const [gatewayRefund] = await db
+        .select()
+        .from(refunds)
+        .where(eq(refunds.paymentId, paymentRow.id))
+        .orderBy(desc(refunds.createdAt))
+        .limit(1);
+      if (gatewayRefund !== undefined) {
+        refundSummary = {
+          status: gatewayRefund.status,
+          amount: gatewayRefund.amount,
+          source: "gateway",
+          reason: gatewayRefund.reason,
+          processedAt: gatewayRefund.updatedAt,
+        };
+      }
+    }
+
+    if (refundSummary === null) {
+      const [walletRefund] = await db
+        .select()
+        .from(walletTransactions)
+        .where(
+          and(
+            eq(walletTransactions.bookingId, bookingId),
+            eq(walletTransactions.source, "refund")
+          )
+        )
+        .orderBy(desc(walletTransactions.createdAt))
+        .limit(1);
+      if (walletRefund !== undefined) {
+        refundSummary = {
+          status: "processed",
+          amount: walletRefund.amount,
+          source: "wallet",
+          reason: walletRefund.reason,
+          processedAt: walletRefund.createdAt,
+        };
+      } else {
+        const [cancellationRow] = await db
+          .select()
+          .from(bookingCancellations)
+          .where(eq(bookingCancellations.bookingId, bookingId))
+          .limit(1);
+        if (cancellationRow !== undefined && cancellationRow.refundAmount !== null) {
+          refundSummary = {
+            status:
+              row.bookings.status === BookingStatus.refunded
+                ? "processed"
+                : "pending",
+            amount: cancellationRow.refundAmount,
+            source: "cancellation",
+            reason: cancellationRow.reason,
+            processedAt: cancellationRow.cancelledAt,
+          };
+        }
+      }
+    }
+
+    const [earningRow] = await db
+      .select()
+      .from(partnerEarnings)
+      .where(eq(partnerEarnings.bookingId, bookingId))
+      .limit(1);
+
     return {
       ...row.bookings,
       ...(await bookingContext([bookingId])).get(bookingId),
@@ -2159,6 +2350,28 @@ export const BookingService = {
       customerName: row.users.name,
       customerEmail: row.users.email,
       items: bookingItemRows,
+      payment:
+        paymentRow === undefined
+          ? null
+          : {
+              status: paymentRow.paymentStatus,
+              amount: paymentRow.amount,
+              gateway: paymentRow.gateway,
+              gatewayTransactionId: paymentRow.gatewayTransactionId,
+              paidAt: paymentRow.paidAt,
+            },
+      refund: refundSummary,
+      earningSplit:
+        earningRow === undefined
+          ? null
+          : {
+              grossAmount: earningRow.grossAmount,
+              partnerShare: earningRow.netAmount,
+              franchiseShare: earningRow.franchiseFee,
+              royalty: earningRow.platformFee,
+              status: earningRow.status,
+              availableAt: earningRow.availableAt,
+            },
       images: await db
         .select()
         .from(bookingImages)

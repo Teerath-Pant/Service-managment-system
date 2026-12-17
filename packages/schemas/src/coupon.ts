@@ -27,6 +27,7 @@ export const validateCouponSchema = z.object({
 
 export const couponOutputSchema = z.object({
   id: z.uuid(),
+  franchiseId: z.uuid().nullable().optional(),
   code: z.string(),
   title: z.string(),
   discountType: z.enum(DiscountType.values),
@@ -35,6 +36,7 @@ export const couponOutputSchema = z.object({
   minimumOrder: z.string(),
   usageLimit: z.number().int().nullable(),
   usedCount: z.number().int(),
+  totalDiscountGranted: z.string().optional(),
   startsAt: z.date(),
   expiresAt: z.date(),
   isActive: z.boolean(),

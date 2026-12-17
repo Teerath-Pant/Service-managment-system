@@ -4,6 +4,7 @@ import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  BarChart3,
   Bell,
   Briefcase,
   CalendarDays,
@@ -12,7 +13,6 @@ import {
   LifeBuoy,
   LogOut,
   Megaphone,
-  Shapes,
   ShieldCheck,
   Ticket,
   Users,
@@ -52,12 +52,12 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
   const canSupport = hasPermission(StaffPermission.manage_support);
-  // The catalog (categories, services, packages) belongs to the admin and the
-  // franchise owner. Staff run banners and coupons.
-  const canServices = false;
+  const canServices = hasPermission(StaffPermission.manage_franchise_services);
+  const canReports = hasPermission(StaffPermission.view_reports);
   const canBanners = hasPermission(StaffPermission.manage_banners);
   const canCoupons = hasPermission(StaffPermission.manage_coupons);
-  const showCatalogSection = canServices || canBanners || canCoupons;
+  const showCatalogSection =
+    canServices || canReports || canBanners || canCoupons;
 
   const handleSignOut = async () => {
     await signOutStaff();
@@ -177,39 +177,24 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
           {showCatalogSection && (
             <div className="pt-3">
               <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                Catalog &amp; Marketing
+                Services, Marketing &amp; Insights
               </p>
             </div>
           )}
 
           {canServices && (
-            <>
-              <Link
-                to="/categories"
-                onClick={() => {
-                  setSidebarOpen(false);
-                }}
-                className={navLinkBase}
-                inactiveProps={{ className: navInactive }}
-                activeProps={{ className: navActive }}
-              >
-                <Shapes className="h-4.5 w-4.5 shrink-0" />
-                <span>Categories</span>
-              </Link>
-
-              <Link
-                to="/services"
-                onClick={() => {
-                  setSidebarOpen(false);
-                }}
-                className={navLinkBase}
-                inactiveProps={{ className: navInactive }}
-                activeProps={{ className: navActive }}
-              >
-                <Layers className="h-4.5 w-4.5 shrink-0" />
-                <span>Services</span>
-              </Link>
-            </>
+            <Link
+              to="/services"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <Layers className="h-4.5 w-4.5 shrink-0" />
+              <span>Services &amp; Pricing</span>
+            </Link>
           )}
 
           {canBanners && (
@@ -239,6 +224,21 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
             >
               <Ticket className="h-4.5 w-4.5 shrink-0" />
               <span>Coupons</span>
+            </Link>
+          )}
+
+          {canReports && (
+            <Link
+              to="/reports"
+              onClick={() => {
+                setSidebarOpen(false);
+              }}
+              className={navLinkBase}
+              inactiveProps={{ className: navInactive }}
+              activeProps={{ className: navActive }}
+            >
+              <BarChart3 className="h-4.5 w-4.5 shrink-0" />
+              <span>Reports</span>
             </Link>
           )}
 
