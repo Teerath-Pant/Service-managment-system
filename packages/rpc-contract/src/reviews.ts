@@ -16,6 +16,7 @@ export const reviewsContract = {
     .input(offsetPaginationInputSchema.extend({ partnerId: z.uuid() }))
     .output(offsetPaginationOutputSchema(partnerReviewOutputSchema)),
   getMyReviews: oc
-    .input(offsetPaginationInputSchema)
+    // bookingId: only the review of that booking.
+    .input(offsetPaginationInputSchema.extend({ bookingId: z.uuid().optional() }))
     .output(offsetPaginationOutputSchema(reviewOutputSchema)),
 };

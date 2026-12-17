@@ -13,7 +13,7 @@ import type {
   ReviewOutput,
 } from "@repo/schemas/review";
 import { BookingAssignmentStatus, BookingStatus } from "@repo/shared/enums";
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
@@ -126,11 +126,14 @@ export const ReviewService = {
     ),
 
   getMyReviews: async (
-    input: OffsetPaginationParsed,
+    input: OffsetPaginationParsed & { bookingId?: string },
     userId: string
   ): Promise<OffsetPaginationResult<ReviewOutput>> => {
-    const { page, pageSize } = input;
-    const where = eq(reviews.customerId, userId);
+    const { page, pageSize, bookingId } = input;
+    const where = and(
+      eq(reviews.customerId, userId),
+      bookingId === undefined ? undefined : eq(reviews.bookingId, bookingId)
+    );
 
     return await paginate({
       query: db

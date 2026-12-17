@@ -96,10 +96,21 @@ export const useAssignedPartnerLocation = (id: string, enabled: boolean) =>
   useQuery({ ...rpc.bookings.getAssignedPartnerLocation.queryOptions({ input: { id } }), enabled, retry: false });
 
 export const useMyReviews = () => useQuery(rpc.reviews.getMyReviews.queryOptions({ input: { page: 1, pageSize: 50 } }));
+/** The customer's own review of one booking, if any, filtered by the server. */
+export const useBookingReview = (bookingId: string) =>
+  useQuery({ ...rpc.reviews.getMyReviews.queryOptions({ input: { page: 1, pageSize: 1, bookingId } }), select: (r) => r.items[0] });
 
 export const useCancelBooking =() => useMutation(rpc.bookings.cancel.mutationOptions({ onSuccess: () => void refreshBookings() }));
 export const useRescheduleBooking = () => useMutation(rpc.bookings.reschedule.mutationOptions({ onSuccess: () => void refreshBookings() }));
-export const useCreateReview = () => useMutation(rpc.reviews.create.mutationOptions({ onSuccess: () => void refreshBookings() }));
+export const useCreateReview = () =>
+  useMutation(
+    rpc.reviews.create.mutationOptions({
+      onSuccess: () => {
+        void refreshBookings();
+        void queryClient.invalidateQueries({ queryKey: rpc.reviews.key() });
+      },
+    }),
+  );
 
 /** Books everything in the cart; the server empties the cart. */
 export const useBookByCart = () =>

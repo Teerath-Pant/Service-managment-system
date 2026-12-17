@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  Easing,
   interpolate,
   useAnimatedStyle,
   useSharedValue,
@@ -10,90 +11,154 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
+import { Image } from 'expo-image';
 
-import { Cover } from '@/components/shared/ui/cover';
-import { common } from '@/constants/colors';
-import { useTheme } from '@/lib/shared/use-theme';
+import { brand, common } from '@/constants/colors';
 
-import type { Chip, Slide } from './data';
-
-const STAGE = 300;
-const PLATE = 200;
+import type { Slide } from './data';
 
 type Props = { slide: Slide; index: number; x: SharedValue<number>; width: number };
+type Drift = { x: SharedValue<number>; width: number; index: number };
 
-/** One onboarding page. The tile and chips move at different speeds as you swipe (parallax). */
+/**
+ * One onboarding page on the splash blue. Each page lays its photos out its own way (fan, bento, price tag); the
+ * layers drift at different speeds as you swipe (parallax), then white copy.
+ */
 export function SlideView({ slide, index, x, width }: Props) {
-  const theme = useTheme();
-
-  // Page progress: -1 (page to the right), 0 (on screen), 1 (page to the left).
-  const plate = useAnimatedStyle(() => {
-    const p = Math.max(-1, Math.min(1, x.value / width - index));
-    return {
-      transform: [
-        { translateX: interpolate(p, [-1, 0, 1], [width * 0.3, 0, -width * 0.3]) },
-        { rotate: `${interpolate(p, [-1, 0, 1], [30, 0, -30])}deg` },
-        { scale: interpolate(Math.abs(p), [0, 1], [1, 0.8]) },
-      ],
-    };
-  });
-  const near = useAnimatedStyle(() => {
-    const p = Math.max(-1, Math.min(1, x.value / width - index));
-    return { transform: [{ translateX: interpolate(p, [-1, 0, 1], [width * 0.6, 0, -width * 0.6]) }] };
-  });
-  const far = useAnimatedStyle(() => {
-    const p = Math.max(-1, Math.min(1, x.value / width - index));
-    return { transform: [{ translateX: interpolate(p, [-1, 0, 1], [width * 0.9, 0, -width * 0.9]) }] };
-  });
+  const drift = { x, width, index };
   const copy = useAnimatedStyle(() => {
-    const p = Math.abs(x.value / width - index);
+    const p = Math.abs(x.get() / width - index);
     return { opacity: interpolate(p, [0, 0.6], [1, 0], 'clamp'), transform: [{ translateY: interpolate(p, [0, 1], [0, 24], 'clamp') }] };
   });
+  const Layout = slide.layout === 'fan' ? Fan : slide.layout === 'bento' ? Bento : PriceTag;
 
   return (
     <View style={[styles.slide, { width }]}>
       <View style={styles.stageWrap}>
-        <View style={styles.stage}>
-          <Svg width={STAGE} height={STAGE} style={StyleSheet.absoluteFill}>
-            <Circle cx={STAGE / 2} cy={STAGE / 2} r={STAGE / 2 - 2} stroke={theme.line} strokeWidth={1.5} fill="none" />
-            <Circle cx={STAGE / 2} cy={STAGE / 2} r={STAGE / 2 - 30} fill={slide.art.bg} fillOpacity={theme.isDark ? 0.08 : 0.45} />
-          </Svg>
-          <Animated.View style={[styles.plate, { borderColor: theme.surface }, plate]}>
-            <Cover art={slide.art} alt="" width={PLATE} height={PLATE} iconSize={84} style={styles.platePhoto} />
-          </Animated.View>
-          <Animated.View style={[styles.chipTop, near]}>
-            <FloatingChip chip={slide.chips[0]} delay={0} />
-          </Animated.View>
-          <Animated.View style={[styles.chipBottom, far]}>
-            <FloatingChip chip={slide.chips[1]} delay={700} />
-          </Animated.View>
-        </View>
+        <Layout slide={slide} drift={drift} />
       </View>
       <Animated.View style={[styles.copy, copy]}>
-        <Text style={[styles.title, { color: theme.fg }]}>{slide.title}</Text>
-        <Text style={[styles.body, { color: theme.muted }]}>{slide.body}</Text>
+        <Text style={styles.title}>{slide.title}</Text>
+        <Text style={styles.body}>{slide.body}</Text>
       </Animated.View>
     </View>
   );
 }
 
-/** Small label card that bobs gently. */
-function FloatingChip({ chip, delay }: { chip: Chip; delay: number }) {
-  const theme = useTheme();
+type LayoutProps = { slide: Slide; drift: Drift };
+
+/** Three tall cards fanned out like a hand of cards, the middle one on top. */
+function Fan({ slide, drift }: LayoutProps) {
+  const back = useDrift(drift, 0.3, 6);
+  const leftCard = useDrift(drift, 0.5, 12);
+  const rightCard = useDrift(drift, 0.7, -12);
+  const near = useDrift(drift, 0.9, 0);
+  return (
+    <View style={styles.fanStage}>
+      <Animated.View style={[styles.fanSlot, leftCard]}>
+        <Photo source={slide.photos[1]} style={[styles.fanCard, styles.fanLeft]} />
+      </Animated.View>
+      <Animated.View style={[styles.fanSlot, rightCard]}>
+        <Photo source={slide.photos[2]} style={[styles.fanCard, styles.fanRight]} />
+      </Animated.View>
+      <Animated.View style={[styles.fanSlot, back]}>
+        <Photo source={slide.photos[0]} style={[styles.fanCard, styles.fanMiddle]} />
+      </Animated.View>
+      <Animated.View style={[styles.fanFactTop, near]}>
+        <Fact label={slide.facts[0]} delay={0} />
+      </Animated.View>
+      <Animated.View style={[styles.fanFactBottom, near]}>
+        <Fact label={slide.facts[1]} delay={700} />
+      </Animated.View>
+    </View>
+  );
+}
+
+/** Bento grid: one tall photo on the left, two square ones stacked on the right. */
+function Bento({ slide, drift }: LayoutProps) {
+  const tall = useDrift(drift, 0.3, 0);
+  const top = useDrift(drift, 0.55, 0);
+  const bottom = useDrift(drift, 0.8, 0);
+  return (
+    <View style={styles.bento}>
+      <Animated.View style={tall}>
+        <Photo source={slide.photos[0]} style={styles.bentoTall} />
+        <View style={styles.bentoFact}>
+          <Fact label={slide.facts[0]} delay={0} />
+        </View>
+      </Animated.View>
+      <View style={styles.bentoColumn}>
+        <Animated.View style={top}>
+          <Photo source={slide.photos[1]} style={styles.bentoSquare} />
+        </Animated.View>
+        <Animated.View style={bottom}>
+          <Photo source={slide.photos[2]} style={styles.bentoSquare} />
+        </Animated.View>
+      </View>
+      <Animated.View style={[styles.bentoFactTop, bottom]}>
+        <Fact label={slide.facts[1]} delay={700} />
+      </Animated.View>
+    </View>
+  );
+}
+
+/** A wide photo with a white card of the two facts resting on it, and a small photo tilted on the corner. */
+function PriceTag({ slide, drift }: LayoutProps) {
+  const wide = useDrift(drift, 0.3, 4);
+  const corner = useDrift(drift, 0.6, -10);
+  const card = useDrift(drift, 0.85, 0);
+  return (
+    <View style={styles.tagStage}>
+      <Animated.View style={wide}>
+        <Photo source={slide.photos[0]} style={styles.tagWide} />
+      </Animated.View>
+      <Animated.View style={[styles.tagCorner, corner]}>
+        <Photo source={slide.photos[1]} style={styles.tagSmall} />
+      </Animated.View>
+      <Animated.View style={[styles.tagCard, styles.shadow, card]}>
+        {slide.facts.map((f) => (
+          <View key={f} style={styles.tagLine}>
+            <Text style={styles.tagFact}>{f}</Text>
+          </View>
+        ))}
+      </Animated.View>
+    </View>
+  );
+}
+
+function Photo({ source, style }: { source: Slide['photos'][number]; style: object }) {
+  return (
+    <View style={[styles.photo, styles.shadow, style]}>
+      <Image source={source} alt="" style={styles.fill} contentFit="cover" transition={200} />
+    </View>
+  );
+}
+
+/** Parallax for one layer: page progress -1 (to the right), 0 (on screen), 1 (to the left), moved at `speed`. */
+function useDrift({ x, width, index }: Drift, speed: number, turn: number) {
+  return useAnimatedStyle(() => {
+    const p = Math.max(-1, Math.min(1, x.get() / width - index));
+    return {
+      transform: [
+        { translateX: interpolate(p, [-1, 0, 1], [width * speed, 0, -width * speed]) },
+        { rotate: `${interpolate(p, [-1, 0, 1], [turn, 0, -turn])}deg` },
+        { scale: interpolate(Math.abs(p), [0, 1], [1, 0.85]) },
+      ],
+    };
+  });
+}
+
+/** White pill with a short fact, bobbing gently. */
+function Fact({ label, delay }: { label: string; delay: number }) {
   const y = useSharedValue(0);
   useEffect(() => {
-    y.set(withDelay(delay, withRepeat(withSequence(withTiming(-6, { duration: 1400 }), withTiming(0, { duration: 1400 })), -1)));
+    const ease = Easing.inOut(Easing.quad);
+    y.set(withDelay(delay, withRepeat(withSequence(withTiming(-6, { duration: 1400, easing: ease }), withTiming(0, { duration: 1400, easing: ease })), -1)));
   }, [delay, y]);
-  const bob = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  const Icon = chip.icon;
-
+  const bob = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
   return (
-    <Animated.View style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.line }, bob]}>
-      <View style={[styles.chipIcon, { backgroundColor: theme.accentSoft }]}>
-        <Icon size={14} color={theme.accentInk} strokeWidth={2.4} />
-      </View>
-      <Text style={[styles.chipLabel, { color: theme.fg }]}>{chip.label}</Text>
+    <Animated.View style={[styles.fact, styles.shadow, bob]}>
+      <Text style={styles.factLabel}>{label}</Text>
     </Animated.View>
   );
 }
@@ -101,39 +166,46 @@ function FloatingChip({ chip, delay }: { chip: Chip; delay: number }) {
 const styles = StyleSheet.create({
   slide: { flex: 1 },
   stageWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  stage: { width: STAGE, height: STAGE, alignItems: 'center', justifyContent: 'center' },
-  plate: {
-    width: PLATE + 8,
-    height: PLATE + 8,
-    borderRadius: (PLATE + 8) / 2,
-    borderWidth: 4,
-    shadowColor: common.shadow,
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
+  fill: { width: '100%', height: '100%' },
+  photo: { overflow: 'hidden', backgroundColor: brand.blueDeep },
+  shadow: {
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
     shadowOffset: { width: 0, height: 12 },
-    elevation: 8,
+    elevation: 10,
   },
-  platePhoto: { borderRadius: PLATE / 2 },
-  chipTop: { position: 'absolute', top: 28, left: -18 },
-  chipBottom: { position: 'absolute', bottom: 34, right: -18 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    height: 38,
-    paddingLeft: 6,
-    paddingRight: 12,
-    borderRadius: 19,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: common.shadow,
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
-  },
-  chipIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  chipLabel: { fontSize: 13, fontWeight: '700' },
+
+  // Fan
+  fanStage: { width: 330, height: 320, alignItems: 'center', justifyContent: 'center' },
+  fanSlot: { position: 'absolute' },
+  fanCard: { width: 168, height: 228, borderRadius: 24 },
+  fanLeft: { transform: [{ translateX: -78 }, { translateY: 16 }, { rotate: '-14deg' }] },
+  fanRight: { transform: [{ translateX: 78 }, { translateY: 16 }, { rotate: '14deg' }] },
+  fanMiddle: { transform: [{ translateY: -6 }] },
+  fanFactTop: { position: 'absolute', top: 6, left: 0 },
+  fanFactBottom: { position: 'absolute', bottom: 8, right: 0 },
+
+  // Bento
+  bento: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  bentoTall: { width: 156, height: 296, borderRadius: 26 },
+  bentoColumn: { gap: 14 },
+  bentoSquare: { width: 140, height: 141, borderRadius: 22 },
+  bentoFact: { position: 'absolute', bottom: 18, left: -14 },
+  bentoFactTop: { position: 'absolute', top: -14, right: -10 },
+
+  // Price tag
+  tagStage: { width: 310, height: 320, alignItems: 'center' },
+  tagWide: { width: 290, height: 210, borderRadius: 28, marginTop: 20 },
+  tagCorner: { position: 'absolute', top: 0, right: -4 },
+  tagSmall: { width: 96, height: 96, borderRadius: 20, transform: [{ rotate: '8deg' }] },
+  tagCard: { position: 'absolute', bottom: 0, left: 30, right: 30, padding: 14, borderRadius: 16, backgroundColor: common.white, gap: 8 },
+  tagLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tagFact: { fontSize: 13, fontWeight: '700', color: brand.blueDeep },
+
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 36, paddingHorizontal: 14, borderRadius: 10, backgroundColor: common.white },
+  factLabel: { fontSize: 13, fontWeight: '800', color: brand.blueDeep },
   copy: { paddingHorizontal: 28, paddingBottom: 8, alignItems: 'center' },
-  title: { fontSize: 30, lineHeight: 35, fontWeight: '800', letterSpacing: -1, textAlign: 'center' },
-  body: { fontSize: 15.5, lineHeight: 22, textAlign: 'center', marginTop: 12, maxWidth: 340 },
+  title: { fontSize: 30, lineHeight: 35, fontWeight: '800', letterSpacing: -1, textAlign: 'center', color: common.white },
+  body: { fontSize: 15.5, lineHeight: 22, textAlign: 'center', marginTop: 12, maxWidth: 340, color: 'rgba(255,255,255,0.82)' },
 });
