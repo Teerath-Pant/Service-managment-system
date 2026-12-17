@@ -18,8 +18,6 @@ function getActivePageQueryKeys(pathname: string) {
       rpc.dashboard.key(),
       rpc.bookings.listAll.key(),
       rpc.support.listAll.key(),
-      rpc.services.packages.list.key(),
-      rpc.services.categories.list.key(),
       rpc.banners.key(),
       rpc.coupons.key(),
     ];
@@ -32,16 +30,6 @@ function getActivePageQueryKeys(pathname: string) {
   }
   if (pathname.startsWith("/customers")) {
     return [rpc.customerProfiles.key()];
-  }
-  if (pathname.startsWith("/services") || pathname.startsWith("/service/")) {
-    return [rpc.services.packages.key()];
-  }
-  if (
-    pathname.startsWith("/categories") ||
-    pathname.startsWith("/category/") ||
-    pathname.startsWith("/subcategory/")
-  ) {
-    return [rpc.services.key()];
   }
   if (pathname.startsWith("/banners")) {
     return [rpc.banners.key()];

@@ -8,10 +8,8 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock,
-  Layers,
   LifeBuoy,
   Megaphone,
-  Shapes,
   Ticket,
   Users,
 } from "lucide-react";
@@ -22,9 +20,6 @@ import { useStaffContext } from "@/hooks/use-staff-context";
 export function StaffDashboardStats() {
   const { hasPermission } = useStaffContext();
   const canBookings = hasPermission(StaffPermission.manage_bookings);
-  // The catalog (categories, services, packages) belongs to the admin and the
-  // franchise owner. Staff run banners and coupons.
-  const canServices = false;
   const canPartners = hasPermission(
     StaffPermission.manage_partners,
     StaffPermission.verify_partners,
@@ -37,22 +32,6 @@ export function StaffDashboardStats() {
   const statsQuery = useQuery(
     rpc.dashboard.getAdminStats.queryOptions({
       refetchInterval: pollEvery(30_000),
-    }),
-  );
-
-  const servicesQuery = useQuery(
-    rpc.services.packages.list.queryOptions({
-      input: { page: 1, pageSize: 1 },
-      refetchInterval: pollEvery(30_000),
-      enabled: canServices,
-    }),
-  );
-
-  const categoriesQuery = useQuery(
-    rpc.services.categories.list.queryOptions({
-      input: { page: 1, pageSize: 1 },
-      refetchInterval: pollEvery(30_000),
-      enabled: canServices,
     }),
   );
 
@@ -148,24 +127,6 @@ export function StaffDashboardStats() {
       tone: "rose",
       to: "/support",
       visible: canSupport,
-    },
-    {
-      label: "Service Categories",
-      value: categoriesQuery.data?.total,
-      badge: "Taxonomy",
-      icon: Shapes,
-      tone: "slate",
-      to: "/categories",
-      visible: canServices,
-    },
-    {
-      label: "Total Services",
-      value: servicesQuery.data?.total,
-      badge: "Catalog",
-      icon: Layers,
-      tone: "blue",
-      to: "/services",
-      visible: canServices,
     },
     {
       label: "Banners",

@@ -5,7 +5,6 @@ import {
   CalendarDays,
   LayoutDashboard,
   LifeBuoy,
-  Shapes,
   Users,
 } from "lucide-react";
 import { StaffDashboardStats } from "@/components/staff/dashboard/staff-dashboard-stats";
@@ -27,9 +26,6 @@ function StaffDashboardIndex() {
     StaffPermission.verify_partners,
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
-  // The catalog (categories, services, packages) belongs to the admin and the
-  // franchise owner. Staff run banners and coupons.
-  const canServices = false;
   const canSupport = hasPermission(StaffPermission.manage_support);
 
   return (
@@ -73,15 +69,6 @@ function StaffDashboardIndex() {
               >
                 <LifeBuoy className="h-3.5 w-3.5 text-slate-500" />
                 <span>Support</span>
-              </Link>
-            )}
-            {canServices && (
-              <Link
-                to="/categories"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
-              >
-                <Shapes className="h-3.5 w-3.5 text-slate-500" />
-                <span>Categories</span>
               </Link>
             )}
             {canBookings && (
