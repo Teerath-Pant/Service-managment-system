@@ -4,17 +4,19 @@ import Animated, { FadeIn, useAnimatedScrollHandler, useSharedValue } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { Button } from '@/components/shared/ui/button';
+import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PageDots } from '@/components/shared/ui/page-dots';
 import { Logo } from '@/components/shared/ui/logo';
+import { Tap } from '@/components/shared/ui/tap';
 import { ONBOARDED_KEY } from '@/constants/app';
-import { useTheme } from '@/lib/shared/use-theme';
+import { brand, common } from '@/constants/colors';
 
 import { SlideView } from '@/components/shared/onboarding/slide-view';
 import { SLIDES } from '@/components/shared/onboarding/data';
 
+/** First-run intro, on the splash screen's blue so the two feel like one: three photo pages, then sign in. */
 export default function OnboardingScreen() {
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const pager = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
@@ -37,12 +39,14 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 16 }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 16 }]}>
+      <StatusBar style="light" />
+      <LinearGradient colors={[brand.blue, brand.blue, brand.blueDeep]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
       <View style={styles.top}>
-        <Logo height={30} />
+        <Logo height={30} white />
         {last ? null : (
           <Pressable role="button" aria-label="Skip introduction" hitSlop={12} onPress={finish}>
-            <Text style={[styles.skip, { color: theme.muted }]}>Skip</Text>
+            <Text style={styles.skip}>Skip</Text>
           </Pressable>
         )}
       </View>
@@ -63,19 +67,26 @@ export default function OnboardingScreen() {
       </Animated.ScrollView>
 
       <View style={styles.bottom}>
-        <PageDots count={SLIDES.length} x={x} width={width} color={theme.fg} />
-        <Animated.View key={last ? 'start' : 'next'} entering={FadeIn.duration(200)}>
-          <Button label={last ? 'Get started' : 'Next'} onPress={next} />
-        </Animated.View>
+        <PageDots count={SLIDES.length} x={x} width={width} color={common.white} />
+        {/* White button on the blue, square-ish like the rest of the app. */}
+        <Tap label={last ? 'Get started' : 'Next'} onPress={next} to={0.97}>
+          <View style={styles.button}>
+            <Animated.Text key={last ? 'start' : 'next'} entering={FadeIn.duration(200)} style={styles.buttonText}>
+              {last ? 'Get started' : 'Next'}
+            </Animated.Text>
+          </View>
+        </Tap>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flex: 1, backgroundColor: brand.blue },
   top: { height: 52, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  skip: { fontSize: 15, fontWeight: '600' },
+  skip: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
   pager: { flex: 1 },
   bottom: { paddingHorizontal: 20, paddingTop: 20, gap: 22 },
+  button: { height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: common.white },
+  buttonText: { fontSize: 16.5, fontWeight: '800', color: brand.blue },
 });

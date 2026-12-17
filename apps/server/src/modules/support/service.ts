@@ -187,7 +187,10 @@ export const SupportService = {
       eq(supportTickets.userId, userId),
       input.status === undefined
         ? undefined
-        : eq(supportTickets.status, input.status)
+        : eq(supportTickets.status, input.status),
+      input.bookingId === undefined
+        ? undefined
+        : eq(supportTickets.bookingId, input.bookingId)
     );
 
     return await paginate({

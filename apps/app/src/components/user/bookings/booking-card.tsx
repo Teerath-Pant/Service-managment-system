@@ -25,7 +25,7 @@ export function BookingCard({ booking: b }: { booking: BookingSummary }) {
   const rate = b.status === 'completed' && !b.hasReview;
 
   const tile = upcoming
-    ? { Icon: CalendarClock, bg: theme.iconSoft, ink: theme.icon }
+    ? { Icon: CalendarClock, bg: theme.field, ink: theme.muted }
     : cancelled
       ? { Icon: CircleX, bg: theme.dangerSoft, ink: theme.danger }
       : { Icon: CircleCheck, bg: theme.goodSoft, ink: theme.good };
@@ -71,7 +71,6 @@ export function BookingCard({ booking: b }: { booking: BookingSummary }) {
             ) : null}
             <Text numberOfLines={1} style={[styles.note, { color: theme.muted }]}>
               #{b.bookingNumber} · <Text style={cancelled && styles.struck}>{money(Number(b.totalAmount))}</Text>
-              {upcoming ? ' · pay after service' : ''}
             </Text>
           </View>
           <ChevronRight size={20} color={theme.fg} strokeWidth={2.2} />
