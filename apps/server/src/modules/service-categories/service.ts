@@ -17,6 +17,7 @@ import { eq, count, asc } from "drizzle-orm";
 
 import { assertEditable, canSee, visibleTo } from "@/lib/catalog-scope";
 import type { Viewer, WriteScope } from "@/lib/catalog-scope";
+import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
@@ -145,13 +146,25 @@ export const ServiceCategoryService = {
       },
     });
 
+    // In a franchise area its own prices replace the global ones here too.
+    const overrides =
+      viewer.all || viewer.franchiseId === null
+        ? undefined
+        : await franchisePriceOverrides(
+            db,
+            viewer.franchiseId,
+            results.flatMap((c) => c.subCategories.flatMap((s) => s.packages.map((p) => p.id)))
+          );
+
     return results
       .filter((category) => canSee(category.franchiseId, viewer))
       .map((category) => {
       const packages = category.subCategories
         .filter((sub) => canSee(sub.franchiseId, viewer))
         .flatMap((sub) =>
-          sub.packages.filter((pkg) => canSee(pkg.franchiseId, viewer))
+          sub.packages
+            .filter((pkg) => canSee(pkg.franchiseId, viewer))
+            .map((pkg) => withFranchisePrice(pkg, overrides?.get(pkg.id)))
         );
       return {
         id: category.id,
@@ -163,6 +176,7 @@ export const ServiceCategoryService = {
         isFeatured: category.isFeatured,
         sortOrder: category.sortOrder,
         createdAt: category.createdAt,
+        franchiseId: category.franchiseId,
         updatedAt: category.updatedAt,
         packages,
       };

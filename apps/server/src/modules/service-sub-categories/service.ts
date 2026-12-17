@@ -128,6 +128,7 @@ export const ServiceSubCategoryService = {
           description: serviceSubCategories.description,
           image: serviceSubCategories.image,
           isActive: serviceSubCategories.isActive,
+          franchiseId: serviceSubCategories.franchiseId,
           createdAt: serviceSubCategories.createdAt,
           updatedAt: serviceSubCategories.updatedAt,
         })

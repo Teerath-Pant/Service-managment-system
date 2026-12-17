@@ -15,7 +15,7 @@ import type {
 import type { SQL } from "drizzle-orm";
 import { eq, count, and, desc, getColumns } from "drizzle-orm";
 
-import { assertEditable, assertParentUsable, visibleTo } from "@/lib/catalog-scope";
+import { assertEditable, assertParentUsable, canSee, visibleTo } from "@/lib/catalog-scope";
 import type { Viewer, WriteScope } from "@/lib/catalog-scope";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { imageUploader } from "@/utils/image-uploader";
@@ -171,7 +171,10 @@ export const ServicePackageService = {
     };
   },
 
-  get: async (input: IdInputParsed): Promise<ServicePackageOutput> => {
+  get: async (
+    input: IdInputParsed,
+    viewer: Viewer = { all: true }
+  ): Promise<ServicePackageOutput> => {
     const row = await db.query.servicePackages.findFirst({
       where: { ...input },
     });
@@ -184,6 +187,19 @@ export const ServicePackageService = {
       );
     }
 
-    return row;
+    // Another franchise's own service is not visible here.
+    if (!canSee(row.franchiseId, viewer)) {
+      throw new DatabaseError(
+        "Failed to get service packages",
+        "NOT_FOUND",
+        "serviceCategories"
+      );
+    }
+
+    if (viewer.all || viewer.franchiseId === null) {
+      return row;
+    }
+    const overrides = await franchisePriceOverrides(db, viewer.franchiseId, [row.id]);
+    return withFranchisePrice(row, overrides.get(row.id));
   },
 };

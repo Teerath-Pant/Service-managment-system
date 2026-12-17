@@ -2,13 +2,14 @@ import { ORPCError } from "@orpc/server";
 import { db } from "@repo/db";
 import type { DbClient } from "@repo/db";
 import {
+  addresses,
   franchiseServices,
   serviceCategories,
   servicePackages,
   serviceSubCategories,
 } from "@repo/db/schema";
 import { FranchiseServiceStatus } from "@repo/shared/enums";
-import { and, eq, inArray, ne, notInArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, notInArray } from "drizzle-orm";
 
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 
@@ -30,6 +31,21 @@ export async function browseFranchiseId(
     }
     throw error;
   }
+}
+
+/**
+ * Where a signed-in customer is browsing from: the postal code of their default
+ * address (else the newest one). Lets the server pick the franchise by itself,
+ * so apps need not send a postal code with every catalog call.
+ */
+export async function customerPostalCode(userId: string): Promise<string | undefined> {
+  const [row] = await db
+    .select({ postalCode: addresses.postalCode })
+    .from(addresses)
+    .where(and(eq(addresses.userId, userId), isNull(addresses.deletedAt)))
+    .orderBy(desc(addresses.isDefault), desc(addresses.createdAt))
+    .limit(1);
+  return row?.postalCode;
 }
 
 const disabledPackageIds = (franchiseId: string) =>

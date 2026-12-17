@@ -9,6 +9,9 @@ import type {
 } from "@repo/schemas/cart";
 import { eq } from "drizzle-orm";
 
+import { browseFranchiseId, customerPostalCode } from "@/lib/franchise-services";
+import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
+
 // ------------------------------------
 // Private helpers
 // ------------------------------------
@@ -58,15 +61,36 @@ async function loadCart(
     throw new DatabaseError("Cart not found", "NOT_FOUND", "carts");
   }
 
+  // Same price the booking will charge: the franchise of the customer's address
+  // sets its own price, the global one is the fallback.
+  const franchiseId = await browseFranchiseId(await customerPostalCode(userId));
+  const overrides =
+    franchiseId === undefined
+      ? undefined
+      : await franchisePriceOverrides(
+          tx,
+          franchiseId,
+          cart.items.map((item) => item.packageId)
+        );
+
   return {
     id: cart.id,
     userId,
-    items: cart.items.map((item) => ({
+    items: cart.items.map((item) => {
+      const priced = withFranchisePrice(
+        {
+          id: item.packageId,
+          basePrice: item.package.basePrice,
+          discountPrice: item.package.discountPrice ?? null,
+        },
+        overrides?.get(item.packageId)
+      );
+      return {
       id: item.id,
       packageId: item.packageId,
       packageName: item.package.name,
-      basePrice: item.package.basePrice,
-      discountPrice: item.package.discountPrice ?? null,
+      basePrice: priced.basePrice,
+      discountPrice: priced.discountPrice,
       quantity: item.quantity,
       addons: item.addons.map((a) => ({
         id: a.id,
@@ -76,7 +100,8 @@ async function loadCart(
       })),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
-    })),
+      };
+    }),
     createdAt: cart.createdAt,
     updatedAt: cart.updatedAt,
   };

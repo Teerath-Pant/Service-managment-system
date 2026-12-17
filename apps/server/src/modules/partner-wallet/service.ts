@@ -53,7 +53,7 @@ async function bankAccountOf(client: Client, partnerId: string) {
 }
 
 // Released earnings (hold over) minus clawbacks and everything already paid or requested.
-async function summaryOf(
+export async function partnerSummaryOf(
   client: Client,
   partnerId: string
 ): Promise<PartnerWalletSummaryOutput> {
@@ -95,7 +95,7 @@ async function summaryOf(
 export const PartnerWalletService = {
   summary: async (userId: string) => {
     const partner = await partnerOf(userId);
-    return await summaryOf(db, partner.id);
+    return await partnerSummaryOf(db, partner.id);
   },
 
   earnings: async (
@@ -174,7 +174,7 @@ export const PartnerWalletService = {
         });
       }
 
-      const { availableBalance } = await summaryOf(tx, partner.id);
+      const { availableBalance } = await partnerSummaryOf(tx, partner.id);
       const amount = new Decimal(input.amount);
       if (amount.greaterThan(availableBalance)) {
         throw new ORPCError("BAD_REQUEST", {

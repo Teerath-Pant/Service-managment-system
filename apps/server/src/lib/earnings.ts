@@ -1,5 +1,6 @@
 import type { DbClient } from "@repo/db";
 import {
+  balanceAdjustments,
   franchises,
   partnerEarnings,
   platformSettings,
@@ -182,9 +183,19 @@ export async function earningTotals(
     })
     .from(partnerEarnings)
     .where(eq(scope.by, scope.id));
+  // Recoveries and write-offs an admin recorded cancel the same amount of clawback.
+  const [adj] = await client
+    .select({ value: sql<string>`coalesce(sum(${balanceAdjustments.amount}), 0)` })
+    .from(balanceAdjustments)
+    .where(
+      scope.by === partnerEarnings.partnerId
+        ? eq(balanceAdjustments.partnerId, scope.id)
+        : eq(balanceAdjustments.franchiseId, scope.id)
+    );
   return {
     released: new Decimal(row?.released ?? 0),
     held: new Decimal(row?.held ?? 0),
-    clawedBack: new Decimal(row?.clawedBack ?? 0),
+    // Still owed back: clawed back minus what was recovered / written off.
+    clawedBack: new Decimal(row?.clawedBack ?? 0).minus(adj?.value ?? 0),
   };
 }

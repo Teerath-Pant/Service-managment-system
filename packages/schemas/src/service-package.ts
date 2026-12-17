@@ -18,7 +18,13 @@ const fields = {
   isFeatured: z.boolean().default(false),
 };
 
-export const servicePackageSchemas = createCrudSchemas(fields, []);
+const crud = createCrudSchemas(fields, []);
+
+// franchiseId: null = a global item, set = the franchise that owns it.
+export const servicePackageSchemas = {
+  ...crud,
+  outputSchema: crud.outputSchema.extend({ franchiseId: z.uuid().nullable() }),
+};
 
 export type CreateServicePackageInput = z.input<
   typeof servicePackageSchemas.createSchema

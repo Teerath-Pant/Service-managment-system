@@ -40,11 +40,12 @@ const LOGINS = {
   franchise: "franchise@premiumserve.test",
   staff: "staff@premiumserve.test",
 } as const;
-type Who = keyof typeof LOGINS;
+type Who = keyof typeof LOGINS | "guest";
+type Login = keyof typeof LOGINS;
 
 const jars = new Map<Who, string>();
 
-async function login(who: Who) {
+async function login(who: Login) {
   const res = await fetch(`${API}/api/auth/sign-in/email`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: ORIGINS[who] },
@@ -87,7 +88,7 @@ async function rpc<T = any>(who: Who, path: string, input?: unknown): Promise<T>
     method: "POST",
     headers: {
       "content-type": "application/json",
-      origin: ORIGINS[who],
+      origin: ORIGINS[who === "guest" ? "customer" : who],
       cookie: jars.get(who) ?? "",
     },
     body: JSON.stringify(input === undefined ? {} : encode(input)),
@@ -144,7 +145,7 @@ async function bookAndComplete(packageId: string, addressId: string, partnerId: 
 }
 
 async function main() {
-  for (const who of Object.keys(LOGINS) as Who[]) await login(who);
+  for (const who of Object.keys(LOGINS) as Login[]) await login(who);
   console.log("logged in as customer, partner, admin, franchise, staff");
 
   // ---------------------------------------------------------------- setup
@@ -194,7 +195,7 @@ async function main() {
     discountPrice: "900",
   });
   const pricedInArea = await rpc("customer", "services/packages/list", { page: 1, pageSize: 50, postalCode: "263153" });
-  const elsewhere = await rpc("customer", "services/packages/list", { page: 1, pageSize: 50 });
+  const elsewhere = await rpc("guest", "services/packages/list", { page: 1, pageSize: 50 });
   check("the catalog shows the franchise price in its area, the global price elsewhere", () => {
     const here = pricedInArea.items.find((p: any) => p.id === pkg.id);
     const there = elsewhere.items.find((p: any) => p.id === pkg.id);
@@ -325,6 +326,34 @@ async function main() {
     assert.equal(recovered.availableBalance, "0.00")
   );
 
+  step("Negative balance: admin recovers / writes off");
+  const sixth = await bookAndComplete(pkg.id, addressId, partner.id);
+  await db.update(partnerEarnings).set({ availableAt: new Date(Date.now() - 60_000) }).where(eq(partnerEarnings.bookingId, sixth.id));
+  const w6 = await rpc("partner", "partnerWallet/withdraw", { amount: "630" });
+  await rpc("admin", "payouts/markPaid", { id: w6.id, referenceId: "E2E-UTR-6" });
+  await rpc("admin", "bookings/adminCancel", { bookingId: sixth.id, reason: "E2E refund after payout 2" });
+  const owed = await rpc("admin", "balanceAdjustments/negativeBalances");
+  const owedRow = owed.find((o: any) => o.kind === "partner" && o.id === partner.id);
+  check("admin sees the partner owing 630", () => assert.equal(owedRow?.balance, "-630.00"));
+  await rejects(
+    rpc("admin", "balanceAdjustments/settle", { partnerId: partner.id, kind: "write_off", amount: "700" }),
+    "BAD_REQUEST"
+  ).then(() => check("cannot settle more than is owed", () => {}));
+  await rejects(
+    rpc("partner", "balanceAdjustments/settle", { partnerId: partner.id, kind: "write_off", amount: "10" }),
+    "FORBIDDEN"
+  ).then(() => check("only the admin can settle", () => {}));
+  await rpc("admin", "balanceAdjustments/settle", { partnerId: partner.id, kind: "recovery", amount: "200", note: "UPI E2E" });
+  const mid = await rpc("partner", "partnerWallet/summary");
+  check("recovery of 200 leaves -430", () => assert.equal(mid.availableBalance, "-430.00"));
+  await rpc("admin", "balanceAdjustments/settle", { partnerId: partner.id, kind: "write_off", amount: "430" });
+  const settled = await rpc("partner", "partnerWallet/summary");
+  check("write-off of 430 brings the balance to 0", () => assert.equal(settled.availableBalance, "0.00"));
+  const owedAfter = await rpc("admin", "balanceAdjustments/negativeBalances");
+  check("nobody owes anything afterwards", () =>
+    assert.ok(!owedAfter.some((o: any) => o.id === partner.id))
+  );
+
   // ----------------------------------------------- phase 3/4: catalog
   step("Phase 3/4: franchise catalog, staff scope, banners and coupons");
   await db.delete(serviceCategories).where(like(serviceCategories.name, "E2E %"));
@@ -333,15 +362,55 @@ async function main() {
     icon: null,
     image: null,
   });
-  const globalList = await rpc("customer", "services/categories/list", { page: 1, pageSize: 50 });
-  check("a customer without a pincode does not see the franchise category", () =>
+  const globalList = await rpc("guest", "services/categories/list", { page: 1, pageSize: 50 });
+  check("a guest (no address, no pincode) does not see the franchise category", () =>
     assert.ok(!globalList.items.some((c: any) => c.id === own.id))
   );
-  const areaList = await rpc("customer", "services/categories/list", { page: 1, pageSize: 50, postalCode: "263153" });
-  check("a customer in the franchise area sees it, plus the global ones", () => {
+  const areaList = await rpc("customer", "services/categories/list", { page: 1, pageSize: 50 });
+  check("a signed-in customer whose address is in the area sees it with NO pincode sent", () => {
     assert.ok(areaList.items.some((c: any) => c.id === own.id));
     assert.ok(areaList.items.length > 1);
   });
+
+  // ---- own sub-category + service, features/add-ons rules, cart price
+  step("Franchise own service, features/add-ons guard, cart price");
+  const ownSub = await rpc("franchise", "services/subCategories/create", {
+    categoryId: own.id, name: "E2E Franchise Sub", description: null, image: null, isActive: true,
+  });
+  const ownPkg = await rpc("franchise", "services/packages/create", {
+    subcategoryId: ownSub.id, name: "E2E Franchise Service", description: null, image: null,
+    durationMinutes: 45, basePrice: "500", discountPrice: null, taxPercentage: "18", isActive: true, isFeatured: false,
+  });
+  check("franchise created its own category > sub-category > service", () => {
+    assert.equal(ownPkg.franchiseId !== null, true);
+  });
+  await rpc("franchise", "services/packages/features/create", {
+    packageId: ownPkg.id, title: "E2E feature", displayOrder: 0,
+  }).then(() => check("franchise can add a feature to its OWN service", () => {}));
+  await rejects(
+    rpc("franchise", "services/packages/features/create", { packageId: pkg.id, title: "Hack", displayOrder: 0 }),
+    "FORBIDDEN"
+  ).then(() => check("franchise cannot add a feature to a GLOBAL service", () => {}));
+  await rejects(
+    rpc("franchise", "services/packages/addons/create", { packageId: pkg.id, name: "Hack", price: "10", isActive: true }),
+    "FORBIDDEN"
+  ).then(() => check("franchise cannot add an add-on to a GLOBAL service", () => {}));
+  const guestPkgs = await rpc("guest", "services/packages/list", { page: 1, pageSize: 100 });
+  check("guest does not see the franchise's own service", () =>
+    assert.ok(!guestPkgs.items.some((p: any) => p.id === ownPkg.id))
+  );
+  const custPkg = await rpc("customer", "services/packages/get", { id: pkg.id });
+  const guestPkg = await rpc("guest", "services/packages/get", { id: pkg.id });
+  check("packages.get shows the franchise price to the customer, global to a guest", () => {
+    assert.equal(Number(custPkg.discountPrice), 900);
+    assert.notEqual(Number(guestPkg.discountPrice ?? guestPkg.basePrice), 900);
+  });
+  await rpc("customer", "cart/clear");
+  const cart = await rpc("customer", "cart/addItem", { packageId: pkg.id, quantity: 1 });
+  check("cart shows the same franchise price the booking will charge (900)", () =>
+    assert.equal(Number(cart.items[0].discountPrice), 900)
+  );
+  await rpc("customer", "cart/clear");
   const globalCat = globalList.items[0];
   await rejects(
     rpc("franchise", "services/categories/update", { id: globalCat.id, name: "Hacked" }),
@@ -358,13 +427,13 @@ async function main() {
   const staffBanners = await rpc("staff", "banners/list");
   const adminBanner = await rpc("admin", "banners/create", { title: "E2E Global Banner", subtitle: null, image: null, subCategoryId: null, sortOrder: 0, isActive: true });
   const subCategoryId = (await rpc("customer", "services/subCategories/list", { page: 1, pageSize: 1 })).items[0].id;
-  const inArea = await rpc("customer", "banners/forSubCategory", { subCategoryId, postalCode: "263153" });
-  const noArea = await rpc("customer", "banners/forSubCategory", { subCategoryId });
+  const inArea = await rpc("customer", "banners/forSubCategory", { subCategoryId });
+  const noArea = await rpc("guest", "banners/forSubCategory", { subCategoryId });
   check("staff banners list shows only the franchise's own", () => {
     assert.ok(staffBanners.some((b: any) => b.id === banner.id));
     assert.ok(!staffBanners.some((b: any) => b.id === adminBanner.id));
   });
-  check("customer in the area sees franchise + global banners; outside only global", () => {
+  check("customer in the area (by address) sees franchise + global banners; a guest only global", () => {
     assert.ok(inArea.some((b: any) => b.id === banner.id) && inArea.some((b: any) => b.id === adminBanner.id));
     assert.ok(!noArea.some((b: any) => b.id === banner.id) && noArea.some((b: any) => b.id === adminBanner.id));
   });
