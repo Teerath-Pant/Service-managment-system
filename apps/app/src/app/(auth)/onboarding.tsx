@@ -39,7 +39,7 @@ export default function OnboardingScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 16 }]}>
       <View style={styles.top}>
-        <Logo size={30} />
+        <Logo height={30} />
         {last ? null : (
           <Pressable role="button" aria-label="Skip introduction" hitSlop={12} onPress={finish}>
             <Text style={[styles.skip, { color: theme.muted }]}>Skip</Text>

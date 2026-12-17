@@ -15,6 +15,8 @@ export type CartItem = {
   name: string;
   /** Unit price, add-ons included. */
   price: number;
+  /** Unit price before the discount, when there is one (struck out). */
+  mrp?: number;
   qty: number;
   detail?: string;
   slot?: string;

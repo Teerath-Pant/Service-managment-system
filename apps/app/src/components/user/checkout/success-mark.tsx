@@ -1,67 +1,124 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
-import { Check } from 'lucide-react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 
 import { brand, common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 
-const SIZE = 84;
-const BITS = 14;
+const DISC = 76;
+const HALO = 116;
+const BOX = 200;
+const PIECES = 44;
+// Confetti colours, bright on green and on white.
+const CONFETTI = [brand.orange, common.star, '#FF5C8A', '#6B87FF', '#FFFFFF', '#3DDC84', '#B57BFF'];
+// The tick in a 24-unit box, and its length (a touch long is fine) for the draw-on.
+const TICK = 'M6 12.5l4 4L18.5 8';
+const TICK_LEN = 20;
 
-/** Green tick that springs in, a burst of confetti in the brand colours, and two rings rippling outward. */
-export function SuccessMark() {
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/**
+ * Success mark: the disc springs in, the tick draws itself and a party popper of confetti bursts out of it,
+ * then the pieces flutter down. On a coloured background (`inverse`) the soft halo is left out.
+ */
+export function SuccessMark({ inverse }: { inverse?: string }) {
   const theme = useTheme();
-  const colors = [theme.brand, common.route, theme.good, common.star, common.heart, brand.smileFrom];
+  const reduced = useReducedMotion();
+  const disc = useSharedValue(reduced ? 1 : 0);
+  const halo = useSharedValue(reduced ? 1 : 0);
+  const draw = useSharedValue(reduced ? 1 : 0);
+  const burst = useSharedValue(0);
+  // `inverse` is the colour behind the mark: then the disc is white with a tick in that colour.
+  const fill = inverse ? common.white : theme.good;
+  const ink = inverse ?? common.white;
+  const soft = inverse ? 'rgba(255,255,255,0.18)' : theme.goodSoft;
+
+  useEffect(() => {
+    if (reduced) return;
+    halo.set(withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }));
+    disc.set(withSpring(1, { damping: 11, stiffness: 190 }));
+    draw.set(withDelay(260, withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) })));
+    burst.set(withDelay(380, withTiming(1, { duration: 2200, easing: Easing.linear })));
+  }, [reduced, disc, halo, draw, burst]);
+
+  const haloStyle = useAnimatedStyle(() => ({ opacity: halo.get(), transform: [{ scale: 0.6 + 0.4 * halo.get() }] }));
+  const discStyle = useAnimatedStyle(() => ({ transform: [{ scale: disc.get() }] }));
+  const tick = useAnimatedProps(() => ({ strokeDashoffset: TICK_LEN * (1 - draw.get()) }));
+
   return (
-    <View style={styles.wrap}>
-      <Ripple delay={300} color={theme.good} />
-      <Ripple delay={1100} color={theme.good} />
-      {Array.from({ length: BITS }, (_, i) => (
-        <Bit key={i} index={i} color={colors[i % colors.length]} />
-      ))}
-      <Animated.View entering={ZoomIn.springify().damping(11).stiffness(180)} style={[styles.circle, { backgroundColor: theme.good }]}>
-        <Check size={42} color={theme.onPrimary} strokeWidth={3} />
+    <View style={styles.wrap} accessible={false}>
+      {inverse ? null : <Animated.View style={[styles.halo, { backgroundColor: soft }, haloStyle]} />}
+      {reduced ? null : Array.from({ length: PIECES }, (_, i) => <Piece key={i} index={i} p={burst} />)}
+      <Animated.View style={[styles.disc, { backgroundColor: fill, shadowColor: inverse ? '#000' : theme.good }, discStyle]}>
+        <Svg width={DISC * 0.62} height={DISC * 0.62} viewBox="0 0 24 24">
+          <AnimatedPath d={TICK} stroke={ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray={TICK_LEN} animatedProps={tick} />
+        </Svg>
       </Animated.View>
     </View>
   );
 }
 
-function Ripple({ delay, color }: { delay: number; color: string }) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.set(withDelay(delay, withRepeat(withTiming(1, { duration: 1600, easing: Easing.out(Easing.cubic) }), -1)));
-  }, [delay, t]);
-  const style = useAnimatedStyle(() => ({ opacity: 0.35 * (1 - t.value), transform: [{ scale: 1 + t.value * 0.9 }] }));
-  return <Animated.View style={[styles.circle, styles.ripple, { borderColor: color }, style]} />;
-}
+/** Stable 0..1 "random" per piece, so a re-render never reshuffles the confetti. */
+const rand = (i: number, salt: number) => {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
 
-/** One piece of confetti: flies out from behind the tick, drifts down a little and fades. */
-function Bit({ index, color }: { index: number; color: string }) {
-  const t = useSharedValue(0);
-  // Spread evenly around the circle, with fixed per-piece variation so it doesn't look mechanical.
-  const angle = (index / BITS) * Math.PI * 2 + (index % 3) * 0.18;
-  const reach = 64 + (index % 4) * 9;
-  const spin = (index % 2 ? 1 : -1) * (180 + index * 25);
-  const round = index % 3 === 0;
-  useEffect(() => {
-    t.set(withDelay(220, withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) })));
-  }, [t]);
-  const style = useAnimatedStyle(() => ({
-    opacity: interpolate(t.get(), [0, 0.08, 0.65, 1], [0, 1, 1, 0]),
-    transform: [
-      { translateX: Math.cos(angle) * reach * t.get() },
-      { translateY: Math.sin(angle) * reach * t.get() + 18 * t.get() * t.get() },
-      { rotate: `${spin * t.get()}deg` },
-    ],
-  }));
-  return <Animated.View style={[round ? styles.dot : styles.strip, { backgroundColor: color }, style]} />;
+/**
+ * One confetti piece: shot out of the disc mostly upwards, slowed by air, then pulled down by gravity,
+ * spinning and flipping (scaleY) like paper, fading out at the end.
+ */
+function Piece({ index, p }: { index: number; p: SharedValue<number> }) {
+  const angle = -Math.PI / 2 + (rand(index, 1) - 0.5) * Math.PI * 1.5;
+  const speed = 110 + rand(index, 2) * 150;
+  const fall = 260 + rand(index, 3) * 160;
+  const spin = (rand(index, 4) - 0.5) * 1440;
+  const flips = 2 + rand(index, 5) * 4;
+  const shape = index % 3;
+  const color = CONFETTI[index % CONFETTI.length];
+  const style = useAnimatedStyle(() => {
+    const t = p.get();
+    const out = 1 - (1 - t) ** 3;
+    return {
+      opacity: t === 0 ? 0 : interpolate(t, [0, 0.75, 1], [1, 1, 0]),
+      transform: [
+        { translateX: Math.cos(angle) * speed * out },
+        { translateY: Math.sin(angle) * speed * out + fall * t * t },
+        { rotate: `${spin * t}deg` },
+        { scaleY: Math.cos(t * flips * Math.PI * 2) },
+      ],
+    };
+  });
+  return <Animated.View style={[shape === 0 ? styles.rect : shape === 1 ? styles.strip : styles.round, { backgroundColor: color }, style]} />;
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: SIZE * 2, height: SIZE * 2, alignItems: 'center', justifyContent: 'center' },
-  circle: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center' },
-  ripple: { position: 'absolute', borderWidth: 2 },
-  dot: { position: 'absolute', width: 7, height: 7, borderRadius: 4 },
-  strip: { position: 'absolute', width: 10, height: 4, borderRadius: 2 },
+  wrap: { width: BOX, height: BOX * 0.72, alignItems: 'center', justifyContent: 'center' },
+  halo: { position: 'absolute', width: HALO, height: HALO, borderRadius: HALO / 2 },
+  disc: {
+    width: DISC,
+    height: DISC,
+    borderRadius: DISC / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
+  rect: { position: 'absolute', width: 9, height: 6, borderRadius: 1 },
+  strip: { position: 'absolute', width: 4, height: 12, borderRadius: 1 },
+  round: { position: 'absolute', width: 7, height: 7, borderRadius: 3.5 },
 });

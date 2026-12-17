@@ -56,6 +56,7 @@ export function useServerCart() {
   const raw = user ? (cart.data?.items ?? []) : [];
   const items: CartItem[] = raw.map((i) => {
     const unit = Number(i.discountPrice ?? i.basePrice);
+    const base = Number(i.basePrice);
     const addonTotal = i.addons.reduce((sum, a) => sum + Number(a.price), 0);
     return {
       id: i.id,
@@ -64,6 +65,7 @@ export function useServerCart() {
       addons: i.addons.map((a) => ({ id: a.addonId, name: a.name })),
       name: i.packageName,
       price: unit,
+      mrp: base > unit ? base : undefined,
       qty: i.quantity,
       // Add-ons count once per line, not per quantity (server rule).
       lineTotal: unit * i.quantity + addonTotal,

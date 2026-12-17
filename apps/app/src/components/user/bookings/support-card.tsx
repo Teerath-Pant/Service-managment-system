@@ -22,11 +22,11 @@ export function SupportCard({ bookingId, bookingNumber, tickets }: { bookingId: 
     open: { bg: theme.warnSoft, fg: theme.warn },
     in_progress: { bg: theme.goodSoft, fg: theme.good },
     resolved: { bg: theme.doneSoft, fg: theme.done },
-    closed: { bg: theme.surface, fg: theme.muted },
+    closed: { bg: theme.field, fg: theme.muted },
   };
 
   return (
-    <Animated.View entering={FadeInDown.delay(120).duration(380)} style={[styles.card, { backgroundColor: theme.field }]}>
+    <Animated.View entering={FadeInDown.delay(120).duration(380)} style={[styles.card, { backgroundColor: theme.surface }]}>
       <Text style={[styles.kicker, { color: theme.muted }]}>HELP WITH THIS BOOKING</Text>
 
       {tickets.map((t, i) => {
@@ -36,9 +36,9 @@ export function SupportCard({ bookingId, bookingNumber, tickets }: { bookingId: 
             {i ? <View style={[styles.rule, { backgroundColor: theme.line }]} /> : null}
             <Tap label={`Support chat, ${TICKET_LABEL[t.status]}`} role="link" onPress={() => router.push({ pathname: '/support/[id]', params: { id: t.id } })} to={0.98}>
               <View style={styles.row}>
-                <View style={[styles.tile, { backgroundColor: active ? theme.brandSoft : theme.surface }]}>
+                <View style={[styles.tile, { backgroundColor: active ? theme.brandSoft : theme.field }]}>
                   <MessageCircle size={20} color={active ? theme.brand : theme.muted} strokeWidth={2.2} />
-                  {active ? <LiveDot color={theme.good} ring={theme.field} /> : null}
+                  {active ? <LiveDot color={theme.good} ring={theme.surface} /> : null}
                 </View>
                 <View style={styles.flex}>
                   <View style={styles.titleRow}>

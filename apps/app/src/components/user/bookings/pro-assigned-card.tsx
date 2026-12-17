@@ -35,7 +35,7 @@ export function ProAssignedCard({ partner: expert, note, tint, slot }: Props) {
   const chat = () => toast.info('Chat opens on the day of the visit', { description: `You can message ${expert.name.split(' ')[0]} once they start the trip.` });
 
   return (
-    <Animated.View entering={FadeInDown.duration(420)} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+    <Animated.View entering={FadeInDown.duration(420)} style={[styles.card, { backgroundColor: theme.surface }]}>
       <Text style={[styles.eyebrow, { color: theme.muted }]}>Your professional</Text>
       <View style={styles.row}>
         <Animated.View entering={ZoomIn.delay(150).springify().damping(12)} style={[styles.avatar, { backgroundColor: tint.bg }]}>
@@ -97,7 +97,7 @@ function LiveDot({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  card: { borderRadius: 18, borderWidth: 1, padding: 14 },
+  card: { borderRadius: 18, padding: 14 },
   eyebrow: { fontSize: 11.5, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },

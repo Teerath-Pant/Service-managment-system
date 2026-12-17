@@ -1,12 +1,10 @@
-import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { BellOff, ClipboardCheck, IndianRupee, Info, Tag, type LucideIcon } from 'lucide-react-native';
 
-import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { PageBar } from '@/components/user/cart/page-bar';
 import { RowListSkeleton } from '@/components/shared/screen-skeletons';
 import { common, toastColors } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -22,8 +20,10 @@ const KIND: Record<Notification['type'], { icon: LucideIcon; tone: 'fg' | 'good'
   system: { icon: Info, tone: 'warn' },
 };
 
-/** A row of the list: a day heading or a notice. */
-type Line = { kind: 'day'; key: string; label: string; first: boolean } | { kind: 'notice'; key: string; notice: Notification; lifted: boolean };
+/** A row of the list: a day heading or a notice. `top`/`end` mark a notice that opens or closes its day's white card. */
+type Line =
+  | { kind: 'day'; key: string; label: string; first: boolean }
+  | { kind: 'notice'; key: string; notice: Notification; lifted: boolean; top: boolean; end: boolean };
 
 /** A list cell. The held notice's cell is raised above the cells below it, so its tooltip draws over them. */
 function Cell({ item, style, ...cell }: ViewProps & { item: Line }) {
@@ -39,13 +39,6 @@ export default function NotificationsScreen() {
   const notices = list.data?.items ?? [];
   // From the server count, so unread notices on pages not loaded yet still count.
   const unread = useUnreadCount() > 0;
-  // White clock and icons over the dark header while this page is on screen.
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setStyle('light');
-      return () => StatusBar.setStyle('auto');
-    }, []),
-  );
   // Notification being held: its full text shows in a tooltip until the finger lifts.
   const [peek, setPeek] = useState<string | null>(null);
   // Newest first, with a heading row before each day: Today, Yesterday, then "Tue, 2 Dec".
@@ -54,32 +47,40 @@ export default function NotificationsScreen() {
   for (const n of [...notices].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))) {
     const label = dayLabel(new Date(n.createdAt));
     if (!rows.some((r) => r.kind === 'day' && r.label === label)) rows.push({ kind: 'day', key: `day:${label}`, label, first: rows.length === 0 });
-    rows.push({ kind: 'notice', key: n.id, notice: n, lifted: n.id === peek });
+    const top = rows[rows.length - 1]?.kind === 'day';
+    rows.push({ kind: 'notice', key: n.id, notice: n, lifted: n.id === peek, top, end: true });
+    const prev = rows[rows.length - 2];
+    if (prev.kind === 'notice') prev.end = false;
   }
 
   const readAll = unread ? (
     <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)}>
       <Pressable role="button" aria-label="Mark all as read" hitSlop={10} onPress={() => markAll.mutate({})} style={({ pressed }) => [styles.readAll, { opacity: pressed ? 0.5 : 1 }]}>
-        <Text style={[styles.readAllText, { color: common.white }]}>Read all</Text>
+        <Text style={[styles.readAllText, { color: theme.good }]}>Read all</Text>
       </Pressable>
     </Animated.View>
   ) : undefined;
 
   const renderItem = ({ item, index }: { item: Line; index: number }) => {
     if (item.kind === 'day') {
-      return <Text style={[styles.heading, !item.first && styles.headingGap, { color: theme.muted }]}>{item.label}</Text>;
+      return <Text style={[styles.heading, !item.first && styles.headingGap, { color: theme.fg }]}>{item.label}</Text>;
     }
     const n = item.notice;
     return (
-      <Animated.View entering={FadeInDown.delay(Math.min(index, 10) * 50).duration(380)}>
+      // Each day is one white card on the grey page, cart-style: the first notice rounds its top, the last its bottom.
+      <Animated.View
+        entering={FadeInDown.delay(Math.min(index, 10) * 50).duration(380)}
+        style={[styles.card, { backgroundColor: theme.surface }, item.top && styles.cardTop, item.end && styles.cardEnd]}
+      >
+        {item.top ? null : <View style={[styles.rule, { backgroundColor: theme.line }]} />}
         <Row notice={n} peek={n.id === peek} onPeek={(on) => setPeek(on ? n.id : null)} onPress={() => !n.isRead && markRead.mutate({ id: n.id })} />
       </Animated.View>
     );
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader title="Notifications" right={readAll} fill={theme.live} />
+    <View style={[styles.screen, { backgroundColor: theme.canvas }]}>
+      <PageBar title="Notifications" right={readAll} />
       {list.isPending ? (
         <RowListSkeleton lead={22} style={styles.content} rowStyle={styles.row} />
       ) : notices.length ? (
@@ -161,12 +162,17 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
   more: { marginVertical: 16 },
-  content: { padding: 16, paddingTop: 16 },
-  heading: { fontSize: 13, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', marginLeft: 4, marginBottom: 4 },
+  content: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 24 },
+  heading: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2, marginLeft: 4, marginBottom: 10 },
   // Space between one day's notices and the next day's heading.
   headingGap: { marginTop: 18 },
-  readAll: { height: 40, justifyContent: 'center', paddingHorizontal: 4 },
-  readAllText: { fontSize: 14, fontWeight: '700' },
+  readAll: { height: 40, justifyContent: 'center', paddingHorizontal: 6 },
+  card: { paddingHorizontal: 10 },
+  cardTop: { borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingTop: 4 },
+  cardEnd: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingBottom: 4 },
+  // Hairline between notices, starting under the text, past the icon.
+  rule: { height: StyleSheet.hairlineWidth, marginLeft: 42 },
+  readAllText: { fontSize: 14, fontWeight: '800' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12, paddingHorizontal: 4 },
   icon: { width: 26, height: 22, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8 },

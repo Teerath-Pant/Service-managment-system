@@ -1,19 +1,19 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { DetailSkeleton } from '@/components/shared/screen-skeletons';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
-import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
-import { CalendarClock, CalendarX2, MapPin, StickyNote } from 'lucide-react-native';
+import { CalendarX2 } from 'lucide-react-native';
 
 import { bookingGst } from '@repo/shared/gst';
 import { BillCard } from '@/components/user/bill-card';
-import { BottomBar } from '@/components/shared/ui/bottom-bar';
-import { Button } from '@/components/shared/ui/button';
+import { ACTION_BAR_H, ActionBar, type BarAction } from '@/components/user/cart/action-bar';
+import { CartSection } from '@/components/user/cart/cart-section';
+import { PageBar } from '@/components/user/cart/page-bar';
 import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
-import { ScreenHeader } from '@/components/shared/ui/screen-header';
 import { Tap } from '@/components/shared/ui/tap';
 import { PhotoViewer } from '@/components/shared/photo-viewer';
 import { tiles } from '@/constants/colors';
@@ -28,7 +28,6 @@ import { RescheduleSheet } from '@/components/user/bookings/reschedule-sheet';
 import { StatusPill } from '@/components/shared/status-pill';
 import { StatusTimeline } from '@/components/shared/status-timeline';
 import { OrderLines } from '@/components/shared/order-lines';
-import { InfoCard } from '@/components/shared/info-card';
 import { dayLabel, shortDate, timeLabel } from '@/lib/shared/format';
 import { useMyTickets } from '@/lib/shared/support';
 import { SupportCard } from '@/components/user/bookings/support-card';
@@ -42,6 +41,7 @@ const PHOTO_GROUPS = [
 
 export default function BookingScreen() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const booking = useMyBooking(id);
   const cancel = useCancelBooking();
@@ -56,19 +56,11 @@ export default function BookingScreen() {
   // The customer's own rating for this booking, if they left one.
   const myReview = useMyReviews().data?.items.find((r) => r.bookingId === id);
 
-  // White clock and icons over the green header while this page is on screen.
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setStyle('light');
-      return () => StatusBar.setStyle('auto');
-    }, []),
-  );
-
   if (booking.isError) return <Redirect href="/bookings" />;
   if (!b) {
     return (
-      <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-        <ScreenHeader title="Booking" fill={theme.live} />
+      <View style={[styles.screen, { backgroundColor: theme.canvas }]}>
+        <PageBar title="Booking" />
         <DetailSkeleton />
       </View>
     );
@@ -97,25 +89,26 @@ export default function BookingScreen() {
     taxIncluded: gst.included,
   };
   const count = b.items.length === 0 ? 1 : b.items.reduce((n, i) => n + i.quantity, 0);
-  const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
   const a = b.address;
+  // The bottom bar: change an upcoming booking, or book again / rate a finished one. The green one goes last.
+  const actions: BarAction[] = canCancel || canReschedule
+    ? [
+        ...(canCancel ? [{ label: 'Cancel', tone: 'danger' as const, onPress: () => setCancelling(true) }] : []),
+        ...(canReschedule ? [{ label: 'Reschedule', onPress: () => setPicking(true) }] : []),
+      ]
+    : [
+        ...(canBookAgain ? [{ label: 'Book again', tone: b.status === 'completed' && !b.hasReview ? ('ghost' as const) : undefined, onPress: () => setRebooking(true) }] : []),
+        ...(b.status === 'completed' && !b.hasReview ? [{ label: 'Rate service', onPress: () => router.push({ pathname: '/review/[id]', params: { id: b.id } }) }] : []),
+      ];
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader title="Booking" fill={theme.live} />
+    <View style={[styles.screen, { backgroundColor: theme.canvas }]}>
+      <PageBar title="Booking" note={`#${b.bookingNumber} · Placed ${shortDate(new Date(b.createdAt).getTime())}`} right={b.status === 'pending' ? undefined : <StatusPill status={b.status} />} />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: (actions.length ? ACTION_BAR_H + insets.bottom : 0) + 24 }]}
         refreshControl={<ThemedRefreshControl onRefresh={booking.refetch} />}
       >
-        <View style={styles.head}>
-          <View style={styles.headText}>
-            <Text style={[styles.id, { color: theme.fg }]}>#{b.bookingNumber}</Text>
-            <Text style={[styles.placed, { color: theme.muted }]}>Placed {shortDate(new Date(b.createdAt).getTime())}</Text>
-          </View>
-          <StatusPill status={b.status} />
-        </View>
-
         {upcoming && b.partner ? (
           <ProAssignedCard
             partner={b.partner}
@@ -125,36 +118,35 @@ export default function BookingScreen() {
           />
         ) : null}
         {needsPartner ? (
-          <View style={card}>
-            <Text style={[styles.cardTitle, { color: theme.fg }]}>No professional yet</Text>
-            <Text style={[styles.cardNote, { color: theme.muted }]}>
+          <CartSection title="No professional yet">
+            <Text style={[styles.text, { color: theme.muted }]}>
               {isRequest ? 'Our team is reading your problem and will assign the right professional.' : 'Our team will assign a professional near you soon.'}
             </Text>
-          </View>
+          </CartSection>
         ) : null}
         {PARTNER_ON_JOB.includes(b.status) ? <PartnerLocationCard bookingId={b.id} /> : null}
 
         <StatusTimeline status={b.status} placed={shortDate(new Date(b.createdAt).getTime())} slot={slot} partner={b.partner?.name} cancelReason={b.cancelReason} />
-        {/* No border here: a soft fill sets the services apart. */}
-        <View style={[styles.card, { backgroundColor: theme.field, borderWidth: 0 }]}>
+
+        <CartSection title="Your services" note={`${count} ${count === 1 ? 'service' : 'services'}`} delay={60}>
           <OrderLines items={items} />
-        </View>
-        <InfoCard
-          rows={[
-            { icon: CalendarClock, title: slot, note: 'Visit time' },
-            { icon: MapPin, title: `${a.label ?? 'Address'} · ${a.addressLine1}`, note: [a.addressLine2, a.city, a.postalCode].filter(Boolean).join(', ') },
-            ...(b.notes ? [{ icon: StickyNote, title: b.notes, note: isRequest ? 'Your problem' : 'Note for the professional' }] : []),
-          ]}
-        />
+        </CartSection>
+
+        <CartSection title="Visit details" delay={120}>
+          <Detail label="TIME" title={slot} />
+          <Detail label="ADDRESS" title={a.label ?? 'Address'} note={[a.addressLine1, a.addressLine2, a.city, a.postalCode].filter(Boolean).join(', ')} />
+          {b.notes ? <Detail label={isRequest ? 'PROBLEM' : 'NOTE'} title={b.notes} /> : null}
+        </CartSection>
+
         {b.images.length ? (
-          <View style={[card, styles.photoGroups]}>
+          <CartSection title="Photos" delay={180}>
             {/* Like the web: the customer's own photos, then the professional's before / after photos. */}
             {PHOTO_GROUPS.map(({ type, label }) => {
               const photos = b.images.filter((img) => img.type === type);
               if (!photos.length) return null;
               return (
                 <View key={type}>
-                  <Text style={[styles.cardTitle, { color: theme.fg }]}>
+                  <Text style={[styles.groupTitle, { color: theme.fg }]}>
                     {label} <Text style={{ color: theme.muted }}>{photos.length}</Text>
                   </Text>
                   <View style={styles.photos}>
@@ -167,9 +159,13 @@ export default function BookingScreen() {
                 </View>
               );
             })}
-          </View>
+          </CartSection>
         ) : null}
-        <BillCard bill={bill} count={count} />
+
+        <CartSection title="Bill details" delay={240}>
+          <BillCard bill={bill} count={count} bare />
+        </CartSection>
+
         {b.hasReview ? (
           myReview ? (
             <ReviewCard rating={myReview.rating} review={myReview.review} createdAt={myReview.createdAt} />
@@ -181,33 +177,7 @@ export default function BookingScreen() {
         <SupportCard bookingId={b.id} bookingNumber={b.bookingNumber} tickets={tickets} />
       </ScrollView>
 
-      {canCancel || canReschedule ? (
-        <BottomBar>
-          {canCancel ? (
-            <View style={styles.half}>
-              <Button label="Cancel" variant="outline" danger small onPress={() => setCancelling(true)} />
-            </View>
-          ) : null}
-          {canReschedule ? (
-            <View style={styles.half}>
-              <Button label="Reschedule" small onPress={() => setPicking(true)} />
-            </View>
-          ) : null}
-        </BottomBar>
-      ) : canBookAgain || (b.status === 'completed' && !b.hasReview) ? (
-        <BottomBar>
-          {canBookAgain ? (
-            <View style={styles.half}>
-              <Button label="Book again" variant={b.hasReview || b.status !== 'completed' ? 'primary' : 'outline'} fill={theme.live} onPress={() => setRebooking(true)} />
-            </View>
-          ) : null}
-          {b.status === 'completed' && !b.hasReview ? (
-            <View style={styles.half}>
-              <Button label="Rate service" fill={theme.live} onPress={() => router.push({ pathname: '/review/[id]', params: { id: b.id } })} />
-            </View>
-          ) : null}
-        </BottomBar>
-      ) : null}
+      {actions.length ? <ActionBar actions={actions} /> : null}
 
       <ConfirmDialog
         open={cancelling}
@@ -243,19 +213,31 @@ export default function BookingScreen() {
   );
 }
 
+/** One line of the visit details: a small label on the left, the value (and a quieter second line) on the right. */
+function Detail({ label, title, note }: { label: string; title: string; note?: string }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.detail}>
+      <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
+      <View style={styles.flex}>
+        <Text style={[styles.detailTitle, { color: theme.fg }]}>{title}</Text>
+        {note ? <Text style={[styles.detailNote, { color: theme.muted }]}>{note}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
-  head: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
-  headText: { flex: 1 },
-  id: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
-  placed: { fontSize: 13, marginTop: 3 },
-  card: { padding: 14, borderRadius: 18, borderWidth: 1 },
-  cardTitle: { fontSize: 15, fontWeight: '700' },
-  cardNote: { fontSize: 13, marginTop: 4 },
-  half: { flex: 1 },
+  flex: { flex: 1 },
+  content: { paddingHorizontal: 14, paddingTop: 12, gap: 12 },
+  text: { fontSize: 13.5, lineHeight: 19 },
+  detail: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  label: { width: 64, marginTop: 3, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  detailTitle: { fontSize: 14.5, fontWeight: '700' },
+  detailNote: { fontSize: 12.5, lineHeight: 17, marginTop: 2 },
   reviewed: { fontSize: 13, textAlign: 'center', marginTop: 4 },
-  photoGroups: { gap: 16 },
+  groupTitle: { fontSize: 14, fontWeight: '700' },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
   photo: { width: 76, height: 76, borderRadius: 12 },
 });

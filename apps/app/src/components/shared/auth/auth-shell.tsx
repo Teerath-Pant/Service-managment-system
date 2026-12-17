@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { goBack } from '@/components/shared/ui/screen-header';
-import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
 
 import { FormScrollView } from '@/components/shared/ui/form-scroll-view';
+import { Logo } from '@/components/shared/ui/logo';
 import { Tap } from '@/components/shared/ui/tap';
 import { useTheme } from '@/lib/shared/use-theme';
 
@@ -26,7 +27,8 @@ export function AuthShell({ title, subtitle, back, hero, children, footer }: Pro
   const insets = useSafeAreaInsets();
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.bg, paddingTop: insets.top }]}>
+      {/* The wordmark sits on the left, or on the right when a back button takes the left. */}
       <View style={styles.bar}>
         {back ? (
           <Tap label="Go back" onPress={goBack} to={0.9}>
@@ -35,6 +37,7 @@ export function AuthShell({ title, subtitle, back, hero, children, footer }: Pro
             </View>
           </Tap>
         ) : null}
+        <Logo height={24} />
       </View>
 
       <FormScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -57,7 +60,7 @@ export function AuthShell({ title, subtitle, back, hero, children, footer }: Pro
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  bar: { height: 52, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'flex-start' },
+  bar: { height: 52, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
   title: { fontSize: 30, lineHeight: 35, fontWeight: '800', letterSpacing: -1 },

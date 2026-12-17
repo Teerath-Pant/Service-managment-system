@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { Eye, EyeOff } from 'lucide-react-native';
 
 import { useFieldFocused } from '@/components/shared/ui/form-scroll-view';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -12,10 +13,11 @@ type Props = Omit<TextInputProps, 'style'> & {
   error?: string;
 };
 
-/** Labelled input. The border shows focus, or the error in red. */
-export function TextField({ label, prefix, error, onFocus, onBlur, ...input }: Props) {
+/** Labelled input. The border shows focus, or the error in red. A secret field gets an eye to show or hide it. */
+export function TextField({ label, prefix, error, onFocus, onBlur, secureTextEntry, ...input }: Props) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
+  const [shown, setShown] = useState(false);
   const fieldFocused = useFieldFocused();
   const border = error ? theme.danger : focused ? theme.primary : theme.field;
 
@@ -31,6 +33,7 @@ export function TextField({ label, prefix, error, onFocus, onBlur, ...input }: P
         ) : null}
         <TextInput
           {...input}
+          secureTextEntry={secureTextEntry && !shown}
           aria-label={label}
           placeholderTextColor={theme.muted}
           // Highlight at ~33% so the selected text stays readable; cursor and handles stay solid.
@@ -48,6 +51,17 @@ export function TextField({ label, prefix, error, onFocus, onBlur, ...input }: P
           }}
           style={[styles.input, input.multiline && styles.inputMulti, { color: theme.fg }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
         />
+        {secureTextEntry ? (
+          <Pressable
+            role="button"
+            aria-label={shown ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+            hitSlop={12}
+            onPress={() => setShown((v) => !v)}
+            style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
+          >
+            {shown ? <EyeOff size={20} color={theme.muted} strokeWidth={2} /> : <Eye size={20} color={theme.muted} strokeWidth={2} />}
+          </Pressable>
+        ) : null}
       </View>
       {error ? (
         <Animated.Text entering={FadeIn.duration(180)} role="alert" style={[styles.error, { color: theme.danger }]}>
