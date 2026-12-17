@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -36,7 +37,7 @@ export default function CartScreen() {
   const checkout = () => router.push({ pathname: '/checkout', params: { code: code && coupon.discount ? code : undefined } });
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <CartHeader count={cartCount} onClear={clearCart} />
 
       {cartLoading ? (

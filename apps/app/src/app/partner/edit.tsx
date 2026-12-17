@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
@@ -42,7 +43,7 @@ function Form({ p }: { p: PartnerProfile }) {
     );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.screen}>
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <TextField label="Full name" value={fullName} onChangeText={setFullName} autoCapitalize="words" />
         <TextField label="Mobile number" prefix="+91" value={phone} onChangeText={(v) => setPhone(cleanPhone(v))} keyboardType="phone-pad" />

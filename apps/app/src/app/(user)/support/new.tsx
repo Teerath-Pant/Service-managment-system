@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
 
@@ -31,7 +32,7 @@ export default function NewTicketScreen() {
     );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.bg }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Raise a ticket" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {booking ? <Text style={[styles.note, { color: theme.muted }]}>About booking #{booking}</Text> : null}

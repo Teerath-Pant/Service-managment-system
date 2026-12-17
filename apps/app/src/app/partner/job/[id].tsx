@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Linking, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Image } from 'expo-image';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -82,7 +83,7 @@ export default function PartnerJobScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.bg }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Job" fill={theme.live} />
       <FormScrollView
         contentContainerStyle={styles.content}

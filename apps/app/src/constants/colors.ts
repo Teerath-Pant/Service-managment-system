@@ -137,6 +137,9 @@ const dark: Theme = {
 export const themes = { light, dark };
 
 /** Same in both modes. */
+/** Deep green of the booking-confirmed screen, behind white text in both themes (white on it is 4.6:1). */
+export const SUCCESS_GREEN = '#16883F';
+
 export const common = {
   star: '#F5A623',
   /** A liked heart; reads on white buttons and dark cards alike. */
