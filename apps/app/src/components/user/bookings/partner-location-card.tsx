@@ -17,7 +17,7 @@ export function PartnerLocationCard({ bookingId }: { bookingId: string }) {
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+    <View style={[styles.card, { backgroundColor: theme.surface }]}>
       <View style={styles.flex}>
         <View style={styles.row}>
           <Text style={[styles.title, { color: theme.fg }]}>{loc.partnerName}</Text>
@@ -38,7 +38,7 @@ export function PartnerLocationCard({ bookingId }: { bookingId: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { fontSize: 15, fontWeight: '700' },

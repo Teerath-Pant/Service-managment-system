@@ -69,7 +69,7 @@ export default function SignupScreen() {
     >
       <TextField
         label="Full name"
-        placeholder="Aarav Sharma"
+        placeholder="Your full name"
         value={name}
         onChangeText={setName}
         textContentType="name"

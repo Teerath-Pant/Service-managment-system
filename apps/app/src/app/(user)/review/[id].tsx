@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -79,7 +79,7 @@ export default function ReviewScreen() {
 
   return (
     // Padding on both platforms (the app draws edge to edge, so Android doesn't resize for the keyboard by itself).
-    <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { backgroundColor: theme.bg }]}>
       {/* Warm star-coloured wash behind the service, fading into the page. */}
       <LinearGradient colors={[theme.warnSoft, theme.bg]} style={[styles.wash, { height: insets.top + 320 }]} pointerEvents="none" />
       <ScreenHeader title="Rate service" />

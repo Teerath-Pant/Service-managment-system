@@ -7,17 +7,17 @@ import { money } from '@/lib/shared/format';
 
 import type { Bill } from '@/lib/user/pricing';
 
-/** Price breakdown: item total, coupon, the amount to pay, and the GST inside it. */
-export function BillCard({ bill, count }: { bill: Bill; count: number }) {
+/** Price breakdown: item total, coupon, the amount to pay, and the GST inside it. `bare` drops the card (inside another block). */
+export function BillCard({ bill, count, bare }: { bill: Bill; count: number; bare?: boolean }) {
   const theme = useTheme();
   const hasTax = bill.taxes > 0;
   return (
-    <View style={[styles.card, { backgroundColor: theme.field }]}>
+    <View style={[styles.card, bare ? styles.bare : { backgroundColor: theme.field }]}>
       <Row label={`Item total · ${count} ${count === 1 ? 'service' : 'services'}`} value={money(bill.subtotal)} />
       {bill.discount ? <Row label="Coupon discount" value={`−${money(bill.discount)}`} color={theme.good} /> : null}
       {/* Old bookings added GST on top, so it is a line of the bill there. */}
       {hasTax && !bill.taxIncluded ? <Row label={gstLabel(bill.taxRate, false)} value={money(bill.taxes)} /> : null}
-      <View style={[styles.divider, { backgroundColor: theme.bg }]} />
+      <View style={[styles.divider, { backgroundColor: bare ? theme.line : theme.bg }]} />
       <View style={styles.row}>
         <Text style={[styles.totalLabel, { color: theme.fg }]}>To pay</Text>
         <Text style={[styles.total, { color: theme.fg }]}>{money(bill.total)}</Text>
@@ -43,6 +43,7 @@ function Row({ label, value, color }: { label: string; value: string; color?: st
 
 const styles = StyleSheet.create({
   card: { padding: 14, borderRadius: 18, gap: 11 },
+  bare: { padding: 0 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   label: { fontSize: 13.5 },
   value: { fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] },

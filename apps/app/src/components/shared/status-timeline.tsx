@@ -35,10 +35,12 @@ function stepsFor({ status, placed, slot, partner, cancelReason }: Props): Step[
   }
   const rank = RANK[status];
   const at = (i: number): Step['state'] => (i < rank ? 'done' : i === rank ? 'current' : 'todo');
-  const partnerNote = status === 'pending' ? 'Choose a professional' : status === 'assigned' ? `Waiting for ${partner ?? 'the professional'} to accept` : partner;
+  const partnerNote = status === 'pending' ? 'Usually within an hour' : status === 'assigned' ? `Waiting for ${partner ?? 'the professional'} to accept` : partner;
+  // Says "Finding" until someone is assigned, and "confirmed" once they accept.
+  const partnerTitle = status === 'pending' ? 'Finding professional' : status === 'assigned' ? 'Professional assigned' : 'Professional confirmed';
   return [
     { title: 'Booked', note: placed, state: 'done' },
-    { title: 'Professional confirmed', note: partnerNote, state: at(1) },
+    { title: partnerTitle, note: partnerNote, state: at(1) },
     { title: 'Arrived', note: status === 'accepted' ? `Arrives ${slot}` : undefined, state: at(2) },
     { title: 'Service done', note: status === 'in_progress' ? 'Work in progress' : undefined, state: at(3) },
   ];

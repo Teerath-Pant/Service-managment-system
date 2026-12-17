@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
@@ -8,28 +8,36 @@ import { toast } from 'sonner-native';
 import { Cover } from '@/components/shared/ui/cover';
 import { useAppStore } from '@/lib/shared/app-store';
 import { toService, type Package } from '@/lib/shared/catalog';
-import { money } from '@/lib/shared/format';
+import { minutes, money } from '@/lib/shared/format';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useCartSuggestions, type AddonSuggestion } from '@/lib/user/cart';
 
+import { CartSection } from './cart-section';
+
 const GAP = 10;
 const ADDON_W = 168;
-const SERVICE_W = 140;
+const COLUMNS = 3;
+const MAX_SERVICES = 6;
+// Cart page side padding (16) and the section card's padding (14), both sides.
+const INSET = 2 * 16 + 2 * 14;
 const MOVE = LinearTransition.duration(220);
 /** Fixed-width cards: the list knows each one's place without measuring. */
-const layoutOf = (width: number) => (_: unknown, index: number) => ({ length: width + GAP, offset: (width + GAP) * index, index });
-const addonLayout = layoutOf(ADDON_W);
-const serviceLayout = layoutOf(SERVICE_W);
+const addonLayout = (_: unknown, index: number) => ({ length: ADDON_W + GAP, offset: (ADDON_W + GAP) * index, index });
 const Gap = () => <View style={styles.gap} />;
 
-/** Under the bill: add-ons for the services in the cart, then services to add, each a side-scrolling row. */
+/**
+ * Under the cart lines, Blinkit-style: add-ons for the services in the cart (a side-scrolling row),
+ * then "You might also like", a 3-column grid with an ADD button on each photo.
+ */
 export function CartSuggestions() {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
   const { cart, cartBusy, addToCart, setAddons } = useAppStore();
   const { addons, services } = useCartSuggestions(cart);
   // The card whose Add was tapped shows the spinner; every Add waits while the cart is saving.
   const [tapped, setTapped] = useState<string | null>(null);
   const spinning = (id: string) => cartBusy && tapped === id;
+  const cardW = Math.floor((width - INSET - GAP * (COLUMNS - 1)) / COLUMNS);
 
   const addAddon = (a: AddonSuggestion) => {
     setTapped(a.id);
@@ -40,13 +48,10 @@ export function CartSuggestions() {
     addToCart(p.id, undefined, () => toast.success(`${p.name} added`));
   };
 
-  if (!addons.length && !services.length) return null;
-
   return (
-    <Animated.View entering={FadeIn.duration(300)} layout={MOVE} style={styles.wrap}>
+    <>
       {addons.length ? (
-        <View>
-          <Text style={[styles.title, { color: theme.fg }]}>Add to your service</Text>
+        <CartSection title="Add to your service" note="Extras for what's in your cart" delay={80}>
           <FlatList
             horizontal
             data={addons}
@@ -62,7 +67,7 @@ export function CartSuggestions() {
                 <Text numberOfLines={2} style={[styles.name, { color: theme.fg }]}>
                   {a.name}
                 </Text>
-                <Text numberOfLines={1} style={[styles.note, { color: theme.muted }]}>
+                <Text numberOfLines={1} style={[styles.meta, { color: theme.muted }]}>
                   for {a.service}
                 </Text>
                 <View style={styles.foot}>
@@ -72,54 +77,48 @@ export function CartSuggestions() {
               </Animated.View>
             )}
           />
-        </View>
+        </CartSection>
       ) : null}
 
       {services.length ? (
-        <View>
-          <Text style={[styles.title, { color: theme.fg }]}>You may also like</Text>
-          <FlatList
-            horizontal
-            data={services}
-            keyExtractor={(p) => p.id}
-            showsHorizontalScrollIndicator={false}
-            style={styles.bleed}
-            contentContainerStyle={styles.row}
-            ItemSeparatorComponent={Gap}
-            getItemLayout={serviceLayout}
-            initialNumToRender={3}
-            renderItem={({ item: p }) => {
+        <CartSection title="You might also like" delay={120}>
+          <View style={styles.grid}>
+            {services.slice(0, MAX_SERVICES).map((p) => {
               const s = toService(p);
               return (
-                <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(160)} style={styles.service}>
+                <Animated.View key={p.id} entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} layout={MOVE} style={{ width: cardW }}>
                   <Pressable
                     role="link"
                     aria-label={`${s.name}, ${money(s.price)}`}
                     onPress={() => router.push({ pathname: '/product-detail/[id]', params: { id: s.id } })}
                     style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
                   >
-                    <Cover art={s.art} alt={s.name} width={SERVICE_W} height={104} style={styles.photo} />
-                    <Text numberOfLines={2} style={[styles.name, styles.below, { color: theme.fg }]}>
-                      {s.name}
-                    </Text>
+                    <Cover art={s.art} alt={s.name} width={cardW} height={cardW} style={styles.photo} />
                     <View style={styles.prices}>
                       <Text style={[styles.price, { color: theme.fg }]}>{money(s.price)}</Text>
                       {s.mrp ? <Text style={[styles.mrp, { color: theme.muted }]}>{money(s.mrp)}</Text> : null}
                     </View>
+                    <Text numberOfLines={2} style={[styles.name, { color: theme.fg }]}>
+                      {s.name}
+                    </Text>
+                    <Text numberOfLines={1} style={[styles.meta, { color: theme.muted }]}>
+                      {minutes(s.duration)}
+                    </Text>
                   </Pressable>
-                  {/* Over the photo's corner, like a quick-add on a shop shelf. */}
-                  <AddButton label={`Add ${s.name} to cart`} busy={cartBusy} spinning={spinning(s.id)} onPress={() => addService(p)} style={styles.onPhoto} raised />
+                  {/* Over the photo's bottom edge, like Blinkit's ADD. */}
+                  <AddButton label={`Add ${s.name} to cart`} busy={cartBusy} spinning={spinning(s.id)} onPress={() => addService(p)} style={[styles.onPhoto, { top: cardW - 17 }]} />
                 </Animated.View>
               );
-            }}
-          />
-        </View>
+            })}
+          </View>
+        </CartSection>
       ) : null}
-    </Animated.View>
+    </>
   );
 }
 
-function AddButton({ label, busy, spinning, onPress, style, raised }: { label: string; busy: boolean; spinning: boolean; onPress: () => void; style?: StyleProp<ViewStyle>; raised?: boolean }) {
+/** White "ADD" with a green outline and green text; a spinner while its add is on the way. */
+function AddButton({ label, busy, spinning, onPress, style }: { label: string; busy: boolean; spinning: boolean; onPress: () => void; style?: object }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -129,14 +128,14 @@ function AddButton({ label, busy, spinning, onPress, style, raised }: { label: s
       disabled={busy}
       hitSlop={6}
       onPress={onPress}
-      style={({ pressed }) => [styles.add, raised && styles.raised, { backgroundColor: theme.bg, opacity: pressed ? 0.6 : 1 }, style]}
+      style={({ pressed }) => [styles.add, { backgroundColor: theme.surface, borderColor: theme.good, opacity: pressed ? 0.6 : 1 }, style]}
     >
       {spinning ? (
         <ActivityIndicator size="small" color={theme.good} />
       ) : (
         <>
-          <Plus size={14} color={theme.good} strokeWidth={3} />
-          <Text style={[styles.addText, { color: theme.good }]}>Add</Text>
+          <Plus size={13} color={theme.good} strokeWidth={3} />
+          <Text style={[styles.addText, { color: theme.good }]}>ADD</Text>
         </>
       )}
     </Pressable>
@@ -144,25 +143,21 @@ function AddButton({ label, busy, spinning, onPress, style, raised }: { label: s
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 18, marginTop: 8 },
-  title: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2, marginBottom: 10 },
-  // Rows run to the screen's edges; the cart's 16 side padding moves inside them.
-  bleed: { marginHorizontal: -16 },
-  row: { paddingHorizontal: 16 },
+  // The add-on row runs to the card's edges; the card's padding moves inside it.
+  bleed: { marginHorizontal: -14 },
+  row: { paddingHorizontal: 14 },
   gap: { width: GAP },
-  addon: { width: ADDON_W, padding: 12, borderRadius: 16 },
-  service: { width: SERVICE_W },
+  addon: { width: ADDON_W, padding: 12, borderRadius: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 18 },
   photo: { borderRadius: 14 },
-  name: { fontSize: 14, fontWeight: '700', letterSpacing: -0.2 },
-  below: { marginTop: 8 },
-  note: { fontSize: 12, marginTop: 2 },
+  // Room under the photo for the half of the ADD button that hangs below it.
+  prices: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 5, marginTop: 24 },
+  name: { fontSize: 13, fontWeight: '700', letterSpacing: -0.2, lineHeight: 17, marginTop: 2 },
+  meta: { fontSize: 11.5, marginTop: 3 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
-  prices: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 },
-  price: { fontSize: 14.5, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  mrp: { fontSize: 12, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
-  add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, minWidth: 64, height: 30, paddingHorizontal: 10, borderRadius: 8 },
-  // Lifts the button off the photo without a border.
-  raised: { shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
-  addText: { fontSize: 13, fontWeight: '800' },
-  onPhoto: { position: 'absolute', top: 104 - 30 - 8, right: 8 },
+  price: { fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  mrp: { fontSize: 11.5, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
+  add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 62, height: 34, paddingHorizontal: 10, borderRadius: 9, borderWidth: 1.2 },
+  addText: { fontSize: 13.5, fontWeight: '800', letterSpacing: 0.3 },
+  onPhoto: { position: 'absolute', right: 6 },
 });
