@@ -8,10 +8,13 @@ import { gstInside } from "@repo/shared/gst";
 import { rpc } from "@shared/lib/rpc";
 import { authClient } from "@shared/lib/auth-client";
 import { useServedPostalCodes } from "@/hooks/use-served-postal-codes";
+import { useActivePostalCode } from "@/hooks/use-active-postal-code";
+
 
 // Visit hours: 9 AM to 7 PM, today and the next 5 days.
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 const DAY_COUNT = 6;
+const FALLBACK_DAY = new Date(0);
 
 const slotAt = (day: Date, hour: number) => {
   const slot = new Date(day);
@@ -79,9 +82,15 @@ const ServiceRequest = ({
   const [adding, setAdding] = useState(false);
   const [packageId, setPackageId] = useState<string | null>(initialPackageId);
 
+  const postalCode = useActivePostalCode();
   const packagesQuery = useQuery(
     rpc.services.packages.list.queryOptions({
-      input: { page: 1, pageSize: 50, subCategory: { id: subCategoryId } },
+      input: {
+        page: 1,
+        pageSize: 50,
+        subCategory: { id: subCategoryId },
+        ...(postalCode === undefined ? {} : { postalCode }),
+      },
     }),
   );
   const packages = (packagesQuery.data?.items ?? []).filter(
@@ -92,7 +101,7 @@ const ServiceRequest = ({
   // without packages can't be requested at all.
   const unavailable = packagesQuery.isSuccess && packages.length === 0;
   const days = upcomingDays();
-  const day = days.find((d) => d.getTime() === pickedDay) ?? days[0]!;
+  const day = days.find((d) => d.getTime() === pickedDay) ?? days[0] ?? FALLBACK_DAY;
 
   const addressesQuery = useQuery(
     rpc.addresses.list.queryOptions({

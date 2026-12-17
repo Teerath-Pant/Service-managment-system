@@ -20,10 +20,13 @@ import {
   partnerLocations,
   partnerProfiles,
   partnerServices,
+  payments,
+  refunds,
   reviews,
   servicePackages,
   serviceSubCategories,
   users,
+  walletTransactions,
 } from "@repo/db/schema";
 import { Decimal } from "@repo/decimal";
 import type {
@@ -74,15 +77,16 @@ import {
   count,
   desc,
   eq,
+  exists,
   gte,
   ilike,
   inArray,
   lt,
   notInArray,
   or,
-  type SQL,
   sql,
 } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 
 import { recordEarning, reverseEarning } from "@/lib/earnings";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
@@ -99,6 +103,12 @@ function generateBookingNumber(): string {
   const ts = Date.now().toString(36).toUpperCase();
   const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `BK-${ts}-${rnd}`;
+}
+
+function dayBounds(isoDate: string) {
+  const start = new Date(`${isoDate}T00:00:00.000+05:30`);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  return { start, end };
 }
 
 async function createBookingInternal(
@@ -2006,17 +2016,48 @@ export const BookingService = {
       /** YYYY-MM-DD, inclusive; matched against the scheduled time. */
       dateFrom?: string;
       dateTo?: string;
+      date?: string;
+      todayUnassigned?: boolean;
     },
     franchiseId?: string
   ): Promise<OffsetPaginationResult<AdminBookingOutput>> => {
-    const { page, pageSize, status, statuses, customerId, partnerId, search, dateFrom, dateTo } = input;
+    const {
+      page,
+      pageSize,
+      status,
+      statuses,
+      customerId,
+      partnerId,
+      search,
+      dateFrom,
+      dateTo,
+      date,
+      todayUnassigned,
+    } = input;
 
-    const filters = [];
+    const filters: SQL[] = [];
     if (franchiseId !== undefined) {
       filters.push(eq(bookings.franchiseId, franchiseId));
     }
-    if (status !== undefined) {
+    if (todayUnassigned === true) {
+      const istToday = new Date(Date.now() + 5.5 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+      const { start, end } = dayBounds(istToday);
+      filters.push(eq(bookings.status, BookingStatus.pending));
+      const todayCond = or(
+        and(gte(bookings.scheduledAt, start), lt(bookings.scheduledAt, end)),
+        and(gte(bookings.createdAt, start), lt(bookings.createdAt, end))
+      );
+      if (todayCond !== undefined) {
+        filters.push(todayCond);
+      }
+    } else if (status !== undefined) {
       filters.push(eq(bookings.status, status));
+    }
+    if (date !== undefined) {
+      const { start, end } = dayBounds(date);
+      filters.push(gte(bookings.scheduledAt, start), lt(bookings.scheduledAt, end));
     }
     if (customerId !== undefined) {
       filters.push(eq(bookings.customerId, customerId));
@@ -2026,12 +2067,20 @@ export const BookingService = {
     }
     if (partnerId !== undefined) {
       filters.push(
-        inArray(
-          bookings.id,
+        exists(
           db
-            .select({ id: bookingAssignments.bookingId })
+            .select({ id: bookingAssignments.id })
             .from(bookingAssignments)
-            .where(eq(bookingAssignments.partnerId, partnerId))
+            .where(
+              and(
+                eq(bookingAssignments.bookingId, bookings.id),
+                eq(bookingAssignments.partnerId, partnerId),
+                inArray(bookingAssignments.status, [
+                  BookingAssignmentStatus.assigned,
+                  BookingAssignmentStatus.accepted,
+                ])
+              )
+            )
         )
       );
     }
@@ -2046,21 +2095,24 @@ export const BookingService = {
         )
       );
     }
-    if (search !== undefined && search !== "") {
-      const term = `%${search}%`;
+    if (search !== undefined && search.trim() !== "") {
+      const pattern = `%${search.trim()}%`;
+      // Also the name of the partner on the booking.
       const byPartner = db
         .select({ id: bookingAssignments.bookingId })
         .from(bookingAssignments)
         .innerJoin(partnerProfiles, eq(partnerProfiles.id, bookingAssignments.partnerId))
-        .where(ilike(partnerProfiles.fullName, term));
-      filters.push(
-        or(
-          ilike(bookings.bookingNumber, term),
-          ilike(users.name, term),
-          ilike(users.email, term),
-          inArray(bookings.id, byPartner)
-        ) as SQL
+        .where(ilike(partnerProfiles.fullName, pattern));
+      const searchCond = or(
+        ilike(bookings.bookingNumber, pattern),
+        ilike(users.name, pattern),
+        ilike(users.phone, pattern),
+        ilike(users.email, pattern),
+        inArray(bookings.id, byPartner)
       );
+      if (searchCond !== undefined) {
+        filters.push(searchCond);
+      }
     }
     const where = filters.length > 0 ? and(...filters) : undefined;
 
@@ -2123,26 +2175,47 @@ export const BookingService = {
       reviewedBookings.map((r) => r.bookingId)
     );
 
-    const details = await bookingContext(bookingIds);
-
-    // Who is on each booking, and what the job earned (the franchise's net and our royalty).
-    const partnerRows =
-      bookingIds.length === 0
-        ? []
-        : await db
+    const activeAssignments =
+      bookingIds.length > 0
+        ? await db
             .select({
               bookingId: bookingAssignments.bookingId,
-              id: partnerProfiles.id,
-              name: partnerProfiles.fullName,
+              partnerId: bookingAssignments.partnerId,
+              fullName: partnerProfiles.fullName,
             })
             .from(bookingAssignments)
-            .innerJoin(partnerProfiles, eq(partnerProfiles.id, bookingAssignments.partnerId))
+            .innerJoin(
+              partnerProfiles,
+              eq(bookingAssignments.partnerId, partnerProfiles.id)
+            )
             .where(
               and(
                 inArray(bookingAssignments.bookingId, bookingIds),
-                inArray(bookingAssignments.status, ["assigned", "accepted"])
+                inArray(bookingAssignments.status, [
+                  BookingAssignmentStatus.assigned,
+                  BookingAssignmentStatus.accepted,
+                ])
               )
-            );
+            )
+            .orderBy(desc(bookingAssignments.assignedAt))
+        : [];
+
+    const assignedPartnerMap = new Map<
+      string,
+      { partnerId: string; fullName: string }
+    >();
+    for (const a of activeAssignments) {
+      if (!assignedPartnerMap.has(a.bookingId)) {
+        assignedPartnerMap.set(a.bookingId, {
+          partnerId: a.partnerId,
+          fullName: a.fullName,
+        });
+      }
+    }
+
+    const details = await bookingContext(bookingIds);
+
+    // What each job earned (the franchise's net and our royalty).
     const earningRows =
       bookingIds.length === 0
         ? []
@@ -2156,16 +2229,16 @@ export const BookingService = {
             .where(inArray(partnerEarnings.bookingId, bookingIds));
 
     const items: AdminBookingOutput[] = rows.map((r) => {
-      const partner = partnerRows.find((p) => p.bookingId === r.bookings.id);
+      const partner = assignedPartnerMap.get(r.bookings.id);
       const earning = earningRows.find((e) => e.bookingId === r.bookings.id);
       return {
         ...r.bookings,
         ...details.get(r.bookings.id),
+        assignedPartnerId: partner?.partnerId ?? null,
+        assignedPartnerName: partner?.fullName ?? null,
         hasReview: reviewedBookingIdSet.has(r.bookings.id),
         customerName: r.users.name,
         customerEmail: r.users.email,
-        assignedPartnerName: partner?.name ?? null,
-        assignedPartnerId: partner?.id ?? null,
         franchiseAmount: earning?.franchiseFee ?? null,
         royaltyAmount: earning?.platformFee ?? null,
         items: itemsByBookingId.get(r.bookings.id) ?? [],
@@ -2240,6 +2313,79 @@ export const BookingService = {
       )
       .limit(1);
 
+    const [paymentRow] = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.bookingId, bookingId))
+      .orderBy(desc(payments.createdAt))
+      .limit(1);
+
+    let refundSummary: AdminBookingOutput["refund"] = null;
+    if (paymentRow !== undefined) {
+      const [gatewayRefund] = await db
+        .select()
+        .from(refunds)
+        .where(eq(refunds.paymentId, paymentRow.id))
+        .orderBy(desc(refunds.createdAt))
+        .limit(1);
+      if (gatewayRefund !== undefined) {
+        refundSummary = {
+          status: gatewayRefund.status,
+          amount: gatewayRefund.amount,
+          source: "gateway",
+          reason: gatewayRefund.reason,
+          processedAt: gatewayRefund.updatedAt,
+        };
+      }
+    }
+
+    if (refundSummary === null) {
+      const [walletRefund] = await db
+        .select()
+        .from(walletTransactions)
+        .where(
+          and(
+            eq(walletTransactions.bookingId, bookingId),
+            eq(walletTransactions.source, "refund")
+          )
+        )
+        .orderBy(desc(walletTransactions.createdAt))
+        .limit(1);
+      if (walletRefund !== undefined) {
+        refundSummary = {
+          status: "processed",
+          amount: walletRefund.amount,
+          source: "wallet",
+          reason: walletRefund.reason,
+          processedAt: walletRefund.createdAt,
+        };
+      } else {
+        const [cancellationRow] = await db
+          .select()
+          .from(bookingCancellations)
+          .where(eq(bookingCancellations.bookingId, bookingId))
+          .limit(1);
+        if (cancellationRow !== undefined && cancellationRow.refundAmount !== null) {
+          refundSummary = {
+            status:
+              row.bookings.status === BookingStatus.refunded
+                ? "processed"
+                : "pending",
+            amount: cancellationRow.refundAmount,
+            source: "cancellation",
+            reason: cancellationRow.reason,
+            processedAt: cancellationRow.cancelledAt,
+          };
+        }
+      }
+    }
+
+    const [earningRow] = await db
+      .select()
+      .from(partnerEarnings)
+      .where(eq(partnerEarnings.bookingId, bookingId))
+      .limit(1);
+
     return {
       ...row.bookings,
       ...(await bookingContext([bookingId])).get(bookingId),
@@ -2249,6 +2395,28 @@ export const BookingService = {
       customerName: row.users.name,
       customerEmail: row.users.email,
       items: bookingItemRows,
+      payment:
+        paymentRow === undefined
+          ? null
+          : {
+              status: paymentRow.paymentStatus,
+              amount: paymentRow.amount,
+              gateway: paymentRow.gateway,
+              gatewayTransactionId: paymentRow.gatewayTransactionId,
+              paidAt: paymentRow.paidAt,
+            },
+      refund: refundSummary,
+      earningSplit:
+        earningRow === undefined
+          ? null
+          : {
+              grossAmount: earningRow.grossAmount,
+              partnerShare: earningRow.netAmount,
+              franchiseShare: earningRow.franchiseFee,
+              royalty: earningRow.platformFee,
+              status: earningRow.status,
+              availableAt: earningRow.availableAt,
+            },
       images: await db
         .select()
         .from(bookingImages)

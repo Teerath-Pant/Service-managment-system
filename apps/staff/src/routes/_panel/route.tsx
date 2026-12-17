@@ -2,6 +2,7 @@ import { authClient } from "@shared/lib/auth-client";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import StaffHeader from "@/components/staff/header";
+import { IdleSessionGuard } from "@/components/staff/idle-session-guard";
 import NotificationDrawer from "@/components/staff/notification-drawer";
 import StaffSidebar from "@/components/staff/sidebar";
 
@@ -48,6 +49,7 @@ function StaffLayout() {
           setNotificationsOpen(false);
         }}
       />
+      <IdleSessionGuard />
     </div>
   );
 }

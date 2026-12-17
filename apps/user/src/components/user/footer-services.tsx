@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { rpc } from '@shared/lib/rpc';
 import {
   useSeeAllNavigate
-} from '@/components/user/categoryTemplates/shared'; 
+} from '@/components/user/categoryTemplates/shared';
 import type {HomeFeaturedCategory} from '@/components/user/categoryTemplates/shared';
+import { useActivePostalCode } from '@/hooks/use-active-postal-code';
 // Har category apna khud ka navigate hook use karta hai, isliye ise
 // alag component me nikala hai (hooks ko .map() ke andar directly
 // call nahi kar sakte)
@@ -28,7 +29,10 @@ function FooterServiceItem({ category }: { category: HomeFeaturedCategory }) {
 }
 
 export function FooterServices() {
-  const homeFeaturedQuery = rpc.services.categories.homeFeatured.queryOptions();
+  const postalCode = useActivePostalCode();
+  const homeFeaturedQuery = rpc.services.categories.homeFeatured.queryOptions({
+    input: postalCode === undefined ? undefined : { postalCode },
+  });
   const { data, isLoading, isError } = useQuery(homeFeaturedQuery);
 
   return (

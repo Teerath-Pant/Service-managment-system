@@ -7,7 +7,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { z } from "zod";
-import { ErrorText, inputClass } from "../add-category-modal";
+import { ErrorText, inputClass } from "@/components/staff/shared/form-controls";
 
 const couponFormSchema = z.object({
   code: z.string().trim().min(1, "Coupon code is required").toUpperCase(),

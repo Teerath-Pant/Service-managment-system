@@ -51,6 +51,7 @@ export const franchiseStaffOutputSchema = z.object({
   designation: z.string().nullable(),
   permissions: z.array(permissionSchema),
   isActive: z.boolean(),
+  lastActiveAt: z.date().nullable().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

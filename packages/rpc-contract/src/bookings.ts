@@ -113,6 +113,11 @@ export const bookingsContract = {
         search: z.string().trim().max(100).optional(),
         dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
         dateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/u)
+          .optional(),
+        todayUnassigned: z.boolean().optional(),
       })
     )
     .output(offsetPaginationOutputSchema(adminBookingOutputSchema)),

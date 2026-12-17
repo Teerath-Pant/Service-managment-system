@@ -74,19 +74,19 @@ function StaffLoginPage() {
           <div className="relative z-10 my-auto py-8">
             <h1 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
               Operations, Support <br />
-              <span className="text-amber-100">&amp; Catalog Desk.</span>
+              <span className="text-amber-100">&amp; Marketing Desk.</span>
             </h1>
             <p className="mb-8 max-w-sm text-sm text-orange-50/90 md:text-base">
-              Manage customer bookings, support tickets, service categories,
-              packages, banners, and promotional coupons from one dedicated
-              staff workspace.
+              Manage customer bookings, support tickets, partner verification,
+              banners, and promotional coupons from one dedicated staff
+              workspace.
             </p>
 
             <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur-xs">
                 <ShieldCheck className="h-5 w-5 text-amber-200" />
                 <span className="text-sm font-medium">
-                  Bookings, Support &amp; Catalog Controls
+                  Franchise-Scoped &amp; Role-Guarded Access
                 </span>
               </div>
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur-xs">

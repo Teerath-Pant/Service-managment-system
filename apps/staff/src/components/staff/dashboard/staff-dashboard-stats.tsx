@@ -1,9 +1,10 @@
-import { StaffPermission } from "@repo/shared/enums";
+import { FranchiseServiceStatus, StaffPermission } from "@repo/shared/enums";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery } from "@tanstack/react-query";
 import type { LinkProps } from "@tanstack/react-router";
 import {
+  BarChart3,
   Briefcase,
   CalendarClock,
   CheckCircle2,
@@ -11,7 +12,6 @@ import {
   Layers,
   LifeBuoy,
   Megaphone,
-  Shapes,
   Ticket,
   Users,
 } from "lucide-react";
@@ -22,15 +22,14 @@ import { useStaffContext } from "@/hooks/use-staff-context";
 export function StaffDashboardStats() {
   const { hasPermission } = useStaffContext();
   const canBookings = hasPermission(StaffPermission.manage_bookings);
-  // The catalog (categories, services, packages) belongs to the admin and the
-  // franchise owner. Staff run banners and coupons.
-  const canServices = false;
   const canPartners = hasPermission(
     StaffPermission.manage_partners,
     StaffPermission.verify_partners,
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
   const canSupport = hasPermission(StaffPermission.manage_support);
+  const canServices = hasPermission(StaffPermission.manage_franchise_services);
+  const canReports = hasPermission(StaffPermission.view_reports);
   const canBanners = hasPermission(StaffPermission.manage_banners);
   const canCoupons = hasPermission(StaffPermission.manage_coupons);
 
@@ -41,18 +40,21 @@ export function StaffDashboardStats() {
   );
 
   const servicesQuery = useQuery(
-    rpc.services.packages.list.queryOptions({
-      input: { page: 1, pageSize: 1 },
+    rpc.franchiseServices.list.queryOptions({
+      input: {
+        page: 1,
+        pageSize: 1,
+        status: FranchiseServiceStatus.active,
+      },
       refetchInterval: pollEvery(30_000),
       enabled: canServices,
     }),
   );
 
-  const categoriesQuery = useQuery(
-    rpc.services.categories.list.queryOptions({
-      input: { page: 1, pageSize: 1 },
+  const reportsSummaryQuery = useQuery(
+    rpc.franchiseWallet.summary.queryOptions({
       refetchInterval: pollEvery(30_000),
-      enabled: canServices,
+      enabled: canReports,
     }),
   );
 
@@ -150,24 +152,6 @@ export function StaffDashboardStats() {
       visible: canSupport,
     },
     {
-      label: "Service Categories",
-      value: categoriesQuery.data?.total,
-      badge: "Taxonomy",
-      icon: Shapes,
-      tone: "slate",
-      to: "/categories",
-      visible: canServices,
-    },
-    {
-      label: "Total Services",
-      value: servicesQuery.data?.total,
-      badge: "Catalog",
-      icon: Layers,
-      tone: "blue",
-      to: "/services",
-      visible: canServices,
-    },
-    {
       label: "Banners",
       value: bannersQuery.data?.length,
       badge: "Showcase",
@@ -184,6 +168,27 @@ export function StaffDashboardStats() {
       tone: "orange",
       to: "/coupons",
       visible: canCoupons,
+    },
+    {
+      label: "Active Services",
+      value: servicesQuery.data?.total,
+      badge: "Offered",
+      icon: Layers,
+      tone: "emerald",
+      to: "/services",
+      visible: canServices,
+    },
+    {
+      label: "Gross Revenue",
+      value:
+        reportsSummaryQuery.data === undefined
+          ? undefined
+          : `₹${Number(reportsSummaryQuery.data.grossRevenue).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`,
+      badge: "Reports",
+      icon: BarChart3,
+      tone: "amber",
+      to: "/reports",
+      visible: canReports,
     },
   ];
 

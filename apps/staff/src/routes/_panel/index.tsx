@@ -1,14 +1,16 @@
 import { StaffPermission } from "@repo/shared/enums";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  BarChart3,
   Briefcase,
   CalendarDays,
+  Layers,
   LayoutDashboard,
   LifeBuoy,
-  Shapes,
   Users,
 } from "lucide-react";
 import { StaffDashboardStats } from "@/components/staff/dashboard/staff-dashboard-stats";
+import { StaffPersonalSummary } from "@/components/staff/dashboard/staff-personal-summary";
 import { StaffRecentBookings } from "@/components/staff/dashboard/staff-recent-bookings";
 import { StaffRecentSupport } from "@/components/staff/dashboard/staff-recent-support";
 import { PageHeader } from "@/components/staff/shared/page-header";
@@ -27,10 +29,9 @@ function StaffDashboardIndex() {
     StaffPermission.verify_partners,
   );
   const canCustomers = hasPermission(StaffPermission.manage_customers);
-  // The catalog (categories, services, packages) belongs to the admin and the
-  // franchise owner. Staff run banners and coupons.
-  const canServices = false;
   const canSupport = hasPermission(StaffPermission.manage_support);
+  const canServices = hasPermission(StaffPermission.manage_franchise_services);
+  const canReports = hasPermission(StaffPermission.view_reports);
 
   return (
     <div className="space-y-7">
@@ -77,11 +78,20 @@ function StaffDashboardIndex() {
             )}
             {canServices && (
               <Link
-                to="/categories"
+                to="/services"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
               >
-                <Shapes className="h-3.5 w-3.5 text-slate-500" />
-                <span>Categories</span>
+                <Layers className="h-3.5 w-3.5 text-slate-500" />
+                <span>Services</span>
+              </Link>
+            )}
+            {canReports && (
+              <Link
+                to="/reports"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
+              >
+                <BarChart3 className="h-3.5 w-3.5 text-slate-500" />
+                <span>Reports</span>
               </Link>
             )}
             {canBookings && (
@@ -96,6 +106,8 @@ function StaffDashboardIndex() {
           </>
         }
       />
+
+      <StaffPersonalSummary />
 
       <StaffDashboardStats />
 

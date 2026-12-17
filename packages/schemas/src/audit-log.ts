@@ -3,8 +3,10 @@ import { z } from "zod";
 export const auditLogOutputSchema = z.object({
   id: z.uuid(),
   userId: z.uuid().nullable(),
+  franchiseId: z.uuid().nullable().optional(),
   actorName: z.string().nullable(),
   actorEmail: z.string().nullable(),
+  actorRole: z.string().nullable().optional(),
   action: z.string(),
   entityType: z.string(),
   entityId: z.uuid().nullable(),
@@ -18,6 +20,7 @@ export const listAuditLogsSchema = z.object({
   entityType: z.string().optional(),
   entityId: z.uuid().optional(),
   userId: z.uuid().optional(),
+  franchiseId: z.uuid().optional(),
 });
 
 export type AuditLogOutput = z.output<typeof auditLogOutputSchema>;

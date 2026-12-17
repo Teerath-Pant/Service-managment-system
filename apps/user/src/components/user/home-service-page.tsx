@@ -4,6 +4,7 @@ import { rpc } from "@shared/lib/rpc";
 import { useNavigate } from "@tanstack/react-router";
 import { PackageSearch, Loader2 } from "lucide-react";
 import ModalWrapper from "@/components/user/Modal";
+import { useActivePostalCode } from "@/hooks/use-active-postal-code";
 
 export interface HomeCategory {
   id: string;
@@ -179,9 +180,11 @@ export interface SelectedCategory {
  */
 export function CategoryModal({
   category,
+  postalCode,
   onClose,
 }: {
   category: SelectedCategory | null;
+  postalCode?: string;
   onClose: () => void;
 }) {
   const navigate = useNavigate();
@@ -193,6 +196,7 @@ export function CategoryModal({
         page: 1,
         pageSize: 50,
         category: { id: category?.id ?? "" },
+        ...(postalCode === undefined ? {} : { postalCode }),
       },
       enabled: category !== null,
     }),
@@ -228,20 +232,25 @@ export function CategoryModal({
 
 /** Active categories, shared by the hero and the services grid (one request). */
 export function useActiveCategories() {
+  const postalCode = useActivePostalCode();
   const { data, isLoading } = useQuery(
     rpc.services.categories.list.queryOptions({
-      input: { page: 1, pageSize: 50 },
+      input: {
+        page: 1,
+        pageSize: 50,
+        ...(postalCode === undefined ? {} : { postalCode }),
+      },
     }),
   );
   // Backend doesn't filter isActive itself — do it here
   const categories = (data?.items ?? []).filter((cat) => cat.isActive);
-  return { categories, isLoading };
+  return { categories, isLoading, postalCode };
 }
 
 export default function HomeServicePage() {
   const [selectedCategory, setSelectedCategory] =
     useState<SelectedCategory | null>(null);
-  const { categories, isLoading } = useActiveCategories();
+  const { categories, isLoading, postalCode } = useActiveCategories();
 
   return (
     <>
@@ -272,6 +281,7 @@ export default function HomeServicePage() {
 
       <CategoryModal
         category={selectedCategory}
+        postalCode={postalCode}
         onClose={() => {
           setSelectedCategory(null);
         }}

@@ -22,8 +22,8 @@ import type {
   TicketOutput,
   UpdateTicketInput,
 } from "@repo/schemas/support-ticket";
-import { TicketStatus } from "@repo/shared/enums";
-import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
+import { TicketPriority, TicketStatus } from "@repo/shared/enums";
+import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
@@ -226,10 +226,25 @@ export const SupportService = {
         : eq(supportTickets.status, input.status),
       input.priority === undefined
         ? undefined
-        : eq(supportTickets.priority, input.priority)
+        : eq(supportTickets.priority, input.priority),
+      input.assignedStaffId === undefined
+        ? undefined
+        : eq(supportTickets.assignedStaffId, input.assignedStaffId)
     );
 
-    return await paginate({
+    const priorityRank = sql<number>`CASE ${supportTickets.priority}
+      WHEN ${TicketPriority.urgent} THEN 0
+      WHEN ${TicketPriority.high} THEN 1
+      WHEN ${TicketPriority.medium} THEN 2
+      ELSE 3
+    END`;
+
+    const orderCols =
+      input.sortBy === "priority"
+        ? [asc(priorityRank), desc(supportTickets.updatedAt)]
+        : [desc(supportTickets.updatedAt)];
+
+    const result = await paginate({
       query: db
         .select({
           id: supportTickets.id,
@@ -254,11 +269,52 @@ export const SupportService = {
         .leftJoin(bookings, eq(bookings.id, supportTickets.bookingId))
         .leftJoin(franchises, eq(franchises.id, supportTickets.franchiseId))
         .where(where)
-        .orderBy(desc(supportTickets.updatedAt)),
+        .orderBy(...orderCols),
       countQuery: db.select({ value: count() }).from(supportTickets).where(where),
       page: input.page,
       pageSize: input.pageSize,
     });
+
+    const ticketIds = result.items.map((t) => t.id);
+    if (ticketIds.length === 0) {
+      return result;
+    }
+
+    const recentMessages = await db
+      .select({
+        ticketId: supportMessages.ticketId,
+        senderName: users.name,
+        senderRole: users.role,
+      })
+      .from(supportMessages)
+      .innerJoin(users, eq(users.id, supportMessages.senderId))
+      .where(inArray(supportMessages.ticketId, ticketIds))
+      .orderBy(desc(supportMessages.createdAt));
+
+    const lastReplyMap = new Map<
+      string,
+      { senderName: string; senderRole: typeof recentMessages[number]["senderRole"] }
+    >();
+    for (const msg of recentMessages) {
+      if (!lastReplyMap.has(msg.ticketId)) {
+        lastReplyMap.set(msg.ticketId, {
+          senderName: msg.senderName,
+          senderRole: msg.senderRole,
+        });
+      }
+    }
+
+    return {
+      ...result,
+      items: result.items.map((t) => {
+        const last = lastReplyMap.get(t.id);
+        return {
+          ...t,
+          lastReplyByName: last?.senderName ?? null,
+          lastReplyByRole: last?.senderRole ?? null,
+        };
+      }),
+    };
   },
 
   get: async (ticketId: string, actor: Actor): Promise<TicketDetailOutput> => {

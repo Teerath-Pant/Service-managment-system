@@ -11,3 +11,16 @@ export const adminDashboardStatsSchema = z.object({
 });
 
 export type AdminDashboardStats = z.output<typeof adminDashboardStatsSchema>;
+
+export const staffPersonalOverviewSchema = z.object({
+  todayUnassignedBookings: z.number().int(),
+  totalPendingBookings: z.number().int(),
+  openTickets: z.number().int(),
+  pendingPartnerVerifications: z.number().int(),
+  myAssignedToday: z.number().int(),
+  myTicketsClosedToday: z.number().int(),
+});
+
+export type StaffPersonalOverview = z.output<
+  typeof staffPersonalOverviewSchema
+>;
