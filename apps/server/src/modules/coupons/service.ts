@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
-import { coupons } from "@repo/db/schema";
+import { bookings, coupons } from "@repo/db/schema";
 import { Decimal } from "@repo/decimal";
 import type {
   CouponOutput,
@@ -14,7 +14,18 @@ import type {
   OffsetPaginationParsed,
   OffsetPaginationResult,
 } from "@repo/schemas/pagination";
-import { and, count, desc, eq } from "drizzle-orm";
+import { BookingStatus } from "@repo/shared/enums";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import { paginate } from "@/utils/pagination";
 
@@ -135,14 +146,53 @@ export const CouponService = {
   ): Promise<OffsetPaginationResult<CouponOutput>> => {
     const { page, pageSize } = input;
     const where =
-      franchiseId === undefined ? undefined : eq(coupons.franchiseId, franchiseId);
+      franchiseId === undefined
+        ? undefined
+        : or(isNull(coupons.franchiseId), eq(coupons.franchiseId, franchiseId));
 
-    return await paginate({
+    const result = await paginate({
       query: db.select().from(coupons).where(where).orderBy(desc(coupons.createdAt)),
       countQuery: db.select({ value: count() }).from(coupons).where(where),
       page,
       pageSize,
     });
+
+    const couponIds = result.items.map((c) => c.id);
+    if (couponIds.length === 0) {
+      return result;
+    }
+
+    const discountRows = await db
+      .select({
+        couponId: bookings.couponId,
+        totalDiscount: sql<string>`COALESCE(SUM(${bookings.discountAmount}), '0.00')`,
+      })
+      .from(bookings)
+      .where(
+        and(
+          inArray(bookings.couponId, couponIds),
+          ne(bookings.status, BookingStatus.cancelled),
+          franchiseId === undefined
+            ? undefined
+            : eq(bookings.franchiseId, franchiseId)
+        )
+      )
+      .groupBy(bookings.couponId);
+
+    const discountMap = new Map<string, string>();
+    for (const r of discountRows) {
+      if (r.couponId !== null) {
+        discountMap.set(r.couponId, r.totalDiscount);
+      }
+    }
+
+    return {
+      ...result,
+      items: result.items.map((c) => ({
+        ...c,
+        totalDiscountGranted: discountMap.get(c.id) ?? "0.00",
+      })),
+    };
   },
 
   deactivate: async (

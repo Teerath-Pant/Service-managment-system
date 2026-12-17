@@ -22,6 +22,8 @@ export const listAllTicketsSchema = listMyTicketsSchema.extend({
   priority: z.enum(TicketPriority.values).optional(),
   franchiseId: z.uuid().optional(),
   unassigned: z.boolean().optional(),
+  assignedStaffId: z.uuid().optional(),
+  sortBy: z.enum(["updatedAt", "priority"]).optional(),
 });
 
 export const updateTicketSchema = z
@@ -59,6 +61,8 @@ export const adminTicketOutputSchema = ticketOutputSchema.extend({
   userRole: z.enum(Role.values),
   bookingNumber: z.string().nullable(),
   franchiseName: z.string().nullable(),
+  lastReplyByName: z.string().nullable().optional(),
+  lastReplyByRole: z.enum(Role.values).nullable().optional(),
 });
 
 export const ticketMessageOutputSchema = z.object({
