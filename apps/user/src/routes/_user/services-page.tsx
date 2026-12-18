@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_user/services-page")({
     meta: [
       {
         title:
-          "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | Hovisu",
+          "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | OdyNow",
       },
       {
         name: "description",
@@ -40,11 +40,11 @@ export const Route = createFileRoute("/_user/services-page")({
           "home services near me, AC repair, plumber near me, electrician near me, home deep cleaning, house painting, pest control, verified professionals",
       },
       { name: "robots", content: "index, follow" },
-      { property: "og:title", content: "Home Services Near You | Hovisu" },
+      { property: "og:title", content: "Home Services Near You | OdyNow" },
       {
         property: "og:description",
         content:
-          "Book verified home service professionals. See the price before you confirm with Hovisu.",
+          "Book verified home service professionals. See the price before you confirm with OdyNow.",
       },
       { property: "og:url", content: "https://hovisu.com/services-page" },
       { property: "og:type", content: "website" },
@@ -234,7 +234,7 @@ const faqs = [
   {
     question: "How do I get a quote for house painting?",
     answer:
-      "Book a painting quote on Hovisu and a professional will come out and measure the walls / give you a price based on your room sizes. You get the full price before any work begins.",
+      "Book a painting quote on OdyNow and a professional will come out and measure the walls / give you a price based on your room sizes. You get the full price before any work begins.",
   },
 ];
 
@@ -244,14 +244,14 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": "https://hovisu.com/#organization",
-      name: "Hovisu",
+      name: "OdyNow",
       url: "https://hovisu.com/",
       logo: {
         "@type": "ImageObject",
         url: "https://hovisu.com/logo.png",
       },
       description:
-        "Hovisu connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
+        "OdyNow connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
@@ -265,7 +265,7 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": "https://hovisu.com/#website",
       url: "https://hovisu.com/",
-      name: "Hovisu",
+      name: "OdyNow",
       publisher: { "@id": "https://hovisu.com/#organization" },
       inLanguage: "en-IN",
     },
@@ -273,7 +273,7 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": "https://hovisu.com/#webpage",
       url: "https://hovisu.com/",
-      name: "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | Hovisu",
+      name: "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | OdyNow",
       description:
         "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. Verified professionals, prices shown before you book.",
       isPartOf: { "@id": "https://hovisu.com/#website" },
@@ -284,7 +284,7 @@ const jsonLd = {
     {
       "@type": "ItemList",
       "@id": "https://hovisu.com/#services",
-      name: "Home Services Available on Hovisu",
+      name: "Home Services Available on OdyNow",
       numberOfItems: 6,
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       itemListElement: services.map((service, index) => ({
@@ -473,7 +473,7 @@ function ServicesPage() {
           </span>
           <div>
             <p className="text-base leading-8 text-slate-600 sm:text-lg">
-              If something is broken, not cooling anymore or needs a good clean you can book someone for it here. Every professional on Hovisu is verified before they take a booking, and every service shows its price up front. Choose a slot that suits you, or a same-day slot if it can't wait.
+              If something is broken, not cooling anymore or needs a good clean you can book someone for it here. Every professional on OdyNow is verified before they take a booking, and every service shows its price up front. Choose a slot that suits you, or a same-day slot if it can't wait.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {services.map((service) => (
@@ -612,10 +612,10 @@ function ServicesPage() {
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
-              The Hovisu difference
+              The OdyNow difference
             </span>
             <h2 className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Why book home services on Hovisu
+              Why book home services on OdyNow
             </h2>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

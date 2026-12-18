@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_user/about-us")({
     meta: [
       {
         title:
-          "Home Services in Your City: AC Repair, Plumber, Electrician | Hovisu",
+          "Home Services in Your City: AC Repair, Plumber, Electrician | OdyNow",
       },
       {
         name: "description",
@@ -31,13 +31,13 @@ export const Route = createFileRoute("/_user/about-us")({
       },
       { name: "robots", content: "index, follow" },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Hovisu" },
+      { property: "og:site_name", content: "OdyNow" },
       { property: "og:locale", content: "en_IN" },
       { property: "og:url", content: "http://hovisu.com/" },
       { property: "og:image", content: "http://hovisu.com/about.png" },
       {
         property: "og:title",
-        content: "Field Service Management Software | About Hovisu",
+        content: "Field Service Management Software | About OdyNow",
       },
       {
         property: "og:description",
@@ -48,11 +48,11 @@ export const Route = createFileRoute("/_user/about-us")({
       { name: "twitter:image", content: "http://hovisu.com/about.png" },
       {
         name: "twitter:image:alt",
-        content: "Hovisu verified home service professionals at your doorstep",
+        content: "OdyNow verified home service professionals at your doorstep",
       },
       {
         name: "twitter:title",
-        content: "Field Service Management Software | About Hovisu",
+        content: "Field Service Management Software | About OdyNow",
       },
       {
         name: "twitter:description",
@@ -110,47 +110,47 @@ const panels = [
 
 const aboutFaqs = [
   {
-    question: "What is Hovisu?",
+    question: "What is OdyNow?",
     answer:
-      "Hovisu is a home services platform based in Your City where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
+      "OdyNow is a home services platform based in Your City where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
   },
   {
-    question: "Is Hovisu safe to use?",
+    question: "Is OdyNow safe to use?",
     answer:
       "Yes. Every professional is verified before they can take bookings, you see who is coming before the visit, and every job is logged against the professional who did it.",
   },
   {
-    question: "How does Hovisu check its professionals?",
+    question: "How does OdyNow check its professionals?",
     answer:
-      "Hovisu checks the ID, background and skills of every professional before they can take bookings. Customer ratings after each job then show us who keeps doing good work.",
+      "OdyNow checks the ID, background and skills of every professional before they can take bookings. Customer ratings after each job then show us who keeps doing good work.",
   },
   {
-    question: "Does Hovisu charge hidden fees?",
+    question: "Does OdyNow charge hidden fees?",
     answer:
       "No. Every service shows its price before you confirm the booking.",
   },
   {
     question:
-      "How is Hovisu different from calling a local plumber or electrician?",
+      "How is OdyNow different from calling a local plumber or electrician?",
     answer:
-      "With Hovisu, you see the price and the professional's name before you book, and the professional has been verified. You can also follow the job from request to payment instead of chasing someone by phone.",
+      "With OdyNow, you see the price and the professional's name before you book, and the professional has been verified. You can also follow the job from request to payment instead of chasing someone by phone.",
   },
   {
-    question: "How many professionals work with Hovisu?",
+    question: "How many professionals work with OdyNow?",
     answer:
-      "More than 500 verified professionals take bookings on Hovisu, and they hold an average service rating of 4.8.",
+      "More than 500 verified professionals take bookings on OdyNow, and they hold an average service rating of 4.8.",
   },
   {
-    question: "Where is Hovisu based and which cities does it serve?",
-    answer: "Your City. Currently Hovisu is serving Rudrapur, Uttrakhand.",
+    question: "Where is OdyNow based and which cities does it serve?",
+    answer: "Your City. Currently OdyNow is serving Rudrapur, Uttrakhand.",
   },
   {
-    question: "Can a service business use Hovisu?",
+    question: "Can a service business use OdyNow?",
     answer:
-      "Yes. AC technicians, plumbers, electricians, cleaning companies and painting contractors can join as partners to get bookings from customers nearby and manage their jobs with Hovisu's field service management tools.",
+      "Yes. AC technicians, plumbers, electricians, cleaning companies and painting contractors can join as partners to get bookings from customers nearby and manage their jobs with OdyNow's field service management tools.",
   },
   {
-    question: "How do I contact Hovisu?",
+    question: "How do I contact OdyNow?",
     answer: "Use the Contact Us page, email [support@hovisu.com].",
   },
 ];
@@ -158,18 +158,18 @@ const aboutFaqs = [
 const aboutJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    // 1. Hovisu organization
+    // 1. OdyNow organization
     {
       "@type": "Organization",
       "@id": "https://hovisu.com/#organization",
-      name: "Hovisu",
+      name: "OdyNow",
       url: "https://hovisu.com/",
       logo: {
         "@type": "ImageObject",
         url: "https://hovisu.com/logo.png", // Replace with your actual logo path
       },
       description:
-        "Hovisu is a home services and field service management platform that connects customers with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control, while helping service businesses manage bookings, technicians and payments.",
+        "OdyNow is a home services and field service management platform that connects customers with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control, while helping service businesses manage bookings, technicians and payments.",
       foundingDate: "2026",
       areaServed: {
         "@type": "City",
@@ -199,7 +199,7 @@ const aboutJsonLd = {
       "@type": "WebSite",
       "@id": "https://hovisu.com/#website",
       url: "https://hovisu.com/",
-      name: "Hovisu",
+      name: "OdyNow",
       publisher: {
         "@id": "https://hovisu.com/#organization",
       },
@@ -211,9 +211,9 @@ const aboutJsonLd = {
       "@type": "AboutPage",
       "@id": "https://hovisu.com/about-us#webpage",
       url: "https://hovisu.com/about-us",
-      name: "About Hovisu | Trusted Home Services in Rudrapur",
+      name: "About OdyNow | Trusted Home Services in Rudrapur",
       description:
-        "Learn about Hovisu, a home services platform connecting customers in Rudrapur with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. Hovisu also helps service businesses manage bookings, technicians and payments.",
+        "Learn about OdyNow, a home services platform connecting customers in Rudrapur with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. OdyNow also helps service businesses manage bookings, technicians and payments.",
       isPartOf: {
         "@id": "https://hovisu.com/#website",
       },
@@ -253,13 +253,13 @@ const aboutJsonLd = {
       ],
     },
 
-    // 5. Hovisu platform
+    // 5. OdyNow platform
     {
       "@type": "SoftwareApplication",
       "@id": "https://hovisu.com/#software",
-      name: "Hovisu",
+      name: "OdyNow",
       alternateName:
-        "Hovisu Home Services and Field Service Management Platform",
+        "OdyNow Home Services and Field Service Management Platform",
       applicationCategory: "BusinessApplication",
       applicationSubCategory:
         "Home Services Booking and Field Service Management",
@@ -267,7 +267,7 @@ const aboutJsonLd = {
       url: "https://hovisu.com/",
       image: "https://hovisu.com/about.png",
       description:
-        "Hovisu connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, house painting and pest control. It also provides service businesses with tools to manage bookings, technicians, jobs and payments.",
+        "OdyNow connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, house painting and pest control. It also provides service businesses with tools to manage bookings, technicians, jobs and payments.",
       publisher: {
         "@id": "https://hovisu.com/#organization",
       },
@@ -303,7 +303,7 @@ const aboutJsonLd = {
     {
       "@type": "ItemList",
       "@id": "https://hovisu.com/about-us#services",
-      name: "Home Services Available on Hovisu",
+      name: "Home Services Available on OdyNow",
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       numberOfItems: 6,
       itemListElement: [
@@ -420,7 +420,7 @@ const features = [
   {
     icon: BarChart3,
     title: "For service businesses",
-    body: "If you run an AC repair, plumbing, electrical, cleaning or painting business, Hovisu brings you bookings from customers near you. The field service management tools keep your jobs, technicians and payments together, so nothing slips through a missed call. It suits a single technician and a growing team alike.",
+    body: "If you run an AC repair, plumbing, electrical, cleaning or painting business, OdyNow brings you bookings from customers near you. The field service management tools keep your jobs, technicians and payments together, so nothing slips through a missed call. It suits a single technician and a growing team alike.",
     links: [
       { label: "Become a Partner", to: "/partner" },
       { label: "Talk to Our Team", to: "/contact-us" },
@@ -461,7 +461,7 @@ const steps = [
   },
   {
     title: "Training",
-    body: "[for example, a session on customer conduct, safety and how Hovisu bookings work]",
+    body: "[for example, a session on customer conduct, safety and how OdyNow bookings work]",
   },
 ];
 
@@ -566,7 +566,7 @@ function AboutUsPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
           <div>
             <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
-              About Hovisu: home services you can trust in Your City
+              About OdyNow: home services you can trust in Your City
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               We help homes in Your City book verified professionals for
@@ -680,7 +680,7 @@ function AboutUsPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Why we started Hovisu
+              Why we started OdyNow
             </h2>
             <div className="mt-6 max-w-xl space-y-5 text-lg leading-relaxed text-[#3d5168]">
               <p>
@@ -697,7 +697,7 @@ function AboutUsPage() {
                 someone's call log.
               </p>
               <p>
-                We started Hovisu in 2026 in Your City to fix both problems.
+                We started OdyNow in 2026 in Your City to fix both problems.
                 Customers get verified home service professionals and a clear
                 price before they book. Service businesses get bookings from
                 people nearby and the tools to manage every job, technician and
@@ -805,7 +805,7 @@ function AboutUsPage() {
               How we check every professional before they reach your door
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
-              Anyone who wants to take bookings on Hovisu goes through our
+              Anyone who wants to take bookings on OdyNow goes through our
               checks first. Fill in the steps you actually follow, and remove
               any you don't:
             </p>
@@ -858,7 +858,7 @@ function AboutUsPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              What you can expect when you book with Hovisu
+              What you can expect when you book with OdyNow
             </h2>
             <ul className="mt-6 max-w-xl space-y-5">
               {expectations.map((e) => (
@@ -906,7 +906,7 @@ function AboutUsPage() {
 
             <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
               Questions people ask{" "}
-              <span className="text-[#e87916]">about Hovisu</span>
+              <span className="text-[#e87916]">about OdyNow</span>
             </h2>
           </div>
 

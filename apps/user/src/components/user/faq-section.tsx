@@ -3,17 +3,17 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 
 const faqs = [
   {
-    question: "What is Premium Serve?",
+    question: "What is OdyNow?",
     answer:
-      "Premium Serve is a home services platform where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. You see the price before you confirm, and you can follow the job until it's done.",
+      "OdyNow is a home services platform where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. You see the price before you confirm, and you can follow the job until it's done.",
   },
   {
-    question: "Which home services can I book on Premium Serve?",
+    question: "Which home services can I book on OdyNow?",
     answer:
       "You can book AC repair and servicing, plumbers, electricians, home deep cleaning, house painting and pest control. Each service lists its own tasks, such as AC gas refilling, tap repair, fan installation or sofa cleaning.",
   },
   {
-    question: "How do I book a home service on Premium Serve?",
+    question: "How do I book a home service on OdyNow?",
     answer:
       "Pick the service, check the price, and choose a time slot. A verified professional is assigned to your booking, and you can follow it from the request to the final payment.",
   },
@@ -38,14 +38,14 @@ const faqs = [
       "Our deep cleaning services can include kitchen degreasing, bathroom descaling, fan and light dusting, floor scrubbing, and cleaning inside cupboards and windows. You can book a full home deep clean or only the rooms you need.",
   },
   {
-    question: "Where does Premium Serve operate?",
+    question: "Where does OdyNow operate?",
     answer:
-      "Premium Serve serves selected cities and areas. When you book, enter your location to see the services and time slots available in your area.",
+      "OdyNow serves selected cities and areas. When you book, enter your location to see the services and time slots available in your area.",
   },
   {
-    question: "How do I become a service professional at Premium Serve?",
+    question: "How do I become a service professional at OdyNow?",
     answer:
-      "Click Become a Partner and enter your details. Once you are verified, you can start receiving bookings from customers in your area and manage your jobs through the Premium Serve app.",
+      "Click Become a Partner and enter your details. Once you are verified, you can start receiving bookings from customers in your area and manage your jobs through the OdyNow app.",
   },
 ];
 
@@ -68,12 +68,12 @@ export function FAQSection() {
 
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             Frequently asked questions about{" "}
-            <span className="text-[#e87916]">Premium Serve home services</span>
+            <span className="text-[#e87916]">OdyNow home services</span>
           </h2>
 
           <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
             Find answers to common questions about booking home services,
-            pricing, professionals and how Premium Serve works.
+            pricing, professionals and how OdyNow works.
           </p>
         </div>
 

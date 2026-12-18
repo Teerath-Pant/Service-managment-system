@@ -1,3 +1,4 @@
+import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
@@ -18,7 +19,6 @@ import {
   Megaphone,
   ScrollText,
   Shapes,
-  ShieldCheck,
   Ticket,
   UserCircle,
   Users,
@@ -82,18 +82,13 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
         }`}
       >
         <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#ff8c00] to-amber-500 text-white shadow-sm shadow-orange-500/25">
-              <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
-            </div>
-            <div>
-              <h2 className="text-lg font-extrabold leading-none tracking-tight text-slate-900">
-                Premium<span className="text-[#ff8c00]">Serve</span>
-              </h2>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                Admin Panel
-              </p>
-            </div>
+          <div>
+            <h2 className="leading-none">
+              <BrandLogo height={26} className="block" />
+            </h2>
+            <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+              Admin Panel
+            </p>
           </div>
         </div>
 

@@ -1,9 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Briefcase, ShieldCheck, Sparkles, Wallet } from "lucide-react";
+import { Briefcase, ShieldCheck, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 
@@ -133,18 +134,18 @@ function PartnerSignup() {
         <div className="relative bg-linear-to-br from-orange-600 to-amber-500 p-8 md:p-12 text-white hidden md:flex flex-col justify-between overflow-hidden">
           <div className="absolute -top-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-xl" />
           <div className="absolute -bottom-20 -right-20 w-60 h-60 bg-amber-400/20 rounded-full blur-2xl" />
-          <div className="relative z-10 flex items-center gap-2">
-            <div className="bg-white/20 p-2 rounded-xl backdrop-blur-md">
-              <Sparkles className="w-6 h-6 text-white" />
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-orange-900/20">
+              <BrandLogo height={28} className="block" />
             </div>
-            <span className="font-black text-xl tracking-wide uppercase">
-              PremiumServe Partner
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-100">
+              Partner
             </span>
           </div>
           <div className="relative z-10 my-auto py-8">
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight mb-4">
               Grow your business <br />
-              <span className="text-amber-100">with PremiumServe.</span>
+              <span className="text-amber-100">with OdyNow.</span>
             </h1>
             <p className="text-orange-50/90 text-sm md:text-base max-w-sm mb-8">
               Join as a professional, get jobs near you and earn on your own
@@ -171,7 +172,7 @@ function PartnerSignup() {
             </div>
           </div>
           <div className="relative z-10 text-xs text-orange-100/70">
-            © 2026 PremiumServe. All rights reserved.
+            © 2026 OdyNow. All rights reserved.
           </div>
         </div>
 

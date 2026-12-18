@@ -31,27 +31,27 @@ export const Route = createFileRoute("/_user/contact-us")({
   head: ({ matches }) => ({
     ...createPageSeoHead(
       matches.at(-1)?.pathname ?? "/",
-      "Contact Hovisu",
-      "Contact the Hovisu team for help with home services, bookings, or your account.",
+      "Contact OdyNow",
+      "Contact the OdyNow team for help with home services, bookings, or your account.",
     ),
     meta: [
-      { title: "Contact Hovisu" },
+      { title: "Contact OdyNow" },
       {
         name: "description",
         content:
-          "Contact the Hovisu team for help with home services, bookings, or your account.",
+          "Contact the OdyNow team for help with home services, bookings, or your account.",
       },
-      { property: "og:title", content: "Contact Hovisu" },
+      { property: "og:title", content: "Contact OdyNow" },
       {
         property: "og:description",
         content:
-          "Contact the Hovisu team for help with home services, bookings, or your account.",
+          "Contact the OdyNow team for help with home services, bookings, or your account.",
       },
-      { name: "twitter:title", content: "Contact Hovisu" },
+      { name: "twitter:title", content: "Contact OdyNow" },
       {
         name: "twitter:description",
         content:
-          "Contact the Hovisu team for help with home services, bookings, or your account.",
+          "Contact the OdyNow team for help with home services, bookings, or your account.",
       },
     ],
   }),
@@ -363,7 +363,7 @@ function ContactUs() {
                     Operations Office
                   </p>
                   <p className="mt-0.5 text-sm font-bold text-slate-900">
-                    Hovisu Home Services
+                    OdyNow Home Services
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">
                     [Registered office address] · {SERVICE_AREA.city}

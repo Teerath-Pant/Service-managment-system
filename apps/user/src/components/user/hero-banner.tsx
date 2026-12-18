@@ -136,7 +136,7 @@ export default function HeroBanner() {
                 day of phone calls.”
               </p>
               <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Book trusted home services online in Premium Serve [city] Pick a job.
+                Book trusted home services online in OdyNow [city] Pick a job.
                 See the price. Pick a time and a verified professional comes to
                 your door. Need a plumber or electrician in your area today?
                 When you book, check for a same day slot.

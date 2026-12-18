@@ -1,3 +1,4 @@
+import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { partnerUrl } from "@shared/lib/urls";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
@@ -24,16 +25,12 @@ export default function Footer() {
         {/* Top brand and CTA area */}
         <div className="flex flex-col gap-8 border-b border-white/10 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
           <div className="max-w-xl">
-            <Link
-              to="/"
-              className="inline-flex items-center text-3xl font-extrabold tracking-tight text-white"
-            >
-              Hov<span className="text-[#ff8c00]">isu</span>
-              <span className="ml-2 mt-1 h-2 w-2 rounded-full bg-orange-500" />
+            <Link to="/" className="inline-flex items-center">
+              <BrandLogo height={40} white className="block" />
             </Link>
 
             <p className="mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
-              Premium Serve helps you book verified professionals for AC repair,
+              OdyNow helps you book verified professionals for AC repair,
               plumbing, electrical work, cleaning, painting and pest control in{" "}
               <span className="text-slate-200">Your City</span>. You see the
               price before you confirm.
@@ -189,7 +186,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 text-center sm:flex-row sm:text-left">
           <p className="text-xs leading-6 text-slate-500 sm:text-sm">
-            © {currentYear} Premium Serve. All rights reserved.
+            © {currentYear} OdyNow. All rights reserved.
           </p>
 
           <p className="text-xs text-slate-500 sm:text-sm">

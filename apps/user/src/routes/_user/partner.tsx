@@ -13,25 +13,25 @@ import {
 export const Route = createFileRoute("/_user/partner")({
   head: () => ({
     meta: [
-      { title: "Become a Hovisu Partner: Home Service Jobs in Your Area" },
+      { title: "Become a OdyNow Partner: Home Service Jobs in Your Area" },
       {
         name: "description",
         content:
-          "Join Hovisu as an AC technician, plumber, electrician, cleaner or painter in [City]. Get bookings from customers nearby and manage every job in one app.",
+          "Join OdyNow as an AC technician, plumber, electrician, cleaner or painter in [City]. Get bookings from customers nearby and manage every job in one app.",
       },
       {
         name: "keywords",
         content:
-          "Hovisu partner, home service partner, AC technician jobs, plumber bookings, electrician jobs, cleaning business, painting contractor",
+          "OdyNow partner, home service partner, AC technician jobs, plumber bookings, electrician jobs, cleaning business, painting contractor",
       },
       {
         property: "og:title",
-        content: "Grow Your Home Service Business with Hovisu",
+        content: "Grow Your Home Service Business with OdyNow",
       },
       {
         property: "og:description",
         content:
-          "Join Hovisu to receive nearby service bookings and manage your jobs, team and payments in one place.",
+          "Join OdyNow to receive nearby service bookings and manage your jobs, team and payments in one place.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://hovisu.com/partner" },
@@ -121,7 +121,7 @@ const ways = [
     icon: Wrench,
     title: "For individual technicians and professionals",
     description:
-      "If you're an AC technician, plumber, electrician, cleaner, painter or pest control professional, Hovisu helps you fill your diary with jobs close to where you work. Customers book through the app and see the price up front, so you don't spend the visit arguing about the bill. You choose your working hours and areas [confirm this matches how assignment works].",
+      "If you're an AC technician, plumber, electrician, cleaner, painter or pest control professional, OdyNow helps you fill your diary with jobs close to where you work. Customers book through the app and see the price up front, so you don't spend the visit arguing about the bill. You choose your working hours and areas [confirm this matches how assignment works].",
     listTitle: "What you get as a partner:",
     items: [
       "Bookings from verified customers in your area",
@@ -136,7 +136,7 @@ const ways = [
     icon: BriefcaseBusiness,
     title: "For home service businesses",
     description:
-      "If you run an AC repair company, a plumbing or electrical contractor, or a cleaning business, Hovisu does two jobs for you. It brings in bookings from customers nearby, and it gives you field service management software to run the work: job scheduling, technician dispatch, job tracking, invoicing and payments in one place. You stop juggling a phone, a notebook and a WhatsApp group to know who is where.",
+      "If you run an AC repair company, a plumbing or electrical contractor, or a cleaning business, OdyNow does two jobs for you. It brings in bookings from customers nearby, and it gives you field service management software to run the work: job scheduling, technician dispatch, job tracking, invoicing and payments in one place. You stop juggling a phone, a notebook and a WhatsApp group to know who is where.",
     listTitle: "What the software helps you do:",
     items: [
       "Schedule jobs and assign them to the right technician",
@@ -145,7 +145,7 @@ const ways = [
       "Keep customer and job history in one place",
     ],
     ctas: [
-      { label: "Grow Your Business with Hovisu", href: "#partner-application" },
+      { label: "Grow Your Business with OdyNow", href: "#partner-application" },
       { label: "Book a Demo", href: "/contact-us", internal: true },
     ],
   },
@@ -172,12 +172,12 @@ const steps = [
 
 const faqs = [
   {
-    question: "How do I become a Hovisu partner?",
+    question: "How do I become a OdyNow partner?",
     answer:
       "Register on the Become a Partner page with your name, phone number, trade and work area, then upload your documents for verification. Once you're approved, you start getting bookings in the partner app.",
   },
   {
-    question: "How much can I earn as a Hovisu partner?",
+    question: "How much can I earn as a OdyNow partner?",
     answer:
       "Your earnings depend on your trade, how many jobs you take and the areas you cover.",
   },
@@ -187,29 +187,29 @@ const faqs = [
       'Yes. You set the days, hours and areas you\'re available, and you only get jobs inside them.',
   },
   {
-    question: "How many jobs will I get on Hovisu?",
+    question: "How many jobs will I get on OdyNow?",
     answer:
       "The number of jobs depends on demand in your area, the trades you cover, your availability and your customer ratings. Partners with good ratings and wider availability tend to get more bookings.",
   },
   {
-    question: "Can a company with several technicians join Hovisu?",
+    question: "Can a company with several technicians join OdyNow?",
     answer:
-      "Yes. Service businesses can join as partners, take bookings for their team, and use Hovisu's field service management tools to schedule jobs, assign technicians and track payments.",
+      "Yes. Service businesses can join as partners, take bookings for their team, and use OdyNow's field service management tools to schedule jobs, assign technicians and track payments.",
   },
   {
     question: "What is field service management software?",
     answer:
-      "Field service management software helps a home service business run its work on site: scheduling jobs, sending technicians, tracking each job's progress, and handling invoices and payments. Hovisu includes these tools for its business partners.",
+      "Field service management software helps a home service business run its work on site: scheduling jobs, sending technicians, tracking each job's progress, and handling invoices and payments. OdyNow includes these tools for its business partners.",
   },
   {
     question: "Do you have to have your own tools and equipment?”",
     answer:
-      "Yeah, partners have their own tools. - Hovisu will provide [Uniform / ID card / kit] on approval.",
+      "Yeah, partners have their own tools. - OdyNow will provide [Uniform / ID card / kit] on approval.",
   },
   {
-    question: "In which cities is Hovisu looking for partners?",
+    question: "In which cities is OdyNow looking for partners?",
     answer:
-      "Now, Hovisu is taking partners in Rudrapur. Even if you don’t see your area listed, sign up and we’ll contact you when we expand there. Rudrapur.",
+      "Now, OdyNow is taking partners in Rudrapur. Even if you don’t see your area listed, sign up and we’ll contact you when we expand there. Rudrapur.",
   },
 ];
 
@@ -219,14 +219,14 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": "https://hovisu.com/#organization",
-      name: "Hovisu",
+      name: "OdyNow",
       url: "https://hovisu.com/",
       logo: {
         "@type": "ImageObject",
         url: "https://hovisu.com/logo.png",
       },
       description:
-        "Hovisu connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
+        "OdyNow connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
       areaServed: {
         "@type": "City",
         name: "Rudrapur",
@@ -248,7 +248,7 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": "https://hovisu.com/#website",
       url: "https://hovisu.com/",
-      name: "Hovisu",
+      name: "OdyNow",
       publisher: { "@id": "https://hovisu.com/#organization" },
       inLanguage: "en-IN",
     },
@@ -256,9 +256,9 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": "https://hovisu.com/partner#webpage",
       url: "https://hovisu.com/partner",
-      name: "Become a Hovisu Partner: Home Service Jobs in Your Area",
+      name: "Become a OdyNow Partner: Home Service Jobs in Your Area",
       description:
-        "Join Hovisu as an AC technician, plumber, electrician, cleaner or painter in [City]. Get bookings from customers nearby and manage every job in one app.",
+        "Join OdyNow as an AC technician, plumber, electrician, cleaner or painter in [City]. Get bookings from customers nearby and manage every job in one app.",
       isPartOf: { "@id": "https://hovisu.com/#website" },
       about: { "@id": "https://hovisu.com/#organization" },
       mainEntity: { "@id": "https://hovisu.com/partner#trades" },
@@ -286,7 +286,7 @@ const jsonLd = {
     {
       "@type": "ItemList",
       "@id": "https://hovisu.com/partner#trades",
-      name: "Trades that can join Hovisu as partners",
+      name: "Trades that can join OdyNow as partners",
       numberOfItems: partnerTypes.length,
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       itemListElement: partnerTypes.map((trade, index) => ({
@@ -390,7 +390,7 @@ function BecomePartnerPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
           <div>
             <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.4rem]">
-              Partner with Hovisu and get more home service jobs in Your City
+              Partner with OdyNow and get more home service jobs in Your City
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               Air conditioning technicians, plumbers, electricians, cleaners,
@@ -495,12 +495,12 @@ function BecomePartnerPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Two ways to work with Hovisu
+              Two ways to work with OdyNow
             </h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               You're good at the job. The bit that consumes your week is getting
               the next customer, remembering every appointment, chasing
-              payments. Hovisu sends you jobs from homes nearby, shows you the
+              payments. OdyNow sends you jobs from homes nearby, shows you the
               job details before you take it on and keeps a record of everything
               you've done. Whether you work alone or lead a team of technicians,
               you can get involved in a few steps.
@@ -591,7 +591,7 @@ function BecomePartnerPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Who can join Hovisu
+              Who can join OdyNow
             </h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               We're looking for skilled professionals and service businesses in
@@ -634,7 +634,7 @@ function BecomePartnerPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Become a partner of Hovisu
+              Become a partner of OdyNow
             </h2>
             <ol className="mt-10 space-y-0">
               {steps.map((s, i) => (
@@ -669,7 +669,7 @@ function BecomePartnerPage() {
             </p>
           </section>
 
-          {/* Why professionals go for Hovisu */}
+          {/* Why professionals go for OdyNow */}
           <section
             data-panel="3"
             id="why"
@@ -685,7 +685,7 @@ function BecomePartnerPage() {
               }}
             />
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Why do professionals go for Hovisu
+              Why do professionals go for OdyNow
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               The customer knows the price before they book so that conversation
@@ -718,7 +718,7 @@ function BecomePartnerPage() {
             </div>
             <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
               Questions about becoming a{" "}
-              <span className="text-[#e87916]">Hovisu partner</span>
+              <span className="text-[#e87916]">OdyNow partner</span>
             </h2>
           </div>
 

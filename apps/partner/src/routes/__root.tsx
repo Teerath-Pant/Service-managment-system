@@ -18,17 +18,18 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
       {
-        title: "PremiumServe Partner",
+        title: "OdyNow Partner",
       },
       {
         name: "description",
-        content: "PremiumServe Partner is a web application",
+        content: "OdyNow Partner is a web application",
       },
     ],
     links: [
       {
         rel: "icon",
-        href: "/favicon.ico",
+        type: "image/png",
+        href: "/favicon.png",
       },
     ],
   }),

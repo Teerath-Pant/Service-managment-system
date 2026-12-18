@@ -20,7 +20,7 @@ export function createPageSeoHead(
           url,
           isPartOf: {
             "@type": "WebSite",
-            name: "Hovisu",
+            name: "OdyNow",
             url: SITE_URL,
           },
         }),

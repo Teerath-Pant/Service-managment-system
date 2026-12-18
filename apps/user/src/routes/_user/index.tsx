@@ -11,18 +11,18 @@ import { FAQSection } from "@/components/user/faq-section";
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    // 1. Hovisu organization
+    // 1. OdyNow organization
     {
       "@type": "Organization",
       "@id": "https://hovisu.com/#organization",
-      name: "Hovisu",
+      name: "OdyNow",
       url: "https://hovisu.com/",
       logo: {
         "@type": "ImageObject",
         url: "https://hovisu.com/logo.png", // Replace with your actual logo path
       },
       description:
-        "Hovisu is a home services platform connecting customers with verified professionals for AC repair, plumbing, electrical work, deep cleaning, house painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
+        "OdyNow is a home services platform connecting customers with verified professionals for AC repair, plumbing, electrical work, deep cleaning, house painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
@@ -38,7 +38,7 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": "https://hovisu.com/#website",
       url: "https://hovisu.com/",
-      name: "Hovisu",
+      name: "OdyNow",
       publisher: {
         "@id": "https://hovisu.com/#organization",
       },
@@ -50,9 +50,9 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": "https://hovisu.com/#webpage",
       url: "https://hovisu.com/",
-      name: "Home Services Near You | AC Repair, Plumbers & Cleaning | Hovisu",
+      name: "Home Services Near You | AC Repair, Plumbers & Cleaning | OdyNow",
       description:
-        "Book verified home service professionals with Hovisu. Get AC repair, plumbing, electrical services, deep cleaning, house painting and pest control with prices shown before booking.",
+        "Book verified home service professionals with OdyNow. Get AC repair, plumbing, electrical services, deep cleaning, house painting and pest control with prices shown before booking.",
       isPartOf: {
         "@id": "https://hovisu.com/#website",
       },
@@ -69,11 +69,11 @@ const jsonLd = {
       inLanguage: "en-IN",
     },
 
-    // 4. Home services available on Hovisu
+    // 4. Home services available on OdyNow
     {
       "@type": "ItemList",
       "@id": "https://hovisu.com/#services",
-      name: "Home Services Available on Hovisu",
+      name: "Home Services Available on OdyNow",
       description:
         "Book verified professionals for home repair, maintenance, cleaning and pest control services.",
       numberOfItems: 6,
@@ -190,19 +190,19 @@ const jsonLd = {
       ],
     },
 
-    // 5. Hovisu booking and business management platform
+    // 5. OdyNow booking and business management platform
     {
       "@type": "SoftwareApplication",
       "@id": "https://hovisu.com/#software",
-      name: "Hovisu",
-      alternateName: "Hovisu Home Services Platform",
+      name: "OdyNow",
+      alternateName: "OdyNow Home Services Platform",
       applicationCategory: "BusinessApplication",
       applicationSubCategory:
         "Home Services Booking and Field Service Management",
       operatingSystem: "Web, Android, iOS",
       url: "https://hovisu.com/",
       description:
-        "Hovisu helps customers discover and book verified home service professionals with upfront pricing and available time slots. It also provides service businesses with tools to manage bookings, jobs, technicians and payments.",
+        "OdyNow helps customers discover and book verified home service professionals with upfront pricing and available time slots. It also provides service businesses with tools to manage bookings, jobs, technicians and payments.",
       publisher: {
         "@id": "https://hovisu.com/#organization",
       },
@@ -227,22 +227,22 @@ const jsonLd = {
       "@type": "FAQPage",
       "@id": "https://hovisu.com/#faq",
       url: "https://hovisu.com/#faq",
-      name: "Frequently Asked Questions About Hovisu Home Services",
+      name: "Frequently Asked Questions About OdyNow Home Services",
       isPartOf: {
         "@id": "https://hovisu.com/#webpage",
       },
       mainEntity: [
         {
           "@type": "Question",
-          name: "What is Hovisu?",
+          name: "What is OdyNow?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Hovisu is a home services platform where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. You see the price before you confirm, and you can follow the job until it's done.",
+            text: "OdyNow is a home services platform where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. You see the price before you confirm, and you can follow the job until it's done.",
           },
         },
         {
           "@type": "Question",
-          name: "Which home services can I book on Hovisu?",
+          name: "Which home services can I book on OdyNow?",
           acceptedAnswer: {
             "@type": "Answer",
             text: "You can book AC repair and servicing, plumbers, electricians, home deep cleaning, house painting and pest control. Each service lists its own tasks, such as AC gas refilling, tap repair, fan installation or sofa cleaning.",
@@ -250,7 +250,7 @@ const jsonLd = {
         },
         {
           "@type": "Question",
-          name: "How do I book a home service on Hovisu?",
+          name: "How do I book a home service on OdyNow?",
           acceptedAnswer: {
             "@type": "Answer",
             text: "Pick the service, check the price, and choose a time slot. A verified professional is assigned to your booking, and you can follow it from the request to the final payment.",
@@ -290,18 +290,18 @@ const jsonLd = {
         },
         {
           "@type": "Question",
-          name: "Where does Hovisu operate?",
+          name: "Where does OdyNow operate?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Hovisu serves selected cities and areas. When you book, enter your location to see the services and time slots available in your area.",
+            text: "OdyNow serves selected cities and areas. When you book, enter your location to see the services and time slots available in your area.",
           },
         },
         {
           "@type": "Question",
-          name: "How do I become a service professional at Hovisu?",
+          name: "How do I become a service professional at OdyNow?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Click Become a Partner and enter your details. Once you are verified, you can start receiving bookings from customers in your area and manage your jobs through the Hovisu app.",
+            text: "Click Become a Partner and enter your details. Once you are verified, you can start receiving bookings from customers in your area and manage your jobs through the OdyNow app.",
           },
         },
       ],
@@ -314,16 +314,16 @@ export const Route = createFileRoute("/_user/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Home Services in Your City: AC Repair, Plumber, Electrician | Hovisu" },
+      { title: "Home Services in Your City: AC Repair, Plumber, Electrician | OdyNow" },
       { name: "description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. See the price before you confirm. Same-day slots available." },
       { name: "robots", content: "index, follow" },
 
       // Open Graph (WhatsApp, Facebook, LinkedIn)
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Hovisu" },
+      { property: "og:site_name", content: "OdyNow" },
       { property: "og:locale", content: "en_IN" },
       { property: "og:url", content: "http://hovisu.com/" },
-      { property: "og:title", content: "Book AC Repair, Plumbers & Cleaning Near You | Hovisu" },
+      { property: "og:title", content: "Book AC Repair, Plumbers & Cleaning Near You | OdyNow" },
       { property: "og:description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control at your doorstep. See the price before you confirm." },
       { property: "og:image", content: "http://hovisu.com/about.png" },
       { property: "og:image:width", content: "1200" },
@@ -332,10 +332,10 @@ export const Route = createFileRoute("/_user/")({
 
       // Twitter / X
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Book AC Repair, Plumbers & Cleaning Near You | Hovisu" },
+      { name: "twitter:title", content: "Book AC Repair, Plumbers & Cleaning Near You | OdyNow" },
       { name: "twitter:description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control at your doorstep. See the price before you confirm." },
       { name: "twitter:image", content: "http://hovisu.com/about.png" },
-      { name: "twitter:image:alt", content: "Hovisu verified home service professionals at your doorstep" },
+      { name: "twitter:image:alt", content: "OdyNow verified home service professionals at your doorstep" },
     ],
     links: [{ rel: "canonical", href: "http://hovisu.com/" }],
     scripts: [

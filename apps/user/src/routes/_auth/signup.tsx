@@ -1,8 +1,9 @@
 import { createFileRoute, Link,useLocation } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShieldCheck, Sparkles, Briefcase, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Briefcase, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { authClient } from "@shared/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/signup")({
@@ -91,13 +92,10 @@ function Signup() {
           <div className="absolute -bottom-20 -right-20 w-60 h-60 bg-amber-400/20 rounded-full blur-2xl" />
 
           {/* Logo */}
-          <div className="relative z-10 flex items-center gap-2">
-            <div className="bg-white/20 p-2 rounded-xl backdrop-blur-md">
-              <Sparkles className="w-6 h-6 text-white" />
+          <div className="relative z-10">
+            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-orange-900/20">
+              <BrandLogo height={30} className="block" />
             </div>
-            <span className="font-black text-xl tracking-wide uppercase">
-              PremiumServe
-            </span>
           </div>
 
           {/* Hero Content */}
@@ -129,7 +127,7 @@ function Signup() {
           </div>
 
           <div className="relative z-10 text-xs text-orange-100/70">
-            © 2026 PremiumServe. All rights reserved.
+            © 2026 OdyNow. All rights reserved.
           </div>
         </div>
 

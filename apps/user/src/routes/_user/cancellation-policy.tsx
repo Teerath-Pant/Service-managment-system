@@ -15,22 +15,22 @@ import {
 export const Route = createFileRoute("/_user/cancellation-policy")({
   head: () => ({
     meta: [
-      { title: "Cancellation & Refund Policy | Hovisu" },
+      { title: "Cancellation & Refund Policy | OdyNow" },
       {
         name: "description",
         content:
-          "Read Hovisu's cancellation, rescheduling and refund policy for home service bookings.",
+          "Read OdyNow's cancellation, rescheduling and refund policy for home service bookings.",
       },
       {
         name: "keywords",
         content:
-          "Hovisu cancellation policy, home service cancellation, booking reschedule, service refund policy",
+          "OdyNow cancellation policy, home service cancellation, booking reschedule, service refund policy",
       },
-      { property: "og:title", content: "Cancellation & Refund Policy | Hovisu" },
+      { property: "og:title", content: "Cancellation & Refund Policy | OdyNow" },
       {
         property: "og:description",
         content:
-          "Understand how to cancel or reschedule a Hovisu booking and how refund requests are handled.",
+          "Understand how to cancel or reschedule a OdyNow booking and how refund requests are handled.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://hovisu.com/cancellation-policy" },
@@ -73,7 +73,7 @@ const sections: PolicySection[] = [
         ["You cancel within 24 hours of the slot", "The cancellation fee displayed before you confirm your booking applies."],
         ["You cancel after the professional has arrived, or you're not there", "The visit fee displayed in your booking applies."],
         ["You reschedule more than 24 hours before the slot", "Free, once per booking."],
-        ["The professional or Hovisu cancels", "No cancellation charge. You can choose a rebooking or a full refund of any advance payment."],
+        ["The professional or OdyNow cancels", "No cancellation charge. You can choose a rebooking or a full refund of any advance payment."],
         ["The professional is more than 30 minutes late", "You can request a free cancellation or ask us to arrange another time."],
         ["The work isn't right", "Report the issue within 48 hours for a review and, where appropriate, a free re-service or refund."],
       ] },
@@ -87,7 +87,7 @@ const sections: PolicySection[] = [
     icon: XCircle,
     blocks: [
       { type: "h4", text: "How to cancel or reschedule a booking" },
-      { type: "p", text: "Open My Bookings in the Hovisu app or website, choose the booking and tap Cancel or Reschedule. You'll see any applicable fee before you confirm." },
+      { type: "p", text: "Open My Bookings in the OdyNow app or website, choose the booking and tap Cancel or Reschedule. You'll see any applicable fee before you confirm." },
       { type: "p", text: "If you can't manage the change in the app, contact us at support@hovisu.com and we'll help you." },
       { type: "h4", text: "Free cancellation and the cancellation fee" },
       { type: "p", text: "You can cancel for free up to 24 hours before your booked slot." },
@@ -115,15 +115,15 @@ const sections: PolicySection[] = [
   {
     id: "refunds",
     number: "03",
-    title: "Cancellations by Hovisu or the professional, refunds and re-service",
+    title: "Cancellations by OdyNow or the professional, refunds and re-service",
     icon: CreditCard,
     blocks: [
-      { type: "h4", text: "When Hovisu or the professional cancels" },
+      { type: "h4", text: "When OdyNow or the professional cancels" },
       { type: "p", text: "Sometimes we have to cancel a booking because the assigned professional is unavailable, no suitable professional is available in your area, or an unexpected issue prevents the service from going ahead." },
-      { type: "p", text: "When Hovisu or the professional cancels, you won't be charged a cancellation fee. If you've paid in advance, you can choose between the next available appointment or a full refund." },
+      { type: "p", text: "When OdyNow or the professional cancels, you won't be charged a cancellation fee. If you've paid in advance, you can choose between the next available appointment or a full refund." },
       { type: "p", text: "If the address is incorrect, if the location is not safe to access or if the work requested is substantially different from the service originally booked we reserve the right to cancel a booking. If we do this we will explain why and any charges before carrying out the work. No undisclosed fee will be applied." },
       { type: "h4", text: "If your professional is late or doesn't arrive" },
-      { type: "p", text: "If your professional is more than 30 minutes late without a reasonable update, contact Hovisu support through your booking." },
+      { type: "p", text: "If your professional is more than 30 minutes late without a reasonable update, contact OdyNow support through your booking." },
       { type: "p", text: "You can request a free cancellation or ask us to arrange another available time. If the professional doesn't arrive and the service cannot be completed, you'll receive a full refund of any amount paid for that booking." },
       { type: "h4", text: "If the work isn't right" },
       { type: "p", text: "Tell us within 48 hours of the service if the work wasn't completed properly or the same problem returns." },
@@ -136,7 +136,7 @@ const sections: PolicySection[] = [
         "Approved refunds are sent to the original payment method wherever possible.",
         "Refunds are generally processed within 5–7 business days after approval. Your bank or payment provider may take additional time to show the amount.",
         "For bookings paid in cash, approved refunds are made through UPI or bank transfer. You'll need to provide the necessary payment details to our support team.",
-        "Promotional discounts and coupons are not refundable as cash. Where a booking is cancelled by Hovisu or the professional, we may reissue an eligible coupon or promotional credit.",
+        "Promotional discounts and coupons are not refundable as cash. Where a booking is cancelled by OdyNow or the professional, we may reissue an eligible coupon or promotional credit.",
       ] },
       { type: "h4", text: "What isn't covered" },
       { type: "p", text: "The following costs may not be refundable:" },
@@ -146,32 +146,32 @@ const sections: PolicySection[] = [
         "Charges for a visit or service that could not be completed because you were unavailable or did not provide access to the property, where the applicable fee was disclosed in advance.",
         "Promotional discounts or coupons, which cannot be exchanged for cash.",
       ] },
-      { type: "p", text: "We may review repeated cancellations, no-shows or other misuse of this policy. Hovisu may update this policy from time to time and will update the date at the top of this page when changes are made." },
+      { type: "p", text: "We may review repeated cancellations, no-shows or other misuse of this policy. OdyNow may update this policy from time to time and will update the date at the top of this page when changes are made." },
     ],
   },
   {
     id: "partners",
     number: "04",
-    title: "For Hovisu partners",
+    title: "For OdyNow partners",
     icon: Clock3,
     blocks: [
-      { type: "p", text: "If you're a Hovisu service partner and need to cancel a job, please cancel it through the partner app at least 12 hours before the scheduled slot wherever possible. This gives us time to notify the customer and arrange another professional." },
+      { type: "p", text: "If you're a OdyNow service partner and need to cancel a job, please cancel it through the partner app at least 12 hours before the scheduled slot wherever possible. This gives us time to notify the customer and arrange another professional." },
       { type: "p", text: "Late cancellations and no-shows may affect your partner performance record and future job allocation. Repeated cancellations without a valid reason may lead to further review of your account." },
-      { type: "p", text: "If an emergency prevents you from attending a job, notify Hovisu support as soon as possible." },
+      { type: "p", text: "If an emergency prevents you from attending a job, notify OdyNow support as soon as possible." },
     ],
   },
 ];
 
 const faqs = [
-  { question: "Can I cancel a Hovisu booking?", answer: "Yes. You can cancel any booking from My Bookings in the Hovisu app or website. Cancellation is free up to 24 hours before your slot. After that, the cancellation fee displayed during booking confirmation may apply." },
-  { question: "Hovisu does not have cancelation fees.", answer: "You may be charged a cancelation fee if you cancel your slot within 24 hours or are not available when the professional arrives. Cancelations made more than 24 hours before the booking are free." },
+  { question: "Can I cancel a OdyNow booking?", answer: "Yes. You can cancel any booking from My Bookings in the OdyNow app or website. Cancellation is free up to 24 hours before your slot. After that, the cancellation fee displayed during booking confirmation may apply." },
+  { question: "OdyNow does not have cancelation fees.", answer: "You may be charged a cancelation fee if you cancel your slot within 24 hours or are not available when the professional arrives. Cancelations made more than 24 hours before the booking are free." },
   { question: "Can I change my booking instead of canceling?", answer: "\"Yes. You can change the date or time of your booking up to 24 hours before the slot, free of charge, once per booking. Changes made after this may be considered a late cancelation." },
   { question: "Once the professional is on site can I cancel?", answer: "Yes, but the visit fee shown in your booking may apply because the professional has already traveled to your home." },
   { question: "What if the professional cancels my booking?", answer: "You won't have to pay a cancelation fee. You may select another available appointment or request a full refund of any advance payment." },
-  { question: "What if the professional is late?", answer: "If your professional is over 30 minutes late without a reasonable update, please contact Hovisu support. You can ask for a free cancelation, or ask us to reschedule." },
-  { question: "How much time does a refund take on Hovisu?", answer: "Refunds are processed within 5-7 business days after approval. How long it takes to appear in your account will depend on your bank or payment provider." },
+  { question: "What if the professional is late?", answer: "If your professional is over 30 minutes late without a reasonable update, please contact OdyNow support. You can ask for a free cancelation, or ask us to reschedule." },
+  { question: "How much time does a refund take on OdyNow?", answer: "Refunds are processed within 5-7 business days after approval. How long it takes to appear in your account will depend on your bank or payment provider." },
   { question: "How do I request a refund?", answer: "Open the booking in My Bookings and report the problem, or contact support@hovisu.com. For issues with completed work, report the problem within 48 hours of the service." },
-  { question: "What if I'm not happy with the work?", answer: "Please report the issue within 48 hours. Hovisu will investigate your complaint and may arrange for free re-service and/or a partial or full refund, depending on the problem." },
+  { question: "What if I'm not happy with the work?", answer: "Please report the issue within 48 hours. OdyNow will investigate your complaint and may arrange for free re-service and/or a partial or full refund, depending on the problem." },
   { question: "Can I get cash booking refund?", answer: "Yes. For cash bookings which are approved for refund, the refund will be through UPI/bank transfer. 5-7 business days processing time after approval" },
 ];
 
@@ -181,14 +181,14 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": "https://hovisu.com/#organization",
-      name: "Hovisu",
+      name: "OdyNow",
       url: "https://hovisu.com/",
       logo: {
         "@type": "ImageObject",
         url: "https://hovisu.com/logo.png",
       },
       description:
-        "Hovisu connects customers with home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
+        "OdyNow connects customers with home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
@@ -202,7 +202,7 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": "https://hovisu.com/#website",
       url: "https://hovisu.com/",
-      name: "Hovisu",
+      name: "OdyNow",
       publisher: {
         "@id": "https://hovisu.com/#organization",
       },
@@ -212,9 +212,9 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": "https://hovisu.com/cancellation-policy#webpage",
       url: "https://hovisu.com/cancellation-policy",
-      name: "Cancellation and Refund Policy | Hovisu",
+      name: "Cancellation and Refund Policy | OdyNow",
       description:
-        "Learn about Hovisu's cancellation, rescheduling and refund policy. Find out about cancellation windows, late arrivals, refunds, re-service and how to report a booking problem.",
+        "Learn about OdyNow's cancellation, rescheduling and refund policy. Find out about cancellation windows, late arrivals, refunds, re-service and how to report a booking problem.",
       isPartOf: {
         "@id": "https://hovisu.com/#website",
       },
@@ -257,15 +257,15 @@ const jsonLd = {
       mainEntity: [
         {
           "@type": "Question",
-          name: "Can I cancel a Hovisu booking?",
+          name: "Can I cancel a OdyNow booking?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes. You can cancel any booking from My Bookings in the Hovisu app or website. Cancellation is free up to 24 hours before your slot. After that, the cancellation fee displayed during booking confirmation may apply.",
+            text: "Yes. You can cancel any booking from My Bookings in the OdyNow app or website. Cancellation is free up to 24 hours before your slot. After that, the cancellation fee displayed during booking confirmation may apply.",
           },
         },
         {
           "@type": "Question",
-          name: "Is there a cancellation fee on Hovisu?",
+          name: "Is there a cancellation fee on OdyNow?",
           acceptedAnswer: {
             "@type": "Answer",
             text: "A cancellation fee may apply if you cancel your slot within 24 hours or are not available when the professional arrives. Cancellations made more than 24 hours before the booking are free.",
@@ -300,12 +300,12 @@ const jsonLd = {
           name: "What if the professional is late?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "If your professional is more than 30 minutes late without a reasonable update, please contact Hovisu support. You can ask for a free cancellation or request to reschedule.",
+            text: "If your professional is more than 30 minutes late without a reasonable update, please contact OdyNow support. You can ask for a free cancellation or request to reschedule.",
           },
         },
         {
           "@type": "Question",
-          name: "How long does a Hovisu refund take?",
+          name: "How long does a OdyNow refund take?",
           acceptedAnswer: {
             "@type": "Answer",
             text: "Refunds are processed within 5–7 business days after approval. How long it takes to appear in your account depends on your bank or payment provider.",
@@ -324,7 +324,7 @@ const jsonLd = {
           name: "What if I'm not happy with the work?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Please report the issue within 48 hours. Hovisu will investigate your complaint and may arrange free re-service and/or a partial or full refund, depending on the problem.",
+            text: "Please report the issue within 48 hours. OdyNow will investigate your complaint and may arrange free re-service and/or a partial or full refund, depending on the problem.",
           },
         },
         {
@@ -425,7 +425,7 @@ function CancellationPolicyPage() {
               <span className="text-[#e87916]">refund policy</span>
             </h1>
             <p className="mt-6 text-base leading-8 text-slate-600 sm:text-lg">
-              Plans change, and sometimes a job doesn't go the way it should. This page explains when you can cancel or reschedule a Hovisu booking for free, when a cancellation fee applies, and how refunds work if a professional is late, doesn't turn up or the work isn't right. It applies to every service booked through Hovisu, including AC repair, plumbing, electrical work, cleaning, painting and pest control.
+              Plans change, and sometimes a job doesn't go the way it should. This page explains when you can cancel or reschedule a OdyNow booking for free, when a cancellation fee applies, and how refunds work if a professional is late, doesn't turn up or the work isn't right. It applies to every service booked through OdyNow, including AC repair, plumbing, electrical work, cleaning, painting and pest control.
             </p>
             <p className="mt-5 text-xs font-semibold uppercase tracking-[.12em] text-slate-400">
               Last updated: 12 December 2026
@@ -470,7 +470,7 @@ function CancellationPolicyPage() {
                 Contact us
               </h3>
               <p className="mt-3 text-sm leading-7 text-slate-600">
-                Questions about a cancellation or refund? Email support@hovisu.com or visit our Contact Us page to reach the Hovisu support team.
+                Questions about a cancellation or refund? Email support@hovisu.com or visit our Contact Us page to reach the OdyNow support team.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link

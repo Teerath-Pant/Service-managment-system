@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Clock, ShieldCheck, Sparkles } from "lucide-react";
+import { BrandLogo } from "@shared/components/brand/brand-logo";
+import { Clock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { toast } from "sonner";
@@ -57,18 +58,13 @@ function StaffLoginPage() {
           <div className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-xl" />
           <div className="absolute -right-20 -bottom-20 h-60 w-60 rounded-full bg-amber-400/20 blur-2xl" />
 
-          <div className="relative z-10 flex items-center gap-2">
-            <div className="rounded-xl bg-white/20 p-2 backdrop-blur-md">
-              <Sparkles className="h-6 w-6 text-white" />
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-orange-900/20">
+              <BrandLogo height={28} className="block" />
             </div>
-            <div>
-              <span className="block text-xl font-black uppercase tracking-wide">
-                PremiumServe
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-100">
-                Staff Operations Panel
-              </span>
-            </div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-100">
+              Staff Operations Panel
+            </span>
           </div>
 
           <div className="relative z-10 my-auto py-8">
@@ -99,7 +95,7 @@ function StaffLoginPage() {
           </div>
 
           <div className="relative z-10 text-xs text-orange-100/70">
-            © 2026 PremiumServe Staff. All rights reserved.
+            © 2026 OdyNow Staff. All rights reserved.
           </div>
         </div>
 

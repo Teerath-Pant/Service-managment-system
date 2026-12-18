@@ -270,7 +270,7 @@ function CartPage() {
               <div className="pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-500">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>Verified Hovisu professionals only</span>
+                  <span>Verified OdyNow professionals only</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[#ff8c00] shrink-0" />

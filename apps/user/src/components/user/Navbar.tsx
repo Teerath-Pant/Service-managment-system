@@ -1,3 +1,4 @@
+import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { authClient } from "@shared/lib/auth-client";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, ShoppingCart, User, X } from "lucide-react";
@@ -40,9 +41,7 @@ export const Navbar = () => {
               }}
               className="flex items-center space-x-2 shrink-0"
             >
-              <span className="text-xl md:text-2xl font-extrabold text-[#1f2937] tracking-tight">
-                Hov<span className="text-[#ff8c00]">isu</span>
-              </span>
+              <BrandLogo height={30} className="block" />
             </Link>
 
             {data && <LocationSwitcher />}

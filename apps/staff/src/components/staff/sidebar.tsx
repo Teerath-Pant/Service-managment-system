@@ -1,4 +1,5 @@
 import { StaffPermission } from "@repo/shared/enums";
+import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { rpc } from "@shared/lib/rpc";
 import { pollEvery } from "@shared/lib/smart-polling";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,7 +14,6 @@ import {
   LifeBuoy,
   LogOut,
   Megaphone,
-  ShieldCheck,
   Ticket,
   Users,
 } from "lucide-react";
@@ -84,18 +84,13 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
         }`}
       >
         <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#ff8c00] to-amber-500 text-white shadow-sm shadow-orange-500/25">
-              <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-lg font-extrabold leading-none tracking-tight text-slate-900">
-                Premium<span className="text-[#ff8c00]">Serve</span>
-              </h2>
-              <p className="mt-1 truncate text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                {staff?.designation ?? "Staff Panel"}
-              </p>
-            </div>
+          <div className="min-w-0">
+            <h2 className="leading-none">
+              <BrandLogo height={26} className="block" />
+            </h2>
+            <p className="mt-1.5 truncate text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+              {staff?.designation ?? "Staff Panel"}
+            </p>
           </div>
         </div>
 

@@ -39,38 +39,42 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           content:
             "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
         },
-        { title: "Field Service Management Software | Hovisu" },
+        { title: "Field Service Management Software | OdyNow" },
         {
           name: "description",
           content:
-            "Hovisu helps home service businesses manage bookings, customers, and services in one place.",
+            "OdyNow helps home service businesses manage bookings, customers, and services in one place.",
         },
         {
           property: "og:title",
-          content: "Field Service Management Software | Hovisu",
+          content: "Field Service Management Software | OdyNow",
         },
         {
           property: "og:description",
           content:
-            "Hovisu helps home service businesses manage bookings, customers, and services in one place.",
+            "OdyNow helps home service businesses manage bookings, customers, and services in one place.",
         },
         { property: "og:url", content: currentUrl },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
         {
           name: "twitter:title",
-          content: "Field Service Management Software | Hovisu",
+          content: "Field Service Management Software | OdyNow",
         },
         {
           name: "twitter:description",
           content:
-            "Hovisu helps home service businesses manage bookings, customers, and services in one place.",
+            "OdyNow helps home service businesses manage bookings, customers, and services in one place.",
         },
       ],
 
-      links: publicSeoPaths.includes(currentPath)
-        ? []
-        : [{ rel: "canonical", href: currentUrl }],
+      links: [
+        { rel: "icon", type: "image/png", href: "/favicon.png" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        ...(publicSeoPaths.includes(currentPath)
+          ? []
+          : [{ rel: "canonical", href: currentUrl }]),
+      ],
 
       scripts: [
         {
@@ -80,14 +84,14 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
             "@graph": [
               {
                 "@type": "Organization",
-                name: "Hovisu",
+                name: "OdyNow",
                 url: "https://hovisu.com",
                 description:
-                  "Hovisu helps home service businesses manage bookings, customers, and services in one place.",
+                  "OdyNow helps home service businesses manage bookings, customers, and services in one place.",
               },
               {
                 "@type": "WebSite",
-                name: "Hovisu",
+                name: "OdyNow",
                 url: "https://hovisu.com",
               },
             ],

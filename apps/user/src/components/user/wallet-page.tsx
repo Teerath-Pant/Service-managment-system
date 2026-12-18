@@ -49,7 +49,7 @@ const WalletPage = () => {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e67300] ring-1 ring-orange-200/70">
-              <Wallet size={12} /> Premium Serve Credits
+              <Wallet size={12} /> OdyNow Credits
             </span>
             <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
               My Wallet

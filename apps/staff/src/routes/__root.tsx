@@ -13,13 +13,13 @@ export const Route = createRootRouteWithContext<StaffRouterContext>()({
   component: RootComponent,
   head: () => ({
     meta: [
-      { title: "PremiumServe Staff" },
+      { title: "OdyNow Staff" },
       {
         name: "description",
-        content: "PremiumServe Staff Operations Panel",
+        content: "OdyNow Staff Operations Panel",
       },
     ],
-    links: [{ rel: "icon", href: "/favicon.ico" }],
+    links: [{ rel: "icon", type: "image/png", href: "/favicon.png" }],
   }),
 });
 
