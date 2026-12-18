@@ -7,13 +7,15 @@ name: CI and deploy
 on:
   pull_request:
     paths-ignore:
-      - "apps/app/**" # mobile app ships through EAS, not this VPS
+      - "apps/app/**" # the mobile apps ship through EAS, not this VPS
+      - "apps/partner-app/**"
       - "**/*.md"
       - ".vscode/**"
   push:
     branches: [main]
     paths-ignore:
       - "apps/app/**"
+      - "apps/partner-app/**"
       - "**/*.md"
       - ".vscode/**"
   workflow_dispatch:
@@ -48,9 +50,9 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # The mobile app (package "urban_company") is built and checked through EAS.
+      # The mobile apps (packages "urban_company" and "partner-app") are built and checked through EAS.
       - name: Typecheck
-        run: pnpm turbo check-types --filter='!urban_company'
+        run: pnpm turbo check-types --filter='!urban_company' --filter='!partner-app'
 
       - name: Server unit tests
         run: pnpm --filter server test
