@@ -7,24 +7,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, Stack } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
-import { LogOut, Mail, MessageCircle, NotebookPen, Phone, UserRound, UsersRound } from 'lucide-react-native';
+import { LogOut, Mail, MessageCircle, Phone, UserRound } from 'lucide-react-native';
 
 import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
-import { AppearancePicker } from '@/components/shared/appearance-picker';
 
 import { useTheme } from '@/lib/shared/use-theme';
 import { pickImage } from '@/lib/shared/image';
 import { rpc } from '@/lib/shared/rpc';
 import { isValidEmail, isValidPhone } from '@/components/shared/auth/validation';
-import { CountRing } from '@/components/user/edit-profile/count-ring';
-import { EditedDot, Field, fieldStyles } from '@/components/user/edit-profile/field';
+import { EditedDot, Field } from '@/components/user/edit-profile/field';
 import { PhoneStatus, type PhoneCheck } from '@/components/user/edit-profile/phone-status';
 import { PhotoSheet } from '@/components/user/edit-profile/photo-sheet';
-import { PreferenceChips } from '@/components/user/edit-profile/preference-chips';
 import { ProfileHero } from '@/components/user/edit-profile/profile-hero';
 import { SaveButton, type SaveState } from '@/components/user/edit-profile/save-button';
 import { Toggle } from '@/components/shared/toggle';
-import { NOTES_LIMIT } from '@/components/user/edit-profile/constants';
 import { useAppStore, type User } from '@/lib/shared/app-store';
 
 const BAR = 48;
@@ -198,35 +194,6 @@ function EditProfile({ user }: { user: User }) {
           />
         </Animated.View>
 
-        {/* Visits */}
-        <Animated.View entering={enter(120)} style={[card, styles.next]}>
-          <View style={styles.prefRow}>
-            <View style={styles.prefHead}>
-              <UsersRound size={20} color={theme.muted} strokeWidth={2} />
-              <Text style={[styles.smallLabel, { color: theme.muted }]}>Preferred professional</Text>
-              {isChanged('preference') ? <EditedDot /> : null}
-            </View>
-            <PreferenceChips value={draft.preference} onChange={(v) => set('preference', v)} />
-          </View>
-          <View style={[fieldStyles.divider, { backgroundColor: theme.bg }]} />
-          <Field
-            icon={NotebookPen}
-            label="Notes for professionals"
-            grow
-            divider={false}
-            value={draft.notes}
-            onChangeText={(v) => set('notes', v.slice(0, NOTES_LIMIT))}
-            maxLength={NOTES_LIMIT}
-            changed={isChanged('notes')}
-            footer={<CountRing count={draft.notes.length} />}
-          />
-        </Animated.View>
-
-        {/* Applies at once; not part of the profile Save. */}
-        <Animated.View entering={enter(180)} style={styles.appearance}>
-          <AppearancePicker />
-        </Animated.View>
-
         {/* Updates */}
         <Animated.View entering={enter(210)} style={[card, styles.next]}>
           <Pressable role="switch" aria-checked={draft.whatsapp} aria-label="Booking updates on WhatsApp" onPress={() => set('whatsapp', !draft.whatsapp)} style={styles.switchRow}>
@@ -313,11 +280,7 @@ const styles = StyleSheet.create({
   first: { marginTop: 16 },
   next: { marginTop: 12 },
   // Cards here sit 16 in from the edge; the picker has no card, so it gets the same inset.
-  appearance: { marginTop: 24, marginBottom: 12, marginHorizontal: 16 },
 
-  smallLabel: { fontSize: 13, fontWeight: '500' },
-  prefRow: { paddingLeft: 17, paddingRight: 14, paddingVertical: 14 },
-  prefHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
 
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 17, paddingRight: 14, paddingVertical: 13 },
   switchTitle: { fontSize: 16, fontWeight: '600' },

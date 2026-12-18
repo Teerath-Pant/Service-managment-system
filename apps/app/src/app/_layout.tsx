@@ -45,7 +45,6 @@ export default function RootLayout() {
               <SplashOverlay />
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
                 <Stack.Screen name="(user)/(tabs)" options={{ gestureEnabled: false }} />
-                <Stack.Screen name="partner" options={{ gestureEnabled: false }} />
                 {/* Fades in over a plain loader (page colour), then the green takes over. */}
                 <Stack.Screen name="(user)/booking-confirmed" options={{ animation: 'fade' }} />
               </Stack>
