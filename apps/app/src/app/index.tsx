@@ -11,3 +11,4 @@ export default function Index() {
   if (!user) return <Redirect href={SecureStore.getItem(ONBOARDED_KEY) ? '/home' : '/onboarding'} />;
   return <Redirect href={role === 'partner' ? '/partner' : '/home'} />;
 }
+  

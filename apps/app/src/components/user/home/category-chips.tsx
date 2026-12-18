@@ -38,14 +38,13 @@ function Chip({ category, selected, dimmed, onPress }: { category: Category; sel
   useEffect(() => {
     on.set(withSpring(selected ? 1 : 0, SPRING));
   }, [selected, on]);
-  const ring = useAnimatedStyle(() => ({ opacity: on.value, transform: [{ scale: 0.86 + on.value * 0.14 }] }));
-  const plate = useAnimatedStyle(() => ({ transform: [{ scale: 1 - on.value * 0.1 }] }));
+  // No ring: the picked one grows a little, its name goes bold, and the others dim.
+  const plate = useAnimatedStyle(() => ({ transform: [{ scale: 1 + on.value * 0.08 }] }));
 
   return (
     <Tap label={name} onPress={onPress} to={0.92}>
       <View role="tab" aria-selected={selected} style={[styles.chip, { opacity: dimmed ? 0.55 : 1 }]}>
         <View style={styles.slot}>
-          <Animated.View style={[styles.ring, { borderColor: theme.accent }, ring]} />
           <Animated.View style={plate}>
             <Cover art={artFor(name, category.image)} alt="" width={58} height={58} iconSize={26} style={styles.photo} />
           </Animated.View>
@@ -79,7 +78,6 @@ const styles = StyleSheet.create({
   ghostRow: { flexDirection: 'row', overflow: 'hidden' },
   chip: { width: 76, alignItems: 'center', gap: 5 },
   slot: { width: 68, height: 68, alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 34, borderWidth: 2.5 },
   photo: { borderRadius: 29 },
   label: { fontSize: 12, lineHeight: 15, letterSpacing: -0.1, textAlign: 'center' },
 });

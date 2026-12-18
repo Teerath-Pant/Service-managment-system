@@ -24,7 +24,7 @@ const DOCS: Record<Tab, { title: string; body: string }[]> = {
   terms: [
     { title: 'Bookings', body: `${APP_NAME} connects you with independent, verified professionals. Prices are shown before you book.` },
     { title: 'Cancellations', body: 'You can cancel or reschedule from the booking page. Late cancellations may carry a small fee, shown before you confirm.' },
-    { title: 'Payments', body: 'Pay online at checkout or after the service. Refunds go back to the original payment method.' },
+    { title: 'Payments', body: 'Pay online at checkout. Refunds go back to the original payment method.' },
     { title: 'Service quality', body: 'If the work isn’t right, report it within 48 hours and we will redo it or refund you.' },
   ],
 };
