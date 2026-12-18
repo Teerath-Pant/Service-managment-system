@@ -9,5 +9,5 @@ export const Route = createFileRoute("/_auth/login")({
 
 function Login() {
   const { redirect } = Route.useSearch();
-  return <LoginPage redirect={redirect} />;
+  return <LoginPage redirect={redirect} audience="admin" />;
 }

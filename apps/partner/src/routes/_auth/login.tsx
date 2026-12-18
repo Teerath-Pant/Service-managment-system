@@ -12,6 +12,7 @@ function Login() {
   return (
     <LoginPage
       redirect={redirect}
+      audience="partner"
       prompt={
         <p className="text-slate-500 text-sm mt-2">
           New here?{" "}

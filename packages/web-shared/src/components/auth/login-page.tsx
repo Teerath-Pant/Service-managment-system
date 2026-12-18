@@ -1,16 +1,70 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShieldCheck, Clock } from "lucide-react";
+import {
+  ArrowLeft,
+  Briefcase,
+  Building2,
+  Clock,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { z } from "zod";
+import { SUPPORT_HOURS } from "@repo/shared/service-area";
 import { toast } from "sonner";
 import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { authClient } from "@shared/lib/auth-client";
 import { isValidSignInResponse } from "@shared/types/auth";
 
+// Messages are written for the person typing: an empty box says it is required, not "invalid".
 const SignInSchema = z.object({
-  email: z.email(),
-  password: z.string().min(8),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email is required")
+    .pipe(z.email("Enter a valid email address")),
+  password: z
+    .string()
+    .min(1, "Password is required")
+    .min(8, "Password must be at least 8 characters"),
 });
+
+type Audience = "customer" | "partner" | "admin";
+
+// What the orange panel says. Each app shows its own, so a partner never reads the customer pitch.
+const AUDIENCE_COPY: Record<
+  Audience,
+  {
+    title: [string, string];
+    body: string;
+    features: { icon: LucideIcon; text: string }[];
+  }
+> = {
+  customer: {
+    title: ["Your Home Services,", "Just a Click Away."],
+    body: "Log in to book verified professionals for AC repair, plumbing, electrical work, cleaning and more.",
+    features: [
+      { icon: ShieldCheck, text: "100% Verified Professionals" },
+      { icon: Clock, text: `Instant Booking & Support ${SUPPORT_HOURS}` },
+    ],
+  },
+  partner: {
+    title: ["Your Jobs,", "All in One Place."],
+    body: "Log in to see the jobs assigned to you, update their status and track your earnings.",
+    features: [
+      { icon: Briefcase, text: "Jobs assigned to you, with the address" },
+      { icon: Wallet, text: "Your earnings and payouts, clearly" },
+    ],
+  },
+  admin: {
+    title: ["Run OdyNow,", "From One Place."],
+    body: "Log in to manage bookings, partners, franchises, the catalog and payouts.",
+    features: [
+      { icon: Briefcase, text: "Bookings and partner assignment" },
+      { icon: Building2, text: "Franchises, pricing and payouts" },
+    ],
+  },
+};
 
 const defaultValues: z.input<typeof SignInSchema> = {
   email: "",
@@ -24,13 +78,20 @@ type Props = {
   defaultRedirect?: string;
   // Extra line under the heading, e.g. the sign-up link (customer app only).
   prompt?: React.ReactNode;
+  // Whose login this is: picks the text on the orange panel. Defaults to the customer one.
+  audience?: Audience;
+  // Where the logo and the "Back to home" link go. Only the customer app has a public home.
+  homeTo?: string;
 };
 
 export default function LoginPage({
   redirect,
   defaultRedirect = "/",
   prompt,
+  audience = "customer",
+  homeTo,
 }: Props) {
+  const copy = AUDIENCE_COPY[audience];
   const [form, setForm] = useState(defaultValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
@@ -46,7 +107,7 @@ export default function LoginPage({
       const formattedErrors: Record<string, string> = {};
       for (const issue of result.error.issues) {
         const fieldName = String(issue.path[0]);
-        formattedErrors[fieldName] = issue.message;
+        formattedErrors[fieldName] ??= issue.message;
       }
       setErrors(formattedErrors);
       return;
@@ -113,35 +174,37 @@ export default function LoginPage({
           {/* Top Logo/Brand Name */}
           <div className="relative z-10">
             <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-orange-900/20">
-              <BrandLogo height={30} className="block" />
+              {homeTo === undefined ? (
+                <BrandLogo height={30} className="block" />
+              ) : (
+                <Link to={homeTo} aria-label="OdyNow home">
+                  <BrandLogo height={30} className="block" />
+                </Link>
+              )}
             </div>
           </div>
 
           {/* Hero Main Content */}
           <div className="relative z-10 my-auto py-8">
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight mb-4">
-              Your Home Services, <br />
-              <span className="text-amber-100">Just a Click Away.</span>
+              {copy.title[0]} <br />
+              <span className="text-amber-100">{copy.title[1]}</span>
             </h1>
             <p className="text-orange-50/90 text-sm md:text-base max-w-sm mb-8">
-              Log in to access certified professionals for custom carpentry,
-              quick repairs, and instant home solutions.
+              {copy.body}
             </p>
 
             {/* Feature Highlights */}
             <div className="space-y-4">
-              <div className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-sm border border-white/10">
-                <ShieldCheck className="w-5 h-5 text-amber-200" />
-                <span className="text-sm font-medium">
-                  100% Verified Professionals
-                </span>
-              </div>
-              <div className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-sm border border-white/10">
-                <Clock className="w-5 h-5 text-amber-200" />
-                <span className="text-sm font-medium">
-                  Instant Booking & 24/7 Support
-                </span>
-              </div>
+              {copy.features.map(({ icon: Icon, text }) => (
+                <div
+                  key={text}
+                  className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-sm border border-white/10"
+                >
+                  <Icon className="w-5 h-5 text-amber-200" />
+                  <span className="text-sm font-medium">{text}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -154,6 +217,24 @@ export default function LoginPage({
         {/* RIGHT SIDE: Clean Login Form */}
         <div className="p-8 md:p-12 flex flex-col justify-center">
           <div className="max-w-md w-full mx-auto">
+            <div className="mb-8 flex items-center justify-between md:hidden">
+              {homeTo === undefined ? (
+                <BrandLogo height={28} className="block" />
+              ) : (
+                <Link to={homeTo} aria-label="OdyNow home">
+                  <BrandLogo height={28} className="block" />
+                </Link>
+              )}
+            </div>
+            {homeTo !== undefined && (
+              <Link
+                to={homeTo}
+                className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 transition-colors hover:text-orange-600"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to home
+              </Link>
+            )}
             <h2 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
               Welcome Back
             </h2>

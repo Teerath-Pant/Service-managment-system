@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { Clock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -29,7 +29,7 @@ function FranchiseLoginPage() {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0]);
-        nextErrors[key] = issue.message;
+        nextErrors[key] ??= issue.message;
       }
       setErrors(nextErrors);
       return;
@@ -151,12 +151,20 @@ function FranchiseLoginPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="franchise-password"
-                  className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600"
-                >
-                  Password
-                </label>
+                <div className="mb-2 flex items-center justify-between">
+                  <label
+                    htmlFor="franchise-password"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-600"
+                  >
+                    Password
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs font-semibold text-orange-600 transition-colors hover:text-orange-700"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <input
                   id="franchise-password"
                   type="password"

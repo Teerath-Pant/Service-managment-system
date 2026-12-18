@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { Clock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -27,7 +27,7 @@ function StaffLoginPage() {
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
-        nextErrors[String(issue.path[0])] = issue.message;
+        nextErrors[String(issue.path[0])] ??= issue.message;
       }
       setErrors(nextErrors);
       return;
@@ -135,7 +135,7 @@ function StaffLoginPage() {
                       });
                     }
                   }}
-                  placeholder="staff@premiumserve.com"
+                  placeholder="name@example.com"
                   className={`w-full rounded-xl border bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 ${
                     errors.email ? "border-red-500" : "border-slate-200"
                   }`}
@@ -148,12 +148,20 @@ function StaffLoginPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="staff-password"
-                  className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600"
-                >
-                  Password
-                </label>
+                <div className="mb-2 flex items-center justify-between">
+                  <label
+                    htmlFor="staff-password"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-600"
+                  >
+                    Password
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs font-semibold text-orange-600 transition-colors hover:text-orange-700"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <input
                   id="staff-password"
                   type="password"

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_auth/login")({
 
 function Login() {
   const { redirect } = Route.useSearch();
-  return <LoginPage redirect={redirect} defaultRedirect="/services-page"
+  return <LoginPage redirect={redirect} defaultRedirect="/services-page" homeTo="/"
       prompt={
         <p className="text-slate-500 text-sm mt-2">
           Don&apos;t have an account?{" "}
