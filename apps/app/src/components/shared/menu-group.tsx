@@ -15,7 +15,8 @@ export type MenuItem = {
 };
 
 /** Titled list of tappable rows, like a settings list; sits straight on the page. */
-export function MenuGroup({ title, items }: { title: string; items: MenuItem[] }) {
+/** `ink`: icons in the text colour (grey fill) instead of brand blue. */
+export function MenuGroup({ title, items, ink }: { title: string; items: MenuItem[]; ink?: boolean }) {
   const theme = useTheme();
   return (
     <View>
@@ -27,7 +28,7 @@ export function MenuGroup({ title, items }: { title: string; items: MenuItem[] }
             <Tap label={note ? `${label}, ${note}` : label} onPress={onPress} to={0.98}>
               <View style={styles.row}>
                 <View style={styles.icon}>
-                  <Icon size={22} color={theme.icon} fill={theme.iconSoft} strokeWidth={1.9} />
+                  <Icon size={22} color={ink ? theme.fg : theme.icon} fill={ink ? theme.field : theme.iconSoft} strokeWidth={1.9} />
                 </View>
                 <View style={styles.text}>
                   <Text style={[styles.title, { color: theme.fg }]}>{label}</Text>
