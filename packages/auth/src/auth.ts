@@ -142,8 +142,8 @@ export function createAuth(scope?: AppScope) {
         },
       },
     },
-    // homeease:// is the Expo app's scheme (apps/app/app.json); its client sends it as the origin.
-    trustedOrigins: [...webOrigins, "homeease://"],
+    // homeease:// (apps/app) and odynowpartner:// (apps/partner-app) are the Expo apps' schemes; each client sends its own as the origin.
+    trustedOrigins: [...webOrigins, "homeease://", "odynowpartner://"],
     emailAndPassword: {
       enabled: true,
       resetPasswordTokenExpiresIn: 60 * 60,

@@ -96,6 +96,7 @@ export default function AccountScreen() {
         </View>
 
         <MenuGroup
+          ink
           title="Your account"
           items={[
             { icon: MapPin, title: 'Saved addresses', note: address ? `Default: ${address.label} · ${address.street}` : 'Add where you want services', value: addresses.length, onPress: () => setAddressSheet(true) },
@@ -105,6 +106,7 @@ export default function AccountScreen() {
         />
 
         <MenuGroup
+          ink
           title="More"
           items={[
             { icon: Headphones, title: 'Help & support', note: 'FAQs, call or email us', onPress: () => router.push('/help') },

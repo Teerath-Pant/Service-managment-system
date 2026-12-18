@@ -31,18 +31,16 @@ export default function LoginScreen() {
     if (error) return toast.error(error.message ?? 'Could not log in');
 
     const role = data.user.role;
-    if (role === 'admin') {
+    if (role === 'admin' || role === 'partner') {
       await authClient.signOut();
-      return toast.error('Admins use the web panel', { description: 'This app is for customers and partners.' });
+      return toast.error(role === 'admin' ? 'Admins use the web panel' : 'Partners use the OdyNow Partner app', { description: 'This app is for customers.' });
     }
-    // Wait for the app's session to hold the new account, else the partner area
-    // still sees the old one (or none) and bounces to /home until a reload.
     await refetch();
     // A guest sent here from booking goes back to where they were.
-    if (role !== 'partner' && router.canGoBack()) return router.back();
+    if (router.canGoBack()) return router.back();
     // After a log out the login screen is the whole stack: nothing to dismiss.
     if (router.canDismiss()) router.dismissAll();
-    router.replace(role === 'partner' ? '/partner' : '/home');
+    router.replace('/home');
   };
 
   return (
@@ -58,9 +56,6 @@ export default function LoginScreen() {
             <Text role="link" onPress={() => router.push('/signup')} style={[styles.link, { color: theme.fg }]}>
               Create an account
             </Text>
-          </Text>
-          <Text role="link" onPress={() => router.push('/partner-signup')} style={[styles.switch, styles.link, { color: theme.fg }]}>
-            Join as a professional
           </Text>
         </>
       }

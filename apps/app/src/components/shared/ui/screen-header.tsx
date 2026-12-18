@@ -19,24 +19,26 @@ type Props = {
   right?: ReactNode;
   /** Coloured bar (runs up under the status bar) with white title and back button. */
   fill?: string;
+  /** Title sits at the left, next to a smaller back button. */
+  start?: boolean;
 };
 
 /** Back when there is a screen behind; otherwise (deep link, reload, replaced stack) go to the start screen, which routes by role. */
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Back button, centred title, optional action. */
-export function ScreenHeader({ title, subtitle, badge, right, fill }: Props) {
+export function ScreenHeader({ title, subtitle, badge, right, fill, start }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const ink = fill ? common.white : theme.fg;
   return (
     <View style={[styles.bar, { paddingTop: insets.top, height: insets.top + 56, backgroundColor: fill }]}>
       <Tap label="Go back" onPress={goBack} to={0.88}>
-        <View style={[styles.round, { backgroundColor: fill ? common.onHeadFill : theme.field }]}>
-          <ChevronLeft size={21} color={ink} strokeWidth={2.4} />
+        <View style={[styles.round, start && styles.small, { backgroundColor: fill ? common.onHeadFill : theme.field }]}>
+          <ChevronLeft size={start ? 18 : 21} color={ink} strokeWidth={2.4} />
         </View>
       </Tap>
-      <View style={styles.titleBox}>
+      <View style={[styles.titleBox, start && styles.titleStart]}>
         <View style={styles.titleRow}>
           <Text role="heading" style={[styles.title, { color: ink }]}>
             {title}
@@ -49,7 +51,7 @@ export function ScreenHeader({ title, subtitle, badge, right, fill }: Props) {
           </Text>
         ) : null}
       </View>
-      {right ?? <View style={styles.round} />}
+      {right ?? (start ? null : <View style={styles.round} />)}
     </View>
   );
 }
@@ -67,7 +69,9 @@ export function HeaderButton({ label, onPress, children }: { label: string; onPr
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   round: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  small: { width: 32, height: 32, borderRadius: 16 },
   titleBox: { alignItems: 'center' },
+  titleStart: { flex: 1, alignItems: 'flex-start', marginLeft: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   subtitle: { fontSize: 12, fontWeight: '600', marginTop: 1 },
   title: { fontSize: 17, fontWeight: '700', letterSpacing: -0.3 },
