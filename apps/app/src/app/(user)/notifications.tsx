@@ -104,7 +104,7 @@ export default function NotificationsScreen() {
             <BellOff size={30} color={theme.fg} strokeWidth={1.8} />
           </View>
           <Text style={[styles.emptyTitle, { color: theme.fg }]}>You’re all caught up</Text>
-          <Text style={[styles.emptyNote, { color: theme.muted }]}>Booking updates and offers show up here.</Text>
+          <Text style={[styles.emptyNote, { color: theme.muted }]}>Nothing in the last 24 hours. Booking updates and offers show up here for a day.</Text>
         </View>
       )}
     </View>

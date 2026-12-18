@@ -52,8 +52,10 @@ export default function CheckoutScreen() {
 
   // A note is required in the app: the professional knows what to expect.
   const note = notes.trim();
-  const ready = !!cartId && !!address && !!pickedSlot && !!note;
-  const action = !address ? 'Add an address' : !pickedSlot ? 'Pick a time' : !note ? 'Add a note' : 'Place booking';
+  // No franchise covers the pincode: the server would refuse the booking, so the button picks another address.
+  const unserved = !!address?.unserved;
+  const ready = !!cartId && !!address && !unserved && !!pickedSlot && !!note;
+  const action = !address ? 'Add an address' : unserved ? 'Change address' : !pickedSlot ? 'Pick a time' : !note ? 'Add a note' : 'Place booking';
 
   const place = () => {
     if (!cartId || !address || !pickedSlot || !note) return;
@@ -120,8 +122,8 @@ export default function CheckoutScreen() {
         address={address}
         onAddress={() => (address ? setPicking(true) : router.push('/address-form'))}
         action={action}
-        onPress={place}
-        disabled={!ready}
+        onPress={unserved ? () => setPicking(true) : place}
+        disabled={!ready && !unserved}
         loading={book.isPending}
       />
       <AddressSheet
