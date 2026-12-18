@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_user/partner")({
       {
         name: "description",
         content:
-          "Join OdyNow as an AC technician, plumber, electrician, cleaner or painter in [City]. Get bookings from customers nearby and manage every job in one app.",
+          "Join OdyNow as an AC technician, plumber, electrician, cleaner or painter in Rudrapur. Get bookings from customers nearby and manage every job in one app.",
       },
       {
         name: "keywords",
@@ -238,7 +238,7 @@ const jsonLd = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@hovisu.com",
+        email: "odynow01@gmail.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
@@ -258,7 +258,7 @@ const jsonLd = {
       url: "https://hovisu.com/partner",
       name: "Become a OdyNow Partner: Home Service Jobs in Your Area",
       description:
-        "Join OdyNow as an AC technician, plumber, electrician, cleaner or painter in [City]. Get bookings from customers nearby and manage every job in one app.",
+        "Join OdyNow as an AC technician, plumber, electrician, cleaner or painter in Rudrapur. Get bookings from customers nearby and manage every job in one app.",
       isPartOf: { "@id": "https://hovisu.com/#website" },
       about: { "@id": "https://hovisu.com/#organization" },
       mainEntity: { "@id": "https://hovisu.com/partner#trades" },
@@ -390,7 +390,7 @@ function BecomePartnerPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
           <div>
             <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.4rem]">
-              Partner with OdyNow and get more home service jobs in Your City
+              Partner with OdyNow and get more home service jobs in Rudrapur
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               Air conditioning technicians, plumbers, electricians, cleaners,
@@ -595,7 +595,7 @@ function BecomePartnerPage() {
             </h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               We're looking for skilled professionals and service businesses in
-              Your City who do these jobs:
+              Rudrapur who do these jobs:
             </p>
             <div className="mt-10 flex justify-between gap-4 text-sm font-semibold text-[#5b7089]">
               <span>Trade</span>

@@ -40,6 +40,16 @@ export const updateBookingStatusSchema = z.object({
     BookingStatus.in_progress,
     BookingStatus.completed,
   ]),
+  // The partner's position. Needed to mark "arrived": the server checks that it
+  // is at the customer's address.
+  location: z
+    .object({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+      // How far off the reading may be, in meters, as the device reports it.
+      accuracyMeters: z.number().nonnegative().optional(),
+    })
+    .optional(),
 });
 
 export const bookingOutputSchema = z.object({

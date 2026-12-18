@@ -36,12 +36,19 @@ const BookingCard = ({
   const isRequest = booking.serviceSubCategoryId !== null;
   const canReschedule = !isRequest && isReschedulable(booking.status);
   const canReview = booking.status === "completed";
+  const packageNames = booking.packageNames ?? [];
+  const packageTitle =
+    packageNames.length === 0
+      ? "Service Booking"
+      : packageNames.length === 1
+        ? packageNames[0]
+        : `${packageNames[0]} + ${packageNames.length - 1} more`;
   const serviceTitle =
     booking.serviceName !== null &&
     booking.serviceName !== undefined &&
     booking.serviceName.trim() !== ""
       ? booking.serviceName
-      : "Service Booking";
+      : packageTitle;
   const hasNotes = booking.notes !== null && booking.notes.trim() !== "";
   const hasCoverImage =
     booking.coverImage !== null &&

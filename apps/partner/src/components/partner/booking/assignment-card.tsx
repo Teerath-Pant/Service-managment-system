@@ -17,11 +17,9 @@ import {
 } from "lucide-react";
 import type { PartnerAssignmentItemOutput } from "@repo/schemas/booking-assignment";
 import AssignmentStatusBadge from "@/components/partner/booking/assignment-status-badge";
+import { ARRIVAL_LEAD_HOURS } from "@repo/shared/service-area";
 import LiveLocationSharer from "@/components/partner/booking/live-location-sharer";
-import {
-  formatDateTime,
-  truncateId,
-} from "@/components/partner/booking/booking-format";
+import { formatDateTime } from "@/components/partner/booking/booking-format";
 
 type AssignmentCardProps = {
   assignment: PartnerAssignmentItemOutput;
@@ -71,11 +69,15 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
   const isCompleted = assignment.booking.status === "completed";
   const isCancelled = assignment.booking.status === "cancelled";
   // On the way or on the job: the customer can follow the partner on a map.
+  // An accepted job counts only when the visit is near: a job taken a day ahead
+  // must not start sharing the partner's position yet.
+  const visitIsNear =
+    new Date(assignment.booking.scheduledAt).getTime() - Date.now() <=
+    ARRIVAL_LEAD_HOURS * 60 * 60 * 1000;
   const isOnTheJob =
     isAccepted &&
-    ["accepted", "partner_arrived", "in_progress"].includes(
-      assignment.booking.status,
-    );
+    (["partner_arrived", "in_progress"].includes(assignment.booking.status) ||
+      (assignment.booking.status === "accepted" && visitIsNear));
   const isRejectedOrExpired =
     assignment.status === "rejected" || assignment.status === "expired";
 
@@ -114,7 +116,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
                 isCompleted ? "bg-emerald-400" : "bg-[#ff8c00]"
               }`}
             />
-            #{truncateId(assignment.bookingId)}
+            #{assignment.booking.bookingNumber}
           </span>
           <AssignmentStatusBadge
             status={assignment.status}

@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 
 import { db } from "@repo/db";
 import {
+  addresses as addressesTable,
   balanceAdjustments,
   bookings,
   franchisePayouts,
@@ -127,6 +128,16 @@ const step = (title: string) => console.log(`\n== ${title}`);
 const ROYALTY = "20";
 const PARTNER_SHARE = "70";
 
+/** Where the partner stands when they mark "arrived": at the customer's address. */
+async function positionAt(addressId: string) {
+  const [a] = await db
+    .select({ latitude: addressesTable.latitude, longitude: addressesTable.longitude })
+    .from(addressesTable)
+    .where(eq(addressesTable.id, addressId));
+  assert.ok(a, "address exists");
+  return { latitude: Number(a.latitude), longitude: Number(a.longitude) };
+}
+
 async function bookAndComplete(packageId: string, addressId: string, partnerId: string) {
   const scheduledAt = new Date(Date.now() + 30 * 60 * 60 * 1000);
   const booking = await rpc("customer", "bookings/create", {
@@ -138,7 +149,14 @@ async function bookAndComplete(packageId: string, addressId: string, partnerId: 
   assert.equal(payment.status, "success");
   // Assigning by the admin already counts as accepted.
   await rpc("admin", "bookings/assign", { bookingId: booking.id, partnerId });
-  await rpc("partner", "bookings/updateStatus", { bookingId: booking.id, status: "partner_arrived" });
+  // "Arrived" cannot be marked a day ahead of the slot.
+  await rejects(rpc("partner", "bookings/updateStatus", { bookingId: booking.id, status: "partner_arrived" }), "BAD_REQUEST");
+  await db.update(bookings).set({ scheduledAt: new Date(Date.now() + 30 * 60 * 1000) }).where(eq(bookings.id, booking.id));
+  await rpc("partner", "bookings/updateStatus", {
+    bookingId: booking.id,
+    status: "partner_arrived",
+    location: await positionAt(addressId),
+  });
   // The before-photos report needs image storage; mark it as sent directly.
   await db.update(bookings).set({ partnerReportSentAt: new Date() }).where(eq(bookings.id, booking.id));
   for (const status of ["in_progress", "completed"]) {
@@ -682,6 +700,61 @@ async function main() {
   check("no pincodes asked, nothing to report", () => assert.deepEqual(noneAsked.items, []));
   await rejects(rpc("franchise", "franchises/postalCodeImpact", { id: franchise.id, postalCodes: ["263153"] }), "FORBIDDEN")
     .then(() => check("only an admin can ask what a removal would affect", () => {}));
+
+  // ------------------------------------------------------- booking slot rules
+  step("Booking slots: not in the past, not within the notice period");
+  await rejects(
+    rpc("customer", "bookings/create", {
+      addressId,
+      scheduledAt: new Date(Date.now() - 60 * 60 * 1000),
+      items: [{ packageId: pkg.id, quantity: 1 }],
+    }),
+    "BAD_REQUEST"
+  ).then(() => check("a slot in the past is refused", () => {}));
+  await rejects(
+    rpc("customer", "bookings/create", {
+      addressId,
+      scheduledAt: new Date(Date.now() + 10 * 60 * 1000),
+      items: [{ packageId: pkg.id, quantity: 1 }],
+    }),
+    "BAD_REQUEST"
+  ).then(() => check("a slot sooner than the notice period is refused", () => {}));
+
+  // ----------------------------------------------------- arrival location rule
+  step("Arrival: the partner must be at the customer's address");
+  const arrivalBooking = await rpc("customer", "bookings/create", {
+    addressId,
+    scheduledAt: new Date(Date.now() + 30 * 60 * 60 * 1000),
+    items: [{ packageId: pkg.id, quantity: 1 }],
+  });
+  await rpc("customer", "payments/pay", { bookingId: arrivalBooking.id });
+  await rpc("admin", "bookings/assign", { bookingId: arrivalBooking.id, partnerId: partner.id });
+  const arrive = (location?: { latitude: number; longitude: number; accuracyMeters?: number }) =>
+    rpc("partner", "bookings/updateStatus", {
+      bookingId: arrivalBooking.id,
+      status: "partner_arrived",
+      ...(location ? { location } : {}),
+    });
+  const stand = await positionAt(addressId);
+  await rejects(arrive(stand), "BAD_REQUEST").then(() =>
+    check("a day before the slot arrival is refused even from the address", () => {})
+  );
+  await db.update(bookings).set({ scheduledAt: new Date(Date.now() + 30 * 60 * 1000) }).where(eq(bookings.id, arrivalBooking.id));
+  await rejects(arrive(), "BAD_REQUEST").then(() =>
+    check("arrival without a location is refused", () => {})
+  );
+  // 0.05 degrees of latitude is about 5.5 km.
+  await rejects(arrive({ latitude: stand.latitude + 0.05, longitude: stand.longitude }), "BAD_REQUEST").then(() =>
+    check("arrival from 5 km away is refused", () => {})
+  );
+  await rejects(
+    arrive({ latitude: stand.latitude + 0.05, longitude: stand.longitude, accuracyMeters: 5000 }),
+    "BAD_REQUEST"
+  ).then(() => check("a huge accuracy radius does not let a far partner in", () => {}));
+  // 0.002 degrees of latitude is about 220 m.
+  const nearby = await arrive({ latitude: stand.latitude + 0.002, longitude: stand.longitude });
+  check("arrival from about 200 m away is accepted", () => assert.equal(nearby.status, "partner_arrived"));
+  await db.update(bookings).set({ status: "cancelled" }).where(eq(bookings.id, arrivalBooking.id));
 
   // ------------------------------------------- notifications: last 24 hours only
   step("Notifications: only the last day is shown");

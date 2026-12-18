@@ -40,6 +40,7 @@ const ICONS = {
 const reasons = [
   {
     title: "You see the price first",
+    benefit: "No surprise charges at the door",
     text: "Every service shows its price before you confirm. The technician won't quote a new number at your door.",
     icon: ICONS.tag,
     tile: "bg-amber-50 text-amber-600",
@@ -47,6 +48,7 @@ const reasons = [
   },
   {
     title: "You know who is coming",
+    benefit: "Verified before every booking",
     text: "Every professional on OdyNow is verified before they take a booking. You see their name before the visit, and we keep a record of who did the work.",
     icon: ICONS.shield,
     tile: "bg-emerald-50 text-emerald-600",
@@ -54,6 +56,7 @@ const reasons = [
   },
   {
     title: "Same-day when it's urgent",
+    benefit: "Pick the earliest slot available",
     text: "Book a same-day slot for a burst pipe or a dead AC. For anything that can wait, pick a time that suits you.",
     icon: ICONS.clock,
     tile: "bg-blue-50 text-blue-600",
@@ -61,6 +64,7 @@ const reasons = [
   },
   {
     title: "Your reservation is on schedule",
+    benefit: "Follow every job until it is paid",
     text: "You can track every job from request to final payment so you do not have to chase anyone for an update.",
     icon: ICONS.check,
     tile: "bg-purple-50 text-purple-600",
@@ -146,7 +150,7 @@ export default function WhyHovisuSection() {
           </h2>
 
           <p className=" mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-            Why people in Your City book home services with OdyNow. From
+            Why people in Rudrapur book home services with OdyNow. From
             transparent pricing to verified professionals, we make every booking
             simpler and more convenient.
           </p>
@@ -182,7 +186,8 @@ export default function WhyHovisuSection() {
               </p>
 
               <div className="mt-6 flex items-center gap-2 border-t border-slate-100 pt-5 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 className="size-4" />A more convenient experience
+                <CheckCircle2 className="size-4" />
+                {reason.benefit}
               </div>
             </article>
           ))}
@@ -317,7 +322,7 @@ export default function WhyHovisuSection() {
 
       <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
         If you're an AC technician, plumber, electrician, cleaning
-        company or painting contractor in [City], OdyNow sends you
+        company or painting contractor in Rudrapur, OdyNow sends you
         bookings from customers nearby. Our field service management
         tools keep every job, technician and payment in one place,
         so you can stop running the business out of a phone and a

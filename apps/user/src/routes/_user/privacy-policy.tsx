@@ -70,7 +70,7 @@ const sections: PolicySection[] = [
         "Your address, phone number and relevant job information are shared with the professional assigned to your booking, only for that job.",
         "OdyNow does not sell your personal data.",
         "Payments are handled by the payment service provider made available at checkout. OdyNow does not store your complete card number or card security code.",
-        "You can request access to, correction of or deletion of your personal data, and withdraw consent where processing is based on consent, by emailing support@hovisu.com.",
+        "You can request access to, correction of or deletion of your personal data, and withdraw consent where processing is based on consent, by emailing odynow01@gmail.com.",
       ] },
       { type: "cta", lead: "Want to see or change your data?", label: "Contact OdyNow about your privacy →", href: "/contact-us" },
     ],
@@ -289,10 +289,10 @@ const sections: PolicySection[] = [
       { type: "h4", text: "Raise a grievance" },
       { type: "p", text: "You can raise a complaint with OdyNow's Grievance Officer. If you are not satisfied with the response, you may use the complaint mechanisms available under applicable law, including approaching the Data Protection Board of India where applicable." },
       { type: "h4", text: "How to exercise your rights" },
-      { type: "p", text: "Please send an email request to support@hovisu.com. Please provide enough information to identify your account and help us understand what you’re asking. We might need reasonable verification before we act on it." },
+      { type: "p", text: "Please send an email request to odynow01@gmail.com. Please provide enough information to identify your account and help us understand what you’re asking. We might need reasonable verification before we act on it." },
       { type: "p", text: "We will try to respond to privacy inquiries within thirty days, depending upon the nature of the inquiry and any legal obligations." },
       { type: "h4", text: "Deleting your account" },
-      { type: "p", text: "To request account deletion, email our support team at support@hovisu.com." },
+      { type: "p", text: "To request account deletion, email our support team at odynow01@gmail.com." },
       { type: "p", text: "After verifying your request, we aim to delete or anonymise personal data that is no longer required within 30 days, except information that must be retained for legal, tax, accounting, security, fraud prevention or dispute-related purposes." },
       { type: "p", text: "Relevant invoices, payment records and transaction documents may be retained for up to 8 years, or longer where required by applicable law." },
       { type: "p", text: "If you delete your account, your future bookings, access to your booking history and other account services may be affected. If you have a live booking, please contact support before requesting your account to be closed." },
@@ -308,8 +308,8 @@ const sections: PolicySection[] = [
       { type: "p", text: "If you have any question, concern or complaint concerning how OdyNow collects, uses or protects your personal data, you can contact our Grievance Officer." },
       { type: "list", items: [
         "Grievance Officer Name: OdyNow",
-        "Email: support@hovisu.com",
-        "Customer support: support@hovisu.com",
+        "Email: odynow01@gmail.com",
+        "Customer support: odynow01@gmail.com",
         "Contact page: hovisu.com/contact-us",
         "Correspondence address: Registered office address of OdyNow as per official business registration records.",
       ] },
@@ -325,7 +325,7 @@ const sections: PolicySection[] = [
     blocks: [
       { type: "p", text: "OdyNow accounts and bookings are intended for individuals aged 18 years and above." },
       { type: "p", text: "We do not knowingly collect personal data directly from children under 18 for account registration or independent booking purposes." },
-      { type: "p", text: "If you believe a child has provided personal data to OdyNow, please contact us at support@hovisu.com. We will review the matter and take appropriate steps in accordance with applicable law." },
+      { type: "p", text: "If you believe a child has provided personal data to OdyNow, please contact us at odynow01@gmail.com. We will review the matter and take appropriate steps in accordance with applicable law." },
     ],
   },
   {
@@ -347,12 +347,12 @@ const faqs = [
   { question: "Does the professional see my phone number and address?", answer: "Yes. The professional assigned to your booking may receive your name, phone number, service address and relevant job information. This information is shared to help them contact you and complete the assigned service." },
   { question: "Does OdyNow sell my personal data?", answer: "No. OdyNow does not sell personal data. We share relevant information with assigned professionals, service providers who help operate the platform and authorities where required by law." },
   { question: "Does OdyNow store my card details?", answer: "No. Card payments are handled by the payment service provider available at checkout. OdyNow does not store your complete card number or card security code. We may receive transaction status and limited payment reference information." },
-  { question: "How do I delete my OdyNow account and data?", answer: "You can request account deletion by emailing support@hovisu.com. We aim to delete or anonymise personal data that is no longer required within 30 days, except information that must be retained for legal, tax, accounting or other permitted purposes." },
+  { question: "How do I delete my OdyNow account and data?", answer: "You can request account deletion by emailing odynow01@gmail.com. We aim to delete or anonymise personal data that is no longer required within 30 days, except information that must be retained for legal, tax, accounting or other permitted purposes." },
   { question: "For how long does OdyNow keep my data?", answer: "OdyNow will retain personal data for no longer than is necessary for the purposes for which we collected it, including for the purposes of satisfying any legal, accounting, or reporting requirements. Account information is normally retained for a maximum of 3 years after closure and relevant booking and payment records may be retained for up to 8 years. The retention periods for other data categories are described in this policy." },
   { question: "What are my rights under the DPDP Act?", answer: "Depending on applicable law, you can request access to your personal data, ask for corrections or deletion, withdraw consent, nominate another person to exercise your rights and raise a grievance with OdyNow or the relevant authority." },
   { question: "Does OdyNow use cookies?", answer: "Yes. OdyNow may use essential cookies to keep the website working and remember your preferences. Analytics and marketing cookies are used only where the required consent has been obtained. You can manage your preferences through Cookie Settings, where available." },
   { question: "Who owns the customer data a business stores in OdyNow's software?", answer: "The business generally retains its rights to the customer records, job history and other business information it enters. OdyNow processes that information on the business's behalf to provide the software and related services." },
-  { question: "How do I contact OdyNow about privacy?", answer: "You can contact the OdyNow Grievance Officer or our support team at support@hovisu.com. You can also visit our Contact Us page." },
+  { question: "How do I contact OdyNow about privacy?", answer: "You can contact the OdyNow Grievance Officer or our support team at odynow01@gmail.com. You can also visit our Contact Us page." },
 ];
 
 const jsonLd = {
@@ -372,7 +372,7 @@ const jsonLd = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@hovisu.com",
+        email: "odynow01@gmail.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
@@ -538,7 +538,7 @@ function PrivacyPolicyPage() {
               Under India's Digital Personal Data Protection Act, 2023, you are the "Data Principal" and OdyNow acts as a "Data Fiduciary" for the personal data it decides how to process. Where a business uses OdyNow's field service management software, that business may act as the Data Fiduciary for the personal data it enters, while OdyNow processes that data on its behalf.
             </p>
             <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
-              If you have a question about how we handle your personal data, you can contact us at support@hovisu.com or refer to the Grievance Officer details in Section 9.
+              If you have a question about how we handle your personal data, you can contact us at odynow01@gmail.com or refer to the Grievance Officer details in Section 9.
             </p>
             <p className="mt-5 text-xs font-semibold uppercase tracking-[.12em] text-slate-400">
               Last updated: 12 December 2026

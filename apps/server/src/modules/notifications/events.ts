@@ -6,6 +6,7 @@ import {
   partnerDocuments,
   partnerProfiles,
   supportTickets,
+  users,
 } from "@repo/db/schema";
 import { NotificationType } from "@repo/shared/enums";
 import type { BookingStatus } from "@repo/shared/enums";
@@ -72,6 +73,21 @@ async function activePartnerUserId(bookingId: string) {
   return row?.userId ?? null;
 }
 
+/** "Your partner Amit" when we know the name, otherwise "Your partner". */
+async function partnerLabel(bookingId: string) {
+  const userId = await activePartnerUserId(bookingId);
+  if (userId === null) {
+    return "Your partner";
+  }
+  const [row] = await db
+    .select({ name: users.name })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  const name = row?.name.trim() ?? "";
+  return name === "" ? "Your partner" : `Your partner ${name}`;
+}
+
 /** Wrap an event so a notification bug can never fail the API call. */
 const safe =
   <A extends unknown[]>(name: string, fn: (...args: A) => Promise<void>) =>
@@ -83,16 +99,17 @@ const safe =
     }
   };
 
-const STATUS_TEXT: Partial<Record<BookingStatus, [title: string, msg: string]>> =
-  {
-    accepted: ["Partner accepted", "Your partner has accepted the booking."],
-    partner_arrived: ["Partner arrived", "Your partner has arrived."],
-    in_progress: ["Service started", "Your service is now in progress."],
-    completed: [
-      "Service completed",
-      "Your service is complete. Please leave a review.",
-    ],
-  };
+const STATUS_TEXT: Partial<
+  Record<BookingStatus, [title: string, msg: (partner: string) => string]>
+> = {
+  accepted: ["Partner accepted", (p) => `${p} has accepted the booking.`],
+  partner_arrived: ["Partner arrived", (p) => `${p} has arrived at your address.`],
+  in_progress: ["Service started", () => "Your service is now in progress."],
+  completed: [
+    "Service completed",
+    () => "Your service is complete. Please leave a review.",
+  ],
+};
 
 export const NotificationEvents = {
   bookingCreated: safe("bookingCreated", async (bookingId: string) => {
@@ -103,7 +120,7 @@ export const NotificationEvents = {
     await notify({
       userId: b.customerId,
       title: `Booking ${b.number} placed`,
-      message: `We received your booking for ${when(b.scheduledAt)}. Please choose a partner to confirm it.`,
+      message: `We received your booking for ${when(b.scheduledAt)}. We will assign a service partner shortly and let you know here.`,
       email: true,
     });
   }),
@@ -178,14 +195,14 @@ export const NotificationEvents = {
         await notify({
           userId: b.customerId,
           title: "Partner accepted",
-          message: `Your partner accepted booking ${b.number}.`,
+          message: `${await partnerLabel(b.id)} accepted booking ${b.number}.`,
           email: true,
         });
       } else {
         await notify({
           userId: b.customerId,
           title: "Partner declined",
-          message: `Your partner could not take booking ${b.number}. Please choose another partner.`,
+          message: `Your partner could not take booking ${b.number}. We are finding you another one and will let you know.`,
           email: true,
         });
       }
@@ -203,7 +220,7 @@ export const NotificationEvents = {
       await notify({
         userId: b.customerId,
         title: `${text[0]} (${b.number})`,
-        message: text[1],
+        message: text[1](await partnerLabel(b.id)),
         email: status === "completed",
       });
     }

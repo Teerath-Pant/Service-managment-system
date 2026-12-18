@@ -64,7 +64,8 @@ const BookingsTable = ({
   const hasCustomerFilter = customerId !== undefined && customerId !== "";
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<BookingStatus | "all">(
-    initialStatus ?? (hasCustomerFilter ? "all" : BookingStatus.pending),
+    // Everything by default: starting on "Pending" hid the bookings already assigned.
+    initialStatus ?? "all",
   );
   const [todayUnassigned, setTodayUnassigned] = useState(false);
   const [searchInput, setSearchInput] = useState("");

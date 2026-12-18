@@ -33,7 +33,7 @@ export default function Footer() {
             <p className="mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
               OdyNow helps you book verified professionals for AC repair,
               plumbing, electrical work, cleaning, painting and pest control in{" "}
-              <span className="text-slate-200">Your City</span>. You see the
+              <span className="text-slate-200">Rudrapur</span>. You see the
               price before you confirm.
             </p>
           </div>

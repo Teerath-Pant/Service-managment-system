@@ -8,6 +8,8 @@ declare module "@tanstack/react-query" {
       invalidateQueryKeys?: QueryKey[];
       successMessage?: string;
       errorMessage?: string;
+      // The caller shows the outcome itself (inline), so no automatic toast.
+      quiet?: boolean;
     };
   }
 }
@@ -54,6 +56,10 @@ export const queryClient = new QueryClient({
         }
       }
 
+      if (mutation.meta?.quiet === true) {
+        return;
+      }
+
       if (mutation.meta?.successMessage !== undefined) {
         toast.success(mutation.meta.successMessage);
         return;
@@ -71,6 +77,10 @@ export const queryClient = new QueryClient({
     },
 
     onError: (_error, _vars, _ctx, mutation) => {
+      if (mutation.meta?.quiet === true) {
+        return;
+      }
+
       if (mutation.meta?.errorMessage !== undefined) {
         toast.error(mutation.meta.errorMessage);
         return;

@@ -1,4 +1,5 @@
 import { rpc } from "@shared/lib/rpc";
+import { pollEvery } from "@shared/lib/smart-polling";
 import type { RPCClientOutputs } from "@shared/lib/rpc";
 import type { BookingStatus } from "@repo/shared/enums";
 import type {
@@ -67,6 +68,8 @@ export const franchiseBookingQueries = {
         dateTo: params.dateTo,
       },
       select: (data) => ({ ...data, items: data.items.map(toFranchiseBooking) }),
+      // A new booking shows up without a manual refresh.
+      refetchInterval: pollEvery(30_000),
     }),
 };
 

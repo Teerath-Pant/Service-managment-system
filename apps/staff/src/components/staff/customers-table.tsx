@@ -117,6 +117,7 @@ function CustomerBookingsDialog({
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     {b.serviceName ?? "Service Booking"} ·{" "}
                     {b.scheduledAt.toLocaleDateString("en-IN", {
+                      timeZone: "Asia/Kolkata",
                       day: "2-digit",
                       month: "short",
                       year: "numeric",

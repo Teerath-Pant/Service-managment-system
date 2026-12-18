@@ -5,6 +5,8 @@ export const formatCurrency = (value: string) =>
 
 export const formatDateTime = (value: Date | string) =>
   new Date(value).toLocaleString("en-IN", {
+    // The service area is in India: show IST wherever the browser (or the SSR server) runs.
+    timeZone: "Asia/Kolkata",
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -14,6 +16,7 @@ export const formatDateTime = (value: Date | string) =>
 
 export const formatDate = (value: Date | string) =>
   new Date(value).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
     weekday: "short",
     day: "2-digit",
     month: "short",

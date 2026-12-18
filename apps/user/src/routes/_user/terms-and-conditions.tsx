@@ -342,7 +342,7 @@ const sections: PolicySection[] = [
     title: "13. Suspension and termination",
     icon: XCircle,
     blocks: [
-      { type: "p", text: "You may request closure of your OdyNow account at any time by contacting our support team at support@Premium Serve.com." },
+      { type: "p", text: "You may request closure of your OdyNow account at any time by contacting our support team at odynow01@gmail.com." },
       { type: "p", text: "OdyNow may restrict, suspend or terminate an account if:" },
       { type: "list", items: [
         "You violate these terms or applicable policies.",
@@ -375,9 +375,9 @@ const sections: PolicySection[] = [
     icon: Headset,
     blocks: [
       { type: "p", text: "If you have a complaint about OdyNow, a booking, a service partner or our platform, please contact our support team first." },
-      { type: "p", text: "Support email: support@Premium Serve.com" },
+      { type: "p", text: "Support email: odynow01@gmail.com" },
       { type: "p", text: "If your concern is not resolved through the regular support process, you may escalate it to our Grievance Officer." },
-      { type: "p", text: "Grievance Officer: OdyNow Grievance Officer Email: support@Premium Serve.com Send to the official registered or business correspondence address of OdyNow as set forth in its applicable business records. Working Days/Hours: Monday to Friday, 10:00 AM to 6:00 PM IST (closed on public holidays)." },
+      { type: "p", text: "Grievance Officer: OdyNow Grievance Officer Email: odynow01@gmail.com Send to the official registered or business correspondence address of OdyNow as set forth in its applicable business records. Working Days/Hours: Monday to Friday, 10:00 AM to 6:00 PM IST (closed on public holidays)." },
       { type: "p", text: "We will acknowledge complaints within 48 hours of receipt and aim to resolve them within one month depending on the nature of the complaint and any legal requirements." },
       { type: "cta", label: "File a complaint →", href: "/contact-us" },
     ],
@@ -404,7 +404,7 @@ const faqs = [
   { question: "Can the price change once I have booked?", answer: "The confirmed price for your booking is the agreed price for the listed work.If the professional needs to do additional work or provide more materials, he or she should explain the additional cost and get your approval before proceeding." },
   { question: "Can I pay the professional directly?", answer: "You should make payments through OdyNow using the payment methods available for your booking. Payments made directly to a professional outside the platform are not covered by OdyNow's platform-based booking support, refunds or re-service arrangements." },
   { question: "What is the policy on cancelations and refunds?", answer: "These terms include the OdyNow Cancelation and Refund policy. It describes free cancelation periods, cancelation fees, refund procedures and conditions for rescheduling. It is available for reading on our Cancelation and Refund Policy page." },
-  { question: "How can I report a problem to OdyNow?", answer: "If you have a problem, you can report it via Help in the OdyNow app or by emailing support@Premium Serve.com. If your complaint remains unresolved, you may escalate it by writing to the same address." },
+  { question: "How can I report a problem to OdyNow?", answer: "If you have a problem, you can report it via Help in the OdyNow app or by emailing odynow01@gmail.com. If your complaint remains unresolved, you may escalate it by writing to the same address." },
   { question: "Can OdyNow suspend my account?", answer: "Yes. OdyNow may restrict, suspend or close an account if it is used for fraud, abuse, misuse of the platform or violations of these terms, or where required by law.\nYou can also request account closure by contacting OdyNow support." },
   { question: "Who owns the data my business adds to OdyNow's software?", answer: "Your business retains its rights to the customer records, job history, invoices and other business information it submits. OdyNow uses that information to provide and maintain its services in accordance with the Privacy Policy." },
   { question: "Which law applies to OdyNow's terms?", answer: "These terms are governed by the laws of India. Disputes are subject to the competent courts in India, while consumer rights and remedies under applicable law remain unaffected." },
@@ -428,7 +428,7 @@ const jsonLd = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@hovisu.com",
+        email: "odynow01@gmail.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],

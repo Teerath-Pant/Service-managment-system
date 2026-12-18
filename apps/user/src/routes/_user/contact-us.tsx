@@ -9,12 +9,11 @@ import {
   Lock,
   Mail,
   MapPin,
-  Phone,
   Send,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { SERVICE_AREA } from "@repo/shared/service-area";
+import { SERVICE_AREA, SUPPORT_HOURS } from "@repo/shared/service-area";
 import { useActiveCategories } from "@/components/user/home-service-page";
 
 const FALLBACK_SERVICES = [
@@ -302,23 +301,6 @@ function ContactUs() {
             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs divide-y divide-slate-100">
               <div className="flex items-start gap-3.5 pb-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
-                  <Phone size={18} />
-                </span>
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Helpline
-                  </p>
-                  <p className="mt-0.5 text-sm font-extrabold text-slate-900">
-                    +91 XXXXX XXXXX
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Booking &amp; schedule assistance
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5 py-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
                   <Mail size={18} />
                 </span>
                 <div className="min-w-0">
@@ -326,10 +308,10 @@ function ContactUs() {
                     Email Support
                   </p>
                   <a
-                    href="mailto:support@hovisu.com"
+                    href="mailto:odynow01@gmail.com"
                     className="mt-0.5 block truncate text-sm font-extrabold text-slate-900 transition hover:text-[#ff8c00]"
                   >
-                    support@hovisu.com
+                    odynow01@gmail.com
                   </a>
                   <p className="mt-0.5 text-xs text-slate-500">
                     General &amp; partner enquiries
@@ -346,7 +328,7 @@ function ContactUs() {
                     Working Hours
                   </p>
                   <p className="mt-0.5 text-sm font-bold text-slate-900">
-                    Monday – Sunday · 9:00 AM – 7:00 PM
+                    Monday – Sunday · {SUPPORT_HOURS}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">
                     Same-day technician visits available
@@ -360,14 +342,17 @@ function ContactUs() {
                 </span>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Operations Office
+                    Our Location
                   </p>
-                  <p className="mt-0.5 text-sm font-bold text-slate-900">
-                    OdyNow Home Services
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    [Registered office address] · {SERVICE_AREA.city}
-                  </p>
+                  <address className="mt-0.5 text-sm font-bold not-italic leading-6 text-slate-900">
+                    Building No. 28 &amp; 29,
+                    <br />
+                    In Front of Rudrapur City Railway Station,
+                    <br />
+                    Rudrapur, Udham Singh Nagar,
+                    <br />
+                    Uttarakhand, India–263153.
+                  </address>
                 </div>
               </div>
             </div>

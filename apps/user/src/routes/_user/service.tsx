@@ -545,7 +545,12 @@ function ServiceDetailsPage() {
                     >
                       -
                     </button>
-                    <span>{quantity}</span>
+                    <span
+                      aria-live="polite"
+                      className="min-w-6 text-center text-sm font-extrabold tabular-nums text-slate-900"
+                    >
+                      {quantity}
+                    </span>
                     <button
                       type="button"
                       aria-label="Increase"

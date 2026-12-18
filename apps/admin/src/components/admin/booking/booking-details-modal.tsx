@@ -1,4 +1,5 @@
 import BookingPhotos from "@shared/components/booking/booking-photos";
+import BookingServicesPayment from "@shared/components/booking/booking-services-payment";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
@@ -113,13 +114,19 @@ const BookingDetailsModal = ({
                 </span>
               </div>
 
+              <BookingServicesPayment
+                items={booking.items}
+                payment={booking.payment}
+                formatCurrency={formatCurrency}
+              />
+
               <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 sm:grid-cols-4">
                 <InfoRow
                   label="Subtotal"
                   value={formatCurrency(booking.subtotal)}
                 />
                 <InfoRow
-                  label="Discount"
+                  label="Coupon discount"
                   value={formatCurrency(booking.discountAmount)}
                 />
                 <InfoRow

@@ -110,7 +110,7 @@ export default function HeroBanner() {
           <h1 className="ps-head text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.75rem]">
             Home Services in{" "}
             <span className="relative inline-block bg-linear-to-r from-[#ff8c00] to-[#e67300] bg-clip-text text-transparent">
-              Your City, Price Shown{" "}
+              Rudrapur, Price Shown{" "}
             </span>
             Before Booking
             <span
@@ -136,7 +136,7 @@ export default function HeroBanner() {
                 day of phone calls.”
               </p>
               <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Book trusted home services online in OdyNow [city] Pick a job.
+                Book trusted home services online in Rudrapur. Pick a job.
                 See the price. Pick a time and a verified professional comes to
                 your door. Need a plumber or electrician in your area today?
                 When you book, check for a same day slot.

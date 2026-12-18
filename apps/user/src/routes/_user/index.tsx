@@ -26,7 +26,7 @@ const jsonLd = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@hovisu.com",
+        email: "odynow01@gmail.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
@@ -314,8 +314,8 @@ export const Route = createFileRoute("/_user/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Home Services in Your City: AC Repair, Plumber, Electrician | OdyNow" },
-      { name: "description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. See the price before you confirm. Same-day slots available." },
+      { title: "Home Services in Rudrapur: AC Repair, Plumber, Electrician | OdyNow" },
+      { name: "description", content: "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control in Rudrapur. See the price before you confirm. Same-day slots available." },
       { name: "robots", content: "index, follow" },
 
       // Open Graph (WhatsApp, Facebook, LinkedIn)

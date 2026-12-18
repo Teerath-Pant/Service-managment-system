@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { rpc } from "@shared/lib/rpc";
+import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
+import { useServedPostalCodes } from "@/hooks/use-served-postal-codes";
 import CouponInput from "@/components/user/coupon-input";
 import ChooseAddressModal, {
   ChooseAddressButton,
 } from "@/components/address/choose-address-modal";
 import type { SelectableAddress } from "@/components/address/choose-address-modal";
-import { Loader2, PackageSearch, Tag } from "lucide-react";
+import { CheckCircle2, Loader2, PackageSearch, Tag } from "lucide-react";
+import type { BookingOutput } from "@repo/schemas/bookings";
+import { formatCurrency, formatDateTime } from "@/components/user/booking/booking-format";
 import {
   Dialog,
   DialogContent,
@@ -35,13 +39,23 @@ const TIME_SLOTS = [
 
 const NEXT_DAYS_COUNT = 10;
 
+// A slot can be booked only if it starts at least MIN_NOTICE_HOURS from now: the
+// same rule the server applies, so a slot that has gone by is never offered.
+const isSlotOpen = (day: Date, time: string) => {
+  const [hour, minute] = time.split(":").map(Number);
+  const slot = new Date(day);
+  slot.setHours(hour, minute, 0, 0);
+  return slot.getTime() >= Date.now() + MIN_NOTICE_HOURS * 60 * 60 * 1000;
+};
+
+// Today counts too: it is listed only while at least one slot is still open.
 const buildNextDays = () =>
   Array.from({ length: NEXT_DAYS_COUNT }, (_, i) => {
     const date = new Date();
-    date.setDate(date.getDate() + i + 1);
+    date.setDate(date.getDate() + i);
     date.setHours(0, 0, 0, 0);
     return date;
-  });
+  }).filter((day) => TIME_SLOTS.some((time) => isSlotOpen(day, time)));
 
 const formatTimeLabel = (time: string) => {
   const [hourStr, minute] = time.split(":");
@@ -80,11 +94,26 @@ const CreateBookingDialog = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [selectedAddress, setSelectedAddress] =
+  // What the customer picked by hand. Until then the default address (one we
+  // serve) is used, so the common case needs no extra tap.
+  const [pickedAddress, setPickedAddress] =
     useState<SelectableAddress | null>(null);
+  const addressesQuery = useQuery(
+    rpc.addresses.list.queryOptions({ input: { page: 1, pageSize: 50 } }),
+  );
+  const savedAddresses: SelectableAddress[] = addressesQuery.data?.items ?? [];
+  const { isServed } = useServedPostalCodes(savedAddresses);
+  const servedAddresses = savedAddresses.filter((a) => isServed(a));
+  const selectedAddress =
+    pickedAddress ??
+    servedAddresses.find((a) => a.isDefault) ??
+    servedAddresses[0] ??
+    null;
   const [choosingAddress, setChoosingAddress] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  // Set once the booking is created: the dialog then shows a confirmation.
+  const [created, setCreated] = useState<BookingOutput | null>(null);
   const [couponData, setCouponData] = useState<{
     couponId: string;
     code: string;
@@ -96,18 +125,22 @@ const CreateBookingDialog = ({
   const createMutation = useMutation(
     rpc.bookings.create.mutationOptions({
       meta: { successMessage: "Booking created successfully" },
-      onSuccess: async () => {
+      onSuccess: async (booking) => {
         await queryClient.invalidateQueries({
           queryKey: rpc.bookings.getMyBookings.queryKey({ input: {} }),
         });
+        // The parent clears the cart; this dialog stays to confirm the booking.
         onSuccess();
-        await navigate({ to: "/booking" });
+        setCreated(booking);
       },
     }),
   );
 
   const canSubmit =
-    selectedAddress !== null && selectedDate !== null && selectedTime !== null;
+    selectedAddress !== null &&
+    selectedDate !== null &&
+    selectedTime !== null &&
+    isSlotOpen(selectedDate, selectedTime);
   const finalTotal = couponData
     ? Math.max(0, cartTotal - couponData.discountAmount)
     : cartTotal;
@@ -135,6 +168,78 @@ const CreateBookingDialog = ({
       ...(couponData ? { couponCode: couponData.code } : {}),
     });
   };
+
+  if (created !== null) {
+    const goToBookings = () => {
+      onClose();
+      void navigate({ to: "/booking" });
+    };
+
+    return (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) {
+            goToBookings();
+          }
+        }}
+      >
+        <DialogContent className="w-[calc(100%-2rem)] sm:max-w-md rounded-2xl p-6 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <CheckCircle2 size={30} />
+          </div>
+          <DialogHeader className="items-center">
+            <DialogTitle className="text-slate-900 font-extrabold text-xl">
+              Booking confirmed
+            </DialogTitle>
+            <DialogDescription className="text-slate-500 text-sm">
+              We have your request. A partner will be assigned shortly and you
+              will be notified here.
+            </DialogDescription>
+          </DialogHeader>
+
+          <dl className="space-y-2 rounded-xl border border-slate-100 bg-slate-50/70 p-4 text-left text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-slate-500">Booking ID</dt>
+              <dd className="font-bold text-slate-900">{created.bookingNumber}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-slate-500">Scheduled</dt>
+              <dd className="font-bold text-slate-900">
+                {formatDateTime(created.scheduledAt)}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-slate-500">Total to pay</dt>
+              <dd className="font-black text-slate-900">
+                {formatCurrency(created.totalAmount)}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={goToBookings}
+              className="flex-1 rounded-xl bg-[#ff8c00] px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
+            >
+              View my bookings
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                void navigate({ to: "/" });
+              }}
+              className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+            >
+              Back to home
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <>
@@ -188,6 +293,11 @@ const CreateBookingDialog = ({
                         type="button"
                         onClick={() => {
                           setSelectedDate(day);
+                          // Today's early slots are gone: drop a time that is no
+                          // longer open on the day just picked.
+                          if (selectedTime !== null && !isSlotOpen(day, selectedTime)) {
+                            setSelectedTime(null);
+                          }
                         }}
                         className={`flex flex-col items-center justify-center py-2 rounded-xl border transition-all cursor-pointer ${
                           active
@@ -212,22 +322,29 @@ const CreateBookingDialog = ({
                   Select Time Slot
                 </Label>
                 <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5">
-                  {TIME_SLOTS.map((time) => (
-                    <button
-                      key={time}
-                      type="button"
-                      onClick={() => {
-                        setSelectedTime(time);
-                      }}
-                      className={`text-[11px] sm:text-xs font-bold py-2 rounded-lg border transition-all cursor-pointer ${
-                        selectedTime === time
-                          ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                          : "bg-white border-slate-200 text-slate-700 hover:border-[#ff8f00]/50"
-                      }`}
-                    >
-                      {formatTimeLabel(time)}
-                    </button>
-                  ))}
+                  {TIME_SLOTS.map((time) => {
+                    const open =
+                      selectedDate === null || isSlotOpen(selectedDate, time);
+                    return (
+                      <button
+                        key={time}
+                        type="button"
+                        disabled={!open}
+                        onClick={() => {
+                          setSelectedTime(time);
+                        }}
+                        className={`text-[11px] sm:text-xs font-bold py-2 rounded-lg border transition-all ${
+                          !open
+                            ? "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed line-through"
+                            : selectedTime === time
+                              ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm cursor-pointer"
+                              : "bg-white border-slate-200 text-slate-700 hover:border-[#ff8f00]/50 cursor-pointer"
+                        }`}
+                      >
+                        {formatTimeLabel(time)}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -314,7 +431,7 @@ const CreateBookingDialog = ({
         selectedId={selectedAddress?.id ?? null}
         confirmLabel="Confirm"
         onConfirm={(address) => {
-          setSelectedAddress(address);
+          setPickedAddress(address);
           setChoosingAddress(false);
         }}
         onClose={() => {

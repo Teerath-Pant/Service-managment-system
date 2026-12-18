@@ -211,7 +211,7 @@ const BookingDetailsModal = ({
                   value={formatCurrency(booking.subtotal)}
                 />
                 <InfoRow
-                  label="Discount"
+                  label="Coupon discount"
                   value={formatCurrency(booking.discountAmount)}
                 />
                 <InfoRow

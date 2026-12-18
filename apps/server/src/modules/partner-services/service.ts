@@ -109,7 +109,8 @@ export const PartnerServicesService = {
         .select()
         .from(partnerServices)
         .where(where)
-        .orderBy(desc(partnerServices.createdAt)),
+        // Rows added together share a timestamp: the id keeps their order stable.
+        .orderBy(desc(partnerServices.createdAt), desc(partnerServices.id)),
       countQuery: db
         .select({ value: count() })
         .from(partnerServices)

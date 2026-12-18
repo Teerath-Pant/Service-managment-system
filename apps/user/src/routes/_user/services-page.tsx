@@ -27,12 +27,12 @@ export const Route = createFileRoute("/_user/services-page")({
     meta: [
       {
         title:
-          "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | OdyNow",
+          "Home Services in Rudrapur: AC, Plumbing, Electrical, Cleaning | OdyNow",
       },
       {
         name: "description",
         content:
-          "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. Verified professionals, prices shown before you book.",
+          "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Rudrapur. Verified professionals, prices shown before you book.",
       },
       {
         name: "keywords",
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/_user/services-page")({
 const services = [
   {
     id: "ac",
-    title: "AC repair and service in Your City",
+    title: "AC repair and service in Rudrapur",
     shortTitle: "AC Repair",
     description:
       "An AC that cools weakly, drips indoors or trips the power usually has a simple cause, like a clogged filter, low gas or a worn capacitor. Our technicians find the fault and fix it, often in one visit. Book a regular AC service before the hot months to keep the cooling strong and catch small problems early.",
@@ -75,7 +75,7 @@ const services = [
   },
   {
     id: "plumbing",
-    title: "Plumber in Your City",
+    title: "Plumber in Rudrapur",
     shortTitle: "Plumbing",
     description:
       "A small leak under the sink can quietly ruin a cabinet, and a slow drain tends to get worse. Book a plumber for tap repair, leakage repair, blocked drain cleaning, pipe fitting, or installing taps, showers and toilets. If water is spreading, pick the earliest slot and turn off the main valve while you wait.",
@@ -88,7 +88,7 @@ const services = [
   },
   {
     id: "electrical",
-    title: "Electrician in Your City",
+    title: "Electrician in Rudrapur",
     shortTitle: "Electrical",
     description:
       "Our electricians handle fan installation, light fittings, switchboard repair, socket replacement and wiring repair. They can also trace why your MCB keeps tripping. Sparks, a burning smell or a hot switch are signs to stop using that point and book an electrician soon.",
@@ -101,7 +101,7 @@ const services = [
   },
   {
     id: "cleaning",
-    title: "Home deep cleaning in Your City",
+    title: "Home deep cleaning in Rudrapur",
     shortTitle: "Deep Cleaning",
     description:
       "A deep clean reaches the grease on kitchen tiles, the hard-water stains in the bathroom and the dust on top of cupboards. Book a full home deep clean, or just the room that needs it most. People often book one before a festival, after renovation work or before moving into a new home.",
@@ -114,7 +114,7 @@ const services = [
   },
   {
     id: "painting",
-    title: "House painting in Your City",
+    title: "House painting in Rudrapur",
     shortTitle: "Painting",
     description:
       "Whether it's one bedroom or the whole house, our painters handle interior and exterior painting. They cover your furniture, fix small cracks, prepare the walls and clean up afterwards. You get a quote before work begins, so the wall painting cost is agreed up front.",
@@ -127,7 +127,7 @@ const services = [
   },
   {
     id: "pest",
-    title: "Pest control in Your City",
+    title: "Pest control in Rudrapur",
     shortTitle: "Pest Control",
     description:
       "Cockroaches, termites and bed bugs each need a different treatment, and a general spray rarely clears them for good. Our pest control professionals pick the treatment that fits the pest and the size of your home. Book termite treatment as soon as you see mud tubes or hollow-sounding wood.",
@@ -255,7 +255,7 @@ const jsonLd = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@hovisu.com",
+        email: "odynow01@gmail.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
@@ -273,9 +273,9 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": "https://hovisu.com/#webpage",
       url: "https://hovisu.com/",
-      name: "Home Services in Your City: AC, Plumbing, Electrical, Cleaning | OdyNow",
+      name: "Home Services in Rudrapur: AC, Plumbing, Electrical, Cleaning | OdyNow",
       description:
-        "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. Verified professionals, prices shown before you book.",
+        "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Rudrapur. Verified professionals, prices shown before you book.",
       isPartOf: { "@id": "https://hovisu.com/#website" },
       about: { "@id": "https://hovisu.com/#organization" },
       mainEntity: { "@id": "https://hovisu.com/#services" },
@@ -329,11 +329,17 @@ function ServicesPage() {
   const filteredServices = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return services;
+    // Match the start of a word in the service's name or in the jobs it lists. The long
+    // description is left out and so are the middles of words: "ac" sits inside "replacement" and
+    // "cockroach", so every service used to come back for "AC".
+    const wordStart = new RegExp(
+      String.raw`(^|[^a-z0-9])${term.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)}`,
+      "u",
+    );
     return services.filter((service) =>
-      [service.title, service.description, service.cta, ...service.tasks]
-        .join(" ")
-        .toLowerCase()
-        .includes(term),
+      [service.title, service.shortTitle, ...service.tasks].some((text) =>
+        wordStart.test(text.toLowerCase()),
+      ),
     );
   }, [search]);
 
@@ -374,7 +380,7 @@ function ServicesPage() {
 
             <h1 className="hovisu-heading mt-6 max-w-2xl text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.7rem]">
               Home repair and cleaning services{" "}
-              <span className="text-[#e87916]">in Your City</span>
+              <span className="text-[#e87916]">in Rudrapur</span>
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
@@ -503,7 +509,7 @@ function ServicesPage() {
               What we do
             </span>
             <h2 className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Home services we provide in Your City
+              Home services we provide in Rudrapur
             </h2>
             <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
               Pick a service to see its price and the slots available in your

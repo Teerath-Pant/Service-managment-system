@@ -78,7 +78,7 @@ export function BookingDetailsModal({
   return (
     <FranchiseModal
       title={`Booking ${booking.bookingNumber}`}
-      subtitle={`Scheduled for ${new Date(booking.scheduledAt).toLocaleString("en-IN")}`}
+      subtitle={`Scheduled for ${new Date(booking.scheduledAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`}
       maxWidthClass="max-w-3xl"
       onClose={onClose}
     >

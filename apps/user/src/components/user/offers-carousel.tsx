@@ -1,7 +1,6 @@
 import React, { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { authClient } from "@shared/lib/auth-client";
 
 interface OfferItem {
   id: number;
@@ -25,6 +24,7 @@ const OFFERS_DATA: OfferItem[] = [
   {
     id: 2,
     title: "Shine your bathroom deserves",
+    subtitle: "Bathroom deep cleaning",
     ctaText: "Book now",
     bgGradient: "from-[#005f6b] to-[#004852]",
     imageSrc:
@@ -71,8 +71,6 @@ const OFFERS_DATA: OfferItem[] = [
 
 const OffersCarousel: React.FC = () => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const { data: session } = authClient.useSession();
-  const isCustomer = session?.user.role === "customer";
 
   const handleScroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
@@ -150,10 +148,11 @@ const OffersCarousel: React.FC = () => {
                   )}
                 </div>
                 <div>
-                  {/* Visitors register first; a signed-in customer goes
-                      straight to the services (signup would bounce them). */}
+                  {/* Straight to the services on this page: anyone can look at a
+                      service and its price, and is asked to sign in only when booking. */}
                   <Link
-                    to={isCustomer ? "/service" : "/signup"}
+                    to="/"
+                    hash="our-services"
                     className="inline-block bg-white text-slate-900 font-semibold px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 transition-colors shadow-sm"
                   >
                     {item.ctaText}

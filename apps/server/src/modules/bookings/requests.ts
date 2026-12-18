@@ -27,7 +27,7 @@ import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { imageUploader } from "@/utils/image-uploader";
 import { BookingStatus, PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
 import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
@@ -75,6 +75,37 @@ export async function bookingContext(bookingIds: string[]) {
     ])
   );
 }
+
+/** Names of the packages in each booking, in the order they were added. */
+export async function bookingPackageNames(bookingIds: string[]) {
+  const names = new Map<string, string[]>();
+  if (bookingIds.length === 0) {
+    return names;
+  }
+
+  const rows = await db
+    .select({ bookingId: bookingItems.bookingId, name: servicePackages.name })
+    .from(bookingItems)
+    .innerJoin(servicePackages, eq(bookingItems.packageId, servicePackages.id))
+    .where(inArray(bookingItems.bookingId, bookingIds))
+    .orderBy(asc(bookingItems.createdAt));
+
+  for (const row of rows) {
+    names.set(row.bookingId, [...(names.get(row.bookingId) ?? []), row.name]);
+  }
+
+  return names;
+}
+
+/** "AC Repair" or "AC Repair + 2 more": a short title for a booking's packages. */
+export const packageTitle = (names: string[] | undefined): string | null => {
+  const [first] = names ?? [];
+  if (first === undefined || names === undefined) {
+    return null;
+  }
+
+  return names.length === 1 ? first : `${first} + ${names.length - 1} more`;
+};
 
 export const RequestService = {
   create: async (

@@ -26,6 +26,7 @@ import CreateBookingDialog from "@/components/user/booking/create-booking-dialog
 import type { CheckoutItem } from "@/components/user/booking/create-booking-dialog";
 
 export const Route = createFileRoute("/_user/cart")({
+  head: () => ({ meta: [{ title: "Your Cart | OdyNow" }] }),
   component: CartPage,
 });
 
@@ -71,7 +72,10 @@ function CartPage() {
   for (const item of cart.items) {
     const basePrice = Number(item.basePrice);
     const effectivePrice = Number(item.discountPrice ?? item.basePrice);
-    servicesSubtotal += effectivePrice * item.quantity;
+    // Subtotal is the list price (MRP) so that subtotal - savings = what the
+    // customer pays. Showing the discounted price here as well made the
+    // summary subtract the saving twice in the reader's head.
+    servicesSubtotal += Math.max(basePrice, effectivePrice) * item.quantity;
     if (item.discountPrice !== null && basePrice > effectivePrice) {
       totalSavings += (basePrice - effectivePrice) * item.quantity;
     }
@@ -288,9 +292,9 @@ function CartPage() {
             onClose={() => {
               setShowCheckout(false);
             }}
+            // The dialog stays open to confirm the booking, then closes itself.
             onSuccess={() => {
               cart.clearCart();
-              setShowCheckout(false);
             }}
           />
         )}

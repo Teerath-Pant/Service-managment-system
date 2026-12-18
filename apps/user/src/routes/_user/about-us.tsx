@@ -17,12 +17,12 @@ export const Route = createFileRoute("/_user/about-us")({
     meta: [
       {
         title:
-          "Home Services in Your City: AC Repair, Plumber, Electrician | OdyNow",
+          "Home Services in Rudrapur: AC Repair, Plumber, Electrician | OdyNow",
       },
       {
         name: "description",
         content:
-          "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control in Your City. See the price before you confirm. Same-day slots available.",
+          "Book verified AC repair, plumbers, electricians, deep cleaning, painting and pest control in Rudrapur. See the price before you confirm. Same-day slots available.",
       },
       {
         name: "keywords",
@@ -37,12 +37,12 @@ export const Route = createFileRoute("/_user/about-us")({
       { property: "og:image", content: "http://hovisu.com/about.png" },
       {
         property: "og:title",
-        content: "Field Service Management Software | About OdyNow",
+        content: "About OdyNow | Home Services in Rudrapur",
       },
       {
         property: "og:description",
         content:
-          "Field service management software for HVAC, plumbing, electrical and cleaning teams. Schedule, dispatch, quote, invoice and get paid from one app.",
+          "Book verified AC repair, plumbing, electrical, cleaning, painting and pest control professionals in Rudrapur. See the price before you confirm.",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "http://hovisu.com/about.png" },
@@ -52,12 +52,12 @@ export const Route = createFileRoute("/_user/about-us")({
       },
       {
         name: "twitter:title",
-        content: "Field Service Management Software | About OdyNow",
+        content: "About OdyNow | Home Services in Rudrapur",
       },
       {
         name: "twitter:description",
         content:
-          "Field service management software for HVAC, plumbing, electrical and cleaning teams. Schedule, dispatch, quote, invoice and get paid from one app.",
+          "Book verified AC repair, plumbing, electrical, cleaning, painting and pest control professionals in Rudrapur. See the price before you confirm.",
       },
     ],
     links: [{ rel: "canonical", href: "http://hovisu.com/about-us" }],
@@ -112,7 +112,7 @@ const aboutFaqs = [
   {
     question: "What is OdyNow?",
     answer:
-      "OdyNow is a home services platform based in Your City where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
+      "OdyNow is a home services platform based in Rudrapur where you can book verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
   },
   {
     question: "Is OdyNow safe to use?",
@@ -142,7 +142,7 @@ const aboutFaqs = [
   },
   {
     question: "Where is OdyNow based and which cities does it serve?",
-    answer: "Your City. Currently OdyNow is serving Rudrapur, Uttrakhand.",
+    answer: "OdyNow currently serves Rudrapur, Uttarakhand.",
   },
   {
     question: "Can a service business use OdyNow?",
@@ -151,7 +151,7 @@ const aboutFaqs = [
   },
   {
     question: "How do I contact OdyNow?",
-    answer: "Use the Contact Us page, email [support@hovisu.com].",
+    answer: "Use the Contact Us page, email [odynow01@gmail.com].",
   },
 ];
 
@@ -182,7 +182,7 @@ const aboutJsonLd = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@hovisu.com",
+        email: "odynow01@gmail.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
@@ -413,7 +413,7 @@ const aboutJsonLd = {
 const features = [
   {
     icon: CalendarCheck,
-    title: "For homes in Your City",
+    title: "For homes in Rudrapur",
     body: "You can book AC repair and servicing, a plumber, an electrician, home deep cleaning, house painting or pest control from one place. Each service shows its price before you confirm. You see who is coming, pick a time that suits you, and follow the job until it's finished. For urgent jobs like a leaking pipe or a tripped circuit, look for a same-day slot.",
     links: [{ label: "Book a Service", to: "/", book: true }],
   },
@@ -566,10 +566,10 @@ function AboutUsPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
           <div>
             <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
-              About OdyNow: home services you can trust in Your City
+              About OdyNow: home services you can trust in Rudrapur
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
-              We help homes in Your City book verified professionals for
+              We help homes in Rudrapur book verified professionals for
               repairs, cleaning and maintenance, and we help service businesses
               run their work in one place.
             </p>
@@ -697,7 +697,7 @@ function AboutUsPage() {
                 someone's call log.
               </p>
               <p>
-                We started OdyNow in 2026 in Your City to fix both problems.
+                We started OdyNow in 2026 in Rudrapur to fix both problems.
                 Customers get verified home service professionals and a clear
                 price before they book. Service businesses get bookings from
                 people nearby and the tools to manage every job, technician and

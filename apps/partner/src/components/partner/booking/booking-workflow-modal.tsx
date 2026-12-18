@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@shared/components/ui/dialog";
 import { fileToBase64 } from "@shared/lib/file-to-base64";
+import { ARRIVAL_LEAD_HOURS } from "@repo/shared/service-area";
 import { formatDateTime, truncateId } from "@/components/partner/booking/booking-format";
 
 const MIN_BEFORE_PHOTOS = 1;
@@ -28,6 +29,36 @@ const MIN_DESCRIPTION = 10;
 const MAX_DESCRIPTION = 1000;
 
 type JobImageType = "before" | "after";
+
+type Position = { latitude: number; longitude: number; accuracyMeters: number };
+
+/** The browser's position, or an error that says what the partner should do. */
+const readPosition = async (): Promise<Position> =>
+  await new Promise<Position>((resolve, reject) => {
+    if (!("geolocation" in navigator)) {
+      reject(new Error("This browser cannot share a location. Use the OdyNow app or another browser."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        resolve({
+          latitude: p.coords.latitude,
+          longitude: p.coords.longitude,
+          accuracyMeters: p.coords.accuracy,
+        });
+      },
+      (error) => {
+        reject(
+          new Error(
+            error.code === error.PERMISSION_DENIED
+              ? "Location is blocked. Allow location for this site in your browser, then try again."
+              : "Could not read your location. Turn on GPS or Wi-Fi and try again.",
+          ),
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 10_000 },
+    );
+  });
 
 const STEPS = [
   { status: "partner_arrived", label: "Arrived", icon: MapPin },
@@ -110,6 +141,9 @@ const BookingWorkflowModal = ({
   const queryClient = useQueryClient();
   const [uploadingType, setUploadingType] = useState<JobImageType | null>(null);
   const [description, setDescription] = useState("");
+  // Marking "arrived" first reads the partner's position (the server checks it).
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const beforeInput = useRef<HTMLInputElement | null>(null);
   const afterInput = useRef<HTMLInputElement | null>(null);
 
@@ -197,6 +231,7 @@ const BookingWorkflowModal = ({
 
   const nextStep = getNextStep(status, reportSent);
   const error =
+    locationError ??
     statusMutation.error?.message ??
     imageMutation.error?.message ??
     reportMutation.error?.message;
@@ -215,26 +250,56 @@ const BookingWorkflowModal = ({
     job?.cancelReason !== undefined &&
     job.cancelReason.trim() !== "";
 
+  // "I've arrived" opens shortly before the slot (the server enforces it too).
+  const arrivalOpensAt =
+    job === undefined
+      ? 0
+      : new Date(job.scheduledAt).getTime() - ARRIVAL_LEAD_HOURS * 60 * 60 * 1000;
+  const tooEarlyToArrive =
+    nextStep?.status === "partner_arrived" && Date.now() < arrivalOpensAt;
+
   let footerAction: React.ReactNode;
-  if (nextStep !== null) {
+  if (tooEarlyToArrive) {
+    footerAction = (
+      <span className="text-xs font-semibold text-slate-500">
+        You can mark arrival from {formatDateTime(new Date(arrivalOpensAt))}
+      </span>
+    );
+  } else if (nextStep !== null) {
     footerAction = (
       <button
         type="button"
-        disabled={statusMutation.isPending}
+        disabled={statusMutation.isPending || locating}
         onClick={() => {
-          statusMutation.mutate({
-            bookingId,
-            status: nextStep.status,
-          });
+          setLocationError(null);
+          if (nextStep.status !== "partner_arrived") {
+            statusMutation.mutate({ bookingId, status: nextStep.status });
+            return;
+          }
+          setLocating(true);
+          void readPosition()
+            .then((location) => {
+              statusMutation.mutate({
+                bookingId,
+                status: nextStep.status,
+                location,
+              });
+            })
+            .catch((e: unknown) => {
+              setLocationError(e instanceof Error ? e.message : "Could not read your location.");
+            })
+            .finally(() => {
+              setLocating(false);
+            });
         }}
         className="flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-slate-700 disabled:opacity-50"
       >
-        {statusMutation.isPending ? (
+        {statusMutation.isPending || locating ? (
           <Loader2 size={15} className="animate-spin" />
         ) : (
           <nextStep.icon size={15} />
         )}
-        {getNextStepButtonLabel(nextStep.status)}
+        {locating ? "Checking your location…" : getNextStepButtonLabel(nextStep.status)}
       </button>
     );
   } else if (status === "partner_arrived") {
@@ -340,6 +405,50 @@ const BookingWorkflowModal = ({
                   );
                 })}
               </ol>
+            )}
+
+            {/* What to do, for whom and when */}
+            {!isCancelled && (
+              <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4">
+                <p className="text-sm font-bold text-slate-800">Job details</p>
+                {job.items.length > 0 && (
+                  <ul className="space-y-1.5">
+                    {job.items.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-start justify-between gap-3 text-sm"
+                      >
+                        <span className="font-semibold text-slate-800">
+                          {item.packageName}
+                        </span>
+                        <span className="shrink-0 text-xs font-bold text-slate-500">
+                          × {item.quantity}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <dl className="space-y-1.5 border-t border-slate-100 pt-3 text-xs">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-slate-500">Customer</dt>
+                    <dd className="font-bold text-slate-800">{job.customer.name}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-slate-500">Visit</dt>
+                    <dd className="font-bold text-slate-800">
+                      {formatDateTime(job.scheduledAt)}
+                    </dd>
+                  </div>
+                  {job.address.addressLine1 !== null && (
+                    <div className="flex justify-between gap-3">
+                      <dt className="shrink-0 text-slate-500">Address</dt>
+                      <dd className="text-right font-bold text-slate-800">
+                        {job.address.addressLine1}, {job.address.city}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
             )}
 
             {/* Cancel reason */}
@@ -487,8 +596,8 @@ const BookingWorkflowModal = ({
               </section>
             )}
 
-            {/* After work photos */}
-            {!isCancelled && (
+            {/* After work photos: only once the job has started */}
+            {!isCancelled && (done >= 2 || afterImages.length > 0) && (
               <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-bold text-slate-800">After Work</p>

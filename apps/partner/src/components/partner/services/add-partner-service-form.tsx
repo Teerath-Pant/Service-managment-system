@@ -5,18 +5,15 @@ import { PackagePlus, AlertCircle, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
-const PRICE_REGEX = /^\d+(?<decimals>\.\d{1,2})?$/u;
-
 const addServiceSchema = z.object({
   packageId: z.string().min(1, "Please select a package"),
-  customPrice: z
-    .string()
-    .refine(
-      (v) => v === "" || (PRICE_REGEX.test(v) && Number(v) >= 0),
-      "Enter a valid non-negative price with up to 2 decimal places",
-    ),
   isActive: z.boolean(),
 });
+
+// Prices are fixed by OdyNow: what the customer pays for a package is its
+// selling price, not something a partner sets.
+const sellingPrice = (pkg: { basePrice: string; discountPrice?: string | null }) =>
+  pkg.discountPrice ?? pkg.basePrice;
 
 interface AddPartnerServiceFormProps {
   isOpen: boolean;
@@ -30,7 +27,6 @@ const AddPartnerServiceForm = ({
   const queryClient = useQueryClient();
 
   const [packageId, setPackageId] = useState("");
-  const [customPrice, setCustomPrice] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -67,7 +63,6 @@ const AddPartnerServiceForm = ({
           queryKey: rpc.partners.services.key(),
         });
         setPackageId("");
-        setCustomPrice("");
         setIsActive(true);
         setErrors({});
         onClose();
@@ -103,7 +98,6 @@ const AddPartnerServiceForm = ({
 
             const result = addServiceSchema.safeParse({
               packageId,
-              customPrice,
               isActive,
             });
 
@@ -118,8 +112,7 @@ const AddPartnerServiceForm = ({
 
             addMutation.mutate({
               packageId: result.data.packageId,
-              customPrice:
-                result.data.customPrice === "" ? null : result.data.customPrice,
+              customPrice: null,
               isActive: result.data.isActive,
             });
           }}
@@ -148,7 +141,7 @@ const AddPartnerServiceForm = ({
               </option>
               {availablePackages.map((pkg) => (
                 <option key={pkg.id} value={pkg.id}>
-                  {pkg.name} (₹{pkg.basePrice})
+                  {pkg.name} (₹{sellingPrice(pkg)})
                 </option>
               ))}
             </select>
@@ -165,28 +158,10 @@ const AddPartnerServiceForm = ({
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="service-custom-price"
-              className="text-xs font-semibold uppercase tracking-wider text-slate-400"
-            >
-              Custom Price (optional)
-            </label>
-            <input
-              id="service-custom-price"
-              type="text"
-              inputMode="decimal"
-              placeholder="Leave empty to use package's default price"
-              value={customPrice}
-              onChange={(e) => {
-                setCustomPrice(e.target.value);
-              }}
-              className={inputClass(errors.customPrice !== undefined)}
-            />
-            {errors.customPrice !== undefined && (
-              <ErrorText>{errors.customPrice}</ErrorText>
-            )}
-          </div>
+          <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+            The price is fixed by OdyNow, so customers see the same price
+            everywhere. You earn your share of it on every completed job.
+          </p>
 
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
             <input

@@ -88,7 +88,7 @@ const sections: PolicySection[] = [
     blocks: [
       { type: "h4", text: "How to cancel or reschedule a booking" },
       { type: "p", text: "Open My Bookings in the OdyNow app or website, choose the booking and tap Cancel or Reschedule. You'll see any applicable fee before you confirm." },
-      { type: "p", text: "If you can't manage the change in the app, contact us at support@hovisu.com and we'll help you." },
+      { type: "p", text: "If you can't manage the change in the app, contact us at odynow01@gmail.com and we'll help you." },
       { type: "h4", text: "Free cancellation and the cancellation fee" },
       { type: "p", text: "You can cancel for free up to 24 hours before your booked slot." },
       { type: "p", text: "If you cancel within 24 hours, the cancellation fee displayed during booking confirmation applies. This helps cover the professional's time and travel arrangements after they have planned their schedule around your job." },
@@ -127,7 +127,7 @@ const sections: PolicySection[] = [
       { type: "p", text: "You can request a free cancellation or ask us to arrange another available time. If the professional doesn't arrive and the service cannot be completed, you'll receive a full refund of any amount paid for that booking." },
       { type: "h4", text: "If the work isn't right" },
       { type: "p", text: "Tell us within 48 hours of the service if the work wasn't completed properly or the same problem returns." },
-      { type: "p", text: "You can also raise this through My Bookings or email us at support@hovisu.com. Please send us your booking details and a description of the problem. It’s helpful to review the problem with photos or videos." },
+      { type: "p", text: "You can also raise this through My Bookings or email us at odynow01@gmail.com. Please send us your booking details and a description of the problem. It’s helpful to review the problem with photos or videos." },
       { type: "p", text: "After reviewing your complaint, we may arrange for a professional to return and correct the issue at no additional labour charge, or provide a partial or full refund where appropriate." },
       { type: "p", text: "This does not automatically cover new problems, damage occurring after the service, or parts and materials supplied by the customer that are defective or unsuitable." },
       { type: "cta", label: "Report a problem with a booking →", href: "/contact-us" },
@@ -170,7 +170,7 @@ const faqs = [
   { question: "What if the professional cancels my booking?", answer: "You won't have to pay a cancelation fee. You may select another available appointment or request a full refund of any advance payment." },
   { question: "What if the professional is late?", answer: "If your professional is over 30 minutes late without a reasonable update, please contact OdyNow support. You can ask for a free cancelation, or ask us to reschedule." },
   { question: "How much time does a refund take on OdyNow?", answer: "Refunds are processed within 5-7 business days after approval. How long it takes to appear in your account will depend on your bank or payment provider." },
-  { question: "How do I request a refund?", answer: "Open the booking in My Bookings and report the problem, or contact support@hovisu.com. For issues with completed work, report the problem within 48 hours of the service." },
+  { question: "How do I request a refund?", answer: "Open the booking in My Bookings and report the problem, or contact odynow01@gmail.com. For issues with completed work, report the problem within 48 hours of the service." },
   { question: "What if I'm not happy with the work?", answer: "Please report the issue within 48 hours. OdyNow will investigate your complaint and may arrange for free re-service and/or a partial or full refund, depending on the problem." },
   { question: "Can I get cash booking refund?", answer: "Yes. For cash bookings which are approved for refund, the refund will be through UPI/bank transfer. 5-7 business days processing time after approval" },
 ];
@@ -192,7 +192,7 @@ const jsonLd = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "support@hovisu.com",
+        email: "odynow01@gmail.com",
         url: "https://hovisu.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
@@ -316,7 +316,7 @@ const jsonLd = {
           name: "How do I request a refund?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Open the booking in My Bookings and report the problem, or contact support@hovisu.com. For issues with completed work, report the problem within 48 hours of the service.",
+            text: "Open the booking in My Bookings and report the problem, or contact odynow01@gmail.com. For issues with completed work, report the problem within 48 hours of the service.",
           },
         },
         {
@@ -470,7 +470,7 @@ function CancellationPolicyPage() {
                 Contact us
               </h3>
               <p className="mt-3 text-sm leading-7 text-slate-600">
-                Questions about a cancellation or refund? Email support@hovisu.com or visit our Contact Us page to reach the OdyNow support team.
+                Questions about a cancellation or refund? Email odynow01@gmail.com or visit our Contact Us page to reach the OdyNow support team.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link
@@ -480,10 +480,10 @@ function CancellationPolicyPage() {
                   Visit contact page |
                 </Link>
                 <a
-                  href="mailto:support@hovisu.com"
+                  href="mailto:odynow01@gmail.com"
                   className="inline-flex min-h-12 items-center justify-center text-sm font-bold text-slate-700 transition hover:border-orange-300 hover:text-orange-700"
                 >
-                  support@hovisu.com
+                  odynow01@gmail.com
                 </a>
               </div>
             </article>

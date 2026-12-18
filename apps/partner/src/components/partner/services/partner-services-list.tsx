@@ -31,6 +31,10 @@ const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
   const packageNameMap = new Map(
     packagesData?.items.map((p) => [p.id, p.name]),
   );
+  // What the customer pays: the selling price, which OdyNow sets.
+  const priceByPackage = new Map(
+    packagesData?.items.map((p) => [p.id, `₹${p.discountPrice ?? p.basePrice}`]),
+  );
 
   const invalidate = async () => {
     await queryClient.invalidateQueries({
@@ -127,9 +131,7 @@ const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
                     {packageNameMap.get(service.packageId) ?? "Unknown package"}
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs font-semibold text-slate-600">
-                    {service.customPrice !== null && service.customPrice !== ""
-                      ? `₹${service.customPrice}`
-                      : "Default price"}
+                    {priceByPackage.get(service.packageId) ?? "-"}
                   </td>
                   <td className="px-4 py-3.5">
                     <button

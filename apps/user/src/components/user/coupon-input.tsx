@@ -28,6 +28,10 @@ const CouponInput = ({
 
   const validateMutation = useMutation(
     rpc.coupons.validate.mutationOptions({
+      // A refused coupon comes back as a normal answer ({ valid: false, message }).
+      // The generic handler would show that message as a green success toast, so
+      // the result is shown inline here instead.
+      meta: { quiet: true },
       onSuccess: (data) => {
         if (
           !data.valid ||
@@ -99,6 +103,7 @@ const CouponInput = ({
             value={code}
             onChange={(e) => {
               setCode(e.target.value.toUpperCase());
+              setError("");
             }}
             placeholder="Enter coupon code"
             className="w-full text-sm font-medium bg-slate-50/50 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8c00]"

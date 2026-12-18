@@ -1,4 +1,5 @@
 import { rpc } from "@shared/lib/rpc";
+import { pollEvery } from "@shared/lib/smart-polling";
 import type { RPCClientOutputs } from "@shared/lib/rpc";
 import type { FranchiseDashboardOverview } from "@/schema/dashboard.schema";
 
@@ -19,5 +20,9 @@ const toOverview = (
 
 export const franchiseDashboardQueries = {
   overview: () =>
-    rpc.franchiseReports.overview.queryOptions({ select: toOverview }),
+    // A new booking shows up without a manual refresh.
+    rpc.franchiseReports.overview.queryOptions({
+      select: toOverview,
+      refetchInterval: pollEvery(30_000),
+    }),
 };

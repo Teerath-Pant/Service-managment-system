@@ -29,6 +29,11 @@ import {
   walletTransactions,
 } from "@repo/db/schema";
 import { Decimal } from "@repo/decimal";
+import {
+  ARRIVAL_LEAD_HOURS,
+  ARRIVAL_RADIUS_METERS,
+  MIN_NOTICE_HOURS,
+} from "@repo/shared/service-area";
 import type {
   AssignedPartnerLocationOutput,
   AvailablePartnerOutput,
@@ -91,11 +96,11 @@ import type { SQL } from "drizzle-orm";
 import { recordEarning, reverseEarning } from "@/lib/earnings";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
-import { partnerDistanceToAddresses } from "@/modules/geo/distance";
+import { metersBetween, partnerDistanceToAddresses } from "@/modules/geo/distance";
 import { WalletService } from "@/modules/wallet/service";
 import { imageUploader } from "@/utils/image-uploader";
 
-import { bookingContext } from "./requests";
+import { bookingContext, bookingPackageNames, packageTitle } from "./requests";
 
 const MAX_BEFORE_PHOTOS = 10;
 
@@ -116,6 +121,16 @@ async function createBookingInternal(
   input: CreateBookingParsed,
   userId: string
 ): Promise<BookingOutput> {
+  // A minute of slack covers clock drift between the phone and the server.
+  if (
+    input.scheduledAt.getTime() <
+    Date.now() + MIN_NOTICE_HOURS * 60 * 60 * 1000 - 60_000
+  ) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: `Please choose a time at least ${MIN_NOTICE_HOURS} ${MIN_NOTICE_HOURS === 1 ? "hour" : "hours"} from now.`,
+    });
+  }
+
   const address = await tx.query.addresses.findFirst({
     where: { id: input.addressId, userId, deletedAt: { isNull: true } },
   });
@@ -1313,6 +1328,56 @@ export const BookingService = {
         });
       }
 
+      // "Arrived" tells the customer the partner is at the door, so it cannot be
+      // said a day early: it opens shortly before the slot.
+      if (input.status === BookingStatus.partner_arrived) {
+        const opensAt = new Date(
+          booking.scheduledAt.getTime() - ARRIVAL_LEAD_HOURS * 60 * 60 * 1000
+        );
+        if (Date.now() < opensAt.getTime()) {
+          throw new ORPCError("BAD_REQUEST", {
+            message: `Too early to mark as arrived. You can do it from ${opensAt.toLocaleString(
+              "en-IN",
+              { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }
+            )}.`,
+          });
+        }
+      }
+
+      // ...and only from the customer's address, so the partner's position must
+      // come with it. A phone's own accuracy radius is allowed on top (capped).
+      if (input.status === BookingStatus.partner_arrived) {
+        const { location } = input;
+        if (location === undefined) {
+          throw new ORPCError("BAD_REQUEST", {
+            message:
+              "We could not read your location. Allow location access and try again.",
+          });
+        }
+
+        const address = await tx.query.addresses.findFirst({
+          where: { id: booking.addressId },
+          columns: { latitude: true, longitude: true },
+        });
+        if (address) {
+          const meters = metersBetween(location, {
+            latitude: Number(address.latitude),
+            longitude: Number(address.longitude),
+          });
+          const allowed =
+            ARRIVAL_RADIUS_METERS + Math.min(location.accuracyMeters ?? 0, 200);
+          if (meters > allowed) {
+            const away =
+              meters < 1000
+                ? `${Math.round(meters / 10) * 10} m`
+                : `${(meters / 1000).toFixed(1)} km`;
+            throw new ORPCError("BAD_REQUEST", {
+              message: `You are about ${away} from the customer's address. Mark arrival once you are there.`,
+            });
+          }
+        }
+      }
+
       // The job can only start once the before photos and problem note went to admin.
       if (
         input.status === BookingStatus.in_progress &&
@@ -1843,6 +1908,7 @@ export const BookingService = {
     );
 
     const details = await bookingContext(bookingIds);
+    const packageNameMap = await bookingPackageNames(bookingIds);
 
     const items: PartnerAssignmentItemOutput[] = rows.map((r) => {
       // Rejected/expired requests must not reveal contact details.
@@ -1864,7 +1930,10 @@ export const BookingService = {
             ? `${r.address.addressLine1}, ${r.address.city}`
             : `${r.address.city}, ${r.address.state}`,
           totalItems: itemCountMap.get(r.booking.id) ?? 0,
-          serviceName: details.get(r.booking.id)?.serviceName ?? null,
+          // A request names its service; a cart booking is titled by its packages.
+          serviceName:
+            details.get(r.booking.id)?.serviceName ??
+            packageTitle(packageNameMap.get(r.booking.id)),
           problem: r.booking.notes,
           distanceKm: dist?.distanceKm ?? null,
           withinServiceRadius: dist?.within ?? null,

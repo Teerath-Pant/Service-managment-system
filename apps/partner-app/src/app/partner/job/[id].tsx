@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
+import * as Location from 'expo-location';
 import { Camera, Phone, UserRound } from 'lucide-react-native';
 
 import { DirectionsButton } from '@/components/partner/directions-button';
@@ -20,6 +21,7 @@ import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { imageUri } from '@/lib/shared/catalog';
 import { pickImage } from '@/lib/shared/image';
+import { currentPosition } from '@/lib/shared/location';
 import { MAX_BEFORE_PHOTOS, NEXT_STEP, usePartnerJob, useSubmitReport, useUpdateJobStatus, useUploadJobImage } from '@/lib/partner';
 import { StatusTimeline } from '@/components/shared/status-timeline';
 import { OrderLines } from '@/components/shared/order-lines';
@@ -39,6 +41,8 @@ export default function PartnerJobScreen() {
   const report = useSubmitReport();
   const [description, setDescription] = useState('');
   const [viewing, setViewing] = useState<string | null>(null);
+  // Marking "arrived" first reads the phone's position: the server checks it is at the customer's address.
+  const [locating, setLocating] = useState(false);
   const j = job.data;
 
   if (job.isError) return <Redirect href="/partner" />;
@@ -77,8 +81,27 @@ export default function PartnerJobScreen() {
   };
   const sendReport = () =>
     report.mutate({ bookingId: j.id, description: description.trim() }, { onSuccess: () => toast.success('Report sent', { description: 'You can start the job now.' }) });
-  const moveOn = () =>
-    next && step.mutate({ bookingId: j.id, status: next.status }, { onSuccess: () => toast.success(next.status === 'completed' ? 'Job done. Collect the payment.' : 'Status updated') });
+  const moveOn = async () => {
+    if (!next) return;
+    let location: { latitude: number; longitude: number; accuracyMeters?: number } | undefined;
+    if (next.status === 'partner_arrived') {
+      setLocating(true);
+      try {
+        if (!(await Location.requestForegroundPermissionsAsync()).granted) {
+          toast.error('Allow location access', { description: 'We check that you are at the customer’s address before marking you as arrived.' });
+          return;
+        }
+        const p = await currentPosition();
+        location = { latitude: p.coords.latitude, longitude: p.coords.longitude, ...(p.coords.accuracy != null ? { accuracyMeters: p.coords.accuracy } : {}) };
+      } catch {
+        toast.error('Could not read your location', { description: 'Turn on location and try again.' });
+        return;
+      } finally {
+        setLocating(false);
+      }
+    }
+    step.mutate({ bookingId: j.id, status: next.status, ...(location ? { location } : {}) }, { onSuccess: () => toast.success(next.status === 'completed' ? 'Job done. Collect the payment.' : 'Status updated') });
+  };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.canvas }]}>
@@ -180,9 +203,9 @@ export default function PartnerJobScreen() {
       {next ? (
         // Pinned like the cart's bar; rides the keyboard while the report is being typed.
         <KeyboardStickyView style={[styles.bar, { paddingBottom: insets.bottom + 12, backgroundColor: theme.surface, shadowColor: theme.fg }]}>
-          <Tap label={needsReport ? 'Send the report to start' : next.label} onPress={moveOn} disabled={needsReport || step.isPending} to={0.97}>
+          <Tap label={needsReport ? 'Send the report to start' : next.label} onPress={() => void moveOn()} disabled={needsReport || step.isPending || locating} to={0.97}>
             <View style={[styles.go, { backgroundColor: theme.good, opacity: needsReport ? 0.45 : 1 }]}>
-              {step.isPending ? <ActivityIndicator color={common.white} /> : <Text style={styles.goText}>{needsReport ? 'Send the report to start' : next.label}</Text>}
+              {step.isPending || locating ? <ActivityIndicator color={common.white} /> : <Text style={styles.goText}>{needsReport ? 'Send the report to start' : next.label}</Text>}
             </View>
           </Tap>
         </KeyboardStickyView>
