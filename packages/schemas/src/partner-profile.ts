@@ -5,6 +5,7 @@ import {
 } from "@repo/shared/enums";
 import { z } from "zod";
 
+import { postalCodeSchema } from "./postal-code";
 import { createCrudSchemas } from "./utils/factory";
 
 const fields = {
@@ -40,11 +41,7 @@ export const partnerRegisterSchema = partnerProfileSchemas.createSchema.extend({
   password: z.string().min(8).max(128),
   franchiseId: z.uuid().optional(),
   // The area the partner works in: it decides which franchise the partner joins.
-  postalCode: z
-    .string()
-    .trim()
-    .min(4, "Enter the pincode of your work area")
-    .max(12, "Pincode is too long"),
+  postalCode: postalCodeSchema,
 });
 
 export type PartnerRegisterInput = z.input<typeof partnerRegisterSchema>;

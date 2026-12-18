@@ -3,6 +3,8 @@ import {
   createFranchiseSchema,
   franchiseOutputSchema,
   listFranchisesSchema,
+  postalCodeImpactInputSchema,
+  postalCodeImpactOutputSchema,
   servedPostalCodesInputSchema,
   servedPostalCodesOutputSchema,
   updateFranchiseSchema,
@@ -32,6 +34,11 @@ export const franchisesContract = {
   update: oc.input(updateFranchiseSchema).output(franchiseOutputSchema),
 
   delete: oc.input(idInputSchema).output(z.object({ ok: z.literal(true) })),
+
+  // Admin: customers and open bookings that sit in pincodes about to be removed from a franchise.
+  postalCodeImpact: oc
+    .input(postalCodeImpactInputSchema)
+    .output(postalCodeImpactOutputSchema),
 
   // Any signed-in user: which of these postal codes is served by an active franchise.
   servedPostalCodes: oc

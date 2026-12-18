@@ -8,9 +8,7 @@ import {
   Lock,
   LogOut,
   MapPin,
-  Plus,
   Settings,
-  X,
 } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
@@ -51,7 +49,6 @@ export function SettingsView() {
     contactPhone: loadedProfile?.contactPhone ?? "",
     contactEmail:
       loadedProfile?.contactEmail ?? sessionData?.user.email ?? "",
-    postalCodes: loadedProfile?.postalCodes ?? [],
   };
 
   const [profileDraft, setProfileDraft] =
@@ -64,7 +61,6 @@ export function SettingsView() {
     setProfileDraft((prev) => updater(prev ?? baseProfile));
   };
 
-  const [areaDraft, setAreaDraft] = useState("");
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>(
     {},
   );
@@ -98,43 +94,9 @@ export function SettingsView() {
     },
   });
 
-  const handleAddArea = () => {
-    const tokens = areaDraft
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
-    if (tokens.length === 0) {
-      return;
-    }
-    updateProfileDraft((prev) => ({
-      ...prev,
-      postalCodes: [...new Set([...prev.postalCodes, ...tokens])],
-    }));
-    setAreaDraft("");
-    setProfileErrors((prev) => {
-      const { postalCodes: _removed, ...rest } = prev;
-      return rest;
-    });
-  };
-
-  const handleRemoveArea = (codeToRemove: string) => {
-    updateProfileDraft((prev) => ({
-      ...prev,
-      postalCodes: prev.postalCodes.filter((item) => item !== codeToRemove),
-    }));
-  };
-
   const handleProfileSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const pendingCodes = areaDraft
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
-    const candidate: FranchiseProfileInput = {
-      ...profileForm,
-      postalCodes: [...new Set([...profileForm.postalCodes, ...pendingCodes])],
-    };
-    const parsed = franchiseProfileSchema.safeParse(candidate);
+    const parsed = franchiseProfileSchema.safeParse(profileForm);
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -144,7 +106,6 @@ export function SettingsView() {
       return;
     }
     setProfileErrors({});
-    setAreaDraft("");
     updateProfileMutation.mutate(parsed.data);
   };
 
@@ -391,67 +352,28 @@ export function SettingsView() {
                     Covered Territory Postal Codes
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Exclusive pincodes mapped to your franchise in the database.
+                    The pincodes your franchise serves. These are set by the
+                    OdyNow team. To add or remove a pincode, contact them.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    value={areaDraft}
-                    onChange={(e) => {
-                      setAreaDraft(e.target.value);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddArea();
-                      }
-                    }}
-                    placeholder="Type pincode (e.g. 263153)…"
-                    className="min-w-56 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-800 focus:border-orange-500 focus:bg-white focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddArea}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-xs font-bold text-[#e67300] hover:bg-orange-100"
-                  >
-                    <Plus size={14} />
-                    <span>Add Pincode</span>
-                  </button>
-                </div>
-
-                {profileForm.postalCodes.length === 0 ? (
+                {loadedProfile === undefined ||
+                loadedProfile.postalCodes.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-400">
                     No postal codes configured yet.
                   </p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    {profileForm.postalCodes.map((code) => (
+                    {loadedProfile.postalCodes.map((code) => (
                       <span
                         key={code}
                         className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50/80 px-3 py-1 font-mono text-xs font-bold text-[#e67300]"
                       >
                         <MapPin size={12} />
                         <span>{code}</span>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${code}`}
-                          onClick={() => {
-                            handleRemoveArea(code);
-                          }}
-                          className="rounded-full p-0.5 hover:bg-orange-200/60"
-                        >
-                          <X size={12} />
-                        </button>
                       </span>
                     ))}
                   </div>
-                )}
-                {profileErrors.postalCodes !== undefined && (
-                  <p className="text-xs font-medium text-rose-500">
-                    {profileErrors.postalCodes}
-                  </p>
                 )}
               </div>
 

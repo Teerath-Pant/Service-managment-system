@@ -1,12 +1,16 @@
-import type { FranchiseOutput } from "@repo/schemas/franchise";
+import type {
+  FranchiseOutput,
+  PostalCodeImpactOutput,
+} from "@repo/schemas/franchise";
 import {
   createFranchiseSchema,
   updateFranchiseSchema,
 } from "@repo/schemas/franchise";
+import { postalCodeSchema } from "@repo/schemas/postal-code";
 import { FranchiseStatus } from "@repo/shared/enums";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { Plus, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import AdminModal from "@/components/admin/shared/admin-modal";
@@ -55,6 +59,90 @@ const asPercent = (value: string): number | null => {
 
 const rupees = (n: number) =>
   `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+type ImpactItem = PostalCodeImpactOutput["items"][number];
+
+/** Splits what was typed into pincodes. Commas and spaces both separate: "263 153" is two bad ones, not one. */
+const readPostalDraft = (text: string) => {
+  const valid: string[] = [];
+  const invalid: string[] = [];
+  for (const token of text.split(/[\s,]+/)) {
+    if (token === "") {
+      continue;
+    }
+    (postalCodeSchema.safeParse(token).success ? valid : invalid).push(token);
+  }
+  return { valid, invalid };
+};
+
+const invalidPostalMessage = (invalid: string[]) =>
+  `Not a valid pincode: ${invalid.join(", ")}. A pincode is exactly 6 digits.`;
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Shown before pincodes that still have customers or open bookings are taken off a franchise. */
+function RemovalWarning({
+  items,
+  isSaving,
+  onBack,
+  onConfirm,
+}: {
+  items: ImpactItem[];
+  isSaving: boolean;
+  onBack: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5"
+    >
+      <p className="flex items-center gap-2 text-xs font-extrabold text-amber-800">
+        <TriangleAlert className="h-4 w-4 shrink-0" />
+        These pincodes are still in use
+      </p>
+      <ul className="space-y-1">
+        {items.map((item) => (
+          <li
+            key={item.postalCode}
+            className="flex items-baseline justify-between gap-3 text-xs"
+          >
+            <span className="font-mono font-bold text-slate-800">
+              {item.postalCode}
+            </span>
+            <span className="font-medium text-slate-600">
+              {plural(item.customers, "customer")} ·{" "}
+              {plural(item.activeBookings, "open booking")}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[11px] font-medium leading-relaxed text-amber-900/80">
+        Customers there will see &ldquo;service not available&rdquo; and can no
+        longer book this franchise. Open bookings stay with this franchise and
+        carry on. Partners are not affected: they belong to the franchise, not
+        to a pincode.
+      </p>
+      <div className="flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={onBack}
+          className="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-amber-100"
+        >
+          Go back
+        </button>
+        <button
+          type="button"
+          disabled={isSaving}
+          onClick={onConfirm}
+          className="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+        >
+          Remove pincodes and save
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /** Same order as the server: booking -> partner -> franchise earning -> our royalty -> franchise keeps. */
 function EarningExample({
@@ -153,6 +241,11 @@ export default function FranchiseFormModal({
   });
   const [postalDraft, setPostalDraft] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Pincodes about to be removed that still have customers or open bookings; null = nothing to warn about.
+  const [removalWarning, setRemovalWarning] = useState<ImpactItem[] | null>(
+    null,
+  );
+  const [isChecking, setIsChecking] = useState(false);
 
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: rpc.franchises.key() });
@@ -173,20 +266,28 @@ export default function FranchiseFormModal({
     }),
   );
 
-  const isPending = createMutation.isPending || updateMutation.isPending;
+  const isPending =
+    createMutation.isPending || updateMutation.isPending || isChecking;
 
   const addPostalCodes = () => {
-    const tokens = postalDraft
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
-    if (tokens.length === 0) {
+    const { valid, invalid } = readPostalDraft(postalDraft);
+    if (valid.length === 0 && invalid.length === 0) {
       return;
     }
     setForm((prev) => ({
       ...prev,
-      postalCodes: [...new Set([...prev.postalCodes, ...tokens])],
+      postalCodes: [...new Set([...prev.postalCodes, ...valid])],
     }));
+    setRemovalWarning(null);
+    if (invalid.length > 0) {
+      // The good ones are added; the bad ones stay in the box so they can be fixed.
+      setPostalDraft(invalid.join(", "));
+      setErrors((prev) => ({
+        ...prev,
+        postalCodes: invalidPostalMessage(invalid),
+      }));
+      return;
+    }
     setPostalDraft("");
     setErrors((prev) => {
       const { postalCodes: _removed, ...rest } = prev;
@@ -199,6 +300,7 @@ export default function FranchiseFormModal({
       ...prev,
       postalCodes: prev.postalCodes.filter((item) => item !== code),
     }));
+    setRemovalWarning(null);
   };
 
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
@@ -211,51 +313,105 @@ export default function FranchiseFormModal({
     }
   };
 
+  /** The pincodes in the list plus whatever is typed in the box; null (with an error shown) if the box has a bad one. */
+  const collectPostalCodes = (): string[] | null => {
+    const { valid, invalid } = readPostalDraft(postalDraft);
+    if (invalid.length > 0) {
+      setErrors((prev) => ({
+        ...prev,
+        postalCodes: invalidPostalMessage(invalid),
+      }));
+      return null;
+    }
+    return [...new Set([...form.postalCodes, ...valid])];
+  };
+
+  // removalConfirmed: the admin already saw the warning for the pincodes being removed and said go on.
+  const submitUpdate = async (removalConfirmed: boolean) => {
+    if (initial === undefined || initial === null) {
+      return;
+    }
+    const mergedCodes = collectPostalCodes();
+    if (mergedCodes === null) {
+      return;
+    }
+
+    const payload = {
+      id: initial.id,
+      name: form.name,
+      city: form.city,
+      state: form.state,
+      contactPhone: form.contactPhone,
+      contactEmail: form.contactEmail,
+      status: form.status,
+      commissionPercentage: form.commissionPercentage,
+      partnerSharePercentage:
+        form.partnerSharePercentage.trim() === "" ? null : form.partnerSharePercentage,
+      postalCodes: mergedCodes,
+      ...(initial.owner
+        ? {
+            ownerName: form.ownerName,
+            ownerPhone: form.ownerPhone,
+            ownerIsActive: form.ownerIsActive,
+          }
+        : {}),
+    };
+    const parsed = updateFranchiseSchema.safeParse(payload);
+    if (!parsed.success) {
+      const nextErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "form");
+        if (!nextErrors[key]) {
+          nextErrors[key] = issue.message;
+        }
+      }
+      setErrors(nextErrors);
+      return;
+    }
+    setErrors({});
+
+    const removed = initial.postalCodes.filter(
+      (code) => !mergedCodes.includes(code),
+    );
+    if (removed.length > 0 && !removalConfirmed) {
+      setIsChecking(true);
+      try {
+        const { items } = await rpc.franchises.postalCodeImpact.call({
+          id: initial.id,
+          postalCodes: removed,
+        });
+        const inUse = items.filter(
+          (item) => item.customers > 0 || item.activeBookings > 0,
+        );
+        if (inUse.length > 0) {
+          setRemovalWarning(inUse);
+          return;
+        }
+      } catch {
+        setErrors({
+          postalCodes:
+            "Could not check what removing these pincodes affects. Please try again.",
+        });
+        return;
+      } finally {
+        setIsChecking(false);
+      }
+    }
+
+    setRemovalWarning(null);
+    updateMutation.mutate(parsed.data);
+  };
+
   const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const pendingPostalCodes = postalDraft
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
-    const mergedCodes = [
-      ...new Set([...form.postalCodes, ...pendingPostalCodes]),
-    ];
 
-    if (isEditing && initial !== undefined && initial !== null) {
-      const payload = {
-        id: initial.id,
-        name: form.name,
-        city: form.city,
-        state: form.state,
-        contactPhone: form.contactPhone,
-        contactEmail: form.contactEmail,
-        status: form.status,
-        commissionPercentage: form.commissionPercentage,
-        partnerSharePercentage:
-          form.partnerSharePercentage.trim() === "" ? null : form.partnerSharePercentage,
-        postalCodes: mergedCodes,
-        ...(initial.owner
-          ? {
-              ownerName: form.ownerName,
-              ownerPhone: form.ownerPhone,
-              ownerIsActive: form.ownerIsActive,
-            }
-          : {}),
-      };
-      const parsed = updateFranchiseSchema.safeParse(payload);
-      if (!parsed.success) {
-        const nextErrors: Record<string, string> = {};
-        for (const issue of parsed.error.issues) {
-          const key = String(issue.path[0] ?? "form");
-          if (!nextErrors[key]) {
-            nextErrors[key] = issue.message;
-          }
-        }
-        setErrors(nextErrors);
-        return;
-      }
-      setErrors({});
-      updateMutation.mutate(parsed.data);
+    if (isEditing) {
+      void submitUpdate(false);
+      return;
+    }
+
+    const mergedCodes = collectPostalCodes();
+    if (mergedCodes === null) {
       return;
     }
 
@@ -478,7 +634,7 @@ export default function FranchiseFormModal({
                     addPostalCodes();
                   }
                 }}
-                placeholder="e.g. 263153 or comma-separated"
+                placeholder="6-digit pincode, e.g. 263153 (comma-separate several)"
                 className={inputClass}
               />
               <button
@@ -616,6 +772,19 @@ export default function FranchiseFormModal({
             )}
           </div>
         </div>
+
+        {removalWarning !== null && (
+          <RemovalWarning
+            items={removalWarning}
+            isSaving={isPending}
+            onBack={() => {
+              setRemovalWarning(null);
+            }}
+            onConfirm={() => {
+              void submitUpdate(true);
+            }}
+          />
+        )}
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
           <button

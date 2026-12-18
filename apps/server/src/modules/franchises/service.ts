@@ -4,6 +4,7 @@ import { db } from "@repo/db";
 import type { DbClient } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import {
+  addresses,
   bookings,
   franchiseAreas,
   franchises,
@@ -18,19 +19,24 @@ import type {
   FranchiseOutput,
   FranchiseOwnerOutput,
   ListFranchisesParsed,
+  PostalCodeImpactInput,
+  PostalCodeImpactOutput,
   UpdateFranchiseParsed,
   UpdateMyFranchiseParsed,
 } from "@repo/schemas/franchise";
 import type { OffsetPaginationResult } from "@repo/schemas/pagination";
-import { FranchiseStatus, Role } from "@repo/shared/enums";
+import { BookingStatus, FranchiseStatus, Role } from "@repo/shared/enums";
 import {
   and,
   count,
+  countDistinct,
   desc,
   eq,
   ilike,
   inArray,
+  isNull,
   ne,
+  notInArray,
   or,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
@@ -184,6 +190,74 @@ async function getByIdOrThrow(
 }
 
 export const FranchiseService = {
+  /**
+   * What would stop working if these pincodes came off a franchise: customers with a saved
+   * address there (they stop seeing the franchise's services) and bookings there that are not
+   * finished. Only pincodes the franchise really has are looked at. Partners are not counted:
+   * they belong to the franchise, not to a pincode, so none of them leaves.
+   */
+  postalCodeImpact: async (
+    input: PostalCodeImpactInput
+  ): Promise<PostalCodeImpactOutput> => {
+    const asked = normalizePostalCodes(input.postalCodes);
+    if (asked.length === 0) {
+      return { items: [] };
+    }
+
+    const owned = await db
+      .select({ postalCode: franchiseAreas.postalCode })
+      .from(franchiseAreas)
+      .where(
+        and(
+          eq(franchiseAreas.franchiseId, input.id),
+          inArray(franchiseAreas.postalCode, asked)
+        )
+      );
+    const codes = owned.map((row) => row.postalCode);
+    if (codes.length === 0) {
+      return { items: [] };
+    }
+
+    const [customerRows, bookingRows] = await Promise.all([
+      db
+        .select({
+          postalCode: addresses.postalCode,
+          total: countDistinct(addresses.userId),
+        })
+        .from(addresses)
+        .where(
+          and(inArray(addresses.postalCode, codes), isNull(addresses.deletedAt))
+        )
+        .groupBy(addresses.postalCode),
+      db
+        .select({ postalCode: addresses.postalCode, total: count() })
+        .from(bookings)
+        .innerJoin(addresses, eq(addresses.id, bookings.addressId))
+        .where(
+          and(
+            eq(bookings.franchiseId, input.id),
+            inArray(addresses.postalCode, codes),
+            notInArray(bookings.status, [
+              BookingStatus.completed,
+              BookingStatus.cancelled,
+              BookingStatus.refunded,
+            ])
+          )
+        )
+        .groupBy(addresses.postalCode),
+    ]);
+
+    return {
+      items: codes.map((postalCode) => ({
+        postalCode,
+        customers:
+          customerRows.find((row) => row.postalCode === postalCode)?.total ?? 0,
+        activeBookings:
+          bookingRows.find((row) => row.postalCode === postalCode)?.total ?? 0,
+      })),
+    };
+  },
+
   /** The postal codes (of those asked) that an ACTIVE franchise covers: the booking's own rule. */
   servedPostalCodes: async (postalCodes: string[]): Promise<{ served: string[] }> => {
     const codes = normalizePostalCodes(postalCodes);
@@ -612,13 +686,9 @@ export const FranchiseService = {
     userId: string,
     input: UpdateMyFranchiseParsed
   ): Promise<FranchiseOutput> => {
-    const postalCodes = normalizePostalCodes(input.postalCodes);
-    if (postalCodes.length === 0) {
-      throw new ORPCError("BAD_REQUEST", {
-        message: "At least one postal code is required.",
-      });
-    }
-
+    // Business details only. The pincodes a franchise covers are the admin's to change: they
+    // decide which customers and partners belong to it, and an owner could otherwise claim
+    // any free pincode or drop ones that already have partners and bookings.
     const franchiseId = await db.transaction(async (tx) => {
       const [member] = await tx
         .select({
@@ -665,17 +735,6 @@ export const FranchiseService = {
           contactEmail: input.contactEmail,
         })
         .where(eq(franchises.id, member.franchiseId));
-
-      await ensurePostalCodesAvailable(tx, postalCodes, member.franchiseId);
-      await tx
-        .delete(franchiseAreas)
-        .where(eq(franchiseAreas.franchiseId, member.franchiseId));
-      await tx.insert(franchiseAreas).values(
-        postalCodes.map((postalCode) => ({
-          franchiseId: member.franchiseId,
-          postalCode,
-        }))
-      );
 
       return member.franchiseId;
     });

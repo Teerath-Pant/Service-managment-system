@@ -625,6 +625,64 @@ async function main() {
   await rejects(rpc("guest", "franchises/servedPostalCodes", { postalCodes: ["263153"] }), "UNAUTHORIZED")
     .then(() => check("a guest cannot ask", () => {}));
 
+  // ------------------------------------------- pincode rules: 6 digits, admin-only, warn before removing
+  step("Pincode rules");
+  for (const bad of ["26315", "263 153", "2631530", "26315a"]) {
+    await rejects(rpc("guest", "partners/profile/register", signup(bad)), "BAD_REQUEST")
+      .then(() => check(`partner sign-up refuses "${bad}"`, () => {}));
+  }
+  const rudrapurBefore = await rpc("admin", "franchises/get", { id: franchise.id });
+  for (const bad of ["26315", "263 153"]) {
+    await rejects(rpc("admin", "franchises/update", { id: franchise.id, postalCodes: [bad] }), "BAD_REQUEST")
+      .then(() => check(`admin cannot give a franchise "${bad}"`, () => {}));
+  }
+  const rudrapurAfter = await rpc("admin", "franchises/get", { id: franchise.id });
+  check("a refused update leaves the pincodes as they were", () =>
+    assert.deepEqual([...rudrapurAfter.postalCodes].sort(), [...rudrapurBefore.postalCodes].sort())
+  );
+
+  const ownFranchise = await rpc("franchise", "franchises/getMy");
+  await rpc("franchise", "franchises/updateMy", {
+    name: ownFranchise.name,
+    city: ownFranchise.city,
+    state: ownFranchise.state,
+    contactPhone: ownFranchise.contactPhone,
+    contactEmail: ownFranchise.contactEmail,
+    postalCodes: ["111111"], // an owner can no longer change these: this must be ignored
+  });
+  const ownFranchiseAfter = await rpc("franchise", "franchises/getMy");
+  check("the franchise owner cannot change their pincodes", () =>
+    assert.deepEqual([...ownFranchiseAfter.postalCodes].sort(), [...ownFranchise.postalCodes].sort())
+  );
+
+  const impactOf = (postalCodes: string[]) =>
+    rpc("admin", "franchises/postalCodeImpact", { id: franchise.id, postalCodes });
+  const impactBefore = await impactOf(["263153", " 244715 ", "111111"]);
+  check("only pincodes the franchise really has are looked at", () =>
+    assert.deepEqual(impactBefore.items.map((i: any) => i.postalCode), ["263153"])
+  );
+  check("it counts the customers who have an address there", () =>
+    assert.ok(impactBefore.items[0].customers >= 1)
+  );
+  const unfinished = await rpc("customer", "bookings/create", {
+    addressId,
+    scheduledAt: new Date(Date.now() + 30 * 60 * 60 * 1000),
+    items: [{ packageId: pkg.id, quantity: 1 }],
+  });
+  const impactOpen = await impactOf(["263153"]);
+  check("a booking that is not finished is counted", () =>
+    assert.equal(impactOpen.items[0].activeBookings, impactBefore.items[0].activeBookings + 1)
+  );
+  await db.update(bookings).set({ status: "cancelled" }).where(eq(bookings.id, unfinished.id));
+  const impactDone = await impactOf(["263153"]);
+  check("once it is cancelled it is not counted any more", () =>
+    assert.equal(impactDone.items[0].activeBookings, impactBefore.items[0].activeBookings)
+  );
+  const noneAsked = await impactOf([]);
+  check("no pincodes asked, nothing to report", () => assert.deepEqual(noneAsked.items, []));
+  await rejects(rpc("franchise", "franchises/postalCodeImpact", { id: franchise.id, postalCodes: ["263153"] }), "FORBIDDEN")
+    .then(() => check("only an admin can ask what a removal would affect", () => {}));
+
   // ------------------------------------------- notifications: last 24 hours only
   step("Notifications: only the last day is shown");
   const DAY_MS = 24 * 60 * 60 * 1000;

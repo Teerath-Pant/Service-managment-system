@@ -31,6 +31,10 @@ export const franchisesRouter = o.franchises.router({
     async ({ input }) => await FranchiseService.delete(input.id)
   ),
 
+  postalCodeImpact: adminProcedure.franchises.postalCodeImpact.handler(
+    async ({ input }) => await FranchiseService.postalCodeImpact(input)
+  ),
+
   servedPostalCodes: protectedProcedure.franchises.servedPostalCodes.handler(
     async ({ input }) => await FranchiseService.servedPostalCodes(input.postalCodes)
   ),

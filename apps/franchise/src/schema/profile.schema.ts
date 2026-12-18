@@ -14,16 +14,6 @@ export const franchiseProfileSchema = z.object({
     .min(10, "Enter a valid phone number")
     .max(20),
   contactEmail: z.email("Enter a valid contact email"),
-  postalCodes: z
-    .array(
-      z
-        .string()
-        .trim()
-        .min(4, "Postal code must be at least 4 characters")
-        .max(12),
-    )
-    .min(1, "Add at least one service postal code")
-    .max(100),
 });
 
 export type FranchiseProfileInput = z.input<typeof franchiseProfileSchema>;

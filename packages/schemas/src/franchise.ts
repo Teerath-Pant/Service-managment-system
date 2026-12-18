@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { nonNegativeDecimalSchema } from "./decimal";
 import { offsetPaginationInputSchema } from "./pagination";
+import { postalCodeSchema } from "./postal-code";
 
 const commissionSchema = nonNegativeDecimalSchema({
   fieldName: "Commission Percentage",
@@ -10,12 +11,6 @@ const commissionSchema = nonNegativeDecimalSchema({
 
 // Partner's share of a job for this franchise. Null = use the platform-wide share.
 const partnerShareSchema = commissionSchema.nullable();
-
-const postalCodeSchema = z
-  .string()
-  .trim()
-  .min(4, "Postal code must be at least 4 characters")
-  .max(12, "Postal code is too long");
 
 export const createFranchiseSchema = z.object({
   name: z.string().trim().min(2, "Franchise name is required").max(120),
@@ -72,16 +67,14 @@ export const listFranchisesSchema = offsetPaginationInputSchema.extend({
   search: z.string().trim().optional(),
 });
 
+// The owner edits the business details only. The pincodes a franchise covers decide who it
+// serves, so only an admin changes them (see updateFranchiseSchema).
 export const updateMyFranchiseSchema = z.object({
   name: z.string().trim().min(2).max(120),
   city: z.string().trim().min(2).max(100),
   state: z.string().trim().min(2).max(100),
   contactPhone: z.string().trim().min(10).max(20),
   contactEmail: z.email(),
-  postalCodes: z
-    .array(postalCodeSchema)
-    .min(1, "Add at least one service postal code")
-    .max(100),
 });
 
 export const franchiseOwnerOutputSchema = z.object({
@@ -121,6 +114,26 @@ export const servedPostalCodesOutputSchema = z.object({
   served: z.array(z.string()),
 });
 
+// Admin: what would stop working if these pincodes were taken off a franchise. Asked before
+// saving, so the warning shows real numbers. Partners are not counted per pincode: they join
+// a franchise (the sign-up pincode only picks it), so they stay when a pincode is removed.
+export const postalCodeImpactInputSchema = z.object({
+  id: z.uuid(),
+  postalCodes: z.array(z.string()).max(100),
+});
+
+export const postalCodeImpactOutputSchema = z.object({
+  items: z.array(
+    z.object({
+      postalCode: z.string(),
+      // People with a saved address here: they stop seeing this franchise's services.
+      customers: z.number().int(),
+      // Bookings here that are not finished yet (pending up to in progress).
+      activeBookings: z.number().int(),
+    })
+  ),
+});
+
 export type CreateFranchiseInput = z.input<typeof createFranchiseSchema>;
 export type CreateFranchiseParsed = z.output<typeof createFranchiseSchema>;
 export type UpdateFranchiseInput = z.input<typeof updateFranchiseSchema>;
@@ -129,5 +142,9 @@ export type ListFranchisesInput = z.input<typeof listFranchisesSchema>;
 export type ListFranchisesParsed = z.output<typeof listFranchisesSchema>;
 export type UpdateMyFranchiseInput = z.input<typeof updateMyFranchiseSchema>;
 export type UpdateMyFranchiseParsed = z.output<typeof updateMyFranchiseSchema>;
-export type FranchiseOwnerOutput = z.output<typeof franchiseOwnerOutputSchema>;
+export type PostalCodeImpactInput = z.output<typeof postalCodeImpactInputSchema>;
+export type PostalCodeImpactOutput = z.output<
+  typeof postalCodeImpactOutputSchema
+>;
+export type FranchiseOwnerOutput =z.output<typeof franchiseOwnerOutputSchema>;
 export type FranchiseOutput = z.output<typeof franchiseOutputSchema>;

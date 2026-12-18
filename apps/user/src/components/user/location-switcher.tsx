@@ -187,8 +187,8 @@ const LocationSwitcher = () => {
   const handleApplyPincode = (e: React.SyntheticEvent) => {
     e.preventDefault();
     const cleaned = pincodeInput.trim();
-    if (!/^[a-zA-Z0-9\-\s]{3,12}$/u.test(cleaned)) {
-      setLocationError("Please enter a valid postal code / pincode.");
+    if (!/^\d{6}$/u.test(cleaned)) {
+      setLocationError("Please enter a valid 6-digit pincode.");
       return;
     }
     setLocationError("");
@@ -312,10 +312,10 @@ const LocationSwitcher = () => {
                   <input
                     type="text"
                     inputMode="numeric"
-                    maxLength={12}
+                    maxLength={6}
                     value={pincodeInput}
                     onChange={(e) => {
-                      setPincodeInput(e.target.value);
+                      setPincodeInput(e.target.value.replaceAll(/\D/gu, ""));
                       if (locationError !== "") {
                         setLocationError("");
                       }
