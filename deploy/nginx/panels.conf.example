@@ -1,0 +1,62 @@
+# Franchise and staff panels. NOT used by the pipeline, copy it by hand once the domains are decided.
+#
+#   1. Replace both server_name values with the real hostnames and point their DNS A records at the VPS.
+#   2. cp deploy/nginx/panels.conf.example /etc/nginx/sites-available/premiumserve-panels
+#      ln -s /etc/nginx/sites-available/premiumserve-panels /etc/nginx/sites-enabled/premiumserve-panels
+#   3. certbot --nginx -d <franchise hostname> -d <staff hostname>
+#
+# It reuses `map $premiumserve_upgrade` and `upstream premiumserve_server` from premiumserve.conf,
+# so that file must stay enabled. The ports match PORT_FRANCHISE / PORT_STAFF in the root .env.
+# Then follow the "Franchise / staff panels" steps in DEPLOY.md (CORS_ORIGIN_* and DEPLOY_FRONTENDS).
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name franchise.CHANGE-ME.example;
+    client_max_body_size 10m;
+
+    location ~ ^/(rpc|api|ws|media)(/|$) {
+        proxy_pass http://premiumserve_server;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $premiumserve_upgrade;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:3004;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name staff.CHANGE-ME.example;
+    client_max_body_size 10m;
+
+    location ~ ^/(rpc|api|ws|media)(/|$) {
+        proxy_pass http://premiumserve_server;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $premiumserve_upgrade;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:3005;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

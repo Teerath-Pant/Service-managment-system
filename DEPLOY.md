@@ -46,3 +46,75 @@ certbot --nginx --cert-name premiumserve.zanthiumtechnosoft.com \
 
 `VITE_*` build time par bake hote hain: URL badle to `up -d --build` dobara chalao.
 `pnpm db:seed` demo accounts (Password@123) banata hai, production par mat chalao.
+
+## CI/CD: GitHub Actions se VPS par deploy
+
+```
+pull request      -> sirf check (typecheck, server tests, backend build)
+push / merge main -> check, pass hone par VPS par deploy
+```
+
+Workflow: `.github/workflows/deploy.yml`. VPS par chalne wali script: `scripts/deploy.sh`
+(workflow use SSH se pipe karta hai, isliye hamesha usi commit ki script chalti hai).
+Deploy mein yeh order chalta hai, aur pehli failure par ruk jata hai:
+`git fetch` + commit checkout -> `pnpm install --frozen-lockfile` -> backend build -> `db:migrate`
+-> `pm2 restart` -> `docker compose up -d --build` (frontends) -> health check.
+`apps/app` (mobile) ya sirf `.md` badalne par pipeline nahi chalti.
+
+### Ek baar VPS par setup
+
+Upar wala "production" setup (`.env`, `apps/server/.env`, docker infra, pm2, nginx) pehle ek baar hona chahiye.
+Pipeline sirf updates karti hai, naya server set up nahi karti.
+
+1. Root nahi, ek alag user (jaise `deploy`) jo `docker` group mein ho. `node` (22+), `pnpm`, `pm2`, `git`, `curl`, `flock`
+   usi user ke PATH mein hon, aur `pm2` bhi usi user ke naam se chal raha ho (`pm2 startup`).
+   Workflow `bash -l` se login shell kholta hai, to agar `node`/`pnpm`/`pm2` nvm jaisi jagah install hain to unka PATH
+   `~/.profile` mein export karo (sirf `~/.bashrc` mein rakha to SSH se nahi dikhega).
+2. Repo usi user se clone ho (jaise `/srv/premiumserve`) aur wahan `git fetch` bina password ke chale
+   (private repo ho to read-only deploy key lagao).
+3. Workflow ke liye alag SSH key banao:
+
+```sh
+ssh-keygen -t ed25519 -f deploy_key -C "github-actions-deploy" -N ""
+ssh-copy-id -i deploy_key.pub deploy@<VPS_IP>      # ya .pub ko ~/.ssh/authorized_keys mein daalo
+ssh-keyscan -p 22 <VPS_IP>                         # fingerprint apni aankh se match karke VPS_KNOWN_HOSTS mein
+```
+
+### GitHub secrets
+
+Repo -> Settings -> Secrets and variables -> Actions (ya Environments -> `production`).
+
+| Secret | Kya daalna hai |
+| --- | --- |
+| `VPS_HOST` | VPS ka IP ya hostname |
+| `VPS_USER` | deploy user ka naam |
+| `VPS_SSH_KEY` | `deploy_key` (private) ka poora content, BEGIN/END lines ke saath |
+| `VPS_KNOWN_HOSTS` | `ssh-keyscan` ka output |
+| `VPS_APP_DIR` | VPS par repo ka path, jaise `/srv/premiumserve` |
+| `VPS_PORT` | optional, default 22 |
+
+Repo Settings -> Branches mein `main` par "Typecheck, tests, backend build" ko required check banana accha rahega.
+Environment `production` mein required reviewer lagaoge to har deploy approval ke baad chalega.
+
+### Franchise / staff panels (opt-in)
+
+Jab tak yeh steps nahi karte, pipeline sirf `user partner admin` rebuild karti hai aur production par koi asar nahi.
+
+1. Dono ke domain decide karo, DNS A record VPS par, phir `deploy/nginx/panels.conf.example` copy karke
+   hostnames badlo aur `certbot --nginx` chalao (steps us file ke upar likhe hain).
+2. `apps/server/.env` mein exact origin daalo (khali value mat chhodna, server start nahi hoga):
+   `CORS_ORIGIN_FRANCHISE=https://<franchise domain>` aur `CORS_ORIGIN_STAFF=https://<staff domain>`.
+3. Root `.env` mein `VITE_SERVER_URL_FRANCHISE`, `VITE_SERVER_URL_STAFF` (har panel ka apna domain, jaise baaki panels)
+   aur `DEPLOY_FRONTENDS=user partner admin franchise staff` karo. Agle push par dono build ho jayenge.
+
+### Dhyan rakhne wali baatein
+
+- **Rollback:** kharab commit ko `git revert` karke main par push karo, pipeline wapas deploy kar degi.
+  Jo migrations chal chuki hain wo undo nahi hoti.
+- **Migrations:** deploy ke time purana backend tab tak chalta rehta hai jab tak naya restart na ho, isliye migration
+  purane code ke saath compatible rakho (pehle column/table jodo, purana hatana agle deploy mein).
+- VPS ke repo mein kisi tracked file mein local edit ho to deploy refuse kar deta hai (edit khud nahi mitata).
+- `db:seed` / `db:reset` pipeline kabhi nahi chalati.
+- `VITE_*` build time par bake hote hain, root `.env` mein URL badlo to ek deploy dobara chalao
+  (Actions -> CI and deploy -> Run workflow).
+- Ek time par ek hi deploy chalta hai (GitHub `concurrency` aur VPS par `flock`).

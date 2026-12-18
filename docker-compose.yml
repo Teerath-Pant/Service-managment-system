@@ -52,6 +52,42 @@ services:
     profiles:
       - full
 
+  # Franchise and staff panels live in their own profile, so `--profile full` is unchanged.
+  # scripts/deploy.sh starts them when DEPLOY_FRONTENDS in the root .env lists them.
+  franchise:
+    build:
+      context: .
+      dockerfile: apps/franchise/Dockerfile
+      args:
+        VITE_SERVER_URL: ${VITE_SERVER_URL_FRANCHISE}
+        VITE_PARTNER_URL: ${VITE_PARTNER_URL}
+    init: true
+    ports:
+      - "127.0.0.1:${PORT_FRANCHISE}:80"
+    env_file:
+      - path: apps/franchise/.env
+        required: false
+    restart: unless-stopped
+    profiles:
+      - panels
+
+  staff:
+    build:
+      context: .
+      dockerfile: apps/staff/Dockerfile
+      args:
+        VITE_SERVER_URL: ${VITE_SERVER_URL_STAFF}
+        VITE_PARTNER_URL: ${VITE_PARTNER_URL}
+    init: true
+    ports:
+      - "127.0.0.1:${PORT_STAFF}:80"
+    env_file:
+      - path: apps/staff/.env
+        required: false
+    restart: unless-stopped
+    profiles:
+      - panels
+
   server:
     build:
       context: .
