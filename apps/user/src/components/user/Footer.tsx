@@ -1,7 +1,7 @@
 import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { partnerUrl } from "@shared/lib/urls";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MapPin } from "lucide-react";
 import { FooterServices } from "@/components/user/footer-services";
 
 export default function Footer() {
@@ -25,8 +25,9 @@ export default function Footer() {
         {/* Top brand and CTA area */}
         <div className="flex flex-col gap-8 border-b border-white/10 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
           <div className="max-w-xl">
-            <Link to="/" className="inline-flex items-center">
-              <BrandLogo height={40} white className="block" />
+            {/* Same blue wordmark as the navbar; the white card keeps it readable on the dark footer. */}
+            <Link to="/" className="inline-flex items-center rounded-xl bg-white px-4 py-2.5">
+              <BrandLogo height={30} className="block" />
             </Link>
 
             <p className="mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
@@ -136,9 +137,9 @@ export default function Footer() {
         </div>
 
         {/* Contact information */}
-        <div className="grid gap-6 border-t border-white/10 py-9 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-start gap-6 border-t border-white/10 py-9 sm:grid-cols-2">
           <a
-            href="mailto:support@Premium Serve.com"
+            href="mailto:odynow01@gmail.com"
             className="group flex items-center gap-3"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400 transition-colors group-hover:bg-orange-500/20">
@@ -149,36 +150,28 @@ export default function Footer() {
                 Email Us
               </span>
               <span className="mt-1 block text-sm font-semibold text-slate-200 transition-colors group-hover:text-orange-400">
-                support@Premium Serve.com
+                odynow01@gmail.com
               </span>
             </span>
           </a>
 
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400">
-              <Phone size={19} />
-            </span>
-            <span>
-              <span className="block text-xs font-semibold text-slate-500">
-                Call Us
-              </span>
-              <span className="mt-1 block text-sm font-semibold text-slate-200">
-                +91 XXXXX XXXXX
-              </span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-1">
+          <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400">
               <MapPin size={19} />
             </span>
             <span>
               <span className="block text-xs font-semibold text-slate-500">
-                Registered Office
+                Our Location
               </span>
-              <span className="mt-1 block text-sm font-semibold text-slate-200">
-                [Registered office address]
-              </span>
+              <address className="mt-1 text-sm font-semibold not-italic leading-6 text-slate-200">
+                Building No. 28 &amp; 29,
+                <br />
+                In Front of Rudrapur City Railway Station,
+                <br />
+                Rudrapur, Udham Singh Nagar,
+                <br />
+                Uttarakhand, India–263153.
+              </address>
             </span>
           </div>
         </div>
