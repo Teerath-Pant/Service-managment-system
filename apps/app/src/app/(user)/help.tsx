@@ -18,7 +18,6 @@ import { shortDate } from '@/lib/shared/format';
 const FAQS = [
   { q: 'How do I reschedule a booking?', a: 'Open Bookings, tap the booking and choose Reschedule. Pick a new day and time; your professional is told straight away.' },
   { q: 'Can I cancel, and will I get a refund?', a: 'Yes. Cancel from the booking page. If you paid online, the full amount goes back to the same UPI or card in 3 to 5 working days.' },
-  { q: 'How does pay after service work?', a: 'Choose Pay after service at checkout. Once the job is done, pay the professional by cash or UPI. You get the invoice by email.' },
   { q: 'Are the professionals verified?', a: 'Every professional passes an ID and background check and is trained before their first job. You see their rating before you book.' },
   { q: 'What if I’m not happy with the work?', a: 'Tell us within 48 hours from the booking page. We send someone to redo it for free, or refund you.' },
   { q: 'How do I use a promo code?', a: 'Enter it in the cart under Apply a coupon. The saving shows in the bill before you pay.' },
