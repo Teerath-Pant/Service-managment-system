@@ -37,8 +37,15 @@ export function useAddresses() {
   const { user } = useSessionUser();
   const q = useQuery({ ...rpc.addresses.list.queryOptions({ input: listInput }), enabled: !!user });
   const list = user ? (q.data?.items ?? []) : [];
+  // Which saved pincodes a franchise covers; unknown (loading or failed) counts as served, so nothing blocks on it.
+  const postalCodes = [...new Set(list.map((a) => a.postalCode.trim()))].sort();
+  const served = useQuery({
+    ...rpc.franchises.servedPostalCodes.queryOptions({ input: { postalCodes } }),
+    enabled: !!user && postalCodes.length > 0,
+    staleTime: 60_000,
+  }).data?.served;
   return {
-    addresses: list.map(toAddress),
+    addresses: list.map((a) => ({ ...toAddress(a), unserved: !!served && !served.includes(a.postalCode.trim()) })),
     loading: !!user && q.isPending,
     /** The one marked default, else the first. */
     defaultId: (list.find((a) => a.isDefault) ?? list[0])?.id ?? null,

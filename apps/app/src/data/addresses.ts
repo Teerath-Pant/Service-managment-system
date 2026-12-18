@@ -11,4 +11,6 @@ export type Address = {
   icon: LucideIcon;
   /** The full server record, for the edit form. */
   raw?: ServerAddress;
+  /** No franchise covers this pincode yet, so it can't be booked. */
+  unserved?: boolean;
 };

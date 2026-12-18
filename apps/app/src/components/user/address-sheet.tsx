@@ -34,7 +34,7 @@ export function AddressSheet({ open, selected, onSelect, onClose }: Props) {
       {!addressesLoading && addresses.length === 0 ? (
         <Text style={[styles.empty, { color: theme.muted }]}>No saved addresses yet. Add one so professionals know where to come.</Text>
       ) : null}
-      {addresses.map(({ id, label, street, detail, icon: Icon }) => {
+      {addresses.map(({ id, label, street, detail, unserved, icon: Icon }) => {
         const on = id === selected;
         return (
           <Pressable
@@ -58,6 +58,7 @@ export function AddressSheet({ open, selected, onSelect, onClose }: Props) {
               <Text numberOfLines={1} style={[styles.detail, { color: theme.muted }]}>
                 {detail}
               </Text>
+              {unserved ? <Text style={[styles.detail, styles.unserved, { color: theme.danger }]}>We don&apos;t serve this pincode yet</Text> : null}
             </View>
             {on ? (
               <Animated.View entering={ZoomIn.duration(180)} style={[styles.check, { backgroundColor: theme.accent }]}>
@@ -94,6 +95,7 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   label: { fontSize: 15.5, fontWeight: '700', letterSpacing: -0.2 },
   detail: { fontSize: 13.5, marginTop: 2 },
+  unserved: { fontWeight: '700' },
   check: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   edit: { padding: 4 },
   add: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },

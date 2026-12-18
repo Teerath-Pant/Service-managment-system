@@ -49,8 +49,8 @@ export function CheckoutBar({ total, address, onAddress, action, onPress, disabl
                 'Where should we come?'
               )}
             </Text>
-            <Text numberOfLines={1} style={[styles.whereNote, { color: theme.muted }]}>
-              {address ? address.street : 'Add your address to continue'}
+            <Text numberOfLines={1} style={[styles.whereNote, address?.unserved ? { color: theme.danger, fontWeight: '700' } : { color: theme.muted }]}>
+              {!address ? 'Add your address to continue' : address.unserved ? "We don't serve this pincode yet" : address.street}
             </Text>
           </View>
           <Text style={[styles.change, { color: theme.good }]}>{address ? 'Change' : 'Add'}</Text>

@@ -82,8 +82,8 @@ export default function CartScreen() {
           <CheckoutBar
             address={address}
             onAddress={() => (address ? setPicking(true) : router.push('/address-form'))}
-            action="Select a time slot"
-            onPress={checkout}
+            action={address?.unserved ? 'Change address' : 'Select a time slot'}
+            onPress={address?.unserved ? () => setPicking(true) : checkout}
           />
           <AddressSheet
             open={picking}

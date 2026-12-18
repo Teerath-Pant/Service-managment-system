@@ -4,7 +4,7 @@ import type { BillLine } from '@/lib/user/pricing';
 import { useServerCart } from '@/lib/user/cart';
 import type { Art } from '@/components/shared/ui/cover';
 import type { Address } from '@/data/addresses';
-import { useAddresses } from '@/lib/user/addresses';
+import { useAddresses, useUpdateAddress } from '@/lib/user/addresses';
 import { authClient, useSessionUser } from '@/lib/shared/auth-client';
 import { queryClient } from '@/lib/shared/rpc';
 import { unregisterPush } from '@/lib/shared/push';
@@ -101,6 +101,13 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const { addresses, loading: addressesLoading, defaultId } = useAddresses();
   // The picked address for this session; falls back to the default one.
   const [addressId, setAddressId] = useState<string | null>(null);
+  const makeDefault = useUpdateAddress();
+  // The server prices the cart and picks the franchise by the default address, so the picked one becomes it.
+  // Local state switches at once; the update then refreshes services, banners and cart (rpc.ts).
+  const pickAddress = (id: string) => {
+    setAddressId(id);
+    if (!addresses.find((a) => a.id === id)?.raw?.isDefault) makeDefault.mutate({ id, isDefault: true });
+  };
 
   const store: AppStore = {
     user,
@@ -124,7 +131,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     cartBusy: cart.busy,
     clearCart: cart.clear,
     address: addresses.find((a) => a.id === addressId) ?? addresses.find((a) => a.id === defaultId) ?? null,
-    setAddressId,
+    setAddressId: pickAddress,
     addresses,
     addressesLoading,
     refreshUser: () => void refetch(),
