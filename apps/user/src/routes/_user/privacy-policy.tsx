@@ -28,9 +28,9 @@ export const Route = createFileRoute("/_user/privacy-policy")({
           "This policy explains how OdyNow, the operator of the OdyNow website and app (\"OdyNow\", \"we\", \"us\" or \"our\"), collects, uses, shares and protects your personal data when you book home services, work with us as a service partner, or use our field service management tools.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://hovisu.com/privacy-policy" },
+      { property: "og:url", content: "https://services.odynow.com/privacy-policy" },
     ],
-    links: [{ rel: "canonical", href: "https://hovisu.com/privacy-policy" }],
+    links: [{ rel: "canonical", href: "https://services.odynow.com/privacy-policy" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -310,7 +310,7 @@ const sections: PolicySection[] = [
         "Grievance Officer Name: OdyNow",
         "Email: odynow01@gmail.com",
         "Customer support: odynow01@gmail.com",
-        "Contact page: hovisu.com/contact-us",
+        "Contact page: services.odynow.com/contact-us",
         "Correspondence address: Registered office address of OdyNow as per official business registration records.",
       ] },
       { type: "p", text: "We will acknowledge receipt within 48 hours and seek to resolve within a month, depending on the nature of the complaint and legal requirements." },
@@ -360,12 +360,12 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://hovisu.com/#organization",
+      "@id": "https://services.odynow.com/#organization",
       name: "OdyNow",
-      url: "https://hovisu.com/",
+      url: "https://services.odynow.com/",
       logo: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/logo.png",
+        url: "https://services.odynow.com/logo.png",
       },
       description:
         "OdyNow connects customers with home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
@@ -373,66 +373,66 @@ const jsonLd = {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "odynow01@gmail.com",
-        url: "https://hovisu.com/contact-us",
+        url: "https://services.odynow.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
       },
     },
     {
       "@type": "WebSite",
-      "@id": "https://hovisu.com/#website",
-      url: "https://hovisu.com/",
+      "@id": "https://services.odynow.com/#website",
+      url: "https://services.odynow.com/",
       name: "OdyNow",
       publisher: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       inLanguage: "en-IN",
     },
     {
       "@type": "WebPage",
-      "@id": "https://hovisu.com/privacy-policy#webpage",
-      url: "https://hovisu.com/privacy-policy",
+      "@id": "https://services.odynow.com/privacy-policy#webpage",
+      url: "https://services.odynow.com/privacy-policy",
       name: "Privacy Policy | OdyNow",
       description:
         "This policy explains how OdyNow, the operator of the OdyNow website and app (\"OdyNow\", \"we\", \"us\" or \"our\"), collects, uses, shares and protects your personal data when you book home services, work with us as a service partner, or use our field service management tools.",
       isPartOf: {
-        "@id": "https://hovisu.com/#website",
+        "@id": "https://services.odynow.com/#website",
       },
       about: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       mainEntity: {
-        "@id": "https://hovisu.com/privacy-policy#faq",
+        "@id": "https://services.odynow.com/privacy-policy#faq",
       },
       breadcrumb: {
-        "@id": "https://hovisu.com/privacy-policy#breadcrumb",
+        "@id": "https://services.odynow.com/privacy-policy#breadcrumb",
       },
       dateModified: "2026-12-12",
       inLanguage: "en-IN",
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://hovisu.com/privacy-policy#breadcrumb",
+      "@id": "https://services.odynow.com/privacy-policy#breadcrumb",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://hovisu.com/",
+          item: "https://services.odynow.com/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Privacy Policy",
-          item: "https://hovisu.com/privacy-policy",
+          item: "https://services.odynow.com/privacy-policy",
         },
       ],
     },
     {
       "@type": "FAQPage",
-      "@id": "https://hovisu.com/privacy-policy#faq",
+      "@id": "https://services.odynow.com/privacy-policy#faq",
       isPartOf: {
-        "@id": "https://hovisu.com/privacy-policy#webpage",
+        "@id": "https://services.odynow.com/privacy-policy#webpage",
       },
       mainEntity: faqs.map((faq) => ({
         "@type": "Question",

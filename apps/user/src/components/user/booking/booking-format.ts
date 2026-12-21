@@ -22,12 +22,11 @@ export const formatDate = (value: Date | string) =>
     month: "short",
   });
 
-// Mirrors BookingService.cancel's cancellableByCustomer check on the server.
-// This only controls whether the button is shown — the server re-validates.
+// Mirrors BookingService.cancel on the server: a customer can cancel only until
+// a partner is assigned. This only controls whether the button is shown — the
+// server re-validates.
 export const isCancellableByCustomer = (status: BookingStatus) =>
-  ([BookingStatus.pending, BookingStatus.assigned, BookingStatus.accepted] as BookingStatus[]).includes(
-    status,
-  );
+  status === BookingStatus.pending;
 
 // Mirrors BookingService.reschedule's reschedulableStatuses check on the server.
 export const isReschedulable = (status: BookingStatus) =>

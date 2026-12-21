@@ -16,7 +16,9 @@ import {
 } from "lucide-react";
 import { rpc } from "@shared/lib/rpc";
 import { authClient } from "@shared/lib/auth-client";
+import { gstByRate, gstLabel } from "@repo/shared/gst";
 import { useCart } from "@/hooks/use-cart";
+import { formatCurrency } from "@/components/user/booking/booking-format";
 import CartItemRow from "@/components/user/cart/cart-item-row";
 import EmptyCart from "@/components/user/cart/empty-cart";
 import ModalWrapper from "@/components/user/Modal";
@@ -69,6 +71,9 @@ function CartPage() {
   let servicesSubtotal = 0;
   let addonsSubtotal = 0;
   let totalSavings = 0;
+  // What the customer pays for each line, with the GST rate of its package.
+  // Prices already include GST, so this only splits the total, never adds.
+  const gstLines: { amount: number; ratePercent: number }[] = [];
   for (const item of cart.items) {
     const basePrice = Number(item.basePrice);
     const effectivePrice = Number(item.discountPrice ?? item.basePrice);
@@ -79,10 +84,25 @@ function CartPage() {
     if (item.discountPrice !== null && basePrice > effectivePrice) {
       totalSavings += (basePrice - effectivePrice) * item.quantity;
     }
+    // Add-ons are charged once per package, not per unit (same as the server).
+    let lineTotal = effectivePrice * item.quantity;
     for (const addon of item.addons) {
       addonsSubtotal += Number(addon.price);
+      lineTotal += Number(addon.price);
+    }
+    const taxPercentage = packageById.get(item.packageId)?.taxPercentage;
+    if (taxPercentage !== undefined) {
+      gstLines.push({ amount: lineTotal, ratePercent: Number(taxPercentage) });
     }
   }
+
+  // The rates come with the package details, so wait until every one is here
+  // rather than show a GST amount that then changes.
+  const gstKnown = gstLines.length === cart.items.length;
+  const gstLoading = packageQueries.some((query) => query.isPending);
+  const gst = gstByRate(gstLines);
+  const priceBeforeGst =
+    Math.round((cart.totalAmount - gst.total) * 100) / 100;
 
   const handleCheckoutClick = () => {
     if (!session) {
@@ -242,6 +262,35 @@ function CartPage() {
                     ₹{cart.totalAmount}
                   </span>
                 </div>
+
+                {/* How much of the total is GST. */}
+                {gstKnown && gst.total > 0 && (
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5 space-y-1.5 text-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                      Included in your total
+                    </p>
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>Price before GST</span>
+                      <span className="font-semibold tabular-nums text-slate-800">
+                        {formatCurrency(String(priceBeforeGst))}
+                      </span>
+                    </div>
+                    {gst.byRate.map(({ ratePercent, gst: amount }) => (
+                      <div
+                        key={ratePercent}
+                        className="flex items-center justify-between text-slate-600"
+                      >
+                        <span>{gstLabel(ratePercent, false)}</span>
+                        <span className="font-semibold tabular-nums text-slate-800">
+                          {formatCurrency(String(amount))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {!gstKnown && gstLoading && (
+                  <p className="text-[11px] text-slate-400">Calculating GST…</p>
+                )}
               </div>
 
               <div className="space-y-2.5">

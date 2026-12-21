@@ -1,4 +1,4 @@
-const SITE_URL = "https://hovisu.com";
+const SITE_URL = "https://services.odynow.com";
 
 export function createPageSeoHead(
   pathname: string,
