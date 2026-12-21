@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, FadeInDown, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn, type SharedValue } from 'react-native-reanimated';
 import { toast } from 'sonner-native';
-import { BadgeCheck, MessageCircle, Phone, Star } from 'lucide-react-native';
+import { BadgeCheck, Bike, MessageCircle, Phone, Star } from 'lucide-react-native';
 
 import { Tap } from '@/components/shared/ui/tap';
 import { SUPPORT_PHONE } from '@/constants/app';
@@ -14,9 +14,15 @@ type Props = {
   /** Shown under the name, e.g. "Waiting for them to accept". */
   note: string;
   tint: { bg: string; ink: string };
-  /** Shown with the live dot once the professional has accepted. */
+  /** Shown with the riding scooter once the professional has accepted. */
   slot?: string;
 };
+
+const SPEED_LINES = [
+  { top: 6, width: 7, offset: 0 },
+  { top: 11, width: 10, offset: 0.35 },
+  { top: 16, width: 6, offset: 0.7 },
+];
 
 const initials = (name: string) =>
   name
@@ -25,7 +31,7 @@ const initials = (name: string) =>
     .map((w) => w[0])
     .join('');
 
-/** Who is coming: photo, name, rating, and buttons to call or chat; a live dot shows when they arrive. */
+/** Who is coming: photo, name, rating, and buttons to call or chat; a small rider shows when they arrive. */
 export function ProAssignedCard({ partner: expert, note, tint, slot }: Props) {
   const theme = useTheme();
   const rating = Number(expert.averageRating);
@@ -70,7 +76,7 @@ export function ProAssignedCard({ partner: expert, note, tint, slot }: Props) {
       </View>
       {slot ? (
         <View style={[styles.arrival, { backgroundColor: theme.field }]}>
-          <LiveDot color={theme.good} />
+          <OnTheWay color={theme.good} />
           <Text style={[styles.arrivalText, { color: theme.fg }]}>
             Arriving <Text style={styles.bold}>{slot}</Text>
           </Text>
@@ -80,19 +86,32 @@ export function ProAssignedCard({ partner: expert, note, tint, slot }: Props) {
   );
 }
 
-/** Solid dot with a ring that keeps spreading out from it. */
-function LiveDot({ color }: { color: string }) {
+/** A rider bobbing along, with speed lines streaming off behind. Still with reduced motion. */
+function OnTheWay({ color }: { color: string }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.set(withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1));
+    t.set(withRepeat(withTiming(1, { duration: 700, easing: Easing.linear }), -1));
   }, [t]);
-  const ring = useAnimatedStyle(() => ({ opacity: interpolate(t.get(), [0, 1], [0.5, 0]), transform: [{ scale: interpolate(t.get(), [0, 1], [1, 2.6]) }] }));
+  const ride = useAnimatedStyle(() => ({ transform: [{ translateY: -1.5 * Math.abs(Math.sin(t.get() * Math.PI * 2)) }] }));
   return (
-    <View style={styles.dotBox}>
-      <Animated.View style={[styles.dot, { backgroundColor: color }, ring]} />
-      <View style={[styles.dot, { backgroundColor: color }]} />
+    <View style={styles.rider} accessible={false}>
+      {SPEED_LINES.map((line) => (
+        <SpeedLine key={line.top} t={t} color={color} {...line} />
+      ))}
+      <Animated.View style={ride}>
+        <Bike size={20} color={color} strokeWidth={2.2} />
+      </Animated.View>
     </View>
   );
+}
+
+/** Each line starts at its own point of the shared loop, slides back and fades. */
+function SpeedLine({ t, color, top, width, offset }: { t: SharedValue<number>; color: string; top: number; width: number; offset: number }) {
+  const style = useAnimatedStyle(() => {
+    const p = (t.get() + offset) % 1;
+    return { opacity: 0.8 * (1 - p), transform: [{ translateX: -9 * p }] };
+  });
+  return <Animated.View style={[styles.speed, { top, width, backgroundColor: color }, style]} />;
 }
 
 const styles = StyleSheet.create({
@@ -111,6 +130,6 @@ const styles = StyleSheet.create({
   arrival: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, borderRadius: 12, paddingHorizontal: 12, height: 40 },
   arrivalText: { fontSize: 13.5 },
   bold: { fontWeight: '800' },
-  dotBox: { width: 10, height: 10, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', width: 8, height: 8, borderRadius: 4 },
+  rider: { width: 34, height: 22, alignItems: 'flex-end', justifyContent: 'center' },
+  speed: { position: 'absolute', left: 5, height: 2, borderRadius: 1 },
 });

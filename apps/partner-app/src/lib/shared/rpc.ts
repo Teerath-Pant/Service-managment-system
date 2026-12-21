@@ -10,7 +10,9 @@ import { API_URL, authClient } from './auth-client';
 // Native fetch keeps no cookies, so send the stored session cookie by hand.
 const link = new RPCLink({
   url: `${API_URL}/rpc`,
-  headers: () => ({ cookie: authClient.getCookie() }),
+  // `expo-origin` as the login calls send it: without it the server takes a call to the live domain for the
+  // web app served there, looks for that app's cookie and answers Unauthorized.
+  headers: () => ({ cookie: authClient.getCookie(), 'expo-origin': 'odynowpartner://' }),
   fetch: (request, init) => fetch(request, { ...init, credentials: 'omit' }),
 });
 

@@ -10,7 +10,8 @@ export type BookingStatus = BookingSummary['status'];
 
 /** Statuses the server lets the customer change (apps/server/src/modules/bookings/service.ts). */
 export const UPCOMING: BookingStatus[] = ['pending', 'assigned', 'accepted', 'partner_arrived', 'in_progress'];
-export const CANCELLABLE: BookingStatus[] = ['pending', 'assigned', 'accepted'];
+// Not once the professional confirms ('accepted'), though the server would still allow it.
+export const CANCELLABLE: BookingStatus[] = ['pending', 'assigned'];
 export const RESCHEDULABLE: BookingStatus[] = ['pending', 'assigned'];
 
 export const STATUS_LABEL: Record<BookingStatus, string> = {
