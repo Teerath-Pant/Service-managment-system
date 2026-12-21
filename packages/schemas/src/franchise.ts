@@ -114,6 +114,25 @@ export const servedPostalCodesOutputSchema = z.object({
   served: z.array(z.string()),
 });
 
+// Public sitemap card data: active franchise location + one service it offers.
+export const sitemapFranchiseItemSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  city: z.string(),
+  state: z.string(),
+  postalCodes: z.array(z.string()),
+  service: z
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+    })
+    .nullable(),
+});
+
+export const sitemapFranchisesOutputSchema = z.array(
+  sitemapFranchiseItemSchema
+);
+
 // Admin: what would stop working if these pincodes were taken off a franchise. Asked before
 // saving, so the warning shows real numbers. Partners are not counted per pincode: they join
 // a franchise (the sign-up pincode only picks it), so they stay when a pincode is removed.
@@ -148,3 +167,4 @@ export type PostalCodeImpactOutput = z.output<
 >;
 export type FranchiseOwnerOutput =z.output<typeof franchiseOwnerOutputSchema>;
 export type FranchiseOutput = z.output<typeof franchiseOutputSchema>;
+export type SitemapFranchiseItem = z.output<typeof sitemapFranchiseItemSchema>;

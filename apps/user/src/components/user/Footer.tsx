@@ -83,6 +83,11 @@ export default function Footer() {
                   Services
                 </Link>
               </li>
+              <li>
+                <Link to="/html-sitemap" className={footerLinkClass}>
+                  HTML Sitemap
+                </Link>
+              </li>
             </ul>
           </div>
 

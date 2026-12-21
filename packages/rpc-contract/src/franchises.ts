@@ -7,6 +7,7 @@ import {
   postalCodeImpactOutputSchema,
   servedPostalCodesInputSchema,
   servedPostalCodesOutputSchema,
+  sitemapFranchisesOutputSchema,
   updateFranchiseSchema,
   updateMyFranchiseSchema,
 } from "@repo/schemas/franchise";
@@ -39,6 +40,9 @@ export const franchisesContract = {
   postalCodeImpact: oc
     .input(postalCodeImpactInputSchema)
     .output(postalCodeImpactOutputSchema),
+
+  // Public: active franchise cities and one sample service for the HTML sitemap.
+  sitemap: oc.output(sitemapFranchisesOutputSchema),
 
   // Any signed-in user: which of these postal codes is served by an active franchise.
   servedPostalCodes: oc
