@@ -94,7 +94,11 @@ export default function PartnerJobScreen() {
         const p = await currentPosition();
         location = { latitude: p.coords.latitude, longitude: p.coords.longitude, ...(p.coords.accuracy != null ? { accuracyMeters: p.coords.accuracy } : {}) };
       } catch {
-        toast.error('Could not read your location', { description: 'Turn on location and try again.' });
+        // The permission is already granted here, so say what is actually missing: the switch, or just a fix.
+        const switchedOn = await Location.hasServicesEnabledAsync().catch(() => true);
+        toast.error(switchedOn ? 'Could not find your location' : 'Location is switched off', {
+          description: switchedOn ? 'Step near a window or outside, turn on Wi-Fi, and try again.' : 'Turn on Location in your phone settings, then try again.',
+        });
         return;
       } finally {
         setLocating(false);

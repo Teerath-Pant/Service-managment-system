@@ -33,9 +33,9 @@ export const Route = createFileRoute("/_user/cancellation-policy")({
           "Understand how to cancel or reschedule a OdyNow booking and how refund requests are handled.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://hovisu.com/cancellation-policy" },
+      { property: "og:url", content: "https://services.odynow.com/cancellation-policy" },
     ],
-    links: [{ rel: "canonical", href: "https://hovisu.com/cancellation-policy" }],
+    links: [{ rel: "canonical", href: "https://services.odynow.com/cancellation-policy" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -180,12 +180,12 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://hovisu.com/#organization",
+      "@id": "https://services.odynow.com/#organization",
       name: "OdyNow",
-      url: "https://hovisu.com/",
+      url: "https://services.odynow.com/",
       logo: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/logo.png",
+        url: "https://services.odynow.com/logo.png",
       },
       description:
         "OdyNow connects customers with home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
@@ -193,66 +193,66 @@ const jsonLd = {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "odynow01@gmail.com",
-        url: "https://hovisu.com/contact-us",
+        url: "https://services.odynow.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
       },
     },
     {
       "@type": "WebSite",
-      "@id": "https://hovisu.com/#website",
-      url: "https://hovisu.com/",
+      "@id": "https://services.odynow.com/#website",
+      url: "https://services.odynow.com/",
       name: "OdyNow",
       publisher: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       inLanguage: "en-IN",
     },
     {
       "@type": "WebPage",
-      "@id": "https://hovisu.com/cancellation-policy#webpage",
-      url: "https://hovisu.com/cancellation-policy",
+      "@id": "https://services.odynow.com/cancellation-policy#webpage",
+      url: "https://services.odynow.com/cancellation-policy",
       name: "Cancellation and Refund Policy | OdyNow",
       description:
         "Learn about OdyNow's cancellation, rescheduling and refund policy. Find out about cancellation windows, late arrivals, refunds, re-service and how to report a booking problem.",
       isPartOf: {
-        "@id": "https://hovisu.com/#website",
+        "@id": "https://services.odynow.com/#website",
       },
       about: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       mainEntity: {
-        "@id": "https://hovisu.com/cancellation-policy#faq",
+        "@id": "https://services.odynow.com/cancellation-policy#faq",
       },
       breadcrumb: {
-        "@id": "https://hovisu.com/cancellation-policy#breadcrumb",
+        "@id": "https://services.odynow.com/cancellation-policy#breadcrumb",
       },
       dateModified: "2026-12-12",
       inLanguage: "en-IN",
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://hovisu.com/cancellation-policy#breadcrumb",
+      "@id": "https://services.odynow.com/cancellation-policy#breadcrumb",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://hovisu.com/",
+          item: "https://services.odynow.com/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Cancellation and Refund Policy",
-          item: "https://hovisu.com/cancellation-policy",
+          item: "https://services.odynow.com/cancellation-policy",
         },
       ],
     },
     {
       "@type": "FAQPage",
-      "@id": "https://hovisu.com/cancellation-policy#faq",
+      "@id": "https://services.odynow.com/cancellation-policy#faq",
       isPartOf: {
-        "@id": "https://hovisu.com/cancellation-policy#webpage",
+        "@id": "https://services.odynow.com/cancellation-policy#webpage",
       },
       mainEntity: [
         {

@@ -10,7 +10,8 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000
 export const authClient = createAuthClient({
   baseURL: API_URL,
   plugins: [
-    expoClient({ scheme: 'homeease', storagePrefix: 'homeease', storage: SecureStore }),
+    // `ps-user`: behind the live domain the server can answer with the customer web app's cookie name.
+    expoClient({ scheme: 'odynow', storagePrefix: 'homeease', storage: SecureStore, cookiePrefix: ['better-auth', 'ps-user'] }),
     // Mirrors user.additionalFields in packages/auth/src/auth.ts.
     inferAdditionalFields({
       user: {

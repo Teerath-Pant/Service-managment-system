@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { partnerUrl } from "@shared/lib/urls";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -34,9 +34,9 @@ export const Route = createFileRoute("/_user/partner")({
           "Join OdyNow to receive nearby service bookings and manage your jobs, team and payments in one place.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://hovisu.com/partner" },
+      { property: "og:url", content: "https://services.odynow.com/partner" },
     ],
-    links: [{ rel: "canonical", href: "https://hovisu.com/partner" }],
+    links: [{ rel: "canonical", href: "https://services.odynow.com/partner" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -218,12 +218,12 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://hovisu.com/#organization",
+      "@id": "https://services.odynow.com/#organization",
       name: "OdyNow",
-      url: "https://hovisu.com/",
+      url: "https://services.odynow.com/",
       logo: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/logo.png",
+        url: "https://services.odynow.com/logo.png",
       },
       description:
         "OdyNow connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also gives service businesses field service management tools to run their bookings, technicians and payments.",
@@ -239,53 +239,53 @@ const jsonLd = {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "odynow01@gmail.com",
-        url: "https://hovisu.com/contact-us",
+        url: "https://services.odynow.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
       },
     },
     {
       "@type": "WebSite",
-      "@id": "https://hovisu.com/#website",
-      url: "https://hovisu.com/",
+      "@id": "https://services.odynow.com/#website",
+      url: "https://services.odynow.com/",
       name: "OdyNow",
-      publisher: { "@id": "https://hovisu.com/#organization" },
+      publisher: { "@id": "https://services.odynow.com/#organization" },
       inLanguage: "en-IN",
     },
     {
       "@type": "WebPage",
-      "@id": "https://hovisu.com/partner#webpage",
-      url: "https://hovisu.com/partner",
+      "@id": "https://services.odynow.com/partner#webpage",
+      url: "https://services.odynow.com/partner",
       name: "Become a OdyNow Partner: Home Service Jobs in Your Area",
       description:
         "Join OdyNow as an AC technician, plumber, electrician, cleaner or painter in Rudrapur. Get bookings from customers nearby and manage every job in one app.",
-      isPartOf: { "@id": "https://hovisu.com/#website" },
-      about: { "@id": "https://hovisu.com/#organization" },
-      mainEntity: { "@id": "https://hovisu.com/partner#trades" },
-      breadcrumb: { "@id": "https://hovisu.com/partner#breadcrumb" },
+      isPartOf: { "@id": "https://services.odynow.com/#website" },
+      about: { "@id": "https://services.odynow.com/#organization" },
+      mainEntity: { "@id": "https://services.odynow.com/partner#trades" },
+      breadcrumb: { "@id": "https://services.odynow.com/partner#breadcrumb" },
       inLanguage: "en-IN",
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://hovisu.com/partner#breadcrumb",
+      "@id": "https://services.odynow.com/partner#breadcrumb",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://hovisu.com/",
+          item: "https://services.odynow.com/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Become a Partner",
-          item: "https://hovisu.com/partner",
+          item: "https://services.odynow.com/partner",
         },
       ],
     },
     {
       "@type": "ItemList",
-      "@id": "https://hovisu.com/partner#trades",
+      "@id": "https://services.odynow.com/partner#trades",
       name: "Trades that can join OdyNow as partners",
       numberOfItems: partnerTypes.length,
       itemListOrder: "https://schema.org/ItemListOrderAscending",
@@ -309,8 +309,8 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "@id": "https://hovisu.com/partner#faq",
-      isPartOf: { "@id": "https://hovisu.com/partner#webpage" },
+      "@id": "https://services.odynow.com/partner#faq",
+      isPartOf: { "@id": "https://services.odynow.com/partner#webpage" },
       mainEntity: faqs.map((faq) => ({
         "@type": "Question",
         name: faq.question,
@@ -323,18 +323,6 @@ const jsonLd = {
   ],
 };
 
-const serviceOptions = [
-  "AC repair and service",
-  "Plumbing",
-  "Electrical work",
-  "Deep cleaning",
-  "House painting",
-  "Multiple services",
-  "Other home services",
-];
-
-const inputClass =
-  "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-orange-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-100";
 
 /* ------------------------------------------------------------------ */
 /* Small shared pieces                                                 */
@@ -549,7 +537,7 @@ function BecomePartnerPage() {
                       </ul>
                       <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
                         {ctas.map((cta) =>
-                          cta.internal ? (
+                          cta.internal === true ? (
                             <Link
                               key={cta.label}
                               to={cta.href}
@@ -710,7 +698,7 @@ function BecomePartnerPage() {
         <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
         <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
 
-        <div className="relative mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-375 px-4 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-5xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
               <HelpCircle size={16} />
@@ -722,7 +710,7 @@ function BecomePartnerPage() {
             </h2>
           </div>
 
-          <div className="mx-auto max-w-[1500px] space-y-4">
+          <div className="mx-auto max-w-375 space-y-4">
             {faqs.map((faq, index) => {
               const isOpen = openIndex === index;
               return (
@@ -736,7 +724,9 @@ function BecomePartnerPage() {
                 >
                   <button
                     type="button"
-                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    onClick={() => {
+                      setOpenIndex(isOpen ? null : index);
+                    }}
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-5 px-5 py-5 text-left sm:px-7 sm:py-6"
                   >
@@ -776,7 +766,7 @@ function BecomePartnerPage() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="ml-[4.25rem] mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-[5.25rem] sm:mr-7">
+                      <div className="ml-17 mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
                         <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
                           {faq.answer}
                         </p>
@@ -795,20 +785,3 @@ function BecomePartnerPage() {
   );
 }
 
-function FormField({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <label className="block text-sm font-semibold text-slate-700">
-      {label}
-      {required && <span className="ml-1 text-orange-600">*</span>}
-      {children}
-    </label>
-  );
-}

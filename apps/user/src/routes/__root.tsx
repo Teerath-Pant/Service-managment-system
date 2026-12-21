@@ -22,7 +22,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
   head: ({ matches }) => {
     const currentPath = matches.at(-1)?.pathname ?? "/";
-    const currentUrl = `https://hovisu.com${currentPath}`;
+    const currentUrl = `https://services.odynow.com${currentPath}`;
     const publicSeoPaths = [
       "/",
       "/about-us",
@@ -85,14 +85,14 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
               {
                 "@type": "Organization",
                 name: "OdyNow",
-                url: "https://hovisu.com",
+                url: "https://services.odynow.com",
                 description:
                   "OdyNow helps home service businesses manage bookings, customers, and services in one place.",
               },
               {
                 "@type": "WebSite",
                 name: "OdyNow",
-                url: "https://hovisu.com",
+                url: "https://services.odynow.com",
               },
             ],
           }),

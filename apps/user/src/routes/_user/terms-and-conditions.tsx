@@ -28,9 +28,9 @@ export const Route = createFileRoute("/_user/terms-and-conditions")({
           "These Terms and Conditions govern your use of the OdyNow website, mobile application and related services.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://hovisu.com/terms-and-conditions" },
+      { property: "og:url", content: "https://services.odynow.com/terms-and-conditions" },
     ],
-    links: [{ rel: "canonical", href: "https://hovisu.com/terms-and-conditions" }],
+    links: [{ rel: "canonical", href: "https://services.odynow.com/terms-and-conditions" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -416,12 +416,12 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://hovisu.com/#organization",
+      "@id": "https://services.odynow.com/#organization",
       name: "OdyNow",
-      url: "https://hovisu.com/",
+      url: "https://services.odynow.com/",
       logo: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/logo.png",
+        url: "https://services.odynow.com/logo.png",
       },
       description:
         "OdyNow connects customers with home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
@@ -429,66 +429,66 @@ const jsonLd = {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "odynow01@gmail.com",
-        url: "https://hovisu.com/contact-us",
+        url: "https://services.odynow.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
       },
     },
     {
       "@type": "WebSite",
-      "@id": "https://hovisu.com/#website",
-      url: "https://hovisu.com/",
+      "@id": "https://services.odynow.com/#website",
+      url: "https://services.odynow.com/",
       name: "OdyNow",
       publisher: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       inLanguage: "en-IN",
     },
     {
       "@type": "WebPage",
-      "@id": "https://hovisu.com/terms-and-conditions#webpage",
-      url: "https://hovisu.com/terms-and-conditions",
+      "@id": "https://services.odynow.com/terms-and-conditions#webpage",
+      url: "https://services.odynow.com/terms-and-conditions",
       name: "Terms and Conditions | OdyNow",
       description:
         "These Terms and Conditions govern your use of the OdyNow website, mobile application and related services.",
       isPartOf: {
-        "@id": "https://hovisu.com/#website",
+        "@id": "https://services.odynow.com/#website",
       },
       about: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       mainEntity: {
-        "@id": "https://hovisu.com/terms-and-conditions#faq",
+        "@id": "https://services.odynow.com/terms-and-conditions#faq",
       },
       breadcrumb: {
-        "@id": "https://hovisu.com/terms-and-conditions#breadcrumb",
+        "@id": "https://services.odynow.com/terms-and-conditions#breadcrumb",
       },
       dateModified: "2026-12-12",
       inLanguage: "en-IN",
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://hovisu.com/terms-and-conditions#breadcrumb",
+      "@id": "https://services.odynow.com/terms-and-conditions#breadcrumb",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://hovisu.com/",
+          item: "https://services.odynow.com/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Terms and Conditions",
-          item: "https://hovisu.com/terms-and-conditions",
+          item: "https://services.odynow.com/terms-and-conditions",
         },
       ],
     },
     {
       "@type": "FAQPage",
-      "@id": "https://hovisu.com/terms-and-conditions#faq",
+      "@id": "https://services.odynow.com/terms-and-conditions#faq",
       isPartOf: {
-        "@id": "https://hovisu.com/terms-and-conditions#webpage",
+        "@id": "https://services.odynow.com/terms-and-conditions#webpage",
       },
       mainEntity: faqs.map((faq) => ({
         "@type": "Question",

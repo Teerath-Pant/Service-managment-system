@@ -46,7 +46,7 @@ export default function SignupScreen() {
     if (error) return toast.error(error.message ?? 'Could not create your account');
     await refetch();
     if (router.canDismiss()) router.dismissAll();
-    router.replace('/home');
+    router.replace('/getting-ready');
   };
 
   return (

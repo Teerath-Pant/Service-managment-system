@@ -142,8 +142,8 @@ export function createAuth(scope?: AppScope) {
         },
       },
     },
-    // homeease:// (apps/app) and odynowpartner:// (apps/partner-app) are the Expo apps' schemes; each client sends its own as the origin.
-    trustedOrigins: [...webOrigins, "homeease://", "odynowpartner://"],
+    // odynow:// (apps/app; homeease:// is for builds installed before the rename) and odynowpartner:// (apps/partner-app) are the Expo apps' schemes; each client sends its own as the origin.
+    trustedOrigins: [...webOrigins, "odynow://", "homeease://", "odynowpartner://"],
     emailAndPassword: {
       enabled: true,
       resetPasswordTokenExpiresIn: 60 * 60,
@@ -210,7 +210,9 @@ export const authForOrigin = (origin: string | null | undefined) =>
  * for the unscoped one and the user never appears signed in.
  */
 export const authForRequest = (headers: Headers) => {
-  const origin = headers.get("origin");
+  // The Expo apps send no Origin, only `expo-origin`. Without it the host below
+  // would hand them the scoped auth of the web app served on the same domain.
+  const origin = headers.get("origin") ?? headers.get("expo-origin");
   if (origin) {
     return authForOrigin(origin);
   }

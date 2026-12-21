@@ -33,8 +33,8 @@ export const Route = createFileRoute("/_user/about-us")({
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "OdyNow" },
       { property: "og:locale", content: "en_IN" },
-      { property: "og:url", content: "http://hovisu.com/" },
-      { property: "og:image", content: "http://hovisu.com/about.png" },
+      { property: "og:url", content: "https://services.odynow.com/" },
+      { property: "og:image", content: "https://services.odynow.com/about.png" },
       {
         property: "og:title",
         content: "About OdyNow | Home Services in Rudrapur",
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/_user/about-us")({
           "Book verified AC repair, plumbing, electrical, cleaning, painting and pest control professionals in Rudrapur. See the price before you confirm.",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "http://hovisu.com/about.png" },
+      { name: "twitter:image", content: "https://services.odynow.com/about.png" },
       {
         name: "twitter:image:alt",
         content: "OdyNow verified home service professionals at your doorstep",
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/_user/about-us")({
           "Book verified AC repair, plumbing, electrical, cleaning, painting and pest control professionals in Rudrapur. See the price before you confirm.",
       },
     ],
-    links: [{ rel: "canonical", href: "http://hovisu.com/about-us" }],
+    links: [{ rel: "canonical", href: "https://services.odynow.com/about-us" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -161,12 +161,13 @@ const aboutJsonLd = {
     // 1. OdyNow organization
     {
       "@type": "Organization",
-      "@id": "https://hovisu.com/#organization",
+      "@id": "https://services.odynow.com/#organization",
       name: "OdyNow",
-      url: "https://hovisu.com/",
+      url: "https://services.odynow.com/",
       logo: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/logo.png", // Replace with your actual logo path
+        // Replace with your actual logo path
+        url: "https://services.odynow.com/logo.png",
       },
       description:
         "OdyNow is a home services and field service management platform that connects customers with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control, while helping service businesses manage bookings, technicians and payments.",
@@ -183,25 +184,22 @@ const aboutJsonLd = {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "odynow01@gmail.com",
-        url: "https://hovisu.com/contact-us",
+        url: "https://services.odynow.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
       },
       // Add only your actual social profile URLs:
-      // sameAs: [
-      //   "https://www.linkedin.com/company/hovisu",
-      //   "https://www.instagram.com/hovisu",
-      // ],
+    
     },
 
     // 2. Website
     {
       "@type": "WebSite",
-      "@id": "https://hovisu.com/#website",
-      url: "https://hovisu.com/",
+      "@id": "https://services.odynow.com/#website",
+      url: "https://services.odynow.com/",
       name: "OdyNow",
       publisher: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       inLanguage: "en-IN",
     },
@@ -209,26 +207,27 @@ const aboutJsonLd = {
     // 3. About Us page
     {
       "@type": "AboutPage",
-      "@id": "https://hovisu.com/about-us#webpage",
-      url: "https://hovisu.com/about-us",
+      "@id": "https://services.odynow.com/about-us#webpage",
+      url: "https://services.odynow.com/about-us",
       name: "About OdyNow | Trusted Home Services in Rudrapur",
       description:
         "Learn about OdyNow, a home services platform connecting customers in Rudrapur with verified professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. OdyNow also helps service businesses manage bookings, technicians and payments.",
       isPartOf: {
-        "@id": "https://hovisu.com/#website",
+        "@id": "https://services.odynow.com/#website",
       },
       about: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       mainEntity: {
-        "@id": "https://hovisu.com/#software",
+        "@id": "https://services.odynow.com/#software",
       },
       breadcrumb: {
-        "@id": "https://hovisu.com/about-us#breadcrumb",
+        "@id": "https://services.odynow.com/about-us#breadcrumb",
       },
       primaryImageOfPage: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/about.png", // Replace with your actual About page image
+        // Replace with your actual About page image
+        url: "https://services.odynow.com/about.png",
       },
       inLanguage: "en-IN",
     },
@@ -236,19 +235,19 @@ const aboutJsonLd = {
     // 4. Breadcrumbs
     {
       "@type": "BreadcrumbList",
-      "@id": "https://hovisu.com/about-us#breadcrumb",
+      "@id": "https://services.odynow.com/about-us#breadcrumb",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://hovisu.com/",
+          item: "https://services.odynow.com/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "About Us",
-          item: "https://hovisu.com/about-us",
+          item: "https://services.odynow.com/about-us",
         },
       ],
     },
@@ -256,7 +255,7 @@ const aboutJsonLd = {
     // 5. OdyNow platform
     {
       "@type": "SoftwareApplication",
-      "@id": "https://hovisu.com/#software",
+      "@id": "https://services.odynow.com/#software",
       name: "OdyNow",
       alternateName:
         "OdyNow Home Services and Field Service Management Platform",
@@ -264,12 +263,12 @@ const aboutJsonLd = {
       applicationSubCategory:
         "Home Services Booking and Field Service Management",
       operatingSystem: "Web, Android, iOS",
-      url: "https://hovisu.com/",
-      image: "https://hovisu.com/about.png",
+      url: "https://services.odynow.com/",
+      image: "https://services.odynow.com/about.png",
       description:
         "OdyNow connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, house painting and pest control. It also provides service businesses with tools to manage bookings, technicians, jobs and payments.",
       publisher: {
-        "@id": "https://hovisu.com/#organization",
+        "@id": "https://services.odynow.com/#organization",
       },
       audience: [
         {
@@ -302,7 +301,7 @@ const aboutJsonLd = {
     // 6. Home services offered
     {
       "@type": "ItemList",
-      "@id": "https://hovisu.com/about-us#services",
+      "@id": "https://services.odynow.com/about-us#services",
       name: "Home Services Available on OdyNow",
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       numberOfItems: 6,
@@ -316,7 +315,7 @@ const aboutJsonLd = {
             serviceType:
               "Air conditioning repair, servicing, gas refilling and installation",
             provider: {
-              "@id": "https://hovisu.com/#organization",
+              "@id": "https://services.odynow.com/#organization",
             },
             areaServed: "Rudrapur, Uttarakhand",
           },
@@ -330,7 +329,7 @@ const aboutJsonLd = {
             serviceType:
               "Tap repair, leakage repair, blocked drains and bathroom fittings",
             provider: {
-              "@id": "https://hovisu.com/#organization",
+              "@id": "https://services.odynow.com/#organization",
             },
             areaServed: "Rudrapur, Uttarakhand",
           },
@@ -344,7 +343,7 @@ const aboutJsonLd = {
             serviceType:
               "Fan and light installation, switchboard repairs and wiring faults",
             provider: {
-              "@id": "https://hovisu.com/#organization",
+              "@id": "https://services.odynow.com/#organization",
             },
             areaServed: "Rudrapur, Uttarakhand",
           },
@@ -357,7 +356,7 @@ const aboutJsonLd = {
             name: "Home Deep Cleaning",
             serviceType: "Full home, kitchen, bathroom and sofa cleaning",
             provider: {
-              "@id": "https://hovisu.com/#organization",
+              "@id": "https://services.odynow.com/#organization",
             },
             areaServed: "Rudrapur, Uttarakhand",
           },
@@ -370,7 +369,7 @@ const aboutJsonLd = {
             name: "House Painting",
             serviceType: "Interior and exterior house painting",
             provider: {
-              "@id": "https://hovisu.com/#organization",
+              "@id": "https://services.odynow.com/#organization",
             },
             areaServed: "Rudrapur, Uttarakhand",
           },
@@ -383,7 +382,7 @@ const aboutJsonLd = {
             name: "Pest Control",
             serviceType: "Cockroach, termite and bed bug control",
             provider: {
-              "@id": "https://hovisu.com/#organization",
+              "@id": "https://services.odynow.com/#organization",
             },
             areaServed: "Rudrapur, Uttarakhand",
           },
@@ -394,9 +393,9 @@ const aboutJsonLd = {
     // 7. FAQs - generated from the same FAQ content displayed on the page
     {
       "@type": "FAQPage",
-      "@id": "https://hovisu.com/about-us#faq",
+      "@id": "https://services.odynow.com/about-us#faq",
       isPartOf: {
-        "@id": "https://hovisu.com/about-us#webpage",
+        "@id": "https://services.odynow.com/about-us#webpage",
       },
       mainEntity: aboutFaqs.map((f) => ({
         "@type": "Question",
@@ -896,7 +895,7 @@ function AboutUsPage() {
         <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
         <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
 
-        <div className="relative mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-375 px-4 sm:px-6 lg:px-8">
           {/* Section heading */}
           <div className="mb-8 max-w-3xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
@@ -911,7 +910,7 @@ function AboutUsPage() {
           </div>
 
           {/* FAQ accordion */}
-          <div className="mx-auto max-w-[1500px] space-y-4">
+          <div className="mx-auto max-w-375 space-y-4">
             {aboutFaqs.map((faq, index) => {
               const isOpen = openIndex === index;
 
@@ -926,7 +925,9 @@ function AboutUsPage() {
                 >
                   <button
                     type="button"
-                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    onClick={() => {
+                      setOpenIndex(isOpen ? null : index);
+                    }}
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-5 px-5 py-5 text-left sm:px-7 sm:py-6"
                   >
@@ -969,7 +970,7 @@ function AboutUsPage() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="ml-[4.25rem] mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-[5.25rem] sm:mr-7">
+                      <div className="ml-17 mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
                         <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
                           {faq.answer}
                         </p>
