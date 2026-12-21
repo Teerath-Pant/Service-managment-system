@@ -47,6 +47,8 @@ export function useAddresses() {
   return {
     addresses: list.map((a) => ({ ...toAddress(a), unserved: !!served && !served.includes(a.postalCode.trim()) })),
     loading: !!user && q.isPending,
+    /** The server has answered: this user has no saved address. */
+    none: !!user && q.isSuccess && list.length === 0,
     /** The one marked default, else the first. */
     defaultId: (list.find((a) => a.isDefault) ?? list[0])?.id ?? null,
   };

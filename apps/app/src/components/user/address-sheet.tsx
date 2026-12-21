@@ -1,10 +1,12 @@
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { toast } from 'sonner-native';
 import { Check, PencilLine, Plus, Trash2 } from 'lucide-react-native';
 
-import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
+import { BottomSheet, CLOSE_MS } from '@/components/shared/ui/bottom-sheet';
+import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useDeleteAddress } from '@/lib/user/addresses';
 import { useAppStore } from '@/lib/shared/app-store';
@@ -17,17 +19,22 @@ export function AddressSheet({ open, selected, onSelect, onClose }: Props) {
   const { addresses, addressesLoading, user } = useAppStore();
   const remove = useDeleteAddress();
   const openForm = (id?: string) => {
+    // A second tap while the sheet is leaving would push the form twice.
+    if (!open) return;
     onClose();
-    if (!user) return router.push('/login');
-    router.push(id ? { pathname: '/address-form', params: { id } } : '/address-form');
+    // The sheet leaves first, then the screen slides in: both at once stutters.
+    setTimeout(() => {
+      if (!user) return router.push('/login');
+      router.push(id ? { pathname: '/address-form', params: { id } } : '/address-form');
+    }, CLOSE_MS);
   };
-  // Native alert: a second Modal over this sheet is unreliable on Android.
-  // If the deleted one was picked, the store falls back to the default address.
-  const confirmDelete = (id: string, label: string) =>
-    Alert.alert(`Delete ${label}?`, 'It is removed from your saved addresses. Past bookings keep it.', [
-      { text: 'Keep', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id }, { onSuccess: () => toast.success('Address deleted') }) },
-    ]);
+  // The address being asked about; kept after closing so the dialog's title stays while it leaves.
+  const [doomed, setDoomed] = useState({ id: '', label: '' });
+  const [asking, setAsking] = useState(false);
+  const confirmDelete = (id: string, label: string) => {
+    setDoomed({ id, label });
+    setAsking(true);
+  };
   return (
     <BottomSheet open={open} onClose={onClose} title="Service at">
       {addressesLoading ? <ActivityIndicator color={theme.muted} /> : null}
@@ -85,6 +92,18 @@ export function AddressSheet({ open, selected, onSelect, onClose }: Props) {
         <Plus size={18} color={theme.accentInk} strokeWidth={2.6} />
         <Text style={[styles.addLabel, { color: theme.accentInk }]}>Add a new address</Text>
       </Pressable>
+      {/* Inside the sheet: a Modal opened beside another one is unreliable on Android, a nested one is fine. */}
+      <ConfirmDialog
+        open={asking}
+        onClose={() => setAsking(false)}
+        // If the deleted one was picked, the store falls back to the default address.
+        onConfirm={() => remove.mutate({ id: doomed.id }, { onSuccess: () => toast.success('Address deleted') })}
+        title={`Delete ${doomed.label}?`}
+        message="It is removed from your saved addresses. Past bookings keep it."
+        confirmLabel="Delete"
+        cancelLabel="Keep"
+        danger
+      />
     </BottomSheet>
   );
 }
@@ -95,7 +114,7 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   label: { fontSize: 15.5, fontWeight: '700', letterSpacing: -0.2 },
   detail: { fontSize: 13.5, marginTop: 2 },
-  unserved: { fontWeight: '700' },
+  unserved: { fontSize: 11.5, fontWeight: '500' },
   check: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   edit: { padding: 4 },
   add: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },

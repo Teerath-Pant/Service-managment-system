@@ -10,7 +10,7 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000
 export const authClient = createAuthClient({
   baseURL: API_URL,
   plugins: [
-    expoClient({ scheme: 'homeease', storagePrefix: 'homeease', storage: SecureStore }),
+    expoClient({ scheme: 'odynow', storagePrefix: 'homeease', storage: SecureStore }),
     // Mirrors user.additionalFields in packages/auth/src/auth.ts.
     inferAdditionalFields({
       user: {

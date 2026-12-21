@@ -8,6 +8,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { SplashOverlay } from '@/components/shared/splash-overlay';
 import { AppToaster } from '@/components/shared/app-toaster';
+import { AddressGate } from '@/components/user/address-gate';
 import { applySavedAppearance } from '@/lib/shared/appearance';
 import { usePushNotifications } from '@/lib/shared/push';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -45,9 +46,11 @@ export default function RootLayout() {
               <SplashOverlay />
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
                 <Stack.Screen name="(user)/(tabs)" options={{ gestureEnabled: false }} />
-                {/* Fades in over a plain loader (page colour), then the green takes over. */}
+                <Stack.Screen name="(auth)/getting-ready" options={{ animation: 'fade', gestureEnabled: false }} />
+                {/* Fades in already green (its loader too), then folds into the page. */}
                 <Stack.Screen name="(user)/booking-confirmed" options={{ animation: 'fade' }} />
               </Stack>
+              <AddressGate />
               <AppToaster />
             </ThemeProvider>
           </AppStoreProvider>

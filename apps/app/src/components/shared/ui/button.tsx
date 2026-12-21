@@ -18,12 +18,14 @@ type Props = {
   fill?: string;
   /** Shorter button for secondary bars. */
   small?: boolean;
+  /** Only slightly rounded corners. */
+  square?: boolean;
 };
 
 const MOVE = LinearTransition.duration(200);
 
 /** Main action button. While `loading` it shows a spinner and ignores taps. Label, spinner and dimming animate in, so nothing blinks. */
-export function Button({ label, onPress, disabled, loading, variant = 'primary', danger, fill, small }: Props) {
+export function Button({ label, onPress, disabled, loading, variant = 'primary', danger, fill, small, square }: Props) {
   const theme = useTheme();
   const off = disabled || loading;
   const outline = variant === 'outline';
@@ -33,7 +35,7 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary',
 
   return (
     <Tap label={label} onPress={onPress} disabled={off} to={0.97}>
-      <Animated.View style={[styles.button, small && styles.small, outline ? { borderWidth: 1, borderColor: theme.line } : { backgroundColor: fill ?? theme.primary }, fade]}>
+      <Animated.View style={[styles.button, small && styles.small, square && styles.square, outline ? { borderWidth: 1, borderColor: theme.line } : { backgroundColor: fill ?? theme.primary }, fade]}>
         {/* No fade on first paint; only on later changes. */}
         <LayoutAnimationConfig skipEntering>
           {loading ? (
@@ -41,7 +43,7 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary',
               <ActivityIndicator color={ink} />
             </Animated.View>
           ) : null}
-          <Animated.Text key={label} entering={FadeIn.duration(180)} layout={MOVE} style={[styles.label, small && styles.smallLabel, { color: ink }]}>
+          <Animated.Text key={label} entering={FadeIn.duration(180)} layout={MOVE} style={[styles.label, small && styles.smallLabel, square && styles.squareLabel, { color: ink }]}>
             {label}
           </Animated.Text>
         </LayoutAnimationConfig>
@@ -55,4 +57,6 @@ const styles = StyleSheet.create({
   label: { fontSize: 16.5, fontWeight: '700', letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
   small: { height: 44, borderRadius: 14 },
   smallLabel: { fontSize: 15 },
+  square: { borderRadius: 8 },
+  squareLabel: { fontSize: 14.5, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
 });

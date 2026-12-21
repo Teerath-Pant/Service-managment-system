@@ -34,9 +34,13 @@ type Coords = { latitude: string; longitude: string };
 export default function AddressFormScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  // Editing loads the address fresh from the server (addresses.get).
-  const existing = useQuery({ ...rpc.addresses.get.queryOptions({ input: { id: id ?? '' } }), enabled: !!id });
-  if (id && !existing.data) {
+  // The saved list already holds the whole record, so editing opens at once. Only a link to an
+  // address that isn't in it asks the server, behind a skeleton.
+  const { addresses } = useAppStore();
+  const saved = addresses.find((a) => a.id === id)?.raw;
+  const existing = useQuery({ ...rpc.addresses.get.queryOptions({ input: { id: id ?? '' } }), enabled: !!id && !saved });
+  const editing = saved ?? existing.data;
+  if (id && !editing) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.bg }]}>
         <ScreenHeader title="Edit address" />
@@ -44,7 +48,7 @@ export default function AddressFormScreen() {
       </View>
     );
   }
-  return <AddressForm editing={existing.data} />;
+  return <AddressForm editing={editing} />;
 }
 
 function AddressForm({ editing }: { editing?: ServerAddress }) {
