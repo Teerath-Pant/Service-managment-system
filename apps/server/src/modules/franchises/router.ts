@@ -3,6 +3,7 @@ import {
   adminProcedure,
   franchiseProcedure,
   protectedProcedure,
+  publicProcedure,
   staffProcedure,
 } from "@/rpc/procedures";
 
@@ -33,6 +34,10 @@ export const franchisesRouter = o.franchises.router({
 
   postalCodeImpact: adminProcedure.franchises.postalCodeImpact.handler(
     async ({ input }) => await FranchiseService.postalCodeImpact(input)
+  ),
+
+  sitemap: publicProcedure.franchises.sitemap.handler(
+    async () => await FranchiseService.sitemap()
   ),
 
   servedPostalCodes: protectedProcedure.franchises.servedPostalCodes.handler(
