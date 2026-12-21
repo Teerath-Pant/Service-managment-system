@@ -507,17 +507,11 @@ export const BookingService = {
         );
       }
 
-      const cancellableByCustomer = [
-        BookingStatus.pending,
-        BookingStatus.assigned,
-        BookingStatus.accepted,
-      ] as const;
-      if (
-        !cancellableByCustomer.includes(
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-          booking.status as (typeof cancellableByCustomer)[number]
-        )
-      ) {
+      // A customer can cancel only while no partner is assigned. From
+      // `assigned` on, only staff can cancel (adminCancel). A booking returns to
+      // `pending` if the partner rejects it, lets it expire or is removed, and
+      // the customer can cancel again then.
+      if (booking.status !== BookingStatus.pending) {
         throw new DatabaseError(
           `Booking cannot be cancelled in its current status: ${booking.status}`,
           "NOT_FOUND",
@@ -565,16 +559,14 @@ export const BookingService = {
           );
       }
 
-      // Money paid from the wallet comes back, but only while no partner has
-      // been sent yet.
-      if (booking.status === BookingStatus.pending) {
-        await WalletService.refundBooking(
-          tx,
-          booking,
-          `Booking ${booking.bookingNumber} cancelled by you before a partner was assigned`,
-          userId
-        );
-      }
+      // The customer can only cancel before a partner is assigned, so money
+      // paid from the wallet always comes back.
+      await WalletService.refundBooking(
+        tx,
+        booking,
+        `Booking ${booking.bookingNumber} cancelled by you before a partner was assigned`,
+        userId
+      );
 
       return cancellation;
     }),

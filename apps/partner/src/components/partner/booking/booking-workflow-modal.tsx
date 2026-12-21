@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import {
@@ -32,33 +32,59 @@ type JobImageType = "before" | "after";
 
 type Position = { latitude: number; longitude: number; accuracyMeters: number };
 
-/** The browser's position, or an error that says what the partner should do. */
-const readPosition = async (): Promise<Position> =>
-  await new Promise<Position>((resolve, reject) => {
-    if (!("geolocation" in navigator)) {
-      reject(new Error("This browser cannot share a location. Use the OdyNow app or another browser."));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        resolve({
-          latitude: p.coords.latitude,
-          longitude: p.coords.longitude,
-          accuracyMeters: p.coords.accuracy,
-        });
-      },
-      (error) => {
-        reject(
-          new Error(
-            error.code === error.PERMISSION_DENIED
-              ? "Location is blocked. Allow location for this site in your browser, then try again."
-              : "Could not read your location. Turn on GPS or Wi-Fi and try again.",
-          ),
-        );
-      },
-      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 10_000 },
-    );
+/** The browser reports a position through callbacks; this turns them into a promise. */
+const getBrowserPosition = async (options: PositionOptions) =>
+  // oxlint-disable-next-line promise/avoid-new
+  await new Promise<GeolocationPosition>((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options);
   });
+
+/** What the partner should do, for each way the browser can fail to give a position. */
+const positionErrorMessage = (error: unknown) => {
+  if (!(error instanceof GeolocationPositionError)) {
+    return "Could not read your location. Try again.";
+  }
+  if (error.code === error.PERMISSION_DENIED) {
+    return "Location is blocked. Allow location for this site in your browser, and for your browser in your phone's Settings, then try again.";
+  }
+  if (error.code === error.TIMEOUT) {
+    return "Finding your location took too long. Step near a window or outside, turn on Wi-Fi, and try again.";
+  }
+  return "Your phone could not find your location. Turn on Location (GPS) in your phone's Settings, then try again.";
+};
+
+/** The browser's position, or an error that says what the partner should do. */
+const readPosition = async (): Promise<Position> => {
+  if (!("geolocation" in navigator)) {
+    throw new Error("This browser cannot share a location. Use the OdyNow app or another browser.");
+  }
+  // Browsers refuse location on a plain http page and report it as "blocked".
+  if (!window.isSecureContext) {
+    throw new Error("Location only works on a secure page. Open this site with https://.");
+  }
+
+  let position: GeolocationPosition;
+  try {
+    // GPS first, but not for long: inside a house there is often no GPS fix.
+    position = await getBrowserPosition({ enableHighAccuracy: true, timeout: 8000, maximumAge: 30_000 });
+  } catch (error) {
+    if (error instanceof GeolocationPositionError && error.code === error.PERMISSION_DENIED) {
+      throw new Error(positionErrorMessage(error), { cause: error });
+    }
+    try {
+      // A Wi-Fi / mobile-network position is good enough: the server allows 500 m around the address.
+      position = await getBrowserPosition({ enableHighAccuracy: false, timeout: 20_000, maximumAge: 2 * 60_000 });
+    } catch (fallbackError) {
+      throw new Error(positionErrorMessage(fallbackError), { cause: fallbackError });
+    }
+  }
+
+  return {
+    latitude: position.coords.latitude,
+    longitude: position.coords.longitude,
+    accuracyMeters: position.coords.accuracy,
+  };
+};
 
 const STEPS = [
   { status: "partner_arrived", label: "Arrived", icon: MapPin },
@@ -144,6 +170,16 @@ const BookingWorkflowModal = ({
   // Marking "arrived" first reads the partner's position (the server checks it).
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  // Re-read every 30 s, so the "I've arrived" button opens by itself when its time comes.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 30_000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
   const beforeInput = useRef<HTMLInputElement | null>(null);
   const afterInput = useRef<HTMLInputElement | null>(null);
 
@@ -256,7 +292,20 @@ const BookingWorkflowModal = ({
       ? 0
       : new Date(job.scheduledAt).getTime() - ARRIVAL_LEAD_HOURS * 60 * 60 * 1000;
   const tooEarlyToArrive =
-    nextStep?.status === "partner_arrived" && Date.now() < arrivalOpensAt;
+    nextStep?.status === "partner_arrived" && now < arrivalOpensAt;
+
+  // "I've arrived" reads the phone's position first; the server checks it against the address.
+  const markArrived = async () => {
+    setLocating(true);
+    try {
+      const location = await readPosition();
+      statusMutation.mutate({ bookingId, status: "partner_arrived", location });
+    } catch (error_) {
+      setLocationError(error_ instanceof Error ? error_.message : "Could not read your location.");
+    } finally {
+      setLocating(false);
+    }
+  };
 
   let footerAction: React.ReactNode;
   if (tooEarlyToArrive) {
@@ -276,21 +325,7 @@ const BookingWorkflowModal = ({
             statusMutation.mutate({ bookingId, status: nextStep.status });
             return;
           }
-          setLocating(true);
-          void readPosition()
-            .then((location) => {
-              statusMutation.mutate({
-                bookingId,
-                status: nextStep.status,
-                location,
-              });
-            })
-            .catch((e: unknown) => {
-              setLocationError(e instanceof Error ? e.message : "Could not read your location.");
-            })
-            .finally(() => {
-              setLocating(false);
-            });
+          void markArrived();
         }}
         className="flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-slate-700 disabled:opacity-50"
       >
@@ -387,7 +422,7 @@ const BookingWorkflowModal = ({
                           className={`flex h-8 w-8 items-center justify-center rounded-full ${getStepCircleClass(finished, current)}`}
                         >
                           {finished ? (
-                            <Check size={16} className="stroke-[3]" />
+                            <Check size={16} className="stroke-3" />
                           ) : (
                             <Icon size={15} />
                           )}

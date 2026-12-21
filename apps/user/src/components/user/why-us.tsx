@@ -2,14 +2,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { authClient } from "@shared/lib/auth-client";
 import {
   ArrowRight,
-  CalendarDays,
   CheckCircle2,
   Clock3,
-  CreditCard,
   ShieldCheck,
   Tag,
-  Users,
-  Wrench,
 } from "lucide-react";
 
 /* ---------- Small icon helper ---------- */
@@ -130,11 +126,11 @@ export default function WhyHovisuSection() {
           }}
         />
 
-        <div className="absolute -left-48 top-10 size-[450px] rounded-full bg-orange-100/70 blur-[120px]" />
-        <div className="absolute -right-48 bottom-0 size-[500px] rounded-full bg-amber-100/70 blur-[120px]" />
+        <div className="absolute -left-48 top-10 size-112.5 rounded-full bg-orange-100/70 blur-[120px]" />
+        <div className="absolute -right-48 bottom-0 size-125 rounded-full bg-amber-100/70 blur-[120px]" />
       </div>
 
-      <div className="relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
         {/* WHY OdyNow INTRO */}
         <div className=" max-w-4xl ">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 shadow-sm">
@@ -163,7 +159,7 @@ export default function WhyHovisuSection() {
               key={reason.title}
               className="group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_-20px_rgba(15,23,42,0.2)] transition duration-300 hover:-translate-y-1.5 hover:border-orange-200 hover:shadow-[0_22px_45px_-25px_rgba(194,100,14,0.2)] sm:p-7"
             >
-              <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-orange-400 to-amber-300 transition-transform duration-300 group-hover:scale-x-100" />
+              <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-linear-to-r from-orange-400 to-amber-300 transition-transform duration-300 group-hover:scale-x-100" />
 
               <div className="flex items-start justify-between">
                 <div
@@ -333,7 +329,9 @@ export default function WhyHovisuSection() {
       {/* CTA buttons */}
       <div className="mt-8 flex flex-col gap-4 sm:flex-row">
         <button
-          onClick={() => void navigate({ to: "/become-partner" })}
+          onClick={() => {
+            void navigate({ to: "/become-partner" });
+          }}
           className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#e87916] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-orange-600/20 transition duration-300 hover:-translate-y-1 hover:bg-[#d96b0b] hover:shadow-xl hover:shadow-orange-600/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
         >
           Become a Partner
@@ -341,7 +339,9 @@ export default function WhyHovisuSection() {
         </button>
 
         <button
-          onClick={() => void navigate({ to: "/contact-us" })}
+          onClick={() => {
+            void navigate({ to: "/contact-us" });
+          }}
           className="group inline-flex items-center justify-center gap-3 rounded-full border border-orange-200 bg-white px-7 py-4 text-sm font-bold text-[#b85f00] transition duration-300 hover:-translate-y-1 hover:border-orange-400 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
         >
           Talk to Our Team

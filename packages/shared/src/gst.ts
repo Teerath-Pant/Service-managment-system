@@ -9,6 +9,39 @@ export const gstInside = (amount: number, ratePercent: number) =>
   ratePercent > 0 ? round2((amount * ratePercent) / (100 + ratePercent)) : 0;
 
 /**
+ * The GST inside several GST-inclusive lines, in total and per rate. Like the
+ * server, it adds each line's unrounded GST and rounds once, so the total is
+ * the booking's tax amount. The per-rate amounts add up to that total (the
+ * last rate takes any paisa of rounding).
+ */
+export const gstByRate = (
+  lines: { amount: number; ratePercent: number }[],
+) => {
+  const unrounded = new Map<number, number>();
+  for (const { amount, ratePercent } of lines) {
+    if (ratePercent > 0) {
+      unrounded.set(
+        ratePercent,
+        (unrounded.get(ratePercent) ?? 0) +
+          (amount * ratePercent) / (100 + ratePercent),
+      );
+    }
+  }
+
+  const total = round2([...unrounded.values()].reduce((sum, v) => sum + v, 0));
+  const rates = [...unrounded.entries()].toSorted(([a], [b]) => a - b);
+
+  let remaining = total;
+  const byRate = rates.map(([ratePercent, value], index) => {
+    const gst = index === rates.length - 1 ? round2(remaining) : round2(value);
+    remaining -= gst;
+    return { ratePercent, gst };
+  });
+
+  return { total, byRate };
+};
+
+/**
  * A booking's GST from its stored amounts: the rate, and whether it is inside
  * the total. Bookings made before prices included GST had it added on top.
  */
