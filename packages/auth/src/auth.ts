@@ -210,7 +210,9 @@ export const authForOrigin = (origin: string | null | undefined) =>
  * for the unscoped one and the user never appears signed in.
  */
 export const authForRequest = (headers: Headers) => {
-  const origin = headers.get("origin");
+  // The Expo apps send no Origin, only `expo-origin`. Without it the host below
+  // would hand them the scoped auth of the web app served on the same domain.
+  const origin = headers.get("origin") ?? headers.get("expo-origin");
   if (origin) {
     return authForOrigin(origin);
   }
