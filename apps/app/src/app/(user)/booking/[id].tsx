@@ -25,7 +25,6 @@ import { BookAgainSheet } from '@/components/user/bookings/book-again-sheet';
 import { PartnerLocationCard } from '@/components/user/bookings/partner-location-card';
 import { ProAssignedCard } from '@/components/user/bookings/pro-assigned-card';
 import { RescheduleSheet } from '@/components/user/bookings/reschedule-sheet';
-import { StatusPill } from '@/components/shared/status-pill';
 import { StatusTimeline } from '@/components/shared/status-timeline';
 import { OrderLines } from '@/components/shared/order-lines';
 import { dayLabel, shortDate, timeLabel } from '@/lib/shared/format';
@@ -102,7 +101,7 @@ export default function BookingScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.canvas }]}>
-      <PageBar title="Booking" note={`#${b.bookingNumber} · Placed ${shortDate(new Date(b.createdAt).getTime())}`} right={b.status === 'pending' ? undefined : <StatusPill status={b.status} />} />
+      <PageBar title="Booking" note={`#${b.bookingNumber} · Placed ${shortDate(new Date(b.createdAt).getTime())}`} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: (actions.length ? ACTION_BAR_H + insets.bottom : 0) + 24 }]}
