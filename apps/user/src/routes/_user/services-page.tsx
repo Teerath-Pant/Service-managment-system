@@ -46,10 +46,10 @@ export const Route = createFileRoute("/_user/services-page")({
         content:
           "Book verified home service professionals. See the price before you confirm with OdyNow.",
       },
-      { property: "og:url", content: "https://hovisu.com/services-page" },
+      { property: "og:url", content: "https://services.odynow.com/services-page" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "http://hovisu.com/services-page" }],
+    links: [{ rel: "canonical", href: "https://services.odynow.com/services-page" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -243,12 +243,12 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://hovisu.com/#organization",
+      "@id": "https://services.odynow.com/#organization",
       name: "OdyNow",
-      url: "https://hovisu.com/",
+      url: "https://services.odynow.com/",
       logo: {
         "@type": "ImageObject",
-        url: "https://hovisu.com/logo.png",
+        url: "https://services.odynow.com/logo.png",
       },
       description:
         "OdyNow connects customers with verified home service professionals for AC repair, plumbing, electrical work, deep cleaning, painting and pest control. It also helps service businesses manage bookings, technicians and payments.",
@@ -256,34 +256,34 @@ const jsonLd = {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "odynow01@gmail.com",
-        url: "https://hovisu.com/contact-us",
+        url: "https://services.odynow.com/contact-us",
         areaServed: "IN",
         availableLanguage: ["English"],
       },
     },
     {
       "@type": "WebSite",
-      "@id": "https://hovisu.com/#website",
-      url: "https://hovisu.com/",
+      "@id": "https://services.odynow.com/#website",
+      url: "https://services.odynow.com/",
       name: "OdyNow",
-      publisher: { "@id": "https://hovisu.com/#organization" },
+      publisher: { "@id": "https://services.odynow.com/#organization" },
       inLanguage: "en-IN",
     },
     {
       "@type": "WebPage",
-      "@id": "https://hovisu.com/#webpage",
-      url: "https://hovisu.com/",
+      "@id": "https://services.odynow.com/#webpage",
+      url: "https://services.odynow.com/",
       name: "Home Services in Rudrapur: AC, Plumbing, Electrical, Cleaning | OdyNow",
       description:
         "Book AC repair, plumbers, electricians, deep cleaning, painting and pest control in Rudrapur. Verified professionals, prices shown before you book.",
-      isPartOf: { "@id": "https://hovisu.com/#website" },
-      about: { "@id": "https://hovisu.com/#organization" },
-      mainEntity: { "@id": "https://hovisu.com/#services" },
+      isPartOf: { "@id": "https://services.odynow.com/#website" },
+      about: { "@id": "https://services.odynow.com/#organization" },
+      mainEntity: { "@id": "https://services.odynow.com/#services" },
       inLanguage: "en-IN",
     },
     {
       "@type": "ItemList",
-      "@id": "https://hovisu.com/#services",
+      "@id": "https://services.odynow.com/#services",
       name: "Home Services Available on OdyNow",
       numberOfItems: 6,
       itemListOrder: "https://schema.org/ItemListOrderAscending",
@@ -294,7 +294,7 @@ const jsonLd = {
           "@type": "Service",
           name: service.title,
           description: service.description,
-          provider: { "@id": "https://hovisu.com/#organization" },
+          provider: { "@id": "https://services.odynow.com/#organization" },
           areaServed: {
             "@type": "City",
             name: "Rudrapur",
@@ -308,8 +308,8 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "@id": "https://hovisu.com/#faq",
-      isPartOf: { "@id": "https://hovisu.com/#webpage" },
+      "@id": "https://services.odynow.com/#faq",
+      isPartOf: { "@id": "https://services.odynow.com/#webpage" },
       mainEntity: faqs.map((faq) => ({
         "@type": "Question",
         name: faq.question,

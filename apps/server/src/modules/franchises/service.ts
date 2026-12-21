@@ -9,9 +9,11 @@ import {
   franchiseAreas,
   franchises,
   franchiseMembers,
+  franchiseServices,
   partnerEarnings,
   partnerPayouts,
   partnerProfiles,
+  servicePackages,
   users,
 } from "@repo/db/schema";
 import type {
@@ -21,13 +23,20 @@ import type {
   ListFranchisesParsed,
   PostalCodeImpactInput,
   PostalCodeImpactOutput,
+  SitemapFranchiseItem,
   UpdateFranchiseParsed,
   UpdateMyFranchiseParsed,
 } from "@repo/schemas/franchise";
 import type { OffsetPaginationResult } from "@repo/schemas/pagination";
-import { BookingStatus, FranchiseStatus, Role } from "@repo/shared/enums";
+import {
+  BookingStatus,
+  FranchiseServiceStatus,
+  FranchiseStatus,
+  Role,
+} from "@repo/shared/enums";
 import {
   and,
+  asc,
   count,
   countDistinct,
   desc,
@@ -740,5 +749,136 @@ export const FranchiseService = {
     });
 
     return await getByIdOrThrow(db, franchiseId);
+  },
+
+  /**
+   * Public read-only list of active franchises for the HTML sitemap,
+   * paired with one active service offered by each franchise.
+   */
+  sitemap: async (): Promise<SitemapFranchiseItem[]> => {
+    const activeFranchises = await db
+      .select({
+        id: franchises.id,
+        name: franchises.name,
+        city: franchises.city,
+        state: franchises.state,
+      })
+      .from(franchises)
+      .where(eq(franchises.status, FranchiseStatus.active))
+      .orderBy(asc(franchises.city), asc(franchises.name));
+
+    if (activeFranchises.length === 0) {
+      return [];
+    }
+
+    const ids = activeFranchises.map((f) => f.id);
+
+    const [areaRows, ownPackages, overrideRows] = await Promise.all([
+      db
+        .select({
+          franchiseId: franchiseAreas.franchiseId,
+          postalCode: franchiseAreas.postalCode,
+        })
+        .from(franchiseAreas)
+        .where(inArray(franchiseAreas.franchiseId, ids))
+        .orderBy(asc(franchiseAreas.postalCode)),
+      db
+        .select({
+          franchiseId: servicePackages.franchiseId,
+          id: servicePackages.id,
+          name: servicePackages.name,
+        })
+        .from(servicePackages)
+        .where(
+          and(
+            inArray(servicePackages.franchiseId, ids),
+            eq(servicePackages.isActive, true)
+          )
+        )
+        .orderBy(asc(servicePackages.name)),
+      db
+        .select({
+          franchiseId: franchiseServices.franchiseId,
+          packageId: franchiseServices.packageId,
+          status: franchiseServices.status,
+          packageName: servicePackages.name,
+          isActive: servicePackages.isActive,
+        })
+        .from(franchiseServices)
+        .innerJoin(
+          servicePackages,
+          eq(servicePackages.id, franchiseServices.packageId)
+        )
+        .where(inArray(franchiseServices.franchiseId, ids))
+        .orderBy(asc(servicePackages.name)),
+    ]);
+
+    const postalCodesByFranchise = new Map<string, string[]>();
+    for (const row of areaRows) {
+      const list = postalCodesByFranchise.get(row.franchiseId) ?? [];
+      list.push(row.postalCode);
+      postalCodesByFranchise.set(row.franchiseId, list);
+    }
+
+    const serviceByFranchise = new Map<string, { id: string; name: string }>();
+
+    // Priority 1: franchise's own active service package.
+    for (const pkg of ownPackages) {
+      if (pkg.franchiseId !== null && !serviceByFranchise.has(pkg.franchiseId)) {
+        serviceByFranchise.set(pkg.franchiseId, { id: pkg.id, name: pkg.name });
+      }
+    }
+
+    const disabledByFranchise = new Map<string, Set<string>>();
+    for (const row of overrideRows) {
+      if (row.status === FranchiseServiceStatus.active) {
+        // Priority 2: explicitly enabled active service in franchise_services.
+        if (row.isActive && !serviceByFranchise.has(row.franchiseId)) {
+          serviceByFranchise.set(row.franchiseId, {
+            id: row.packageId,
+            name: row.packageName,
+          });
+        }
+      } else {
+        const disabled = disabledByFranchise.get(row.franchiseId) ?? new Set<string>();
+        disabled.add(row.packageId);
+        disabledByFranchise.set(row.franchiseId, disabled);
+      }
+    }
+
+    // Priority 3: fall back to the first active global package not disabled by this franchise.
+    const needsFallback = ids.some((id) => !serviceByFranchise.has(id));
+    if (needsFallback) {
+      const globalPackages = await db
+        .select({ id: servicePackages.id, name: servicePackages.name })
+        .from(servicePackages)
+        .where(
+          and(
+            isNull(servicePackages.franchiseId),
+            eq(servicePackages.isActive, true)
+          )
+        )
+        .orderBy(asc(servicePackages.name));
+
+      for (const id of ids) {
+        if (serviceByFranchise.has(id)) {
+          continue;
+        }
+        const disabled = disabledByFranchise.get(id);
+        const match = globalPackages.find((pkg) => !disabled?.has(pkg.id));
+        if (match !== undefined) {
+          serviceByFranchise.set(id, match);
+        }
+      }
+    }
+
+    return activeFranchises.map((f) => ({
+      id: f.id,
+      name: f.name,
+      city: f.city,
+      state: f.state,
+      postalCodes: postalCodesByFranchise.get(f.id) ?? [],
+      service: serviceByFranchise.get(f.id) ?? null,
+    }));
   },
 };

@@ -19,7 +19,11 @@
 # Settings (all optional):
 #   DEPLOY_BRANCH     branch the commit must be on                     (default: main)
 #   DEPLOY_FRONTENDS  frontends to rebuild, any of: user partner admin franchise staff
-#                     default: the DEPLOY_FRONTENDS line in the VPS .env, else "user partner admin"
+#                     default: the DEPLOY_FRONTENDS line in the VPS .env, else all five.
+#                     The GitHub workflow passes all five, so it wins over the VPS .env line.
+#                     franchise and staff need PORT_<NAME> and VITE_SERVER_URL_<NAME> (a real URL, not
+#                     localhost) in the VPS .env. If those are missing the panel is left out, the other
+#                     frontends still deploy, and the run ends red (exit 3) with the keys to add.
 #
 # Everything is inside main() on purpose: bash reads a piped script as it runs, so a command
 # that reads stdin (pnpm, docker) would otherwise swallow the rest of the script.
@@ -115,7 +119,7 @@ main() {
 
   # --- 4. frontends -----------------------------------------------------------------------
   STEP="frontend build"
-  local frontends_raw="${DEPLOY_FRONTENDS:-$(env_get DEPLOY_FRONTENDS "user partner admin")}"
+  local frontends_raw="${DEPLOY_FRONTENDS:-$(env_get DEPLOY_FRONTENDS "user partner admin franchise staff")}"
   local -a frontends
   read -r -a frontends <<<"$frontends_raw"
   [[ ${#frontends[@]} -gt 0 ]] || die "DEPLOY_FRONTENDS is empty"
@@ -126,6 +130,32 @@ main() {
       *) die "unknown frontend '$fe' (allowed: user partner admin franchise staff)" ;;
     esac
   done
+
+  # franchise and staff are built from the "panels" compose profile. Without their own port and API
+  # URL in the root .env the container would get a random port or call localhost, so such a panel is
+  # left out (never silently: it is listed again at the end and the run fails).
+  local -a ready=() left_out=()
+  local panel_upper missing panel_url
+  for fe in "${frontends[@]}"; do
+    case "$fe" in
+      franchise | staff)
+        panel_upper=${fe^^}
+        missing=""
+        [[ -n "$(env_get "PORT_$panel_upper")" ]] || missing+=" PORT_$panel_upper"
+        panel_url=$(env_get "VITE_SERVER_URL_$panel_upper")
+        case "$panel_url" in
+          "" | *localhost* | *127.0.0.1*) missing+=" VITE_SERVER_URL_$panel_upper (your API URL for this panel, not localhost)" ;;
+        esac
+        if [[ -n "$missing" ]]; then
+          left_out+=("$fe: add to $APP_DIR/.env:$missing")
+          continue
+        fi
+        ;;
+    esac
+    ready+=("$fe")
+  done
+  [[ ${#ready[@]} -gt 0 ]] || die "nothing to build. ${left_out[*]:-}"
+  frontends=("${ready[@]}")
   log "Building and starting frontends: ${frontends[*]}"
   # Compose builds first and only then swaps the container, so a failed build changes nothing.
   docker compose --profile full --profile panels up -d --build "${frontends[@]}"
@@ -163,6 +193,17 @@ main() {
   docker image prune -f >/dev/null 2>&1 || true
   log "Deployed ${DEPLOY_SHA:0:7} (was ${PREV_SHA:0:7})"
   git log --oneline --max-count=20 "${PREV_SHA}..${DEPLOY_SHA}" || true
+
+  # The frontends above are live. Fail the run on purpose so a left-out panel is not missed.
+  if [[ ${#left_out[@]} -gt 0 ]]; then
+    printf '\n\033[1;31mNOT DEPLOYED (the rest of this deploy is live):\033[0m\n' >&2
+    local item
+    for item in "${left_out[@]}"; do
+      printf '  - %s\n' "$item" >&2
+    done
+    printf 'Edit the root .env on the VPS, then Actions -> CI and deploy -> Run workflow.\n' >&2
+    exit 3
+  fi
 }
 
 # Run with stdin closed so no child can eat the script when it is piped in.

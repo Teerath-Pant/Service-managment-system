@@ -111,12 +111,19 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
           VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
           DEPLOY_SHA: ${{ github.sha }}
+          # Every web frontend is built on each deploy. This wins over DEPLOY_FRONTENDS in the VPS .env.
+          # franchise and staff are only built once their PORT_* and VITE_SERVER_URL_* are set in the
+          # VPS root .env; if not, the run ends red and says which keys to add (see scripts/deploy.sh).
+          DEPLOY_FRONTENDS: user partner admin franchise staff
         run: |
+          # ConnectTimeout/ConnectionAttempts only cover opening the connection (run 9 died there,
+          # exit 255 after exactly 20 s). They never re-run the script once it has started.
           ssh -i ~/.ssh/deploy_key -p "$VPS_PORT" \
             -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=20 \
+            -o ConnectTimeout=30 -o ConnectionAttempts=3 \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=20 \
             "$VPS_USER@$VPS_HOST" \
-            "cd $(printf '%q' "$VPS_APP_DIR") && DEPLOY_SHA=$(printf '%q' "$DEPLOY_SHA") bash -l -s" \
+            "cd $(printf '%q' "$VPS_APP_DIR") && DEPLOY_SHA=$(printf '%q' "$DEPLOY_SHA") DEPLOY_FRONTENDS=$(printf '%q' "$DEPLOY_FRONTENDS") bash -l -s" \
             < scripts/deploy.sh
 
       - name: Remove the SSH key
