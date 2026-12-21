@@ -96,16 +96,22 @@ Repo -> Settings -> Secrets and variables -> Actions (ya Environments -> `produc
 Repo Settings -> Branches mein `main` par "Typecheck, tests, backend build" ko required check banana accha rahega.
 Environment `production` mein required reviewer lagaoge to har deploy approval ke baad chalega.
 
-### Franchise / staff panels (opt-in)
+### Franchise / staff panels
 
-Jab tak yeh steps nahi karte, pipeline sirf `user partner admin` rebuild karti hai aur production par koi asar nahi.
+Pipeline har deploy par paanchon frontends (`user partner admin franchise staff`) build karti hai. Workflow `DEPLOY_FRONTENDS`
+khud bhejta hai, to VPS `.env` ki purani `DEPLOY_FRONTENDS=user partner admin` line ka asar nahi padta.
+
+`franchise` aur `staff` tabhi build hote hain jab VPS ke root `.env` mein inki apni `PORT_FRANCHISE` / `PORT_STAFF` aur
+`VITE_SERVER_URL_FRANCHISE` / `VITE_SERVER_URL_STAFF` asli value ke saath hon (`localhost` nahi, wo `.env.example` ki value hai).
+Na hon to baaki frontends deploy ho jaate hain, par run laal (exit 3) hota hai aur log mein likha aata hai kaunsi key daalni hai.
+Key daalo, phir Actions -> CI and deploy -> Run workflow.
+
+Public site ke liye bhi chahiye (build ke liye nahi):
 
 1. Dono ke domain decide karo, DNS A record VPS par, phir `deploy/nginx/panels.conf.example` copy karke
    hostnames badlo aur `certbot --nginx` chalao (steps us file ke upar likhe hain).
 2. `apps/server/.env` mein exact origin daalo (khali value mat chhodna, server start nahi hoga):
    `CORS_ORIGIN_FRANCHISE=https://<franchise domain>` aur `CORS_ORIGIN_STAFF=https://<staff domain>`.
-3. Root `.env` mein `VITE_SERVER_URL_FRANCHISE`, `VITE_SERVER_URL_STAFF` (har panel ka apna domain, jaise baaki panels)
-   aur `DEPLOY_FRONTENDS=user partner admin franchise staff` karo. Agle push par dono build ho jayenge.
 
 ### Dhyan rakhne wali baatein
 
