@@ -8,7 +8,7 @@ import { authClient } from '@/lib/shared/auth-client';
 import { AuthShell } from '@/components/shared/auth/auth-shell';
 import { MIN_PASSWORD } from '@/components/shared/auth/validation';
 
-/** Opened from the reset email: homeease://reset-password?token=… */
+/** Opened from the reset email: odynow://reset-password?token=… */
 export default function ResetPasswordScreen() {
   const { token, error: linkError } = useLocalSearchParams<{ token?: string; error?: string }>();
   const [password, setPassword] = useState('');

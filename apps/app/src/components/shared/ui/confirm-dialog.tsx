@@ -16,7 +16,8 @@ type Props = {
   open: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  icon: LucideIcon;
+  /** Left out, the card starts at its title. */
+  icon?: LucideIcon;
   title: string;
   message: string;
   confirmLabel: string;
@@ -65,9 +66,11 @@ export function ConfirmDialog({ open, onClose, onConfirm, icon: Icon, title, mes
           <Pressable role="button" aria-label={cancelLabel} onPress={onClose} style={StyleSheet.absoluteFill} />
         </Animated.View>
         <Animated.View role="alertdialog" aria-label={title} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }, card]}>
-          <View style={[styles.badge, { backgroundColor: soft }]}>
-            <Icon size={20} color={tone} strokeWidth={2.2} />
-          </View>
+          {Icon ? (
+            <View style={[styles.badge, { backgroundColor: soft }]}>
+              <Icon size={20} color={tone} strokeWidth={2.2} />
+            </View>
+          ) : null}
           <Text style={[styles.title, { color: theme.fg }]}>{title}</Text>
           <Text style={[styles.message, { color: theme.muted }]}>{message}</Text>
 

@@ -100,8 +100,10 @@ export default function BookingConfirmedScreen() {
   if (booking.isError) return <Redirect href="/bookings" />;
   if (!b) {
     return (
-      <View style={[styles.screen, styles.center, { backgroundColor: theme.bg }]}>
-        <ActivityIndicator color={theme.fg} />
+      // Already green, so no white page shows before the celebration.
+      <View style={[styles.screen, styles.center, { backgroundColor: SUCCESS_GREEN }]}>
+        <StatusBar style="light" />
+        <ActivityIndicator color={common.white} />
       </View>
     );
   }
@@ -179,13 +181,15 @@ export default function BookingConfirmedScreen() {
         </View>
       </ScrollView>
 
-      <ActionBar
-        delay={base + 200}
-        actions={[
-          { label: 'Done', tone: 'ghost', onPress: () => router.replace('/bookings') },
-          { label: 'View booking', onPress: () => router.replace({ pathname: '/booking/[id]', params: { id: b.id } }) },
-        ]}
-      />
+      {/* Mounted only after the fold: while waiting to animate in, this white bar flickered over the green at the nav bar. */}
+      {settled ? (
+        <ActionBar
+          actions={[
+            { label: 'Done', tone: 'ghost', onPress: () => router.replace('/bookings') },
+            { label: 'View booking', onPress: () => router.replace({ pathname: '/booking/[id]', params: { id: b.id } }) },
+          ]}
+        />
+      ) : null}
     </View>
   );
 }

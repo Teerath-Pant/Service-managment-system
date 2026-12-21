@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 // Gesture-handler's ScrollView, so the sideways shelves work inside the pull-to-refresh list (also a gesture-handler one).
 import { ScrollView } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeInDown, FadeOut, useSharedValue } from 'react-native-reanimated';
@@ -14,6 +14,7 @@ import { HomeSkeleton } from '@/components/user/home/home-skeleton';
 import { SectionHead } from '@/components/shared/ui/section-head';
 import { PullFlatList } from '@/components/user/pull-scroll-view';
 import { PromoBanners } from '@/components/user/home/promo-banners';
+import { UnservedCard } from '@/components/user/unserved-card';
 import { useTheme } from '@/lib/shared/use-theme';
 import { toService, useCategories, useHomeFeatured, usePackages, useSearch, useSubCategories, type Package } from '@/lib/shared/catalog';
 import { CartBar } from '@/components/user/home/cart-bar';
@@ -26,6 +27,7 @@ import { useAppStore } from '@/lib/shared/app-store';
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -63,13 +65,20 @@ export default function HomeScreen() {
   // Plain space between home sections.
   const band = <View style={styles.band} />;
 
+  const unserved = !!address?.unserved;
   const loading = categories.isPending || all.isPending;
   const failed = categories.isError || all.isError;
   // A search wins over a picked category; a category shows its own sections in the header instead.
-  const rows = loading || failed ? [] : term ? results : category ? [] : all.data;
+  const rows = unserved || loading || failed ? [] : term ? results : category ? [] : all.data;
 
   // Everything above the package rows.
-  const header = (
+  // Nothing can be booked at an unserved address, so no services are offered there.
+  const header = unserved ? (
+    // As tall as the space under the header and above the tab bar, so the card sits in the middle.
+    <View style={[styles.unserved, { minHeight: height - insets.top - insets.bottom - HEADER_H - 90 }]}>
+      <UnservedCard pin={address?.raw?.postalCode} onChange={() => setSheetOpen(true)} />
+    </View>
+  ) : (
     <>
       {categories.isPending ? (
         <CategoryChipsSkeleton />
@@ -203,6 +212,7 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: 16 },
   rowGap: { height: 18 },
   band: { height: 24 },
+  unserved: { padding: 16, justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 24 },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3, marginTop: 16, textAlign: 'center' },

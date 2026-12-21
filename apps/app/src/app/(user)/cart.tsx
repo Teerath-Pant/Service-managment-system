@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import LottieView from 'lottie-react-native';
 
 import { billFor } from '@/lib/user/pricing';
 import { BillCard } from '@/components/user/bill-card';
@@ -21,6 +22,7 @@ import { CartSuggestions } from '@/components/user/cart/cart-suggestions';
 import { useAppStore } from '@/lib/shared/app-store';
 
 const MOVE = LinearTransition.duration(260);
+const PARTY = require('@/assets/lootie/party.json');
 
 /** Blinkit-style cart: white blocks on a grey page (services, suggestions, coupon, bill), then address and total at the bottom. */
 export default function CartScreen() {
@@ -30,6 +32,10 @@ export default function CartScreen() {
   const [code, setCode] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const coupon = useCoupon(code, cartTotal);
+  // Confetti plays once for each accepted code; a later re-check of the same code doesn't replay it.
+  const [celebrated, setCelebrated] = useState<string | null>(null);
+  const reducedMotion = useReducedMotion();
+  const party = !reducedMotion && !!code && code !== celebrated && !coupon.checking && coupon.discount > 0;
   // An estimate with the server's rules; the booking the server creates is the final price.
   const bill = billFor(cartLines, coupon.discount);
 
@@ -71,7 +77,17 @@ export default function CartScreen() {
             <CartSuggestions />
 
             <Animated.View layout={MOVE}>
-              <PromoRow code={code} discount={coupon.discount} checking={coupon.checking} problem={coupon.error} onApply={setCode} onRemove={() => setCode(null)} />
+              <PromoRow
+                code={code}
+                discount={coupon.discount}
+                checking={coupon.checking}
+                problem={coupon.error}
+                onApply={setCode}
+                onRemove={() => {
+                  setCode(null);
+                  setCelebrated(null);
+                }}
+              />
             </Animated.View>
 
             <CartSection title="Bill details" delay={160}>
@@ -94,6 +110,22 @@ export default function CartScreen() {
               setPicking(false);
             }}
           />
+          {/* Mounted only while it plays, over everything; touches pass through. */}
+          {party ? (
+            <Animated.View pointerEvents="none" exiting={FadeOut.duration(250)} style={styles.party}>
+              <LottieView
+                source={PARTY}
+                autoPlay
+                loop={false}
+                resizeMode="cover"
+                style={styles.confetti}
+                onAnimationFinish={(cancelled) => {
+                  // A cancelled run (Android can report one while mounting) must not remove it early.
+                  if (!cancelled) setCelebrated(code);
+                }}
+              />
+            </Animated.View>
+          ) : null}
         </>
       )}
     </KeyboardAvoidingView>
@@ -104,4 +136,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: 16, paddingTop: 14, gap: 12 },
   lines: { gap: 18 },
+  // Above the checkout bar's shadow on Android too.
+  party: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, justifyContent: 'center' },
+  // A square in the middle: the whole screen blew the pieces up far too big.
+  confetti: { width: '100%', aspectRatio: 1 },
 });
