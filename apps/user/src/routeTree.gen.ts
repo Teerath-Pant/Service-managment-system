@@ -23,6 +23,7 @@ import { Route as UserCancellationPolicyRouteImport } from './routes/_user/cance
 import { Route as UserCartRouteImport } from './routes/_user/cart'
 import { Route as UserContactUsRouteImport } from './routes/_user/contact-us'
 import { Route as UserDashboardRouteImport } from './routes/_user/dashboard'
+import { Route as UserHtmlSitemapRouteImport } from './routes/_user/html-sitemap'
 import { Route as UserPartnerRouteImport } from './routes/_user/partner'
 import { Route as UserPrivacyPolicyRouteImport } from './routes/_user/privacy-policy'
 import { Route as UserServiceRouteImport } from './routes/_user/service'
@@ -100,6 +101,11 @@ const UserDashboardRoute = UserDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserHtmlSitemapRoute = UserHtmlSitemapRouteImport.update({
+  id: '/html-sitemap',
+  path: '/html-sitemap',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const UserPartnerRoute = UserPartnerRouteImport.update({
   id: '/partner',
   path: '/partner',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
+  '/html-sitemap': typeof UserHtmlSitemapRoute
   '/partner': typeof UserPartnerRoute
   '/privacy-policy': typeof UserPrivacyPolicyRoute
   '/service': typeof UserServiceRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/cart': typeof UserCartRoute
   '/contact-us': typeof UserContactUsRoute
   '/dashboard': typeof UserDashboardRoute
+  '/html-sitemap': typeof UserHtmlSitemapRoute
   '/partner': typeof UserPartnerRoute
   '/privacy-policy': typeof UserPrivacyPolicyRoute
   '/service': typeof UserServiceRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/_user/cart': typeof UserCartRoute
   '/_user/contact-us': typeof UserContactUsRoute
   '/_user/dashboard': typeof UserDashboardRoute
+  '/_user/html-sitemap': typeof UserHtmlSitemapRoute
   '/_user/partner': typeof UserPartnerRoute
   '/_user/privacy-policy': typeof UserPrivacyPolicyRoute
   '/_user/service': typeof UserServiceRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact-us'
     | '/dashboard'
+    | '/html-sitemap'
     | '/partner'
     | '/privacy-policy'
     | '/service'
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact-us'
     | '/dashboard'
+    | '/html-sitemap'
     | '/partner'
     | '/privacy-policy'
     | '/service'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/_user/cart'
     | '/_user/contact-us'
     | '/_user/dashboard'
+    | '/_user/html-sitemap'
     | '/_user/partner'
     | '/_user/privacy-policy'
     | '/_user/service'
@@ -393,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserDashboardRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/_user/html-sitemap': {
+      id: '/_user/html-sitemap'
+      path: '/html-sitemap'
+      fullPath: '/html-sitemap'
+      preLoaderRoute: typeof UserHtmlSitemapRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/_user/partner': {
       id: '/_user/partner'
       path: '/partner'
@@ -502,6 +521,7 @@ interface UserRouteRouteChildren {
   UserCartRoute: typeof UserCartRoute
   UserContactUsRoute: typeof UserContactUsRoute
   UserDashboardRoute: typeof UserDashboardRoute
+  UserHtmlSitemapRoute: typeof UserHtmlSitemapRoute
   UserPartnerRoute: typeof UserPartnerRoute
   UserPrivacyPolicyRoute: typeof UserPrivacyPolicyRoute
   UserServiceRoute: typeof UserServiceRoute
@@ -518,6 +538,7 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserCartRoute: UserCartRoute,
   UserContactUsRoute: UserContactUsRoute,
   UserDashboardRoute: UserDashboardRoute,
+  UserHtmlSitemapRoute: UserHtmlSitemapRoute,
   UserPartnerRoute: UserPartnerRoute,
   UserPrivacyPolicyRoute: UserPrivacyPolicyRoute,
   UserServiceRoute: UserServiceRoute,
