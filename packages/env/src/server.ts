@@ -42,6 +42,20 @@ export const env = createEnv({
     REDIS_URL: z.string().optional(),
     // Partner ko itne minute mein assignment accept/reject karna hai, warna expire.
     ASSIGNMENT_EXPIRY_MINUTES: z.coerce.number().int().min(1).default(30),
+    // Job start code: the customer gets a code when the partner marks "I've arrived", and the
+    // partner must enter it to start the job. Off by default: the mobile apps do not ask for the
+    // code yet, so turning it on stops them from starting jobs. See DEPLOY.md, "Job start code".
+    START_OTP_ENABLED: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    // Until an SMS service is connected: when set (exactly 6 digits, e.g. 123456), this is the
+    // start code for every booking, instead of a random one. Leave it empty once the real
+    // service sends the codes: anyone who knows this value could start a job without the customer.
+    START_OTP_DUMMY: z
+      .string()
+      .regex(/^\d{6}$/, "START_OTP_DUMMY must be exactly 6 digits")
+      .optional(),
   },
   runtimeEnv: process.env,
   skipValidation: Boolean(process.env.SKIP_ENV_VALIDATION),

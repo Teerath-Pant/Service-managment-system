@@ -1,16 +1,15 @@
-import { CheckCircle2, Percent, Star } from "lucide-react";
+import { CheckCircle2, Star } from "lucide-react";
 import { PartnerStatCard } from "@/components/partner/shared/stat-card";
 
 interface MetricsCardProps {
   myProfile: {
     averageRating: string;
     completedJobs: number;
-    commissionPercentage: string;
   };
 }
 
 const MetricsCard = ({ myProfile }: MetricsCardProps) => (
-  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <PartnerStatCard
       label="Customer Rating"
       value={`${myProfile.averageRating} ★`}
@@ -28,15 +27,6 @@ const MetricsCard = ({ myProfile }: MetricsCardProps) => (
       icon={CheckCircle2}
       tone="emerald"
       to="/bookings"
-    />
-    <PartnerStatCard
-      label="Platform Commission"
-      value={`${myProfile.commissionPercentage}%`}
-      note="Applied to completed job earnings"
-      badge="Fee Rate"
-      icon={Percent}
-      tone="blue"
-      to="/wallet"
     />
   </div>
 );

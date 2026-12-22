@@ -9,7 +9,6 @@ import { PartnerPageHeader } from "@/components/partner/shared/page-header";
 import ProfileHeader from "@/components/partner/profile/profile-header";
 import PersonalDetailsCard from "@/components/partner/profile/personal-details-card";
 import MetricsCard from "@/components/partner/profile/metrics-card";
-import LocationSection from "@/components/partner/profile/location-section";
 import PartnerReviewsSection from "@/components/partner/profile/partner-reviews-section";
 import DocumentsSection from "@/components/partner/profile/documents-section";
 
@@ -50,7 +49,7 @@ function PartnerProfilePage() {
       <PartnerPageHeader
         icon={UserCircle}
         title="Partner Workspace"
-        description="Manage your availability status, personal profile, KYC documents, and service area."
+        description="Manage your availability status, personal profile, and KYC documents."
       />
 
       <ProfileHeader
@@ -72,7 +71,6 @@ function PartnerProfilePage() {
         </div>
 
         <div className="space-y-6">
-          <LocationSection />
           <PartnerReviewsSection partnerId={myProfile.id} />
         </div>
       </div>

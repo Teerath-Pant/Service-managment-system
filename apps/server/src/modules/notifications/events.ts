@@ -8,6 +8,7 @@ import {
   supportTickets,
   users,
 } from "@repo/db/schema";
+import { env } from "@repo/env/server";
 import { NotificationType } from "@repo/shared/enums";
 import type { BookingStatus } from "@repo/shared/enums";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -217,10 +218,15 @@ export const NotificationEvents = {
       if (!text || !b) {
         return;
       }
+      // With the start code on, the customer has one more thing to do: tell it to the partner.
+      const codeHint =
+        status === "partner_arrived" && env.START_OTP_ENABLED
+          ? " Open the booking to see your start code and tell it to your partner to begin."
+          : "";
       await notify({
         userId: b.customerId,
         title: `${text[0]} (${b.number})`,
-        message: text[1](await partnerLabel(b.id)),
+        message: `${text[1](await partnerLabel(b.id))}${codeHint}`,
         email: status === "completed",
       });
     }

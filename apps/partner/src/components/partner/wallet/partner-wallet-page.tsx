@@ -101,7 +101,7 @@ const PartnerWalletPage = () => {
       <PartnerPageHeader
         icon={Wallet}
         title="My Wallet"
-        description="Track your net earnings after commission and withdraw payouts to your bank account."
+        description="Track your earnings and withdraw payouts to your bank account."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -284,7 +284,7 @@ const PartnerWalletPage = () => {
                         </span>
                       </div>
                       <p className="mt-1.5 text-xs text-slate-500">
-                        Job amount ₹{e.grossAmount} − commission ₹{e.platformFee}
+                        Job amount ₹{e.grossAmount}
                       </p>
                       <p className="mt-0.5 text-[11px] text-slate-400">
                         {when(e.createdAt)}

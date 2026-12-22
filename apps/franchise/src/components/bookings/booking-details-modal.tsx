@@ -4,7 +4,6 @@ import { MapPin, Phone, User, UserCheck } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { franchiseBookingMutations } from "@/apis/bookings.api";
-import { franchisePartnerQueries } from "@/apis/partners.api";
 import { FranchiseModal } from "@/components/shared/franchise-modal";
 import { BookingStatusBadge } from "@/components/shared/status-badges";
 import type { FranchiseBooking } from "@/schema/booking.schema";
@@ -25,17 +24,15 @@ export function BookingDetailsModal({
   const [cancelReason, setCancelReason] = useState("");
   const finished = ["completed", "cancelled", "refunded"].includes(booking.status);
 
-  // Only partners who can really be assigned: the server refuses a partner who is not
-  // approved and active, so listing the others would only end in an error.
+  // Only partners who can really be assigned, the same list admin and staff get: approved,
+  // active, offering this booking's service, and not off on the booking's weekday. The server
+  // refuses anyone else, so listing them would only end in an error.
   const { data: partnersData, isLoading: partnersLoading } = useQuery(
-    franchisePartnerQueries.list({
-      page: 1,
-      pageSize: 100,
-      status: "active",
-      approvalStatus: "approved",
+    rpc.bookings.listPartnersForRequest.queryOptions({
+      input: { id: booking.id },
     }),
   );
-  const partners = partnersData?.items ?? [];
+  const partners = partnersData ?? [];
 
   const done = async () => {
     await queryClient.invalidateQueries({ queryKey: rpc.bookings.key() });
@@ -191,15 +188,16 @@ export function BookingDetailsModal({
                     : "No approved partner available"}
               </option>
               {partners.map((p) => (
-                <option key={p.id} value={p.id}>
+                <option key={p.partnerId} value={p.partnerId}>
                   {p.fullName}
                 </option>
               ))}
             </select>
             {!partnersLoading && partners.length === 0 && (
               <p className="text-[11px] font-medium leading-snug text-slate-500">
-                Only approved, active partners of your franchise are listed. Approve
-                a partner on the Partners page, and give them this service there.
+                Only approved, active partners of your franchise who offer this service
+                and are not off on the booking&apos;s day are listed. Approve a partner on
+                the Partners page, and give them this service there.
               </p>
             )}
             <button

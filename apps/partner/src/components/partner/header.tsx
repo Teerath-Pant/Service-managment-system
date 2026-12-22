@@ -17,7 +17,6 @@ function getActivePageQueryKeys(pathname: string) {
       rpc.partners.profile.getMy.key(),
       rpc.partners.profile.listDocuments.key(),
       rpc.partners.profile.getKycStatus.key(),
-      rpc.partners.profile.getLocation.key(),
       rpc.reviews.key(),
     ];
   }

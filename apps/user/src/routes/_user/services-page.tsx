@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import CategoriesBlock from "@/components/user/categories-block";
 import {
   ArrowRight,
@@ -7,7 +7,6 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
   Clock3,
   HelpCircle,
   Paintbrush,
@@ -17,7 +16,6 @@ import {
   Snowflake,
   Sparkles,
   Star,
-  Users,
   Wrench,
 } from "lucide-react";
 
@@ -323,25 +321,7 @@ const jsonLd = {
 };
 
 function ServicesPage() {
-  const [search, setSearch] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const filteredServices = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) return services;
-    // Match the start of a word in the service's name or in the jobs it lists. The long
-    // description is left out and so are the middles of words: "ac" sits inside "replacement" and
-    // "cockroach", so every service used to come back for "AC".
-    const wordStart = new RegExp(
-      String.raw`(^|[^a-z0-9])${term.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)}`,
-      "u",
-    );
-    return services.filter((service) =>
-      [service.title, service.shortTitle, ...service.tasks].some((text) =>
-        wordStart.test(text.toLowerCase()),
-      ),
-    );
-  }, [search]);
 
   return (
     <main
@@ -386,42 +366,6 @@ function ServicesPage() {
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
               AC repair, plumbers, electricians, deep cleaning, painting and pest control, all from verified professionals. Click on a service to view the price before booking.
             </p>
-
-            <div className="mt-8 max-w-xl">
-              <label
-                htmlFor="service-search"
-                className="mb-2 block text-sm font-bold text-slate-700"
-              >
-                What do you need cleaned or repaired today?
-              </label>
-              <div className="flex flex-col gap-3 rounded-2xl border border-orange-100 bg-white p-2 shadow-[0_14px_40px_rgba(110,70,30,.09)] sm:flex-row">
-                <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
-                  <Search className="h-5 w-5 shrink-0 text-orange-600" />
-                  <input
-                    id="service-search"
-                    type="search"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Try AC repair, plumbing, cleaning..."
-                    className="h-12 w-full min-w-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
-                  />
-                </div>
-                <a
-                  href="#services"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#f28a20] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#df7410]"
-                >
-                  Book a Service
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-              <Link
-                to="/partner"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-slate-700 transition hover:text-orange-700"
-              >
-                Are you a pro? Partner up
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
 
             <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4 border-t border-orange-100 pt-6">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
@@ -517,24 +461,8 @@ function ServicesPage() {
             </p>
           </div>
 
-          {search && (
-            <div className="mt-8 flex items-center justify-between gap-3 rounded-xl bg-orange-50 px-4 py-3 text-sm text-slate-700">
-              <span>
-                Showing {filteredServices.length} service
-                {filteredServices.length === 1 ? "" : "s"} for “{search}”
-              </span>
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="font-bold text-orange-700 hover:text-orange-900"
-              >
-                Clear search
-              </button>
-            </div>
-          )}
-
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredServices.map((service, index) => {
+            {services.map((service, index) => {
               const Icon = service.icon;
               return (
                 <article
@@ -581,24 +509,6 @@ function ServicesPage() {
               );
             })}
           </div>
-
-          {filteredServices.length === 0 && (
-            <div className="mt-8 rounded-2xl border border-dashed border-orange-200 bg-orange-50/60 px-6 py-12 text-center">
-              <p className="text-lg font-extrabold text-slate-900">
-                Can't find that service?
-              </p>
-              <p className="mt-2 text-slate-600">
-                Tell us what you need and our team can help you find the right
-                professional.
-              </p>
-              <Link
-                to="/contact-us"
-                className="mt-5 inline-flex items-center gap-2 font-extrabold text-orange-700"
-              >
-                Tell us the job <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          )}
 
           <p className="mt-10 text-center text-sm text-slate-600">
             Need something not listed here?{" "}
@@ -736,7 +646,9 @@ function ServicesPage() {
                     >
                       <button
                         type="button"
-                        onClick={() => setOpenIndex(isOpen ? null : index)}
+                        onClick={() => {
+                          setOpenIndex(isOpen ? null : index);
+                        }}
                         aria-expanded={isOpen}
                         className="flex w-full items-center justify-between gap-5 px-5 py-5 text-left sm:px-7 sm:py-6"
                       >

@@ -30,6 +30,7 @@ import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
+import { partnersOffOn } from "@/lib/partner-schedule";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 
 const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -319,9 +320,17 @@ export const RequestService = {
     }
     const offers = new Set(offering.map((o) => o.partnerId));
 
+    // A partner who marked the booking's weekday as a day off is not shown, to admin,
+    // staff or franchise alike (`assign` refuses them too).
+    const off = await partnersOffOn(
+      db,
+      partners.map((partner) => partner.partnerId),
+      booking.scheduledAt
+    );
+
     const list = await Promise.all(
       partners
-        .filter((partner) => offers.has(partner.partnerId))
+        .filter((partner) => offers.has(partner.partnerId) && !off.has(partner.partnerId))
         .map(async ({ hasLocation, ...partner }) => ({
         ...partner,
         offersService: offers.has(partner.partnerId),

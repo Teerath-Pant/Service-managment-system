@@ -22,6 +22,11 @@ import {
   bookingRescheduleOutputSchema,
   rescheduleBookingSchema,
 } from "@repo/schemas/booking-reschedule";
+import {
+  customerStartOtpOutputSchema,
+  resendStartOtpSchema,
+  startOtpStatusOutputSchema,
+} from "@repo/schemas/booking-start-otp";
 import { bookingStatusHistoryOutputSchema } from "@repo/schemas/booking-status-history";
 import {
   adminBookingOutputSchema,
@@ -68,6 +73,8 @@ export const bookingsContract = {
   getAssignedPartnerLocation: oc
     .input(idInputSchema)
     .output(assignedPartnerLocationOutputSchema),
+  // The code to tell the partner once they are at the door (only the booking's customer).
+  getStartOtp: oc.input(idInputSchema).output(customerStartOtpOutputSchema),
   choosePartner: oc
     .input(assignPartnerSchema)
     .output(bookingAssignmentOutputSchema),
@@ -95,6 +102,11 @@ export const bookingsContract = {
     .input(respondToAssignmentSchema)
     .output(bookingAssignmentOutputSchema),
   updateStatus: oc.input(updateBookingStatusSchema).output(bookingOutputSchema),
+  // Job start code: whether the partner must enter one, and a new one when it expired or got locked.
+  getStartOtpStatus: oc.input(idInputSchema).output(startOtpStatusOutputSchema),
+  resendStartOtp: oc
+    .input(resendStartOtpSchema)
+    .output(startOtpStatusOutputSchema),
   // Before photos + problem description, sent to the admin before the job starts.
   submitReport: oc.input(submitJobReportSchema).output(bookingOutputSchema),
   updateImage: oc

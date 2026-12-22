@@ -21,7 +21,9 @@ import {
 } from "@shared/components/ui/dialog";
 import { fileToBase64 } from "@shared/lib/file-to-base64";
 import { ARRIVAL_LEAD_HOURS } from "@repo/shared/service-area";
+import { START_OTP_LENGTH } from "@repo/shared/start-otp";
 import { formatDateTime, truncateId } from "@/components/partner/booking/booking-format";
+import { StartCodeSection } from "@/components/partner/booking/start-code-section";
 
 const MIN_BEFORE_PHOTOS = 1;
 const MAX_BEFORE_PHOTOS = 10;
@@ -182,6 +184,10 @@ const BookingWorkflowModal = ({
   }, []);
   const beforeInput = useRef<HTMLInputElement | null>(null);
   const afterInput = useRef<HTMLInputElement | null>(null);
+  // The code the customer gives (only when the server has the start code switched on).
+  const [startCode, setStartCode] = useState("");
+  const [startCodeError, setStartCodeError] = useState<string | null>(null);
+  const startCodeInput = useRef<HTMLInputElement | null>(null);
 
   const jobQuery = useQuery(
     rpc.bookings.getPartnerBookingById.queryOptions({ input: { id: bookingId } }),
@@ -196,13 +202,25 @@ const BookingWorkflowModal = ({
       queryClient.invalidateQueries({
         queryKey: rpc.bookings.getMyAssignments.key(),
       }),
+      queryClient.invalidateQueries({
+        queryKey: rpc.bookings.getStartOtpStatus.key(),
+      }),
     ]);
   };
 
   const statusMutation = useMutation(
     rpc.bookings.updateStatus.mutationOptions({
       meta: { successMessage: "Status updated" },
-      onSuccess: refresh,
+      onSuccess: async () => {
+        setStartCode("");
+        await refresh();
+      },
+      // A wrong start code uses up a try: fetch the new count.
+      onError: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: rpc.bookings.getStartOtpStatus.key(),
+        });
+      },
     }),
   );
 
@@ -225,6 +243,23 @@ const BookingWorkflowModal = ({
 
   const status = job?.status ?? "accepted";
   const done = STEPS_DONE[status] ?? 0;
+
+  const startCodeQuery = useQuery({
+    ...rpc.bookings.getStartOtpStatus.queryOptions({ input: { id: bookingId } }),
+    enabled: job?.status === "partner_arrived",
+  });
+  const startCodeStatus =
+    status === "partner_arrived" ? startCodeQuery.data : undefined;
+  const needsStartCode = startCodeStatus?.required === true;
+
+  const changeStartCode = (value: string) => {
+    setStartCode(value);
+    // The old error no longer fits what is typed now.
+    setStartCodeError(null);
+    if (statusMutation.isError) {
+      statusMutation.reset();
+    }
+  };
   const beforeImages = (job?.images ?? []).filter((i) => i.type === "before");
   const issueImages = (job?.images ?? []).filter((i) => i.type === "issue");
   const afterImages = (job?.images ?? []).filter((i) => i.type === "after");
@@ -266,11 +301,33 @@ const BookingWorkflowModal = ({
   };
 
   const nextStep = getNextStep(status, reportSent);
+  // A failed start with a code shows under the code field, not at the bottom.
+  const startFailed =
+    needsStartCode && statusMutation.variables?.status === "in_progress";
+  const codeFieldError =
+    startCodeError ?? (startFailed ? (statusMutation.error?.message ?? null) : null);
   const error =
     locationError ??
-    statusMutation.error?.message ??
+    (startFailed ? undefined : statusMutation.error?.message) ??
     imageMutation.error?.message ??
     reportMutation.error?.message;
+
+  const startJob = () => {
+    if (!needsStartCode) {
+      statusMutation.mutate({ bookingId, status: "in_progress" });
+      return;
+    }
+    if (startCodeStatus === undefined || !startCodeStatus.sent) {
+      setStartCodeError("Send a code to the customer first, then enter it here.");
+      return;
+    }
+    if (startCode.length !== START_OTP_LENGTH) {
+      setStartCodeError(`Enter the ${START_OTP_LENGTH}-digit code from the customer.`);
+      startCodeInput.current?.focus();
+      return;
+    }
+    statusMutation.mutate({ bookingId, status: "in_progress", otp: startCode });
+  };
 
   const isCompleted = status === "completed";
   const isCancelled = status === "cancelled";
@@ -321,11 +378,15 @@ const BookingWorkflowModal = ({
         disabled={statusMutation.isPending || locating}
         onClick={() => {
           setLocationError(null);
-          if (nextStep.status !== "partner_arrived") {
-            statusMutation.mutate({ bookingId, status: nextStep.status });
+          if (nextStep.status === "partner_arrived") {
+            void markArrived();
             return;
           }
-          void markArrived();
+          if (nextStep.status === "in_progress") {
+            startJob();
+            return;
+          }
+          statusMutation.mutate({ bookingId, status: nextStep.status });
         }}
         className="flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-slate-700 disabled:opacity-50"
       >
@@ -629,6 +690,18 @@ const BookingWorkflowModal = ({
                   )
                 )}
               </section>
+            )}
+
+            {/* Start code: the customer got it on "I've arrived"; needed to start the job */}
+            {needsStartCode && startCodeStatus !== undefined && (
+              <StartCodeSection
+                bookingId={bookingId}
+                status={startCodeStatus}
+                code={startCode}
+                onCodeChange={changeStartCode}
+                error={codeFieldError}
+                inputRef={startCodeInput}
+              />
             )}
 
             {/* After work photos: only once the job has started */}

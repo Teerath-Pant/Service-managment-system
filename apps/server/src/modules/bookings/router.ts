@@ -12,6 +12,7 @@ import { NotificationEvents } from "@/modules/notifications/events";
 
 import { RequestService } from "./requests";
 import { BookingService } from "./service";
+import { StartOtpService } from "./start-otp";
 
 const manageBookings = operatorProcedure(StaffPermission.manage_bookings);
 
@@ -76,6 +77,11 @@ export const bookingsRouter = o.bookings.router({
         )
     ),
 
+  getStartOtp: protectedProcedure.bookings.getStartOtp.handler(
+    async ({ input, context }) =>
+      await StartOtpService.customerCode(context.user.id, input.id)
+  ),
+
   choosePartner: protectedProcedure.bookings.choosePartner.handler(
     async ({ input, context }) => {
       const result = await BookingService.assign(input, context.user.id, true);
@@ -124,6 +130,16 @@ export const bookingsRouter = o.bookings.router({
       void NotificationEvents.statusChanged(input.bookingId, input.status);
       return result;
     }
+  ),
+
+  getStartOtpStatus: partnerProcedure.bookings.getStartOtpStatus.handler(
+    async ({ input, context }) =>
+      await StartOtpService.statusFor(context.user.id, input.id)
+  ),
+
+  resendStartOtp: partnerProcedure.bookings.resendStartOtp.handler(
+    async ({ input, context }) =>
+      await StartOtpService.resend(context.user.id, input.bookingId)
   ),
 
   submitReport: partnerProcedure.bookings.submitReport.handler(

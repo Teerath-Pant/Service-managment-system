@@ -94,6 +94,7 @@ import {
 import type { SQL } from "drizzle-orm";
 
 import { recordEarning, reverseEarning } from "@/lib/earnings";
+import { dayLabel, partnersOffOn, weekdayInIndia } from "@/lib/partner-schedule";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { metersBetween, partnerDistanceToAddresses } from "@/modules/geo/distance";
@@ -101,6 +102,8 @@ import { WalletService } from "@/modules/wallet/service";
 import { imageUploader } from "@/utils/image-uploader";
 
 import { bookingContext, bookingPackageNames, packageTitle } from "./requests";
+import { StartOtpService } from "./start-otp";
+import type { IssuedStartCode } from "./start-otp";
 
 const MAX_BEFORE_PHOTOS = 10;
 
@@ -812,6 +815,14 @@ export const BookingService = {
         });
       }
 
+      // The partner marked this weekday as a day off on their Time Schedule page.
+      const offPartners = await partnersOffOn(tx, [partner.id], booking.scheduledAt);
+      if (offPartners.has(partner.id)) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `This partner is off on ${dayLabel(weekdayInIndia(booking.scheduledAt))}s, so they cannot be assigned a booking on that day`,
+        });
+      }
+
       // Verify the partner offers every package in this booking.
       // We fetch the booking's items and the partner's active services in two
       // queries, then diff the sets in memory — no N+1.
@@ -1107,7 +1118,7 @@ export const BookingService = {
         )
       );
 
-    return await db
+    const candidates = await db
       .select({
         partnerId: partnerProfiles.id,
         fullName: partnerProfiles.fullName,
@@ -1145,6 +1156,14 @@ export const BookingService = {
         asc(distanceM),
         desc(partnerProfiles.averageRating)
       );
+
+    // Partners who are off on the booking's weekday are not offered.
+    const off = await partnersOffOn(
+      db,
+      candidates.map((c) => c.partnerId),
+      booking.scheduledAt
+    );
+    return candidates.filter((c) => !off.has(c.partnerId));
   },
 
   respondToAssignment: async (
@@ -1268,8 +1287,11 @@ export const BookingService = {
   updateStatus: async (
     input: UpdateBookingStatusParsed,
     userId: string
-  ): Promise<BookingOutput> =>
-    await db.transaction(async (tx) => {
+  ): Promise<BookingOutput> => {
+    const { booking: result, issued } = await db.transaction(async (tx) => {
+      // The start code made on arrival; it is handed out only after this commits.
+      let issued: IssuedStartCode | null = null;
+
       const partner = await tx.query.partnerProfiles.findFirst({
         where: { userId },
       });
@@ -1381,6 +1403,14 @@ export const BookingService = {
         });
       }
 
+      // ...and, with the start code switched on, only with the code the customer gave.
+      if (
+        input.status === BookingStatus.in_progress &&
+        StartOtpService.isEnabled()
+      ) {
+        await StartOtpService.verify(booking.id, input.otp);
+      }
+
       const [updated] = await tx
         .update(bookings)
         .set({ status: input.status })
@@ -1402,6 +1432,14 @@ export const BookingService = {
         changedBy: userId,
       });
 
+      if (StartOtpService.isEnabled()) {
+        if (input.status === BookingStatus.partner_arrived) {
+          issued = await StartOtpService.issue(tx, booking.id);
+        } else if (input.status === BookingStatus.in_progress) {
+          await StartOtpService.consume(tx, booking.id);
+        }
+      }
+
       if (input.status === BookingStatus.completed) {
         // Partner share, our royalty and the franchise net are frozen now and
         // held for the hold period (see lib/earnings.ts).
@@ -1413,11 +1451,14 @@ export const BookingService = {
         });
       }
 
-      return {
-        ...updated,
-        hasReview: false,
-      };
-    }),
+      return { booking: { ...updated, hasReview: false }, issued };
+    });
+
+    if (issued !== null) {
+      void StartOtpService.deliver(issued);
+    }
+    return result;
+  },
 
   uploadImage: async (
     input: UploadBookingImageInput,

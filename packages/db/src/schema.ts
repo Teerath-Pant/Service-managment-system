@@ -736,6 +736,35 @@ export const bookings = d.snakeCase.table(
   ]
 );
 
+// The code a customer tells the partner to start a job. One row per booking; a new code
+// (resend) overwrites the old one. Short-lived, so it is stored as is: the customer's
+// booking page has to show it. See apps/server/src/modules/bookings/start-otp.ts.
+export const bookingStartOtps = d.snakeCase.table(
+  "booking_start_otps",
+  {
+    ...baseColumns,
+    bookingId: d
+      .uuid()
+      .notNull()
+      .references(() => bookings.id, { onDelete: "cascade" }),
+    code: d.text().notNull(),
+    expiresAt: d.timestamp().notNull(),
+    // Wrong guesses on the current code.
+    attempts: d.integer().notNull().default(0),
+    // How many times a code was sent for this booking (the first one counts).
+    sendCount: d.integer().notNull().default(1),
+    lastSentAt: d.timestamp().notNull(),
+    // Set when the partner entered the right code and the job started.
+    verifiedAt: d.timestamp(),
+  },
+  (t) => [
+    d.unique("uq_booking_start_otps_booking_id").on(t.bookingId),
+    //
+    d.check("ck_booking_start_otps_attempts_non_negative", sql`${t.attempts} >= 0`),
+    d.check("ck_booking_start_otps_send_count_positive", sql`${t.sendCount} > 0`),
+  ]
+);
+
 export const bookingItems = d.snakeCase.table(
   "booking_items",
   {

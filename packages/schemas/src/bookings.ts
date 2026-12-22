@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { addressSchemas } from "./address";
 import { bookingImageOutputSchema } from "./booking-image";
+import { startOtpCodeSchema } from "./booking-start-otp";
 
 export const createBookingSchema = z.object({
   addressId: z.uuid(),
@@ -50,6 +51,9 @@ export const updateBookingStatusSchema = z.object({
       accuracyMeters: z.number().nonnegative().optional(),
     })
     .optional(),
+  // The code the customer tells the partner. Needed to start the job once the server has the
+  // start code feature on (START_OTP_ENABLED); ignored otherwise.
+  otp: startOtpCodeSchema.optional(),
 });
 
 export const bookingOutputSchema = z.object({

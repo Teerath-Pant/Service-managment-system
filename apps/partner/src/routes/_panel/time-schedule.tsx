@@ -89,7 +89,7 @@ function AvailabilitySection() {
       <PartnerPageHeader
         icon={CalendarClock}
         title="Weekly Availability"
-        description="Set the working hours customers can book you during each day of the week."
+        description="Switch off the days you do not work. Admin, staff and franchise will not assign you a booking on a day that is off."
         actions={
           <button
             type="button"
