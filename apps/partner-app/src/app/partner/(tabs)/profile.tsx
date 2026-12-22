@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Award, BadgeCheck, Bell, ClipboardCheck, Clock, Headphones, Landmark, LogOut, MapPinned, MessageCircle, Pencil, ShieldCheck, SquarePen, Star, Wallet, Wrench } from 'lucide-react-native';
 
+import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { Bone, Skeleton } from '@/components/shared/ui/skeleton';
 import { Tap } from '@/components/shared/ui/tap';
 import { Button } from '@/components/shared/ui/button';
@@ -28,13 +29,31 @@ export default function PartnerProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { signOut } = useAppStore();
-  const p = useMyPartner().data;
-  const kyc = useKycStatus().data?.status;
-  const banks = useBankAccounts().data ?? [];
-  const location = usePartnerLocation().data;
-  const services = useMyServices().data?.items ?? [];
+  const me = useMyPartner();
+  const kycQuery = useKycStatus();
+  const bankQuery = useBankAccounts();
+  const locationQuery = usePartnerLocation();
+  const serviceQuery = useMyServices();
+  const walletQuery = usePartnerWallet();
+  const p = me.data;
+  const kyc = kycQuery.data?.status;
+  const banks = bankQuery.data ?? [];
+  const location = locationQuery.data;
+  const services = serviceQuery.data?.items ?? [];
   const unread = useUnreadCount();
-  const wallet = usePartnerWallet().data;
+  const wallet = walletQuery.data;
+
+  // Approval and KYC are decided on the admin side: read both again each time this tab is shown,
+  // and let a pull down refresh everything on the page.
+  const refetchMe = me.refetch;
+  const refetchKyc = kycQuery.refetch;
+  useFocusEffect(
+    useCallback(() => {
+      void refetchMe();
+      void refetchKyc();
+    }, [refetchMe, refetchKyc]),
+  );
+  const refresh = () => Promise.all([me.refetch(), kycQuery.refetch(), bankQuery.refetch(), locationQuery.refetch(), serviceQuery.refetch(), walletQuery.refetch()]);
   const [loggingOut, setLoggingOut] = useState(false);
 
   // Tap a circle and it opens to the left over the name, with its number in words.
@@ -50,7 +69,7 @@ export default function PartnerProfileScreen() {
 
   return (
     <>
-      <ScrollView style={{ backgroundColor: theme.bg }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ backgroundColor: theme.bg }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<ThemedRefreshControl onRefresh={refresh} />}>
         <View style={[styles.head, { paddingTop: insets.top + 12 }]}>
           <View style={styles.bar}>
             <Text role="heading" style={[styles.title, { color: theme.fg }]}>

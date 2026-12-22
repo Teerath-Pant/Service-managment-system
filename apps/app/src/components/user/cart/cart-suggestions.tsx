@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { toast } from 'sonner-native';
@@ -16,18 +16,16 @@ import { CartSection } from './cart-section';
 
 const GAP = 10;
 const ADDON_W = 168;
-const COLUMNS = 3;
-const MAX_SERVICES = 6;
-// Cart page side padding (16) and the section card's padding (14), both sides.
-const INSET = 2 * 16 + 2 * 14;
-const MOVE = LinearTransition.duration(220);
+// Cards visible at once in the "You might also like" row: the last one is cut off, to show that it scrolls.
+const VISIBLE = 2.6;
+const MAX_SERVICES = 10;
 /** Fixed-width cards: the list knows each one's place without measuring. */
 const addonLayout = (_: unknown, index: number) => ({ length: ADDON_W + GAP, offset: (ADDON_W + GAP) * index, index });
 const Gap = () => <View style={styles.gap} />;
 
 /**
  * Under the cart lines, Blinkit-style: add-ons for the services in the cart (a side-scrolling row),
- * then "You might also like", a 3-column grid with an ADD button on each photo.
+ * then "You might also like", a second side-scrolling row with an ADD button on each photo.
  */
 export function CartSuggestions() {
   const theme = useTheme();
@@ -37,7 +35,9 @@ export function CartSuggestions() {
   // The card whose Add was tapped shows the spinner; every Add waits while the cart is saving.
   const [tapped, setTapped] = useState<string | null>(null);
   const spinning = (id: string) => cartBusy && tapped === id;
-  const cardW = Math.floor((width - INSET - GAP * (COLUMNS - 1)) / COLUMNS);
+  // The row runs to the section card's edges (see `bleed`), so it is as wide as the card, minus one side's padding.
+  const cardW = Math.floor((width - 2 * 16 - 14) / VISIBLE - GAP);
+  const serviceLayout = (_: unknown, index: number) => ({ length: cardW + GAP, offset: (cardW + GAP) * index, index });
 
   const addAddon = (a: AddonSuggestion) => {
     setTapped(a.id);
@@ -82,11 +82,20 @@ export function CartSuggestions() {
 
       {services.length ? (
         <CartSection title="You might also like" delay={120}>
-          <View style={styles.grid}>
-            {services.slice(0, MAX_SERVICES).map((p) => {
+          <FlatList
+            horizontal
+            data={services.slice(0, MAX_SERVICES)}
+            keyExtractor={(p) => p.id}
+            showsHorizontalScrollIndicator={false}
+            style={styles.bleed}
+            contentContainerStyle={styles.row}
+            ItemSeparatorComponent={Gap}
+            getItemLayout={serviceLayout}
+            initialNumToRender={4}
+            renderItem={({ item: p }) => {
               const s = toService(p);
               return (
-                <Animated.View key={p.id} entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} layout={MOVE} style={{ width: cardW }}>
+                <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} style={{ width: cardW }}>
                   <Pressable
                     role="link"
                     aria-label={`${s.name}, ${money(s.price)}`}
@@ -109,8 +118,8 @@ export function CartSuggestions() {
                   <AddButton label={`Add ${s.name} to cart`} busy={cartBusy} spinning={spinning(s.id)} onPress={() => addService(p)} style={[styles.onPhoto, { top: cardW - 17 }]} />
                 </Animated.View>
               );
-            })}
-          </View>
+            }}
+          />
         </CartSection>
       ) : null}
     </>
@@ -143,12 +152,11 @@ function AddButton({ label, busy, spinning, onPress, style }: { label: string; b
 }
 
 const styles = StyleSheet.create({
-  // The add-on row runs to the card's edges; the card's padding moves inside it.
+  // The add-on and service rows run to the card's edges; the card's padding moves inside them.
   bleed: { marginHorizontal: -14 },
   row: { paddingHorizontal: 14 },
   gap: { width: GAP },
   addon: { width: ADDON_W, padding: 12, borderRadius: 14 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 18 },
   photo: { borderRadius: 14 },
   // Room under the photo for the half of the ADD button that hangs below it.
   prices: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 5, marginTop: 24 },

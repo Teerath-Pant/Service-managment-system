@@ -74,8 +74,6 @@ export default function CartScreen() {
               </View>
             </CartSection>
 
-            <CartSuggestions />
-
             <Animated.View layout={MOVE}>
               <PromoRow
                 code={code}
@@ -89,6 +87,8 @@ export default function CartScreen() {
                 }}
               />
             </Animated.View>
+
+            <CartSuggestions />
 
             <CartSection title="Bill details" delay={160}>
               <BillCard bill={bill} count={cartCount} bare />

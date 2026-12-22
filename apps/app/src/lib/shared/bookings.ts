@@ -144,17 +144,17 @@ export const useMyBooking = (id: string) =>
 
 /** Start hours a visit can be booked for (24-hour clock): every hour 8 AM–8 PM, as on the web. */
 export const SLOT_HOURS = Array.from({ length: 13 }, (_, i) => 8 + i);
-/** How many days can be booked, starting tomorrow (as on the web), and the least notice for a slot. */
+/** How many days can be booked, starting today, and the least notice for a slot. */
 export const BOOKING_DAYS = 10;
 const MIN_NOTICE_MS = 60 * 60 * 1000;
 
 export const slotLabel = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
-/** Midnight of tomorrow and the days after it. */
+/** Midnight of today and the days after it. Today's slots that are too soon drop out in `pastSlots`. */
 export function bookingDays(now = new Date()) {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
-  return Array.from({ length: BOOKING_DAYS }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i + 1));
+  return Array.from({ length: BOOKING_DAYS }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
 }
 
 export function slotTime(day: Date, hour: number) {
