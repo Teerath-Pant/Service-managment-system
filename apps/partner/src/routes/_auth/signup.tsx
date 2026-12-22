@@ -5,6 +5,7 @@ import { Briefcase, ShieldCheck, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { BrandLogo } from "@shared/components/brand/brand-logo";
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 
@@ -107,21 +108,34 @@ function PartnerSignup() {
   const field = (
     key: keyof Form,
     label: string,
-    props: React.InputHTMLAttributes<HTMLInputElement> = {},
+    { type, ...props }: React.InputHTMLAttributes<HTMLInputElement> = {},
   ) => (
     <div>
       <label htmlFor={key} className={labelCls}>
         {label}
       </label>
-      <input
-        id={key}
-        value={form[key]}
-        onChange={(e) => {
-          set(key, e.target.value);
-        }}
-        className={inputCls(errors[key])}
-        {...props}
-      />
+      {type === "password" ? (
+        <PasswordInput
+          id={key}
+          value={form[key]}
+          onChange={(e) => {
+            set(key, e.target.value);
+          }}
+          className={inputCls(errors[key])}
+          {...props}
+        />
+      ) : (
+        <input
+          id={key}
+          type={type}
+          value={form[key]}
+          onChange={(e) => {
+            set(key, e.target.value);
+          }}
+          className={inputCls(errors[key])}
+          {...props}
+        />
+      )}
       {errors[key] && (
         <p className="text-xs text-red-500 mt-1 font-medium">{errors[key]}</p>
       )}

@@ -8,6 +8,7 @@ import {
 } from "@repo/schemas/franchise";
 import { postalCodeSchema } from "@repo/schemas/postal-code";
 import { FranchiseStatus } from "@repo/shared/enums";
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, TriangleAlert, X } from "lucide-react";
@@ -757,9 +758,8 @@ export default function FranchiseFormModal({
                 <label htmlFor="owner-password" className={labelClass}>
                   Login Password
                 </label>
-                <input
+                <PasswordInput
                   id="owner-password"
-                  type="password"
                   value={form.ownerPassword}
                   onChange={(e) => {
                     setField("ownerPassword", e.target.value);

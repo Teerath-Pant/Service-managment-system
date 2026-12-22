@@ -4,6 +4,7 @@ import { ShieldCheck, Briefcase, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { BrandLogo } from "@shared/components/brand/brand-logo";
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { authClient } from "@shared/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/signup")({
@@ -213,8 +214,7 @@ function Signup() {
                 >
                   Password
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
@@ -238,8 +238,7 @@ function Signup() {
                 >
                   Confirm Password
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleInputChange}

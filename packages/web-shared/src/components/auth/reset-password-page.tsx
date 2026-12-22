@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { authClient } from "@shared/lib/auth-client";
 
 const PasswordSchema = z
@@ -114,9 +115,8 @@ export default function ResetPasswordPage({ token, linkError }: Props) {
                   >
                     {label}
                   </label>
-                  <input
+                  <PasswordInput
                     id={key}
-                    type="password"
                     autoComplete="new-password"
                     value={form[key]}
                     onChange={(e) => {

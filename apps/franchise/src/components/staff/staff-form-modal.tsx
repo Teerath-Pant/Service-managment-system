@@ -4,6 +4,7 @@ import {
   updateFranchiseStaffSchema,
 } from "@repo/schemas/franchise-staff";
 import { StaffPermission } from "@repo/shared/enums";
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckSquare, Square } from "lucide-react";
@@ -270,9 +271,8 @@ export function StaffFormModal({ initial, onClose }: StaffFormModalProps) {
               <label htmlFor="staff-password" className={labelClass}>
                 Login Password
               </label>
-              <input
+              <PasswordInput
                 id="staff-password"
-                type="password"
                 value={form.password}
                 onChange={(e) => {
                   setField("password", e.target.value);
