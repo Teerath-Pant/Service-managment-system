@@ -64,6 +64,13 @@ export default function JobsScreen() {
   const insets = useSafeAreaInsets();
   const me = useMyPartner();
   const online = useToggleOnline();
+  // Approval happens on the admin side: read it again whenever this tab is shown, not only after a restart.
+  const refetchMe = me.refetch;
+  useFocusEffect(
+    useCallback(() => {
+      void refetchMe();
+    }, [refetchMe]),
+  );
   const [tab, setTab] = useState<Tab>('active');
   // Active: offers on top, then the soonest visit (sorted in useAssignments). Past: latest first, page by page.
   const active = useAssignments();
