@@ -15,6 +15,7 @@ export type AvailabilitySlot = Out['partners']['profile']['listAvailability'][nu
 export type PartnerService = Out['partners']['services']['list']['items'][number];
 export type KycStatus = Out['partners']['profile']['getKycStatus']['status'];
 export type DocumentType = PartnerDocument['documentType'];
+export type StartOtpStatus = Out['bookings']['getStartOtpStatus'];
 export type DayOfWeek = AvailabilitySlot['dayOfWeek'];
 
 const P = rpc.partners.profile;
@@ -58,6 +59,18 @@ const refreshJobs = invalidate(rpc.bookings.key());
 export const useRespond = () => useMutation(rpc.bookings.respondToAssignment.mutationOptions({ onSuccess: refreshJobs }));
 export const useUpdateJobStatus = () => useMutation(rpc.bookings.updateStatus.mutationOptions({ onSuccess: refreshJobs }));
 export const useUploadJobImage = () => useMutation(rpc.bookings.updateImage.mutationOptions({ onSuccess: refreshJobs }));
+/**
+ * The job start code, as the partner's screen needs it: whether one is asked for, whether it was sent, tries and
+ * resends left. Never the code itself: the customer tells it.
+ */
+export const useStartOtpStatus = (bookingId: string, enabled: boolean) => useQuery({ ...rpc.bookings.getStartOtpStatus.queryOptions({ input: { id: bookingId } }), enabled });
+export const useResendStartOtp = () =>
+  useMutation(
+    rpc.bookings.resendStartOtp.mutationOptions({
+      // The answer is the new status: put it straight in place of the old one.
+      onSuccess: (status, vars) => queryClient.setQueryData(rpc.bookings.getStartOtpStatus.queryKey({ input: { id: vars.bookingId } }), status),
+    }),
+  );
 /** Before photos + problem description to the admin; the server won't start the job without it. */
 export const useSubmitReport = () => useMutation(rpc.bookings.submitReport.mutationOptions({ onSuccess: refreshJobs }));
 /** Server limit on before photos (bookings service: MAX_BEFORE_PHOTOS). */
