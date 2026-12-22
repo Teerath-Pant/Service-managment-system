@@ -30,6 +30,8 @@ import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
+import { assertPackagesVisible } from "@/lib/catalog-scope";
+import { assertPackagesEnabled } from "@/lib/franchise-services";
 import { partnersOffOn } from "@/lib/partner-schedule";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 
@@ -165,6 +167,11 @@ export const RequestService = {
         "servicePackages"
       );
     }
+
+    // Only a global service or one of the franchise that covers this address,
+    // and not one that franchise switched off in its area.
+    await assertPackagesVisible(db, franchiseId, [pkg.id]);
+    await assertPackagesEnabled(db, franchiseId, [pkg.id]);
 
     // The franchise's own price (if it set one) replaces the global price.
     const priced = withFranchisePrice(

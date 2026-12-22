@@ -13,9 +13,9 @@ import type {
 } from "@repo/schemas/service-category";
 import type { ServicePackageOutput } from "@repo/schemas/service-package";
 import { slugify } from "@repo/shared/utils/slug";
-import { eq, count, asc } from "drizzle-orm";
+import { and, eq, count, asc, notInArray } from "drizzle-orm";
 
-import { assertEditable, canSee, visibleTo } from "@/lib/catalog-scope";
+import { assertEditable, canSee, hiddenFor, visibleTo } from "@/lib/catalog-scope";
 import type { Viewer, WriteScope } from "@/lib/catalog-scope";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 
@@ -98,7 +98,14 @@ export const ServiceCategoryService = {
     viewer: Viewer = { all: true }
   ): Promise<OffsetPaginationResult<ServiceCategoryOutput>> => {
     const { page, pageSize } = input;
-    const where = visibleTo(serviceCategories.franchiseId, viewer);
+    // A category whose services this franchise all switched off is not shown in its area.
+    const hidden = await hiddenFor(viewer);
+    const where = and(
+      visibleTo(serviceCategories.franchiseId, viewer),
+      hidden.categoryIds.length > 0
+        ? notInArray(serviceCategories.id, hidden.categoryIds)
+        : undefined
+    );
 
     return await paginate({
       query: db
@@ -156,14 +163,27 @@ export const ServiceCategoryService = {
             results.flatMap((c) => c.subCategories.flatMap((s) => s.packages.map((p) => p.id)))
           );
 
+    // What this franchise switched off is left out in its area.
+    const hidden = await hiddenFor(viewer);
+    const hiddenCategories = new Set(hidden.categoryIds);
+    const hiddenSubCategories = new Set(hidden.subCategoryIds);
+    const hiddenPackages = new Set(hidden.packageIds);
+
     return results
-      .filter((category) => canSee(category.franchiseId, viewer))
+      .filter(
+        (category) =>
+          canSee(category.franchiseId, viewer) && !hiddenCategories.has(category.id)
+      )
       .map((category) => {
       const packages = category.subCategories
-        .filter((sub) => canSee(sub.franchiseId, viewer))
+        .filter(
+          (sub) => canSee(sub.franchiseId, viewer) && !hiddenSubCategories.has(sub.id)
+        )
         .flatMap((sub) =>
           sub.packages
-            .filter((pkg) => canSee(pkg.franchiseId, viewer))
+            .filter(
+              (pkg) => canSee(pkg.franchiseId, viewer) && !hiddenPackages.has(pkg.id)
+            )
             .map((pkg) => withFranchisePrice(pkg, overrides?.get(pkg.id)))
         );
       return {

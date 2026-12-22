@@ -13,9 +13,9 @@ import type {
 } from "@repo/schemas/service-sub-category";
 import { slugify } from "@repo/shared/utils/slug";
 import type { SQL } from "drizzle-orm";
-import { eq, count, and, desc } from "drizzle-orm";
+import { eq, count, and, desc, notInArray } from "drizzle-orm";
 
-import { assertEditable, assertParentUsable, visibleTo } from "@/lib/catalog-scope";
+import { assertEditable, assertParentUsable, hiddenFor, visibleTo } from "@/lib/catalog-scope";
 import type { Viewer, WriteScope } from "@/lib/catalog-scope";
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
@@ -116,6 +116,14 @@ export const ServiceSubCategoryService = {
         visibleTo(serviceCategories.franchiseId, viewer),
       ].filter((f): f is SQL => f !== undefined)
     );
+    // A sub-category whose services this franchise all switched off is not shown in its area.
+    const hidden = await hiddenFor(viewer);
+    if (hidden.subCategoryIds.length > 0) {
+      filters.push(notInArray(serviceSubCategories.id, hidden.subCategoryIds));
+    }
+    if (hidden.categoryIds.length > 0) {
+      filters.push(notInArray(serviceCategories.id, hidden.categoryIds));
+    }
     const where = and(...filters);
 
     return await paginate({
