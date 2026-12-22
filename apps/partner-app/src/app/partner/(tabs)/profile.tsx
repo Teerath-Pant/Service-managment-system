@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
-import { BadgeCheck, Bell, Clock, Headphones, Landmark, LogOut, MapPinned, Pencil, ShieldCheck, Star, Wallet, Wrench } from 'lucide-react-native';
+import { Award, BadgeCheck, Bell, ClipboardCheck, Clock, Headphones, Landmark, LogOut, MapPinned, MessageCircle, Pencil, ShieldCheck, SquarePen, Star, Wallet, Wrench } from 'lucide-react-native';
 
+import { Bone, Skeleton } from '@/components/shared/ui/skeleton';
 import { Tap } from '@/components/shared/ui/tap';
 import { Button } from '@/components/shared/ui/button';
 import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
@@ -15,6 +16,10 @@ import { KYC_LABEL, useBankAccounts, useKycStatus, useMyPartner, useMyServices, 
 import { money } from '@/lib/shared/format';
 import { MenuGroup } from '@/components/shared/menu-group';
 import { useAppStore } from '@/lib/shared/app-store';
+
+const CIRCLE = 42;
+// A plain ease, no spring: it opens and settles without bouncing.
+const CIRCLES = LinearTransition.duration(280).easing(Easing.inOut(Easing.cubic));
 
 const APPROVAL: Record<string, string> = { pending: 'Under review', approved: 'Approved', rejected: 'Rejected', suspended: 'Suspended' };
 
@@ -32,10 +37,13 @@ export default function PartnerProfileScreen() {
   const wallet = usePartnerWallet().data;
   const [loggingOut, setLoggingOut] = useState(false);
 
+  // Tap a circle and it opens to the left over the name, with its number in words.
+  const [open, setOpen] = useState<string | null>(null);
+  const rated = !!p?.totalReviews;
   const stats = [
-    { label: 'Rating', value: p && p.totalReviews ? Number(p.averageRating).toFixed(1) : '–' },
-    { label: 'Reviews', value: p?.totalReviews ?? 0 },
-    { label: 'Jobs done', value: p?.completedJobs ?? 0 },
+    { key: 'rating', icon: Award, color: theme.warn, bg: theme.warnSoft, title: rated ? `${Number(p?.averageRating).toFixed(1)} rating` : 'No rating yet', note: rated ? 'Average of your customer reviews' : 'Shows after your first review' },
+    { key: 'reviews', icon: MessageCircle, color: theme.icon, bg: theme.iconSoft, title: `${p?.totalReviews ?? 0} ${p?.totalReviews === 1 ? 'review' : 'reviews'}`, note: 'What customers said about you' },
+    { key: 'jobs', icon: ClipboardCheck, color: theme.good, bg: theme.goodSoft, title: `${p?.completedJobs ?? 0} jobs done`, note: 'Jobs you have completed so far' },
   ];
   const initials = (p?.fullName ?? '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
   const approved = p?.approvalStatus === 'approved';
@@ -49,8 +57,8 @@ export default function PartnerProfileScreen() {
               Profile
             </Text>
             <Tap label="Edit personal details" role="button" onPress={() => router.push('/partner/edit')} to={0.92}>
-              <View style={[styles.edit, { backgroundColor: theme.field }]}>
-                <Pencil size={17} color={theme.fg} strokeWidth={2.2} />
+              <View style={styles.edit}>
+                <SquarePen size={21} color={theme.fg} strokeWidth={1.9} />
               </View>
             </Tap>
           </View>
@@ -61,35 +69,59 @@ export default function PartnerProfileScreen() {
                 <Text style={[styles.initials, { color: theme.primary }]}>{initials || ' '}</Text>
               </View>
             </View>
-            <View style={styles.flex}>
-              <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
-                {p?.fullName ?? ' '}
-              </Text>
-              <Text style={[styles.note, { color: theme.muted }]}>{p ? `${p.experienceYears} yrs experience` : ' '}</Text>
-            </View>
+            {/* The name steps aside while one of the circles is open. */}
+            {open === null ? (
+              <Animated.View entering={FadeIn.delay(160).duration(200)} exiting={FadeOut.duration(100)} style={styles.flex}>
+                {p ? (
+                  <>
+                    <View style={styles.nameRow}>
+                      <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
+                        {p.fullName}
+                      </Text>
+                      {approved ? <BadgeCheck size={18} color={theme.verified} strokeWidth={2.4} aria-label="Verified partner" /> : null}
+                    </View>
+                    <Text style={[styles.note, { color: theme.muted }]}>{`${p.experienceYears} yrs experience`}</Text>
+                  </>
+                ) : (
+                  <Skeleton style={styles.nameSkeleton}>
+                    <Bone w={110} h={20} />
+                    <Bone w={80} h={13} />
+                  </Skeleton>
+                )}
+              </Animated.View>
+            ) : null}
+            <Animated.View layout={CIRCLES} style={[styles.circles, open !== null && styles.flex]}>
+              {stats.map((st) => {
+                const on = open === st.key;
+                return (
+                  <Animated.View key={st.key} layout={CIRCLES} style={[styles.circle, { backgroundColor: st.bg }, on && styles.flex]}>
+                    <Pressable role="button" aria-label={st.title} aria-expanded={on} onPress={() => setOpen(on ? null : st.key)} style={styles.circleHit}>
+                      <st.icon size={19} color={st.color} strokeWidth={1.8} />
+                      {on ? (
+                        <Animated.View entering={FadeIn.delay(140).duration(180)} style={styles.flex}>
+                          <Text numberOfLines={1} style={[styles.openTitle, { color: theme.fg }]}>
+                            {st.title}
+                          </Text>
+                          <Text numberOfLines={1} style={[styles.openNote, { color: theme.muted }]}>
+                            {st.note}
+                          </Text>
+                        </Animated.View>
+                      ) : null}
+                    </Pressable>
+                  </Animated.View>
+                );
+              })}
+            </Animated.View>
           </Animated.View>
         </View>
 
-        <View style={styles.stats}>
-          {stats.map((s, i) => (
-            <Animated.View key={s.label} entering={FadeInDown.delay(120 + i * 70).duration(400)} style={[styles.stat, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-              <Text style={[styles.statValue, { color: theme.fg }]}>{s.value}</Text>
-              <Text style={[styles.statLabel, { color: theme.muted }]}>{s.label}</Text>
-            </Animated.View>
-          ))}
-        </View>
-
-        {p ? (
-          <Animated.View entering={FadeInDown.delay(330).duration(400)} style={[styles.status, { backgroundColor: approved ? theme.goodSoft : theme.warnSoft }]}>
-            <View style={[styles.statusIcon, { backgroundColor: approved ? theme.good : theme.warn }]}>
-              {approved ? <BadgeCheck size={20} color={theme.surface} strokeWidth={2.4} /> : <Clock size={20} color={theme.surface} strokeWidth={2.4} />}
-            </View>
-            <View style={styles.flex}>
-              <Text style={[styles.statusTitle, { color: approved ? theme.good : theme.warn }]}>{APPROVAL[p.approvalStatus] ?? p.approvalStatus}</Text>
-              <Text style={[styles.statusNote, { color: theme.muted }]}>
-                {approved ? 'Verified partner. You can receive new jobs.' : p.approvalStatus === 'pending' ? 'Finish KYC, services and area so we can approve you.' : 'Contact support to know more.'}
-              </Text>
-            </View>
+        {p && !approved ? (
+          <Animated.View entering={FadeInDown.delay(330).duration(400)} style={[styles.status, { backgroundColor: theme.warnSoft }]}>
+            <Clock size={15} color={theme.warn} strokeWidth={2.2} />
+            <Text style={[styles.statusNote, { color: theme.muted }]}>
+              <Text style={{ color: theme.warn }}>{APPROVAL[p.approvalStatus] ?? p.approvalStatus}. </Text>
+              {p.approvalStatus === 'pending' ? 'Finish KYC, services and area so we can approve you.' : 'Contact support to know more.'}
+            </Text>
           </Animated.View>
         ) : null}
 
@@ -151,29 +183,20 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3 },
   edit: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 20 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20 },
   avatarRing: { padding: 0 },
-  avatar: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
   initials: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
-  name: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
+  name: { flexShrink: 1, fontSize: 19, fontWeight: '800', letterSpacing: -0.5 },
   note: { fontSize: 13, marginTop: 3, fontWeight: '500' },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 14, padding: 12, borderRadius: 16 },
-  statusIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  statusTitle: { fontSize: 14.5, fontWeight: '800' },
-  statusNote: { fontSize: 12.5, marginTop: 1 },
-  stats: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 20 },
-  stat: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderRadius: 18,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: '#0F1A52',
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  statValue: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
-  statLabel: { fontSize: 12, fontWeight: '600', marginTop: 2 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 14, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12 },
+  statusNote: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: '400' },
+  nameSkeleton: { gap: 8 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  circles: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  circle: { width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, overflow: 'hidden' },
+  circleHit: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: (CIRCLE - 19) / 2 },
+  openTitle: { fontSize: 14, fontWeight: '700', letterSpacing: -0.2 },
+  openNote: { fontSize: 11.5, marginTop: 1 },
   body: { paddingHorizontal: 16, paddingTop: 18, gap: 18 },
 });

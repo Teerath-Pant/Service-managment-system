@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { ChevronDown, ChevronRight, Headphones, Mail, Phone, type LucideIcon } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/shared/ui/screen-header';
+import { Bone, Skeleton } from '@/components/shared/ui/skeleton';
 import { Tap } from '@/components/shared/ui/tap';
 import { common } from '@/constants/colors';
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '@/constants/app';
@@ -32,7 +33,8 @@ export default function HelpScreen() {
   const { user, role } = useSessionUser();
   // Customers reach their tickets from each booking; partners have no booking page, so they see them here.
   const showTickets = !!user && role === 'partner';
-  const tickets = useMyTickets(showTickets).data?.items ?? [];
+  const ticketList = useMyTickets(showTickets);
+  const tickets = ticketList.data?.items ?? [];
   const contacts: { icon: LucideIcon; title: string; note: string; url: string }[] = [
     { icon: Phone, title: 'Call us', note: '8 AM to 10 PM, every day', url: `tel:${SUPPORT_PHONE}` },
     { icon: Mail, title: 'Email us', note: 'Reply within a day', url: `mailto:${SUPPORT_EMAIL}` },
@@ -80,7 +82,12 @@ export default function HelpScreen() {
                 Raise a ticket
               </Text>
             </View>
-            {tickets.length ? (
+            {ticketList.isLoading ? (
+              <Skeleton style={styles.ticketSkeleton}>
+                <Bone w="60%" h={14} inset />
+                <Bone w="35%" h={11} inset />
+              </Skeleton>
+            ) : tickets.length ? (
               tickets.map((t, i) => (
                 <Tap key={t.id} label={`${t.subject}, ${TICKET_LABEL[t.status]}`} role="link" onPress={() => router.push({ pathname: '/support/[id]', params: { id: t.id } })} to={0.98}>
                   {i ? <View style={[styles.divider, { backgroundColor: theme.bg }]} /> : null}
@@ -185,6 +192,7 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.8 },
   link: { fontSize: 13.5, fontWeight: '700' },
   empty: { paddingVertical: 14 },
+  ticketSkeleton: { gap: 8, paddingVertical: 14 },
   divider: { height: 1 },
   question: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16 },
   q: { flex: 1, fontSize: 14.5, fontWeight: '600', lineHeight: 20, letterSpacing: -0.1 },

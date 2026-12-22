@@ -1,20 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle } from 'react-native-svg';
-import { Camera, ShieldCheck } from 'lucide-react-native';
+import { Camera } from 'lucide-react-native';
 
 import { Tap } from '@/components/shared/ui/tap';
-import { APP_NAME } from '@/constants/app';
-import { promos } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { formatPhone } from '@/lib/shared/format';
 
-const COVER_H = 106;
 const AVATAR = 92;
 const INNER = AVATAR - 8;
-const BAND = promos.welcome;
 
 const initials = (name: string) =>
   name
@@ -26,22 +20,11 @@ const initials = (name: string) =>
 
 type Props = { name: string; phone: string; avatar: string | null; onPhotoPress: () => void };
 
-/** Dark cover band, the avatar overlapping it, and a live preview of name and number. */
+/** The avatar with a live preview of name and number beside it. */
 export function ProfileHero({ name, phone, avatar, onPhotoPress }: Props) {
   const theme = useTheme();
   return (
     <View>
-      <LinearGradient colors={BAND.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cover}>
-        <Svg width={260} height={260} style={styles.rings}>
-          <Circle cx={130} cy={130} r={128} stroke={BAND.ink} strokeOpacity={0.14} strokeWidth={1.5} fill="none" />
-          <Circle cx={130} cy={130} r={96} fill={BAND.ink} fillOpacity={0.07} />
-        </Svg>
-        <View style={styles.member}>
-          <ShieldCheck size={14} color={BAND.ink} strokeWidth={2.3} />
-          <Text style={[styles.memberText, { color: BAND.ink }]}>{APP_NAME} member</Text>
-        </View>
-      </LinearGradient>
-
       <View style={styles.row}>
         <Tap label="Change profile photo" onPress={onPhotoPress} to={0.95}>
           <View style={[styles.avatar, { backgroundColor: theme.bg }]}>
@@ -49,9 +32,9 @@ export function ProfileHero({ name, phone, avatar, onPhotoPress }: Props) {
               {avatar ? (
                 <Photo uri={avatar} tint={theme.field} />
               ) : (
-                <LinearGradient colors={BAND.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.inner, styles.center]}>
-                  <Text style={[styles.initials, { color: BAND.ink }]}>{initials(name)}</Text>
-                </LinearGradient>
+                <View style={[styles.inner, styles.center, { backgroundColor: theme.iconSoft }]}>
+                  <Text style={[styles.initials, { color: theme.icon }]}>{initials(name)}</Text>
+                </View>
               )}
             </Animated.View>
             <View style={[styles.badge, { backgroundColor: theme.bg }]}>
@@ -88,24 +71,7 @@ function Photo({ uri, tint }: { uri: string; tint: string }) {
 }
 
 const styles = StyleSheet.create({
-  cover: { height: COVER_H, overflow: 'hidden' },
-  rings: { position: 'absolute', right: -80, top: -90 },
-  member: {
-    position: 'absolute',
-    right: 12,
-    bottom: 12,
-    height: 28,
-    paddingHorizontal: 11,
-    borderRadius: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
-  },
-  memberText: { fontSize: 12.5, fontWeight: '600' },
-  row: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 16, marginTop: -AVATAR / 2 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12 },
   avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, alignItems: 'center', justifyContent: 'center' },
   inner: { width: INNER, height: INNER, borderRadius: INNER / 2, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
@@ -113,7 +79,7 @@ const styles = StyleSheet.create({
   initials: { fontSize: 30, fontWeight: '700', letterSpacing: 0.5 },
   badge: { position: 'absolute', right: -2, bottom: 0, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   badgeInner: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  identity: { flex: 1, marginLeft: 14, paddingBottom: 1 },
+  identity: { flex: 1, marginLeft: 14 },
   name: { fontSize: 19, lineHeight: 24, fontWeight: '800', letterSpacing: -0.4 },
   phone: { fontSize: 14, fontVariant: ['tabular-nums'] },
 });

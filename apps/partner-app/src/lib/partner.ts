@@ -94,9 +94,59 @@ export const useDeleteDocument = () => useMutation(P.deleteDocument.mutationOpti
 // ---- Bank ----
 export const useBankAccounts = () => useQuery(P.listBankAccounts.queryOptions());
 const refreshBank = invalidate(P.listBankAccounts.key());
-export const useAddBank = () => useMutation(P.addBankAccount.mutationOptions({ onSuccess: refreshBank }));
-export const useRemoveBank = () => useMutation(P.removeBankAccount.mutationOptions({ onSuccess: refreshBank }));
-export const useSetPrimaryBank = () => useMutation(P.setPrimaryBankAccount.mutationOptions({ onSuccess: refreshBank }));
+const bankKey = P.listBankAccounts.queryKey();
+
+/** Shows a change in the bank list right away; if the server says no, the list goes back as it was. */
+const optimisticBank = async (change: (list: BankAccount[]) => BankAccount[]) => {
+  await queryClient.cancelQueries({ queryKey: bankKey });
+  const before = queryClient.getQueryData<BankAccount[]>(bankKey);
+  queryClient.setQueryData<BankAccount[]>(bankKey, (list) => (list ? change(list) : list));
+  return { before };
+};
+const undoBank = (_error: unknown, _vars: unknown, ctx?: { before?: BankAccount[] }) => {
+  if (ctx?.before) queryClient.setQueryData(bankKey, ctx.before);
+};
+
+export const useAddBank = () =>
+  useMutation(
+    P.addBankAccount.mutationOptions({
+      // A stand-in row until the server's own arrives with the refresh (its id and dates replace these).
+      onMutate: (vars) =>
+        optimisticBank((list) => [
+          ...(vars.isPrimary ? list.map((b) => ({ ...b, isPrimary: false })) : list),
+          {
+            id: `adding-${vars.ifscCode}-${vars.accountNumber}`,
+            partnerId: list[0]?.partnerId ?? '',
+            accountHolderName: vars.accountHolderName,
+            accountNumber: vars.accountNumber,
+            ifscCode: vars.ifscCode,
+            bankName: vars.bankName,
+            isPrimary: !!vars.isPrimary,
+            verified: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        ]),
+      onError: undoBank,
+      onSettled: refreshBank,
+    }),
+  );
+export const useRemoveBank = () =>
+  useMutation(
+    P.removeBankAccount.mutationOptions({
+      onMutate: (vars) => optimisticBank((list) => list.filter((b) => b.id !== vars.id)),
+      onError: undoBank,
+      onSettled: refreshBank,
+    }),
+  );
+export const useSetPrimaryBank = () =>
+  useMutation(
+    P.setPrimaryBankAccount.mutationOptions({
+      onMutate: (vars) => optimisticBank((list) => list.map((b) => ({ ...b, isPrimary: b.id === vars.id }))),
+      onError: undoBank,
+      onSettled: refreshBank,
+    }),
+  );
 
 // ---- Availability ----
 export const DAYS: DayOfWeek[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -112,9 +162,52 @@ export const useSaveLocation = () => useMutation(P.updateLocation.mutationOption
 const S = rpc.partners.services;
 export const useMyServices = () => useQuery(S.list.queryOptions({ input: { page: 1, pageSize: 100 } }));
 const refreshServices = invalidate(S.key());
-export const useAddService = () => useMutation(S.add.mutationOptions({ onSuccess: refreshServices }));
-export const useToggleService = () => useMutation(S.toggleActive.mutationOptions({ onSuccess: refreshServices }));
-export const useRemoveService = () => useMutation(S.remove.mutationOptions({ onSuccess: refreshServices }));
+const servicesKey = S.list.queryKey({ input: { page: 1, pageSize: 100 } });
+type ServiceList = Out['partners']['services']['list'];
+
+/** Shows a change in the list right away; if the server says no, the list goes back as it was. */
+const optimistic = (change: (list: ServiceList) => ServiceList) => async () => {
+  await queryClient.cancelQueries({ queryKey: servicesKey });
+  const before = queryClient.getQueryData<ServiceList>(servicesKey);
+  queryClient.setQueryData<ServiceList>(servicesKey, (list) => (list ? change(list) : list));
+  return { before };
+};
+const undo = (_error: unknown, _vars: unknown, ctx?: { before?: ServiceList }) => {
+  if (ctx?.before) queryClient.setQueryData(servicesKey, ctx.before);
+};
+
+export const useAddService = () =>
+  useMutation(
+    S.add.mutationOptions({
+      // A stand-in row until the server's own arrives with the refresh (its id and dates replace these).
+      onMutate: (vars) =>
+        optimistic((list) => ({
+          ...list,
+          items: [
+            ...list.items,
+            { id: `adding-${vars.packageId}`, partnerId: list.items[0]?.partnerId ?? '', packageId: vars.packageId, customPrice: vars.customPrice == null ? null : String(vars.customPrice), isActive: true, createdAt: new Date(), updatedAt: new Date() },
+          ],
+        }))(),
+      onError: undo,
+      onSettled: refreshServices,
+    }),
+  );
+export const useToggleService = () =>
+  useMutation(
+    S.toggleActive.mutationOptions({
+      onMutate: (vars) => optimistic((list) => ({ ...list, items: list.items.map((i) => (i.id === vars.id ? { ...i, isActive: vars.isActive } : i)) }))(),
+      onError: undo,
+      onSettled: refreshServices,
+    }),
+  );
+export const useRemoveService = () =>
+  useMutation(
+    S.remove.mutationOptions({
+      onMutate: (vars) => optimistic((list) => ({ ...list, items: list.items.filter((i) => i.id !== vars.id) }))(),
+      onError: undo,
+      onSettled: refreshServices,
+    }),
+  );
 
 // ---- Reviews ----
 export const usePartnerReviews = (partnerId: string | undefined) =>

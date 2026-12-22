@@ -5,6 +5,7 @@ import { toast } from 'sonner-native';
 
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
 import { Button } from '@/components/shared/ui/button';
+import { FieldsSkeleton } from '@/components/shared/screen-skeletons';
 import { ScreenHeader, goBack } from '@/components/shared/ui/screen-header';
 import { TextField } from '@/components/shared/ui/text-field';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -17,7 +18,7 @@ export default function PartnerEditScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Personal details" />
-      {p ? <Form p={p} /> : null}
+      {p ? <Form p={p} /> : <FieldsSkeleton fields={5} />}
     </View>
   );
 }

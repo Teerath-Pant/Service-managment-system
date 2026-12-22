@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
-import Animated, { Easing, interpolateColor, FadeInDown, FadeInLeft, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, FadeInDown, FadeInLeft, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router, useFocusEffect } from 'expo-router';
 import { toast } from 'sonner-native';
-import { BellRing, BriefcaseBusiness, CalendarClock, Hand, MapPin, ShieldAlert, Wrench } from 'lucide-react-native';
+import { BellRing, BriefcaseBusiness, CalendarClock, MapPin, Power, ShieldAlert, Wrench } from 'lucide-react-native';
 
 import { Logo } from '@/components/shared/ui/logo';
 import { Button } from '@/components/shared/ui/button';
-import { Segmented } from '@/components/shared/ui/segmented';
 import { Tap } from '@/components/shared/ui/tap';
 import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -18,7 +17,6 @@ import { STATUS_LABEL } from '@/lib/shared/bookings';
 import { useAssignments, useMyPartner, usePastAssignments, useRespond, useToggleOnline, type Assignment } from '@/lib/partner';
 import { morePages } from '@/lib/shared/rpc';
 import { JobListSkeleton } from '@/components/partner/job-card-skeleton';
-import { Toggle } from '@/components/shared/toggle';
 import { StatusPill } from '@/components/shared/status-pill';
 import { dayLabel, money, timeLabel } from '@/lib/shared/format';
 
@@ -27,6 +25,30 @@ const TABS = [
   { key: 'active' as const, label: 'Active' },
   { key: 'past' as const, label: 'Past' },
 ];
+
+/** Underlined tabs with a small count beside each name. */
+function JobTabs({ tab, onChange, counts }: { tab: Tab; onChange: (t: Tab) => void; counts: Record<Tab, string | undefined> }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.tabs, { borderColor: theme.line }]}>
+      {TABS.map((t) => {
+        const on = t.key === tab;
+        return (
+          <Tap key={t.key} label={t.label} role="button" onPress={() => onChange(t.key)} to={0.97}>
+            <View style={[styles.tab, { borderColor: on ? theme.primary : 'transparent' }]}>
+              <Text style={[styles.tabText, { color: on ? theme.fg : theme.muted, fontWeight: on ? '700' : '600' }]}>{t.label}</Text>
+              {counts[t.key] !== undefined ? (
+                <View style={[styles.count, { backgroundColor: on ? theme.iconSoft : theme.field }]}>
+                  <Text style={[styles.countText, { color: on ? theme.icon : theme.muted }]}>{counts[t.key]}</Text>
+                </View>
+              ) : null}
+            </View>
+          </Tap>
+        );
+      })}
+    </View>
+  );
+}
 
 /** Partner home: online switch, job offers to accept or decline, and the jobs in hand. */
 export default function JobsScreen() {
@@ -45,15 +67,14 @@ export default function JobsScreen() {
   const [tab, setTab] = useState<Tab>('active');
   // Active: offers on top, then the soonest visit (sorted in useAssignments). Past: latest first, page by page.
   const active = useAssignments();
-  const past = usePastAssignments(tab === 'past');
+  // Loaded at once (one small page), so the Past tab can show its count before it is opened.
+  const past = usePastAssignments(true);
   const jobs = tab === 'active' ? active : past;
   const p = me.data;
   const approved = p?.approvalStatus === 'approved';
 
   const shown = jobs.data?.items ?? [];
   const mine = active.data?.items ?? [];
-  const offers = mine.filter((a) => a.status === 'assigned').length;
-  const inHand = mine.length - offers;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
@@ -68,7 +89,6 @@ export default function JobsScreen() {
                   {p.fullName.split(' ')[0]}
                 </Animated.Text>
               ) : null}
-              <Wave />
             </View>
             <Text role="heading" style={[styles.title, { color: common.white }]}>
               Your jobs
@@ -77,10 +97,6 @@ export default function JobsScreen() {
           {p ? (
             <OnlinePill on={p.onlineStatus} busy={online.isPending} onPress={() => online.mutate({ online: !p.onlineStatus })} />
           ) : null}
-        </View>
-        <View style={styles.stats}>
-          <Stat label="New offers" value={offers} hot={offers > 0} />
-          <Stat label="In progress" value={inHand} />
         </View>
       </View>
 
@@ -98,7 +114,11 @@ export default function JobsScreen() {
       ) : null}
 
       <View style={styles.switch}>
-        <Segmented options={TABS} value={tab} onChange={setTab} label="Job list" />
+        <JobTabs
+          tab={tab}
+          onChange={setTab}
+          counts={{ active: active.data ? String(mine.length) : undefined, past: past.data ? `${past.data.items.length}${past.hasNextPage ? '+' : ''}` : undefined }}
+        />
       </View>
 
       {jobs.isPending ? (
@@ -125,8 +145,8 @@ export default function JobsScreen() {
         />
       ) : (
         <View style={styles.empty}>
-          <View style={[styles.emptyIcon, { backgroundColor: theme.field }]}>
-            <BriefcaseBusiness size={30} color={theme.fg} strokeWidth={1.8} />
+          <View style={styles.emptyIcon}>
+            <BriefcaseBusiness size={40} color={theme.faint} strokeWidth={1.6} />
           </View>
           <Text style={[styles.emptyTitle, { color: theme.fg }]}>{tab === 'active' ? 'No jobs in hand' : 'No past jobs yet'}</Text>
           <Text style={[styles.emptyNote, { color: theme.muted }]}>
@@ -140,45 +160,30 @@ export default function JobsScreen() {
 
 const GREEN = '#22C55E';
 
-/** Online switch: the label and the toggle in one white capsule whose rim turns green when online. */
+const SW_W = 104;
+const SW_H = 40;
+const KNOB = SW_H - 8;
+
+/**
+ * Online switch: a pill that turns green when online, with a white knob that carries a power icon and slides across.
+ * The word sits on the side the knob has left.
+ */
 function OnlinePill({ on, busy, onPress }: { on: boolean; busy: boolean; onPress: () => void }) {
-  const theme = useTheme();
   const p = useSharedValue(on ? 1 : 0);
   useEffect(() => {
-    p.set(withTiming(on ? 1 : 0, { duration: 300 }));
+    p.set(withTiming(on ? 1 : 0, { duration: 260, easing: Easing.out(Easing.cubic) }));
   }, [on, p]);
-  const rim = useAnimatedStyle(() => ({ borderColor: interpolateColor(p.get(), [0, 1], ['rgba(255,255,255,0.0)', GREEN]) }));
+  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(p.get(), [0, 1], ['rgba(255,255,255,0.28)', GREEN]) }));
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.get() * (SW_W - KNOB - 8) }] }));
   return (
     <Pressable role="switch" aria-checked={on} aria-label="Online for new jobs" disabled={busy} onPress={onPress} style={{ opacity: busy ? 0.6 : 1 }}>
-      <Animated.View style={[styles.online, { backgroundColor: theme.surface }, rim]}>
-        <Text style={[styles.onlineText, { color: on ? theme.good : theme.muted }]}>{on ? 'Online' : 'Offline'}</Text>
-        <Toggle on={on} />
+      <Animated.View style={[styles.sw, track]}>
+        <Text style={[styles.swText, on ? styles.swLeft : styles.swRight]}>{on ? 'Online' : 'Offline'}</Text>
+        <Animated.View style={[styles.knob, knob]}>
+          <Power size={18} color={on ? GREEN : '#6B7280'} strokeWidth={2.8} />
+        </Animated.View>
       </Animated.View>
     </Pressable>
-  );
-}
-
-/** Waving hand: swings a few times after the screen opens, then rests. */
-function Wave() {
-  const r = useSharedValue(0);
-  useEffect(() => {
-    const t = { duration: 140, easing: Easing.inOut(Easing.quad) };
-    r.set(withDelay(600, withSequence(withTiming(20, t), withRepeat(withSequence(withTiming(-14, t), withTiming(20, t)), 4, false), withTiming(0, t))));
-  }, [r]);
-  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.get()}deg` }] }));
-  return (
-    <Animated.View aria-hidden style={[styles.wave, style]}>
-      <Hand size={18} color="#FFD84D" strokeWidth={2.4} />
-    </Animated.View>
-  );
-}
-
-function Stat({ label, value, hot }: { label: string; value: number; hot?: boolean }) {
-  return (
-    <View style={[styles.stat, { backgroundColor: hot ? common.white : common.onHeadFill }]}>
-      <Text style={[styles.statValue, { color: hot ? '#2952FE' : common.white }]}>{value}</Text>
-      <Text style={[styles.statLabel, { color: hot ? '#2952FE' : common.onHeadMuted }]}>{label}</Text>
-    </View>
   );
 }
 
@@ -202,7 +207,7 @@ function JobCard({ job: a }: { job: Assignment }) {
       onPress={() => router.push({ pathname: '/partner/job/[id]', params: { id: a.bookingId } })}
       to={0.98}
     >
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: offer ? theme.brand : theme.line }]}>
+      <View style={[styles.card, { backgroundColor: theme.surface }]}>
         {offer ? (
           <View style={[styles.ribbon, { backgroundColor: theme.brandSoft }]}>
             <BellRing size={13} color={theme.brandInk} strokeWidth={2.4} />
@@ -272,25 +277,27 @@ const styles = StyleSheet.create({
   greet: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   hello: { fontSize: 15, fontWeight: '600' },
   helloName: { fontSize: 15, fontWeight: '800' },
-  wave: { transformOrigin: 'bottom right' },
   title: { fontSize: 30, fontWeight: '800', letterSpacing: -1, marginTop: 2 },
-  online: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, paddingLeft: 14, paddingRight: 6, borderRadius: 22, borderWidth: 2 },
-  onlineText: { fontSize: 13.5, fontWeight: '700' },
-  stats: { flexDirection: 'row', gap: 10, marginTop: 18 },
-  stat: { flex: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
-  statValue: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
-  statLabel: { fontSize: 12.5, fontWeight: '600', marginTop: 1 },
+  sw: { width: SW_W, height: SW_H, borderRadius: SW_H / 2, padding: 4, justifyContent: 'center' },
+  swText: { position: 'absolute', color: common.white, fontSize: 12.5, fontWeight: '700' },
+  swLeft: { left: 16 },
+  swRight: { right: 16 },
+  knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: common.white, alignItems: 'center', justifyContent: 'center', shadowColor: common.shadow, shadowOpacity: 0.2, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
   banner: { flexDirection: 'row', gap: 10, marginHorizontal: 16, marginTop: 14, padding: 12, borderRadius: 14 },
   bannerText: { flex: 1, fontSize: 13.5, lineHeight: 19 },
-  switch: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
+  switch: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 4 },
+  tabs: { flexDirection: 'row', gap: 24, borderBottomWidth: StyleSheet.hairlineWidth },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, borderBottomWidth: 2, marginBottom: -StyleSheet.hairlineWidth },
+  tabText: { fontSize: 15 },
+  count: { minWidth: 22, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  countText: { fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
   more: { marginVertical: 16 },
-  list: { padding: 16, paddingBottom: 24 },
+  list: { paddingHorizontal: 10, paddingTop: 12, paddingBottom: 24 },
   gap: { height: 14 },
   card: {
     borderRadius: 22,
-    padding: 14,
+    padding: 12,
     gap: 12,
-    borderWidth: StyleSheet.hairlineWidth,
     shadowColor: '#0F1A52',
     shadowOpacity: 0.08,
     shadowRadius: 14,
