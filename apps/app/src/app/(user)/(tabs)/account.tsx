@@ -11,7 +11,7 @@ import { AddressSheet } from '@/components/user/address-sheet';
 import { Button } from '@/components/shared/ui/button';
 import { Tap } from '@/components/shared/ui/tap';
 import { APP_NAME } from '@/constants/app';
-import { LogoMark } from '@/components/shared/ui/logo';
+import { Logo } from '@/components/shared/ui/logo';
 import { common } from '@/constants/colors';
 import { useUnreadCount } from '@/lib/shared/notifications';
 import { PullScrollView } from '@/components/user/pull-scroll-view';
@@ -102,7 +102,7 @@ export default function AccountScreen() {
           </View>
         )}
         <View style={styles.brand}>
-          <LogoMark size={22} />
+          <Logo height={26} />
           <Text style={[styles.version, { color: theme.faint }]}>
             {APP_NAME} v{Constants.expoConfig?.version ?? '1.0.0'} · Made in India
           </Text>
