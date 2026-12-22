@@ -10,6 +10,7 @@ import * as Location from 'expo-location';
 import { Camera, Phone, UserRound } from 'lucide-react-native';
 
 import { DirectionsButton } from '@/components/partner/directions-button';
+import { START_CODE_LENGTH, StartCode } from '@/components/partner/start-code';
 import { DetailSkeleton } from '@/components/shared/screen-skeletons';
 import { PhotoViewer } from '@/components/shared/photo-viewer';
 import { FormScrollView } from '@/components/shared/ui/form-scroll-view';
@@ -22,7 +23,7 @@ import { useTheme } from '@/lib/shared/use-theme';
 import { imageUri } from '@/lib/shared/catalog';
 import { pickImage } from '@/lib/shared/image';
 import { currentPosition } from '@/lib/shared/location';
-import { MAX_BEFORE_PHOTOS, NEXT_STEP, usePartnerJob, useSubmitReport, useUpdateJobStatus, useUploadJobImage } from '@/lib/partner';
+import { MAX_BEFORE_PHOTOS, NEXT_STEP, usePartnerJob, useStartOtpStatus, useSubmitReport, useUpdateJobStatus, useUploadJobImage } from '@/lib/partner';
 import { StatusTimeline } from '@/components/shared/status-timeline';
 import { OrderLines } from '@/components/shared/order-lines';
 import { dayLabel, money, shortDate, timeLabel } from '@/lib/shared/format';
@@ -40,10 +41,14 @@ export default function PartnerJobScreen() {
   const upload = useUploadJobImage();
   const report = useSubmitReport();
   const [description, setDescription] = useState('');
+  // What the customer told the partner, once the job asks for a start code.
+  const [startCode, setStartCode] = useState('');
   const [viewing, setViewing] = useState<string | null>(null);
   // Marking "arrived" first reads the phone's position: the server checks it is at the customer's address.
   const [locating, setLocating] = useState(false);
   const j = job.data;
+  // Asked for only once the partner has arrived; the server says whether the start code is switched on.
+  const otp = useStartOtpStatus(id, j?.status === 'partner_arrived');
 
   if (job.isError) return <Redirect href="/partner" />;
   if (!j) {
@@ -66,6 +71,8 @@ export default function PartnerJobScreen() {
   const reportSent = !!j.partnerReportSentAt;
   const beforeCount = j.images.filter((img) => img.type === 'before').length;
   const needsReport = j.status === 'partner_arrived' && !reportSent;
+  const askCode = j.status === 'partner_arrived' && reportSent && !!otp.data?.required;
+  const needsCode = askCode && (startCode.length !== START_CODE_LENGTH || !otp.data?.sent);
   // Before photos are locked once the report is sent.
   const canAddPhoto = j.assignment.status === 'accepted' && j.status !== 'cancelled' && (photoType !== 'before' || (!reportSent && beforeCount < MAX_BEFORE_PHOTOS));
   const items = j.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
@@ -104,7 +111,17 @@ export default function PartnerJobScreen() {
         setLocating(false);
       }
     }
-    step.mutate({ bookingId: j.id, status: next.status, ...(location ? { location } : {}) }, { onSuccess: () => toast.success(next.status === 'completed' ? 'Job done. Collect the payment.' : 'Status updated') });
+    step.mutate(
+      { bookingId: j.id, status: next.status, ...(location ? { location } : {}), ...(askCode ? { otp: startCode } : {}) },
+      {
+        onSuccess: () => toast.success(next.status === 'completed' ? 'Job done. Collect the payment.' : 'Status updated'),
+        // A wrong code counts against the tries: clear it and read how many are left.
+        onError: () => {
+          setStartCode('');
+          void otp.refetch();
+        },
+      },
+    );
   };
 
   return (
@@ -202,14 +219,20 @@ export default function PartnerJobScreen() {
             <Text style={[styles.body, { color: theme.fg }]}>{j.partnerReport ?? ''}</Text>
           </CartSection>
         ) : null}
+
+        {askCode && otp.data ? (
+          <CartSection title="Start code" delay={300}>
+            <StartCode bookingId={j.id} status={otp.data} code={startCode} onChange={setStartCode} />
+          </CartSection>
+        ) : null}
       </FormScrollView>
 
       {next ? (
         // Pinned like the cart's bar; rides the keyboard while the report is being typed.
         <KeyboardStickyView style={[styles.bar, { paddingBottom: insets.bottom + 12, backgroundColor: theme.surface, shadowColor: theme.fg }]}>
-          <Tap label={needsReport ? 'Send the report to start' : next.label} onPress={() => void moveOn()} disabled={needsReport || step.isPending || locating} to={0.97}>
-            <View style={[styles.go, { backgroundColor: theme.good, opacity: needsReport ? 0.45 : 1 }]}>
-              {step.isPending || locating ? <ActivityIndicator color={common.white} /> : <Text style={styles.goText}>{needsReport ? 'Send the report to start' : next.label}</Text>}
+          <Tap label={needsReport ? 'Send the report to start' : needsCode ? 'Enter the start code' : next.label} onPress={() => void moveOn()} disabled={needsReport || needsCode || step.isPending || locating} to={0.97}>
+            <View style={[styles.go, { backgroundColor: theme.good, opacity: needsReport || needsCode ? 0.45 : 1 }]}>
+              {step.isPending || locating ? <ActivityIndicator color={common.white} /> : <Text style={styles.goText}>{needsReport ? 'Send the report to start' : needsCode ? 'Enter the start code' : next.label}</Text>}
             </View>
           </Tap>
         </KeyboardStickyView>

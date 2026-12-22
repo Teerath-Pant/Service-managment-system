@@ -125,6 +125,13 @@ export const useBookByCart = () =>
   );
 
 // ponytail: polls every 30s while the visit is open; switch to push notifications when the server sends them.
+/**
+ * The code the customer tells the professional at the door. The server hands it out only while the professional
+ * has arrived, so it is asked for then, and again every few seconds in case a new one was sent or it was used.
+ */
+export const useStartCode = (id: string, arrived: boolean) =>
+  useQuery({ ...rpc.bookings.getStartOtp.queryOptions({ input: { id } }), enabled: arrived, refetchInterval: 8_000 });
+
 export const useMyBooking = (id: string) =>
   useQuery({
     ...rpc.bookings.getMyBookingById.queryOptions({ input: { id } }),

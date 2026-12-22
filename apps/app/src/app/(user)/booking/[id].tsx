@@ -23,6 +23,7 @@ import { CANCELLABLE, PARTNER_ON_JOB, RESCHEDULABLE, UPCOMING, useBookingReview,
 import { ReviewCard } from '@/components/user/bookings/review-card';
 import { BookAgainSheet } from '@/components/user/bookings/book-again-sheet';
 import { PartnerLocationCard } from '@/components/user/bookings/partner-location-card';
+import { StartCodeCard } from '@/components/user/bookings/start-code-card';
 import { ProAssignedCard } from '@/components/user/bookings/pro-assigned-card';
 import { RescheduleSheet } from '@/components/user/bookings/reschedule-sheet';
 import { StatusTimeline } from '@/components/shared/status-timeline';
@@ -107,6 +108,7 @@ export default function BookingScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: (actions.length ? ACTION_BAR_H + insets.bottom : 0) + 24 }]}
         refreshControl={<ThemedRefreshControl onRefresh={booking.refetch} />}
       >
+        <StartCodeCard bookingId={b.id} arrived={b.status === 'partner_arrived'} />
         {upcoming && b.partner ? (
           <ProAssignedCard
             partner={b.partner}
