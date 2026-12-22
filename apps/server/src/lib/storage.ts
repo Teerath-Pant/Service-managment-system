@@ -97,6 +97,12 @@ export const storage = {
     }
   },
 
+  /** The key of a file in the public bucket, from the URL `uploadPublic` gave (null: not ours). */
+  publicKeyOf(url: string): string | null {
+    const prefix = `${env.GARAGE_CDN_URL}/`;
+    return url.startsWith(prefix) ? url.slice(prefix.length) : null;
+  },
+
   async delete(key: string, bucket: "public" | "private") {
     await s3.send(
       new DeleteObjectCommand({ Bucket: bucketFor(bucket), Key: key })

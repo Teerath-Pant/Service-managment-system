@@ -17,5 +17,8 @@ export const bookingImageOutputSchema = z.object({
   updatedAt: z.date(),
 });
 
+/** The partner takes back a photo they uploaded by mistake. */
+export const deleteBookingImageSchema = z.object({ imageId: z.uuid() });
+
 export type UploadBookingImageInput = z.input<typeof uploadBookingImageSchema>;
 export type BookingImageOutput = z.output<typeof bookingImageOutputSchema>;

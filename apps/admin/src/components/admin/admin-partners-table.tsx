@@ -281,6 +281,9 @@ const AdminPartnersTable = () => {
                   Phone
                 </th>
                 <th className="px-3.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Franchise
+                </th>
+                <th className="px-3.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Rating
                 </th>
                 <th className="px-3.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -301,7 +304,7 @@ const AdminPartnersTable = () => {
               {isLoading && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-12 text-center text-sm text-slate-400"
                   >
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -344,6 +347,15 @@ const AdminPartnersTable = () => {
                     </td>
                     <td className="px-3.5 py-3.5 text-sm font-medium text-slate-600">
                       {partner.phone}
+                    </td>
+                    <td className="px-3.5 py-3.5 text-sm">
+                      {partner.franchiseName === null ? (
+                        <span className="text-slate-400">—</span>
+                      ) : (
+                        <span className="inline-flex max-w-40 truncate rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-800">
+                          {partner.franchiseName}
+                        </span>
+                      )}
                     </td>
                     <td className="px-3.5 py-3.5 text-sm font-semibold text-slate-700">
                       <span className="inline-flex items-center gap-1">
@@ -402,7 +414,7 @@ const AdminPartnersTable = () => {
               {!isLoading && visiblePartners.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-10 text-center text-sm font-medium text-slate-400"
                   >
                     No partners found matching your criteria.

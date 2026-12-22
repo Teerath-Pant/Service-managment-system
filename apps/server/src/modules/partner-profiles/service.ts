@@ -3,6 +3,7 @@ import { auth, signupContext } from "@repo/auth";
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
 import {
+  franchises,
   partnerProfiles,
   platformSettings,
   partnerDocuments,
@@ -655,9 +656,11 @@ export const PartnerProfileService = {
           onlineStatus: partnerProfiles.onlineStatus,
           name: users.name,
           email: users.email,
+          franchiseName: franchises.name,
         })
         .from(partnerProfiles)
         .innerJoin(users, eq(partnerProfiles.userId, users.id))
+        .leftJoin(franchises, eq(franchises.id, partnerProfiles.franchiseId))
         .where(where)
         .orderBy(desc(partnerProfiles.createdAt)),
       countQuery: db

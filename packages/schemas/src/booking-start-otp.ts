@@ -22,13 +22,4 @@ export const startOtpStatusOutputSchema = z.object({
   resendsLeft: z.number().int(),
 });
 
-/** For the customer: the code to tell the partner. */
-export const customerStartOtpOutputSchema = z.object({
-  enabled: z.boolean(),
-  /** null: no code now (not sent yet, used, or expired). */
-  code: z.string().nullable(),
-  expiresAt: z.date().nullable(),
-});
-
 export type StartOtpStatusOutput = z.output<typeof startOtpStatusOutputSchema>;
-export type CustomerStartOtpOutput = z.output<typeof customerStartOtpOutputSchema>;

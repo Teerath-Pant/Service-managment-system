@@ -127,6 +127,9 @@ const AdminCustomersTable = () => {
                   Email
                 </th>
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Franchise
+                </th>
+                <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Gender
                 </th>
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -144,7 +147,7 @@ const AdminCustomersTable = () => {
               {isLoading && (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="py-12 text-center text-sm text-slate-400"
                   >
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -177,6 +180,20 @@ const AdminCustomersTable = () => {
                     </td>
                     <td className="px-4 py-3.5 text-sm text-slate-600">
                       {customer.email}
+                    </td>
+                    <td className="px-4 py-3.5 text-sm">
+                      {customer.franchiseName === null ? (
+                        <span
+                          title="No address yet, or no franchise serves the pincode"
+                          className="text-xs text-slate-400"
+                        >
+                          Not in an area
+                        </span>
+                      ) : (
+                        <span className="inline-flex max-w-40 truncate rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-800">
+                          {customer.franchiseName}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 text-sm text-slate-600">
                       {formatGender(customer.gender)}
@@ -223,7 +240,7 @@ const AdminCustomersTable = () => {
               {!isLoading && visibleCustomers.length === 0 && (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="py-10 text-center text-sm font-medium text-slate-400"
                   >
                     No customers found matching your criteria.

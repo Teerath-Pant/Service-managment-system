@@ -95,6 +95,8 @@ import type { SQL } from "drizzle-orm";
 
 import { recordEarning, reverseEarning } from "@/lib/earnings";
 import { assertPackagesVisible } from "@/lib/catalog-scope";
+import { logger } from "@/lib/logger";
+import { storage } from "@/lib/storage";
 import { assertPackagesEnabled } from "@/lib/franchise-services";
 import { dayLabel, partnersOffOn, weekdayInIndia } from "@/lib/partner-schedule";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
@@ -1561,6 +1563,89 @@ export const BookingService = {
     }
 
     return image;
+  },
+
+  /**
+   * The partner takes back a photo they uploaded by mistake: a before photo until the report
+   * goes to admin, an after photo while the job is in progress. Never the customer's photos.
+   */
+  deleteImage: async (imageId: string, userId: string): Promise<{ ok: true }> => {
+    const partner = await db.query.partnerProfiles.findFirst({
+      where: { userId },
+      columns: { id: true },
+    });
+    if (!partner) {
+      throw new DatabaseError(
+        "Partner profile not found",
+        "NOT_FOUND",
+        "partnerProfiles"
+      );
+    }
+
+    const [image] = await db
+      .select()
+      .from(bookingImages)
+      .where(eq(bookingImages.id, imageId))
+      .limit(1);
+    if (!image) {
+      throw new DatabaseError("Photo not found", "NOT_FOUND", "bookingImages");
+    }
+
+    const assignment = await db.query.bookingAssignments.findFirst({
+      where: {
+        bookingId: image.bookingId,
+        partnerId: partner.id,
+        status: BookingAssignmentStatus.accepted,
+      },
+    });
+    if (!assignment || image.uploadedBy !== userId) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "You can only remove photos you uploaded for your own job",
+      });
+    }
+
+    const booking = await db.query.bookings.findFirst({
+      where: { id: image.bookingId },
+      columns: { status: true, partnerReportSentAt: true },
+    });
+    if (!booking) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    if (image.type === "before") {
+      if (
+        booking.partnerReportSentAt !== null ||
+        booking.status !== BookingStatus.partner_arrived
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Before photos were already sent to admin and cannot be removed",
+        });
+      }
+    } else if (image.type === "after") {
+      if (booking.status !== BookingStatus.in_progress) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "After photos can only be removed while the job is in progress",
+        });
+      }
+    } else {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "This photo cannot be removed",
+      });
+    }
+
+    await db.delete(bookingImages).where(eq(bookingImages.id, image.id));
+
+    // The file goes too. A failure here leaves only an unlinked file, so it is logged, not thrown.
+    const key = storage.publicKeyOf(image.imageUrl);
+    if (key !== null) {
+      try {
+        await storage.delete(key, "public");
+      } catch (error) {
+        logger.error("[bookings] could not delete a removed photo from storage", error);
+      }
+    }
+
+    return { ok: true };
   },
 
   /** Partner sends the before photos and the problem description to the admin panel. */

@@ -16,6 +16,7 @@ import {
 } from "@repo/schemas/booking-cancellation";
 import {
   bookingImageOutputSchema,
+  deleteBookingImageSchema,
   uploadBookingImageSchema,
 } from "@repo/schemas/booking-image";
 import {
@@ -23,7 +24,6 @@ import {
   rescheduleBookingSchema,
 } from "@repo/schemas/booking-reschedule";
 import {
-  customerStartOtpOutputSchema,
   resendStartOtpSchema,
   startOtpStatusOutputSchema,
 } from "@repo/schemas/booking-start-otp";
@@ -73,8 +73,6 @@ export const bookingsContract = {
   getAssignedPartnerLocation: oc
     .input(idInputSchema)
     .output(assignedPartnerLocationOutputSchema),
-  // The code to tell the partner once they are at the door (only the booking's customer).
-  getStartOtp: oc.input(idInputSchema).output(customerStartOtpOutputSchema),
   choosePartner: oc
     .input(assignPartnerSchema)
     .output(bookingAssignmentOutputSchema),
@@ -112,6 +110,10 @@ export const bookingsContract = {
   updateImage: oc
     .input(uploadBookingImageSchema)
     .output(bookingImageOutputSchema),
+  // A before photo until the report goes to admin, an after photo until the job is done.
+  deleteImage: oc
+    .input(deleteBookingImageSchema)
+    .output(z.object({ ok: z.literal(true) })),
 
   // Admin
   listAll: oc
