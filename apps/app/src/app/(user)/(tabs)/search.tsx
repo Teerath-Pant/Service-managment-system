@@ -45,7 +45,9 @@ export default function SearchScreen() {
 
   // Phones get 3 columns; wider screens fit more, with tiles never narrower than about 110.
   const cols = Math.min(6, Math.max(3, Math.floor((width - 32 + 10) / 120)));
-  const tileW = (width - 32 - (cols - 1) * 10) / cols;
+  // Rounded down to a whole dp: tiles that add up to exactly the row's width can come out a hair too wide
+  // on some phones (their pixel density), and the last one then drops to the next row, leaving a blank column.
+  const tileW = Math.floor((width - 32 - (cols - 1) * 10) / cols);
   const { term, results, matchedCategories, isPending } = useSearch(query);
 
   return (
