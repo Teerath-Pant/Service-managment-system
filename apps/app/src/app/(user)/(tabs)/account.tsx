@@ -16,7 +16,6 @@ import { common } from '@/constants/colors';
 import { useUnreadCount } from '@/lib/shared/notifications';
 import { PullScrollView } from '@/components/user/pull-scroll-view';
 import { useTheme } from '@/lib/shared/use-theme';
-import { useBookingCount, useUpcomingBookings } from '@/lib/shared/bookings';
 import { MenuGroup } from '@/components/shared/menu-group';
 import { useAppStore } from '@/lib/shared/app-store';
 import { useWalletBalance } from '@/lib/user/wallet';
@@ -26,21 +25,12 @@ export default function AccountScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user, address, addresses, setAddressId } = useAppStore();
-  // Counts from the server's totals, so bookings on pages never loaded still count.
-  const total = useBookingCount(undefined, !!user);
-  const completed = useBookingCount(['completed'], !!user);
-  const upcoming = useUpcomingBookings(!!user).data?.items.length ?? 0;
   const wallet = useWalletBalance().data;
   const unread = useUnreadCount();
   const [addressSheet, setAddressSheet] = useState(false);
 
   const name = user?.name.trim();
   const initials = name ? name.split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join('') : '';
-  const stats = [
-    { label: 'Bookings', value: total },
-    { label: 'Upcoming', value: upcoming },
-    { label: 'Completed', value: completed },
-  ];
   const card = styles.card;
 
   return (
@@ -85,15 +75,6 @@ export default function AccountScreen() {
             <ChevronRight size={18} color={theme.faint} strokeWidth={2.4} />
           </View>
         </Tap>
-
-        <View style={[card, styles.stats]}>
-          {stats.map((s, i) => (
-            <View key={s.label} style={[styles.stat, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: theme.line }]}>
-              <Text style={[styles.statValue, { color: theme.fg }]}>{s.value}</Text>
-              <Text style={[styles.statLabel, { color: theme.muted }]}>{s.label}</Text>
-            </View>
-          ))}
-        </View>
 
         <MenuGroup
           ink
@@ -159,10 +140,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
   phone: { fontSize: 13.5, marginTop: 3, fontVariant: ['tabular-nums'] },
   edit: { fontSize: 13, fontWeight: '700', marginTop: 4 },
-  stats: { flexDirection: 'row', paddingHorizontal: 0 },
-  stat: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  statLabel: { fontSize: 12.5, marginTop: 2 },
   action: { marginTop: 4 },
   brand: { alignItems: 'center', gap: 8 },
   version: { fontSize: 12, textAlign: 'center' },

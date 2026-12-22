@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { STATUS_LABEL, UPCOMING, type BookingStatus } from '@/lib/shared/bookings';
 
@@ -7,26 +8,26 @@ import { STATUS_LABEL, UPCOMING, type BookingStatus } from '@/lib/shared/booking
 export function StatusPill({ status, small }: { status: BookingStatus; small?: boolean }) {
   const theme = useTheme();
   // Waiting on a professional reads amber; booked and on the way, green.
-  const [color, bg] =
+  const bg =
     status === 'pending' || status === 'assigned'
-      ? [theme.warn, theme.warnSoft]
+      ? theme.warn
       : UPCOMING.includes(status)
-        ? [theme.good, theme.goodSoft]
+        ? theme.good
         : status === 'completed'
-          ? [theme.done, theme.doneSoft]
+          ? theme.done
           : status === 'cancelled' || status === 'refunded'
-            ? [theme.danger, theme.dangerSoft]
-            : [theme.muted, theme.field];
+            ? theme.danger
+            : theme.muted;
   return (
     <View style={[styles.pill, small && styles.pillSmall, { backgroundColor: bg }]}>
-      <Text style={[styles.label, small && styles.labelSmall, { color }]}>{STATUS_LABEL[status]}</Text>
+      <Text style={[styles.label, small && styles.labelSmall]}>{STATUS_LABEL[status]}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  pill: { justifyContent: 'center', height: 26, paddingHorizontal: 10, borderRadius: 13, alignSelf: 'flex-start' },
-  pillSmall: { height: 20, paddingHorizontal: 8, borderRadius: 10 },
-  label: { fontSize: 12, fontWeight: '700' },
-  labelSmall: { fontSize: 10.5 },
+  pill: { justifyContent: 'center', height: 26, paddingHorizontal: 10, borderRadius: 6, alignSelf: 'flex-start' },
+  pillSmall: { height: 22, paddingHorizontal: 8, borderRadius: 5 },
+  label: { color: common.white, fontSize: 12.5, fontWeight: '600', letterSpacing: 0.1 },
+  labelSmall: { fontSize: 11.5 },
 });

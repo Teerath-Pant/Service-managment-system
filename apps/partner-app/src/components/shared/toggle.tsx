@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
@@ -14,7 +14,14 @@ export function Toggle({ on }: { on: boolean }) {
   const p = useSharedValue(on ? 1 : 0);
   const stretch = useSharedValue(0);
 
+  const mounted = useRef(false);
+
   useEffect(() => {
+    // The first paint already shows the right state; a list of switches must not all animate when it opens.
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
     p.set(withTiming(on ? 1 : 0, { duration: 240, easing: Easing.out(Easing.cubic) }));
     stretch.set(withSequence(withTiming(1, { duration: 110 }), withTiming(0, { duration: 200, easing: Easing.out(Easing.back(2)) })));
   }, [on, p, stretch]);

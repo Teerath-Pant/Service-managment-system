@@ -19,7 +19,7 @@
       "package": "com.chris_903.odynowpartner"
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

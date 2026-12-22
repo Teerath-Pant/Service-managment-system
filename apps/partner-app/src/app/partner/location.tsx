@@ -9,6 +9,7 @@ import { AreaMap } from '@/components/shared/area-map';
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
 import { Button } from '@/components/shared/ui/button';
 import { Chips } from '@/components/shared/ui/chips';
+import { MapFormSkeleton } from '@/components/shared/screen-skeletons';
 import { ScreenHeader, goBack } from '@/components/shared/ui/screen-header';
 import { useTheme } from '@/lib/shared/use-theme';
 import { currentPosition } from '@/lib/shared/location';
@@ -18,7 +19,14 @@ import { RADII, usePartnerLocation, useSaveLocation } from '@/lib/partner';
 export default function LocationScreen() {
   const theme = useTheme();
   const saved = usePartnerLocation();
-  if (saved.isPending) return <View style={[styles.screen, { backgroundColor: theme.bg }]} />;
+  if (saved.isPending) {
+    return (
+      <View style={[styles.screen, { backgroundColor: theme.bg }]}>
+        <ScreenHeader title="Service area" />
+        <MapFormSkeleton />
+      </View>
+    );
+  }
   return <Form initial={saved.data ?? null} />;
 }
 

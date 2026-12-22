@@ -128,6 +128,56 @@ export function FormSkeleton({ fields = 4 }: { fields?: number }) {
   );
 }
 
+/** Cards in a column, each with a title, a note and a small control on the right: bank accounts, documents, services. */
+export function CardListSkeleton({ count = 3 }: { count?: number }) {
+  const theme = useTheme();
+  return (
+    <Skeleton style={styles.cardList}>
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={[styles.listCard, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+          <View style={[styles.flex, styles.lines]}>
+            <Bone w="55%" h={15} />
+            <Bone w="80%" h={12} />
+          </View>
+          <Bone w={44} h={24} round />
+        </View>
+      ))}
+    </Skeleton>
+  );
+}
+
+/** Labelled fields one under the other: personal details. */
+export function FieldsSkeleton({ fields = 5 }: { fields?: number }) {
+  return (
+    <Skeleton style={styles.form}>
+      {Array.from({ length: fields }, (_, i) => (
+        <View key={i} style={styles.lines}>
+          <Bone w={90} h={11} />
+          <Bone w="100%" h={54} r={14} />
+        </View>
+      ))}
+    </Skeleton>
+  );
+}
+
+/** A map, a row of radius chips and a note: the service area page. */
+export function MapFormSkeleton() {
+  return (
+    <Skeleton style={styles.form}>
+      <Bone w="100%" h={280} r={18} />
+      <View style={styles.lines}>
+        <Bone w={110} h={11} />
+        <View style={styles.chips}>
+          {[0, 1, 2, 3].map((i) => (
+            <Bone key={i} w={64} h={36} round />
+          ))}
+        </View>
+      </View>
+      <Bone w="100%" h={44} r={14} />
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   below: { marginTop: 7 },
@@ -147,4 +197,7 @@ const styles = StyleSheet.create({
   // Address form: 16 padding, 16 between groups.
   form: { padding: 16, gap: 16 },
   chips: { flexDirection: 'row', gap: 8 },
+  // Bank, document and service cards: 16 padding (4 on top), 12 between cards.
+  cardList: { padding: 16, paddingTop: 4, gap: 12 },
+  listCard: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 1, padding: 14 },
 });

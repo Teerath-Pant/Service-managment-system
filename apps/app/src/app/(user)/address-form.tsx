@@ -1,12 +1,16 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import { toast } from 'sonner-native';
-import { Briefcase, Check, House, LocateFixed, MapPin } from 'lucide-react-native';
+import { Briefcase, House, MapPin } from 'lucide-react-native';
 
 import { BottomBar } from '@/components/shared/ui/bottom-bar';
+import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
+import { PinDrop } from '@/components/user/pin-drop';
+import { brand, common } from '@/constants/colors';
 import { Button } from '@/components/shared/ui/button';
 import { ScreenHeader, goBack } from '@/components/shared/ui/screen-header';
 import { Segmented } from '@/components/shared/ui/segmented';
@@ -29,6 +33,35 @@ const KINDS = [
 type Kind = (typeof KINDS)[number]['key'];
 
 type Coords = { latitude: string; longitude: string };
+
+/** The streets drawn behind the pin in the location sheet. */
+const ROADS = [
+  { top: 30, left: -20, width: 260, transform: [{ rotate: '-12deg' }] },
+  { bottom: 26, left: -30, width: 460, transform: [{ rotate: '5deg' }] },
+  { top: 68, left: 10, width: 200, transform: [{ rotate: '68deg' }] },
+  { top: 72, right: -24, width: 190, transform: [{ rotate: '-55deg' }] },
+];
+
+/** A pin in a white dot that hops, with a ring spreading from it. Still with reduced motion. */
+function LivePin() {
+  const reduced = useReducedMotion();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (!reduced) t.set(withRepeat(withTiming(1, { duration: 1300, easing: Easing.out(Easing.quad) }), -1));
+  }, [reduced, t]);
+  const ring = useAnimatedStyle(() => ({ opacity: t.get() === 0 ? 0 : 0.8 * (1 - t.get()), transform: [{ scale: 1 + 0.8 * t.get() }] }));
+  const hop = useAnimatedStyle(() => ({ transform: [{ translateY: -3 * Math.sin(Math.PI * t.get()) }] }));
+  return (
+    <View style={styles.live} accessible={false}>
+      <Animated.View style={[styles.liveRing, ring]} />
+      <View style={styles.liveDot}>
+        <Animated.View style={hop}>
+          <MapPin size={14} color={brand.orange} strokeWidth={2.6} />
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
 
 /** Add a new address, or edit one when opened with `id`. The pin is required: partners are matched by distance. */
 export default function AddressFormScreen() {
@@ -70,6 +103,17 @@ function AddressForm({ editing }: { editing?: ServerAddress }) {
   const [country, setCountry] = useState(editing?.country ?? 'India');
   const [coords, setCoords] = useState<Coords | null>(editing ? { latitude: editing.latitude, longitude: editing.longitude } : null);
   const [locating, setLocating] = useState(false);
+  // A new address starts by asking for the pin, in a sheet nobody can miss.
+  const [pinning, setPinning] = useState(false);
+  // Shown inside the sheet: a toast would sit behind it.
+  const [pinError, setPinError] = useState('');
+  const isNew = !editing;
+  useEffect(() => {
+    if (!isNew) return;
+    // After the screen has slid in, so the two don't animate at once.
+    const id = setTimeout(() => setPinning(true), 350);
+    return () => clearTimeout(id);
+  }, [isNew]);
 
   const label = kind === 'other' ? name.trim() : (KINDS.find((k) => k.key === kind)?.label ?? 'Home');
   const ready =
@@ -78,9 +122,10 @@ function AddressForm({ editing }: { editing?: ServerAddress }) {
   // Pins the address and fills in what the phone knows about the place; every field stays editable.
   const locate = async () => {
     setLocating(true);
+    setPinError('');
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) return toast.error('Location permission needed', { description: 'Allow it in Settings to pin your address.' });
+      if (!granted) return setPinError('Location permission is off. Allow it in Settings, then try again.');
       const { coords: c } = await currentPosition();
       setCoords({ latitude: c.latitude.toFixed(6), longitude: c.longitude.toFixed(6) });
       // The pin is what matters; a failed place lookup just leaves the fields to type in.
@@ -93,8 +138,9 @@ function AddressForm({ editing }: { editing?: ServerAddress }) {
         setPostalCode(place.postalCode ?? postalCode);
         setCountry(place.country ?? country);
       }
+      setPinning(false);
     } catch {
-      toast.error('Could not get your location', { description: 'Turn on location and try again.' });
+      setPinError('Could not get your location. Turn on location and try again.');
     } finally {
       setLocating(false);
     }
@@ -128,25 +174,20 @@ function AddressForm({ editing }: { editing?: ServerAddress }) {
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title={editing ? 'Edit address' : 'Add address'} />
+      {coords ? (
+        // Dark text: white is hard to read on the brand orange at this size.
+        <Animated.View entering={FadeInDown.duration(320)} style={styles.pinned}>
+          <LivePin />
+          <Text numberOfLines={1} style={styles.pinnedText}>
+            Location pinned
+            {city || postalCode ? <Text style={styles.pinnedPlace}>{`  ${[city, postalCode].filter(Boolean).join(' ')}`}</Text> : null}
+          </Text>
+          <Text role="button" onPress={() => setPinning(true)} style={styles.change}>
+            Change ›
+          </Text>
+        </Animated.View>
+      ) : null}
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <Pressable
-          role="button"
-          aria-label={coords ? 'Location pinned. Update location' : 'Use my current location'}
-          onPress={locate}
-          disabled={locating}
-          style={({ pressed }) => [styles.locate, { backgroundColor: coords ? theme.accentSoft : theme.field, opacity: pressed ? 0.7 : 1 }]}
-        >
-          <View style={[styles.locateIcon, { backgroundColor: coords ? theme.good : theme.surface }]}>
-            {locating ? <ActivityIndicator color={theme.muted} /> : coords ? <Check size={18} color={theme.onPrimary} strokeWidth={3} /> : <LocateFixed size={18} color={theme.fg} />}
-          </View>
-          <View style={styles.flex}>
-            <Text style={[styles.locateTitle, { color: theme.fg }]}>{coords ? 'Location pinned' : 'Use my current location'}</Text>
-            <Text style={[styles.locateNote, { color: theme.muted }]}>
-              {coords ? 'Tap to pin again if you moved' : 'Needed so nearby professionals can find you'}
-            </Text>
-          </View>
-        </Pressable>
-
         <Text style={[styles.label, { color: theme.muted }]}>Save as</Text>
         <Segmented options={KINDS} value={kind} onChange={setKind} label="Address type" />
         {kind === 'other' ? <TextField label="Name" placeholder="e.g. Parents’ place" value={name} onChangeText={setName} autoCapitalize="words" maxLength={24} /> : null}
@@ -176,9 +217,38 @@ function AddressForm({ editing }: { editing?: ServerAddress }) {
       </ScrollView>
       <BottomBar>
         <View style={styles.flex}>
-          <Button label={coords ? (editing ? 'Save changes' : 'Save address') : 'Pin your location first'} onPress={save} disabled={!ready} loading={create.isPending || update.isPending} />
+          <Button
+            label={coords ? (editing ? 'Save changes' : 'Save address') : 'Pin your location'}
+            onPress={coords ? save : () => setPinning(true)}
+            disabled={!!coords && !ready}
+            loading={create.isPending || update.isPending}
+          />
         </View>
       </BottomBar>
+      <BottomSheet open={pinning} onClose={() => setPinning(false)} title="Where should we come?">
+        <View style={styles.sheet}>
+          {/* A little street map with the pin on it. */}
+          <View style={[styles.map, { backgroundColor: theme.iconSoft }]}>
+            <View style={[styles.park, { backgroundColor: theme.goodSoft }]} />
+            {ROADS.map((road, i) => (
+              <View key={i} style={[styles.road, { backgroundColor: theme.surface }, road]} />
+            ))}
+            <PinDrop />
+          </View>
+          <Text style={[styles.sheetText, { color: theme.muted }]}>Our professional reaches the right door, and your city and PIN code fill in by themselves.</Text>
+          {pinError ? (
+            <Text role="alert" style={[styles.sheetError, { color: theme.danger, backgroundColor: theme.dangerSoft }]}>
+              {pinError}
+            </Text>
+          ) : null}
+          <View style={styles.sheetAction}>
+            <Button label="Use my current location" onPress={locate} loading={locating} />
+          </View>
+          <Text role="button" onPress={() => setPinning(false)} style={[styles.later, { color: theme.muted }]}>
+            Not now
+          </Text>
+        </View>
+      </BottomSheet>
     </KeyboardAvoidingView>
   );
 }
@@ -189,8 +259,19 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12 },
   content: { padding: 16, gap: 16, paddingBottom: 32 },
   label: { fontSize: 13, fontWeight: '600', marginBottom: -6 },
-  locate: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18 },
-  locateIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  locateTitle: { fontSize: 15, fontWeight: '700' },
-  locateNote: { fontSize: 12.5, marginTop: 2 },
+  pinned: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 7, backgroundColor: brand.orange },
+  live: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  liveRing: { position: 'absolute', width: 24, height: 24, borderRadius: 12, backgroundColor: common.white },
+  liveDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: common.white, alignItems: 'center', justifyContent: 'center' },
+  pinnedText: { flex: 1, color: common.ink, fontSize: 13.5, fontWeight: '800', letterSpacing: -0.2 },
+  pinnedPlace: { fontSize: 12.5, fontWeight: '600', letterSpacing: 0 },
+  change: { color: common.ink, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  sheet: { gap: 12 },
+  map: { height: 150, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  park: { position: 'absolute', width: 120, height: 90, borderRadius: 26, right: -14, top: -18 },
+  road: { position: 'absolute', height: 12, borderRadius: 6 },
+  sheetText: { fontSize: 14.5, lineHeight: 21, textAlign: 'center', paddingHorizontal: 12 },
+  sheetError: { fontSize: 13, fontWeight: '600', textAlign: 'center', borderRadius: 12, padding: 10, overflow: 'hidden' },
+  sheetAction: { marginTop: 6 },
+  later: { alignSelf: 'center', fontSize: 14, fontWeight: '700', paddingVertical: 6, paddingHorizontal: 16 },
 });

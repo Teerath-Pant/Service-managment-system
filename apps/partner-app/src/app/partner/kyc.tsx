@@ -2,61 +2,96 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { toast } from 'sonner-native';
-import { ImagePlus, Trash2 } from 'lucide-react-native';
+import { ImagePlus, Plus } from 'lucide-react-native';
 
 import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
 import { Button } from '@/components/shared/ui/button';
 import { Chips } from '@/components/shared/ui/chips';
+import { CardListSkeleton } from '@/components/shared/screen-skeletons';
 import { ScreenHeader } from '@/components/shared/ui/screen-header';
 import { Tap } from '@/components/shared/ui/tap';
 import { TextField } from '@/components/shared/ui/text-field';
 import { useTheme } from '@/lib/shared/use-theme';
 import { pickImage } from '@/lib/shared/image';
-import { DOCUMENT_LABEL, KYC_LABEL, useAddDocument, useDeleteDocument, useDocuments, useKycStatus, type DocumentType } from '@/lib/partner';
+import { DOCUMENT_LABEL, useAddDocument, useDeleteDocument, useDocuments, useKycStatus, type DocumentType, type KycStatus } from '@/lib/partner';
 
 const TYPES = (Object.keys(DOCUMENT_LABEL) as DocumentType[]).map((key) => ({ key, label: DOCUMENT_LABEL[key] }));
 
-/** ID documents for KYC: list with review state, add (front + optional back photo), remove unverified ones. */
+const HEADLINE: Record<KycStatus, { title: string; note: string }> = {
+  not_submitted: { title: 'Verify your identity', note: 'Add one government ID to start getting jobs.' },
+  pending: { title: 'Under review', note: 'We usually finish within 1–2 days.' },
+  verified: { title: 'Verified', note: 'Your identity is confirmed.' },
+  rejected: { title: 'Needs attention', note: 'We could not verify your ID. See the reason below.' },
+};
+/** Of the three bars (submitted, reviewed, verified), how many are filled. */
+const FILLED: Record<KycStatus, number> = { not_submitted: 0, pending: 1, verified: 3, rejected: 1 };
+
+/** ID documents for KYC, laid out like a settings page: the status on top, then one grouped list. */
 export default function KycScreen() {
   const theme = useTheme();
-  const docs = useDocuments().data ?? [];
-  const status = useKycStatus().data?.status;
+  const docList = useDocuments();
+  const docs = docList.data ?? [];
+  const status = useKycStatus().data?.status ?? 'not_submitted';
   const remove = useDeleteDocument();
   const [adding, setAdding] = useState(false);
-  const card = [styles.card, { backgroundColor: theme.surface, borderColor: theme.line }];
+  const tone = status === 'verified' ? theme.good : status === 'rejected' ? theme.danger : theme.primary;
+  const { title, note } = HEADLINE[status];
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.bg }]}>
+    <View style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScreenHeader title="KYC documents" />
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={card}>
-          <Text style={[styles.label, { color: theme.muted }]}>KYC status</Text>
-          <Text style={[styles.big, { color: status === 'verified' ? theme.good : status === 'rejected' ? theme.danger : theme.fg }]}>{status ? KYC_LABEL[status] : ' '}</Text>
-          <Text style={[styles.note, { color: theme.muted }]}>Add one government ID. Our team checks it within 1–2 days.</Text>
-        </View>
-
-        {docs.map((d) => (
-          <View key={d.id} style={card}>
-            <View style={styles.row}>
-              <View style={styles.flex}>
-                <Text style={[styles.title, { color: theme.fg }]}>{DOCUMENT_LABEL[d.documentType]}</Text>
-                <Text style={[styles.note, { color: theme.muted }]}>{d.documentNumber}</Text>
-              </View>
-              <Text style={[styles.tag, { color: d.verified ? theme.good : d.rejectionReason ? theme.danger : theme.warn }]}>
-                {d.verified ? 'Verified' : d.rejectionReason ? 'Rejected' : 'In review'}
-              </Text>
-              {d.verified ? null : (
-                <Tap label={`Remove ${DOCUMENT_LABEL[d.documentType]}`} onPress={() => remove.mutate({ id: d.id })} disabled={remove.isPending}>
-                  <Trash2 size={18} color={theme.danger} strokeWidth={2.2} />
-                </Tap>
-              )}
+      {docList.isPending ? (
+        <CardListSkeleton count={3} />
+      ) : (
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <View style={styles.status}>
+            <Text role="heading" style={[styles.statusTitle, { color: theme.fg }]}>
+              {title}
+            </Text>
+            <Text style={[styles.statusNote, { color: theme.muted }]}>{note}</Text>
+            <View style={styles.bars}>
+              {[0, 1, 2].map((i) => (
+                <View key={i} style={[styles.bar, { backgroundColor: i < FILLED[status] ? tone : theme.line }]} />
+              ))}
             </View>
-            {d.rejectionReason ? <Text style={[styles.note, { color: theme.danger }]}>Why: {d.rejectionReason}. Remove it and add it again.</Text> : null}
           </View>
-        ))}
 
-        <Button label="Add a document" variant={docs.length ? 'outline' : 'primary'} onPress={() => setAdding(true)} />
-      </ScrollView>
+          <Text style={[styles.section, { color: theme.muted }]}>Documents</Text>
+          <View style={[styles.group, { backgroundColor: theme.surface }]}>
+            {docs.map((d) => {
+              const label = d.verified ? 'Verified' : d.rejectionReason ? 'Rejected' : 'In review';
+              const color = d.verified ? theme.good : d.rejectionReason ? theme.danger : theme.warn;
+              return (
+                <View key={d.id} style={[styles.row, { borderColor: theme.line }]}>
+                  <View style={styles.flex}>
+                    <Text style={[styles.rowTitle, { color: theme.fg }]}>{DOCUMENT_LABEL[d.documentType]}</Text>
+                    <Text style={[styles.rowNote, { color: theme.muted }]}>{`•••• ${d.documentNumber.slice(-4)}`}</Text>
+                    {d.rejectionReason ? <Text style={[styles.reason, { color: theme.danger }]}>{d.rejectionReason}. Remove it and add it again.</Text> : null}
+                  </View>
+                  <View style={styles.trail}>
+                    <View style={styles.state}>
+                      <View style={[styles.stateDot, { backgroundColor: color }]} />
+                      <Text style={[styles.stateText, { color: theme.muted }]}>{label}</Text>
+                    </View>
+                    {d.verified ? null : (
+                      <Text role="button" onPress={() => remove.mutate({ id: d.id })} disabled={remove.isPending} style={[styles.remove, { color: theme.danger }]}>
+                        Remove
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              );
+            })}
+            <Tap label="Add document" onPress={() => setAdding(true)} to={0.99}>
+              <View style={[styles.row, styles.add, docs.length > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.line }]}>
+                <Plus size={19} color={theme.icon} strokeWidth={2.4} />
+                <Text style={[styles.addText, { color: theme.icon }]}>Add document</Text>
+              </View>
+            </Tap>
+          </View>
+          <Text style={[styles.footer, { color: theme.muted }]}>Aadhaar, PAN, passport or driving licence. Only the last 4 digits are shown here.</Text>
+        </ScrollView>
+      )}
       <AddDocumentSheet open={adding} onClose={() => setAdding(false)} />
     </View>
   );
@@ -109,14 +144,26 @@ function AddDocumentSheet({ open, onClose }: { open: boolean; onClose: () => voi
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  content: { padding: 16, paddingTop: 4, gap: 12 },
-  card: { borderRadius: 18, borderWidth: 1, padding: 14, gap: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  label: { fontSize: 12.5, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
-  big: { fontSize: 20, fontWeight: '800' },
-  title: { fontSize: 15.5, fontWeight: '700' },
-  note: { fontSize: 13, lineHeight: 18 },
-  tag: { fontSize: 12.5, fontWeight: '700' },
+  content: { paddingBottom: 40 },
+  status: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 },
+  statusTitle: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.8 },
+  statusNote: { fontSize: 15, lineHeight: 21, marginTop: 4 },
+  bars: { flexDirection: 'row', gap: 5, marginTop: 18 },
+  bar: { flex: 1, height: 4, borderRadius: 2 },
+  section: { fontSize: 13, fontWeight: '600', marginHorizontal: 20, marginBottom: 8 },
+  group: { marginHorizontal: 16, borderRadius: 14, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowTitle: { fontSize: 16, fontWeight: '500' },
+  rowNote: { fontSize: 13.5, marginTop: 2, letterSpacing: 0.5, fontVariant: ['tabular-nums'] },
+  reason: { fontSize: 12.5, lineHeight: 17, marginTop: 6 },
+  trail: { alignItems: 'flex-end', gap: 6 },
+  state: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stateDot: { width: 7, height: 7, borderRadius: 3.5 },
+  stateText: { fontSize: 14 },
+  remove: { fontSize: 13, fontWeight: '500' },
+  add: { gap: 8, borderBottomWidth: 0 },
+  addText: { fontSize: 16, fontWeight: '500' },
+  footer: { fontSize: 12.5, lineHeight: 18, marginHorizontal: 20, marginTop: 8 },
   photos: { flexDirection: 'row', gap: 10 },
   photo: { height: 110, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0.85 },

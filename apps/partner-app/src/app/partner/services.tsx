@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { Plus, Trash2 } from 'lucide-react-native';
 
 import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
 import { Button } from '@/components/shared/ui/button';
+import { CardListSkeleton } from '@/components/shared/screen-skeletons';
 import { ScreenHeader } from '@/components/shared/ui/screen-header';
 import { Tap } from '@/components/shared/ui/tap';
 import { TextField } from '@/components/shared/ui/text-field';
@@ -17,34 +18,41 @@ import { money } from '@/lib/shared/format';
 /** Packages this partner does. A booking only reaches partners who offer every package in it. */
 export default function PartnerServicesScreen() {
   const theme = useTheme();
-  const mine = useMyServices().data?.items ?? [];
-  const packages = usePackages().data;
+  const serviceList = useMyServices();
+  const mine = serviceList.data?.items ?? [];
+  const catalog = usePackages();
   const toggle = useToggleService();
   const remove = useRemoveService();
   const [adding, setAdding] = useState(false);
-  const nameOf = (id: string) => packages.find((p) => p.id === id)?.name ?? 'Service';
+  // One lookup for every row, in place of a search through the whole catalog per row.
+  const names = new Map(catalog.data.map((p) => [p.id, p.name]));
+  const nameOf = (id: string) => names.get(id) ?? 'Service';
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       <ScreenHeader title="Services you offer" />
-      <ScrollView contentContainerStyle={styles.content}>
-        {mine.length ? null : <Text style={[styles.note, { color: theme.muted }]}>Add the services you do. You only get jobs for these.</Text>}
-        {mine.map((s) => (
-          <View key={s.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-            <Pressable role="switch" aria-checked={s.isActive} aria-label={`Offer ${nameOf(s.packageId)}`} onPress={() => toggle.mutate({ id: s.id, isActive: !s.isActive })} style={styles.row}>
-              <View style={styles.flex}>
-                <Text style={[styles.title, { color: s.isActive ? theme.fg : theme.muted }]}>{nameOf(s.packageId)}</Text>
-                <Text style={[styles.note, { color: theme.muted }]}>{s.isActive ? 'Taking jobs' : 'Paused'}</Text>
-              </View>
-              <Toggle on={s.isActive} />
-            </Pressable>
-            <Tap label={`Remove ${nameOf(s.packageId)}`} onPress={() => remove.mutate({ id: s.id })} disabled={remove.isPending}>
-              <Trash2 size={18} color={theme.danger} strokeWidth={2.2} />
-            </Tap>
-          </View>
-        ))}
-        <Button label="Add services" variant={mine.length ? 'outline' : 'primary'} onPress={() => setAdding(true)} />
-      </ScrollView>
+      {serviceList.isPending || catalog.isPending ? (
+        <CardListSkeleton />
+      ) : (
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {mine.length ? null : <Text style={[styles.note, { color: theme.muted }]}>Add the services you do. You only get jobs for these.</Text>}
+          {mine.map((s) => (
+            <View key={s.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+              <Pressable role="switch" aria-checked={s.isActive} aria-label={`Offer ${nameOf(s.packageId)}`} onPress={() => toggle.mutate({ id: s.id, isActive: !s.isActive })} style={styles.row}>
+                <View style={styles.flex}>
+                  <Text style={[styles.title, { color: s.isActive ? theme.fg : theme.muted }]}>{nameOf(s.packageId)}</Text>
+                  <Text style={[styles.note, { color: theme.muted }]}>{s.isActive ? 'Taking jobs' : 'Paused'}</Text>
+                </View>
+                <Toggle on={s.isActive} />
+              </Pressable>
+              <Tap label={`Remove ${nameOf(s.packageId)}`} onPress={() => remove.mutate({ id: s.id })} disabled={remove.isPending}>
+                <Trash2 size={18} color={theme.danger} strokeWidth={2.2} />
+              </Tap>
+            </View>
+          ))}
+          <Button label="Add services" variant={mine.length ? 'outline' : 'primary'} onPress={() => setAdding(true)} />
+        </ScrollView>
+      )}
       <AddSheet open={adding} onClose={() => setAdding(false)} taken={new Set(mine.map((s) => s.packageId))} />
     </View>
   );
@@ -55,7 +63,8 @@ function AddSheet({ open, onClose, taken }: { open: boolean; onClose: () => void
   const packages = usePackages().data;
   const add = useAddService();
   const [query, setQuery] = useState('');
-  const q = query.trim().toLowerCase();
+  // The field follows each key at once; the list catches up when the phone has a moment.
+  const q = useDeferredValue(query).trim().toLowerCase();
   const list = packages.filter((p) => !taken.has(p.id) && (!q || p.name.toLowerCase().includes(q))).slice(0, 30);
 
   return (

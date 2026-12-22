@@ -145,6 +145,11 @@ export function SplashOverlay() {
           <Logo height={WORD_H} white />
         </Animated.View>
 
+        {/* This is the partner app: said once under the name, as a quiet wide-set line. */}
+        <Animated.View style={[styles.partner, wordStyle]}>
+          <Text style={styles.partnerText}>PARTNER</Text>
+        </Animated.View>
+
         <View style={styles.tagline}>
           {tagged ? (
             <Animated.View entering={FadeInDown.duration(520 * k).easing(OUT)}>
@@ -166,6 +171,9 @@ const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 1000, overflow: 'hidden' },
   center: { width: TAG_W, height: WORD_H, alignItems: 'center', justifyContent: 'center' },
   stack: { position: 'absolute' },
-  tagline: { position: 'absolute', top: WORD_H + 22, width: TAG_W, alignItems: 'center' },
+  partner: { position: 'absolute', top: WORD_H + 18, alignItems: 'center' },
+  // Wide letter-spacing adds space after the last letter too; the matching left padding keeps the word centred.
+  partnerText: { color: '#FFFFFF', fontSize: 19, fontWeight: '300', letterSpacing: 9, paddingLeft: 9 },
+  tagline: { position: 'absolute', top: WORD_H + 76, width: TAG_W, alignItems: 'center' },
   tagText: { color: 'rgba(255,255,255,0.82)', fontSize: 15, fontWeight: '700', letterSpacing: -0.1 },
 });

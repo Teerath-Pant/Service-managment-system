@@ -169,7 +169,7 @@ export default function PartnerJobScreen() {
           {canAddPhoto ? (
             <Tap label={`Add a ${photoType} photo`} onPress={() => void addPhoto()} disabled={upload.isPending} to={0.97}>
               <View style={[styles.soft, { backgroundColor: theme.field }]}>
-                {upload.isPending ? <ActivityIndicator size="small" color={theme.fg} /> : <Camera size={17} color={theme.fg} strokeWidth={2.2} />}
+                {upload.isPending ? <ActivityIndicator size="small" color={theme.fg} /> : <Camera size={16} color={theme.fg} strokeWidth={1.9} />}
                 <Text style={[styles.softText, { color: theme.fg }]}>Add {photoType} photo</Text>
               </View>
             </Tap>
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   rule: { height: StyleSheet.hairlineWidth },
   total: { flexDirection: 'row', justifyContent: 'space-between' },
   soft: { height: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  softText: { fontSize: 14.5, fontWeight: '800' },
+  softText: { fontSize: 13, fontWeight: '600' },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   photo: { width: 96, height: 96, borderRadius: 12 },
   photoType: { fontSize: 11.5, marginTop: 4, textTransform: 'capitalize', textAlign: 'center' },
@@ -273,5 +273,5 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   go: { height: 54, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  goText: { color: common.white, fontSize: 16, fontWeight: '800' },
+  goText: { color: common.white, fontSize: 14, fontWeight: '600' },
 });

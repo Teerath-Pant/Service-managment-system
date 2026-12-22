@@ -1,5 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -11,6 +12,7 @@ import { AppToaster } from '@/components/shared/app-toaster';
 import { AddressGate } from '@/components/user/address-gate';
 import { applySavedAppearance } from '@/lib/shared/appearance';
 import { usePushNotifications } from '@/lib/shared/push';
+import { clearExpiredSession } from '@/lib/shared/auth-client';
 import { useTheme } from '@/lib/shared/use-theme';
 import { AppStoreProvider } from '@/lib/shared/app-store';
 import { queryClient } from '@/lib/shared/rpc';
@@ -23,6 +25,12 @@ applySavedAppearance();
 export default function RootLayout() {
   const theme = useTheme();
   usePushNotifications();
+  // An expired session cookie is dead weight in the phone's store: clear it when the app opens and each time it returns.
+  useEffect(() => {
+    clearExpiredSession();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && clearExpiredSession());
+    return () => sub.remove();
+  }, []);
   const base = theme.isDark ? DarkTheme : DefaultTheme;
   // Match the navigator background to ours so screen transitions don't flash another colour.
   const navTheme = { ...base, colors: { ...base.colors, background: theme.bg, card: theme.bg } };
