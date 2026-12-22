@@ -27,6 +27,9 @@ export const customerProfileListOutputSchema =
   customerProfileSchemas.outputSchema.extend({
     name: z.string(),
     email: z.email(),
+    // The franchise of the customer's default address (else newest), by its pincode.
+    // Null: no address yet, or no franchise serves that pincode.
+    franchiseName: z.string().nullable(),
   });
 
 export const updateCustomerProfileSchema = z.object({

@@ -120,8 +120,9 @@ partner code daalta hai, tab job start hoti hai. `apps/server/.env`:
 
 - `START_OTP_ENABLED=true` se chalu hota hai (default `false`). **Mobile apps abhi code nahi maangte**, to chalu karte hi
   purani mobile builds se job start nahi hogi ("Ask the customer for the 6-digit start code..."). Pehle mobile mein code wali screen aaye.
-- `START_OTP_DUMMY=123456` (koi bhi 6 digit): jab tak SMS service nahi hai, har booking ka code yahi hoga. Customer ko code uske
-  booking page par bhi dikhta hai. SMS service lagte hi ise khaali karo, warna yeh code jaanne wala bina customer ke job start kar sakta hai.
+- `START_OTP_DUMMY=123456` (koi bhi 6 digit): master OTP. Jab tak SMS service nahi hai, har booking ka code yahi hoga.
+  Code app mein kahin nahi dikhta, sirf SMS se customer ke phone par jayega. SMS service lagte hi ise khaali karo,
+  warna yeh code jaanne wala bina customer ke job start kar sakta hai.
 - SMS service: sirf `apps/server/src/lib/otp-sender.ts` mein "CONNECT THE OTP SERVICE HERE" wali jagah apna sender likhna hai.
 - Env badalne ke baad backend restart karo (pipeline deploy khud karta hai).
 

@@ -737,8 +737,8 @@ export const bookings = d.snakeCase.table(
 );
 
 // The code a customer tells the partner to start a job. One row per booking; a new code
-// (resend) overwrites the old one. Short-lived, so it is stored as is: the customer's
-// booking page has to show it. See apps/server/src/modules/bookings/start-otp.ts.
+// (resend) overwrites the old one. Short-lived and limited to a few tries; it goes to the
+// customer by SMS only. See apps/server/src/modules/bookings/start-otp.ts.
 export const bookingStartOtps = d.snakeCase.table(
   "booking_start_otps",
   {

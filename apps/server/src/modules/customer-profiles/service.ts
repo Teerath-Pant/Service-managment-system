@@ -17,7 +17,7 @@ import type {
   OffsetPaginationResult,
 } from "@repo/schemas/pagination";
 import { Role } from "@repo/shared/enums";
-import { and, count, desc, eq, inArray, or } from "drizzle-orm";
+import { and, count, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import { imageUploader } from "@/utils/image-uploader";
 import { paginate } from "@/utils/pagination";
@@ -188,6 +188,20 @@ export const CustomerProfileService = {
           defaultAddressId: customerProfiles.defaultAddressId,
           name: users.name,
           email: users.email,
+          // Same rule the catalog uses: the default address (else the newest), then the
+          // franchise that serves its pincode.
+          franchiseName: sql<string | null>`(
+            select f.name
+            from (
+              select a.postal_code
+              from addresses a
+              where a.user_id = ${users.id} and a.deleted_at is null
+              order by a.is_default desc, a.created_at desc
+              limit 1
+            ) top
+            join franchise_areas fa on fa.postal_code = top.postal_code
+            join franchises f on f.id = fa.franchise_id
+          )`,
         })
         .from(customerProfiles)
         .innerJoin(users, eq(customerProfiles.userId, users.id))

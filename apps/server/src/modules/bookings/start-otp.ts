@@ -1,8 +1,9 @@
-// The job start code. When the partner marks "I've arrived" the customer gets a code, tells it
-// to the partner, and the partner enters it to start the job. Switched on with START_OTP_ENABLED.
+// The job start code. When the partner marks "I've arrived" the customer gets a code on their
+// phone (SMS), tells it to the partner, and the partner enters it to start the job. The code is
+// never shown in the app. Switched on with START_OTP_ENABLED; until an SMS service is connected
+// START_OTP_DUMMY is the master code for every booking.
 //
 //   arrived  -> issue()    saves a code, deliver() hands it to the SMS sender (lib/otp-sender.ts)
-//   customer -> customerCode()   the booking page shows it
 //   partner  -> statusFor() / resend()   what the start screen needs
 //   start    -> verify() then consume()  checked inside BookingService.updateStatus
 import { ORPCError } from "@orpc/server";
@@ -16,10 +17,7 @@ import {
   users,
 } from "@repo/db/schema";
 import { env } from "@repo/env/server";
-import type {
-  CustomerStartOtpOutput,
-  StartOtpStatusOutput,
-} from "@repo/schemas/booking-start-otp";
+import type { StartOtpStatusOutput } from "@repo/schemas/booking-start-otp";
 import { BookingStatus } from "@repo/shared/enums";
 import {
   START_OTP_MAX_ATTEMPTS,
@@ -282,31 +280,6 @@ async function resend(
   throw badRequest(`Please wait ${seconds} seconds before asking for another code.`);
 }
 
-/** The code for the customer's booking page: only theirs, only while the partner is at the door. */
-async function customerCode(
-  userId: string,
-  bookingId: string,
-  client: DbClient = db
-): Promise<CustomerStartOtpOutput> {
-  const [booking] = await client
-    .select({ status: bookings.status })
-    .from(bookings)
-    .where(and(eq(bookings.id, bookingId), eq(bookings.customerId, userId)))
-    .limit(1);
-  if (!booking) {
-    throw new ORPCError("NOT_FOUND", { message: "Booking not found" });
-  }
-  const none = { enabled: isEnabled(), code: null, expiresAt: null };
-  if (!isEnabled() || booking.status !== BookingStatus.partner_arrived) {
-    return none;
-  }
-  const row = await findRow(client, bookingId);
-  if (!row || row.verifiedAt !== null || row.expiresAt <= new Date()) {
-    return none;
-  }
-  return { enabled: true, code: row.code, expiresAt: row.expiresAt };
-}
-
 export const StartOtpService = {
   isEnabled,
   issue,
@@ -315,5 +288,4 @@ export const StartOtpService = {
   consume,
   statusFor,
   resend,
-  customerCode,
 };

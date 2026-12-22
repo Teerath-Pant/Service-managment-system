@@ -16,7 +16,6 @@ import {
   formatDateTime,
 } from "@/components/user/booking/booking-format";
 import AssignedPartnerMap from "@/components/user/booking/assigned-partner-map";
-import StartCodeCard from "@/components/user/booking/start-code-card";
 import { bookingGstLabel } from "@repo/shared/gst";
 
 type BookingDetailsModalProps = {
@@ -280,10 +279,6 @@ const BookingDetailsModal = ({
                   </p>
                 )}
               </div>
-
-              {booking.status === "partner_arrived" && (
-                <StartCodeCard bookingId={booking.id} />
-              )}
 
               {["accepted", "partner_arrived", "in_progress"].includes(
                 booking.status,

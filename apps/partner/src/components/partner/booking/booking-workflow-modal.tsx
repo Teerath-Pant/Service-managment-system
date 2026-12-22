@@ -10,6 +10,7 @@ import {
   MapPin,
   PlayCircle,
   Send,
+  Trash2,
   X,
 } from "lucide-react";
 import {
@@ -241,6 +242,22 @@ const BookingWorkflowModal = ({
     }),
   );
 
+  // A photo uploaded by mistake can be taken back (the server says until when).
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const removeImageMutation = useMutation(
+    rpc.bookings.deleteImage.mutationOptions({
+      meta: { successMessage: "Photo removed" },
+      onSuccess: refresh,
+      onSettled: () => {
+        setRemovingId(null);
+      },
+    }),
+  );
+  const removeImage = (imageId: string) => {
+    setRemovingId(imageId);
+    removeImageMutation.mutate({ imageId });
+  };
+
   const status = job?.status ?? "accepted";
   const done = STEPS_DONE[status] ?? 0;
 
@@ -310,6 +327,7 @@ const BookingWorkflowModal = ({
     locationError ??
     (startFailed ? undefined : statusMutation.error?.message) ??
     imageMutation.error?.message ??
+    removeImageMutation.error?.message ??
     reportMutation.error?.message;
 
   const startJob = () => {
@@ -618,6 +636,12 @@ const BookingWorkflowModal = ({
                     beforeImages.length < MAX_BEFORE_PHOTOS
                   }
                   onAdd={() => beforeInput.current?.click()}
+                  onRemove={
+                    status === "partner_arrived" && !reportSent
+                      ? removeImage
+                      : undefined
+                  }
+                  removingId={removingId}
                 />
                 <input
                   ref={beforeInput}
@@ -728,6 +752,8 @@ const BookingWorkflowModal = ({
                   canAdd={status === "in_progress"}
                   locked={done < 2}
                   onAdd={() => afterInput.current?.click()}
+                  onRemove={status === "in_progress" ? removeImage : undefined}
+                  removingId={removingId}
                 />
                 <input
                   ref={afterInput}
@@ -773,7 +799,79 @@ type PhotoGridProps = {
   onAdd?: () => void;
   showBadge?: boolean;
   locked?: boolean;
+  /** Given: each photo gets a remove button (asks once before removing). */
+  onRemove?: (imageId: string) => void;
+  removingId?: string | null;
 };
+
+type PhotoTileProps = {
+  img: { id: string; imageUrl: string };
+  alt: string;
+  showBadge: boolean;
+  confirming: boolean;
+  removing: boolean;
+  onAskRemove?: () => void;
+  onConfirmRemove: () => void;
+  onKeep: () => void;
+};
+
+/** One photo, with its remove button and the "Remove / Keep" question over it. */
+const PhotoTile = ({
+  img,
+  alt,
+  showBadge,
+  confirming,
+  removing,
+  onAskRemove,
+  onConfirmRemove,
+  onKeep,
+}: PhotoTileProps) => (
+  <div className="relative h-24 w-24 overflow-hidden rounded-xl bg-slate-100">
+    <img src={img.imageUrl} alt={alt} className="h-full w-full object-cover" />
+    {showBadge && !confirming && !removing && (
+      <span className="absolute bottom-1 left-1 flex items-center gap-0.5 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+        <CheckCircle2 size={10} /> Uploaded
+      </span>
+    )}
+    {onAskRemove !== undefined && !confirming && !removing && (
+      <button
+        type="button"
+        aria-label={`Remove ${alt}`}
+        onClick={onAskRemove}
+        className="group absolute right-0 top-0 flex h-10 w-10 items-start justify-end p-1.5 focus-visible:outline-none"
+      >
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/70 text-white transition-colors group-hover:bg-rose-600 group-focus-visible:ring-2 group-focus-visible:ring-white">
+          <X size={14} aria-hidden="true" />
+        </span>
+      </button>
+    )}
+    {confirming && (
+      <div className="absolute inset-0 flex flex-col items-stretch justify-center gap-1.5 bg-slate-900/75 p-1.5">
+        <button
+          type="button"
+          onClick={onConfirmRemove}
+          className="flex h-8 items-center justify-center gap-1 rounded-lg bg-rose-600 text-[11px] font-bold text-white transition-colors hover:bg-rose-700"
+        >
+          <Trash2 size={12} aria-hidden="true" />
+          Remove
+        </button>
+        <button
+          type="button"
+          onClick={onKeep}
+          className="flex h-8 items-center justify-center rounded-lg bg-white text-[11px] font-bold text-slate-700 transition-colors hover:bg-slate-100"
+        >
+          Keep
+        </button>
+      </div>
+    )}
+    {removing && (
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-slate-900/60 text-[11px] font-semibold text-white">
+        <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+        Removing…
+      </div>
+    )}
+  </div>
+);
 
 const PhotoGrid = ({
   images,
@@ -783,26 +881,39 @@ const PhotoGrid = ({
   onAdd,
   showBadge = true,
   locked = false,
-}: PhotoGridProps) => (
-  <div className="flex flex-wrap gap-2.5">
-    {images.map((img, index) => (
-      <div
-        key={img.id}
-        className="relative h-24 w-24 overflow-hidden rounded-xl bg-slate-100"
-      >
-        <img
-          src={img.imageUrl}
-          alt={`${label} ${index + 1}`}
-          className="h-full w-full object-cover"
+  onRemove,
+  removingId = null,
+}: PhotoGridProps) => {
+  // The photo whose "Remove?" question is open.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      {images.map((img, index) => (
+        <PhotoTile
+          key={img.id}
+          img={img}
+          alt={`${label} photo ${index + 1}`}
+          showBadge={showBadge}
+          confirming={confirmingId === img.id && removingId !== img.id}
+          removing={removingId === img.id}
+          onAskRemove={
+            onRemove === undefined
+              ? undefined
+              : () => {
+                  setConfirmingId(img.id);
+                }
+          }
+          onConfirmRemove={() => {
+            setConfirmingId(null);
+            onRemove?.(img.id);
+          }}
+          onKeep={() => {
+            setConfirmingId(null);
+          }}
         />
-        {showBadge && (
-          <span className="absolute bottom-1 left-1 flex items-center gap-0.5 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-            <CheckCircle2 size={10} /> Uploaded
-          </span>
-        )}
-      </div>
-    ))}
-    {uploading && (
+      ))}
+      {uploading && (
       <div className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
         <Loader2 size={18} className="animate-spin" />
         Uploading…
@@ -824,7 +935,8 @@ const PhotoGrid = ({
         Add shot
       </button>
     )}
-  </div>
-);
+    </div>
+  );
+};
 
 export default BookingWorkflowModal;

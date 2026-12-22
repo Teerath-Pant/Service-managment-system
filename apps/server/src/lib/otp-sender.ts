@@ -22,7 +22,7 @@ export type OtpSender = {
 /**
  * Stand-in until an SMS service is connected: writes to the server log instead of sending.
  * The code itself is logged only outside production, so a production log never holds one.
- * The customer still sees the code on their booking page either way.
+ * Until then the master code (START_OTP_DUMMY) is used.
  */
 const consoleSender: OtpSender = {
   name: "console",
