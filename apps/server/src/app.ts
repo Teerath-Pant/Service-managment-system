@@ -1,4 +1,5 @@
 import { onError, ORPCError } from "@orpc/server";
+import { StaffPermission } from "@repo/shared/enums";
 import { RPCHandler } from "@orpc/server/fetch";
 import { authForRequest, webOrigins } from "@repo/auth";
 import { parseCheckError } from "@repo/db/errors/check-constraint-error";
@@ -16,7 +17,9 @@ import { logger as honoLogger } from "hono/logger";
 
 import { logger } from "./lib/logger";
 import { storage } from "./lib/storage";
+import { PartnerProfileService } from "./modules/partner-profiles/service";
 import { createContext } from "./rpc/context";
+import { resolveOperatorFranchiseId } from "./rpc/procedures";
 import { rpcRouter } from "./rpc/router";
 import { ImageUploadError } from "./utils/image-uploader";
 
@@ -128,6 +131,43 @@ export const rpcHandler = new RPCHandler(rpcRouter, {
       }
     }),
   ],
+});
+
+// A partner's KYC document image, for the admin / franchise owner / staff who may verify it.
+// Same-origin and cookie-checked: a signed storage URL would point at the server's own localhost.
+app.get("/api/partner-documents/:id/:side", async (c) => {
+  const side = c.req.param("side");
+  if (side !== "front" && side !== "back") {
+    return c.notFound();
+  }
+  const { session } = await createContext({ context: c });
+  if (!session) {
+    return c.text("Not signed in", 401);
+  }
+  try {
+    const franchiseId = await resolveOperatorFranchiseId(
+      session.user.id,
+      session.user.role ?? "",
+      [StaffPermission.verify_partners]
+    );
+    const { body, contentType } = await PartnerProfileService.getDocumentImage(
+      c.req.param("id"),
+      side,
+      franchiseId
+    );
+    if (!body) {
+      return c.notFound();
+    }
+    return c.body(body.transformToWebStream(), 200, {
+      "Content-Type": contentType ?? "application/octet-stream",
+      "Cache-Control": "private, no-store",
+    });
+  } catch (error) {
+    if (error instanceof ORPCError && error.code === "FORBIDDEN") {
+      return c.text("Forbidden", 403);
+    }
+    return c.notFound();
+  }
 });
 
 // Public images, bucket se stream hoti hain. GARAGE_CDN_URL = <server url>/media

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { PackagePlus, Plus } from "lucide-react";
+import { PackagePlus, Plus, Trash2 } from "lucide-react";
+import { ConfirmDeleteDialog } from "@/components/admin/shared/confirm-delete-dialog";
 
 interface PackageAddonsSectionProps {
   packageId: string;
@@ -12,6 +13,9 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
   const listQuery = rpc.services.packages.addons.list.queryOptions({
     input: { page: 1, pageSize: 50, package: { id: packageId } },
@@ -37,6 +41,16 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
     rpc.services.packages.addons.update.mutationOptions({
       meta: { successMessage: "Addon updated!" },
       onSuccess: invalidate,
+    }),
+  );
+
+  const deleteMutation = useMutation(
+    rpc.services.packages.addons.delete.mutationOptions({
+      meta: { successMessage: "Addon deleted" },
+      onSuccess: async () => {
+        await invalidate();
+        setDeleting(null);
+      },
     }),
   );
 
@@ -101,9 +115,9 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
         {data?.items.map((addon) => (
           <div
             key={addon.id}
-            className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/50 px-3.5 py-2.5"
+            className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/50 px-3.5 py-2.5"
           >
-            <span className="text-sm font-semibold text-slate-800">
+            <span className="flex-1 text-sm font-semibold text-slate-800">
               {addon.name}{" "}
               <span className="ml-1 font-bold text-[#e67300] tabular-nums">
                 ₹{addon.price}
@@ -125,9 +139,35 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
             >
               {addon.isActive ? "Active" : "Inactive"}
             </button>
+            <button
+              type="button"
+              aria-label="Delete addon"
+              onClick={() => {
+                deleteMutation.reset();
+                setDeleting({ id: addon.id, name: addon.name });
+              }}
+              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+            >
+              <Trash2 size={13} />
+            </button>
           </div>
         ))}
       </div>
+
+      {deleting !== null && (
+        <ConfirmDeleteDialog
+          title="Delete addon?"
+          description={`"${deleting.name}" will be removed from this service. An addon that is part of a booking cannot be deleted; turn it inactive instead.`}
+          pending={deleteMutation.isPending}
+          error={deleteMutation.error?.message ?? null}
+          onConfirm={() => {
+            deleteMutation.mutate({ id: deleting.id });
+          }}
+          onClose={() => {
+            setDeleting(null);
+          }}
+        />
+      )}
     </div>
   );
 };

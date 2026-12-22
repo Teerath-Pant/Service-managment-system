@@ -25,6 +25,16 @@ export const packageFeaturesRouter = o.services.packages.features.router({
     }
   ),
 
+  delete: manageServices.services.packages.features.delete.handler(
+    async ({ input, context }) => {
+      await assertPackageEditableFor(
+        context.user,
+        await packageIdOf(packageFeatures, input.id)
+      );
+      return await PackageFeatureService.delete(input.id);
+    }
+  ),
+
   list: publicProcedure.services.packages.features.list.handler(
     async ({ input }) => await PackageFeatureService.list(input)
   ),

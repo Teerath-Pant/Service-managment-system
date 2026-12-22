@@ -32,7 +32,11 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { assertPackagesVisible } from "@/lib/catalog-scope";
 import { assertPackagesEnabled } from "@/lib/franchise-services";
-import { partnersOffOn } from "@/lib/partner-schedule";
+import {
+  bookingDurationMinutes,
+  partnersBusyDuring,
+  partnersOffOn,
+} from "@/lib/partner-schedule";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 
 const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -335,9 +339,23 @@ export const RequestService = {
       booking.scheduledAt
     );
 
+    // Nor one who already has another job overlapping this booking's time.
+    const busy = await partnersBusyDuring(
+      db,
+      partners.map((partner) => partner.partnerId),
+      booking.id,
+      booking.scheduledAt,
+      await bookingDurationMinutes(db, booking.id)
+    );
+
     const list = await Promise.all(
       partners
-        .filter((partner) => offers.has(partner.partnerId) && !off.has(partner.partnerId))
+        .filter(
+          (partner) =>
+            offers.has(partner.partnerId) &&
+            !off.has(partner.partnerId) &&
+            !busy.has(partner.partnerId)
+        )
         .map(async ({ hasLocation, ...partner }) => ({
         ...partner,
         offersService: offers.has(partner.partnerId),

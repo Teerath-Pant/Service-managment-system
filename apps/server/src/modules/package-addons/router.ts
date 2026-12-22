@@ -25,6 +25,16 @@ export const packageAddonsRouter = o.services.packages.addons.router({
     }
   ),
 
+  delete: manageServices.services.packages.addons.delete.handler(
+    async ({ input, context }) => {
+      await assertPackageEditableFor(
+        context.user,
+        await packageIdOf(packageAddons, input.id)
+      );
+      return await PackageAddonService.delete(input.id);
+    }
+  ),
+
   list: publicProcedure.services.packages.addons.list.handler(
     async ({ input }) => await PackageAddonService.list(input)
   ),

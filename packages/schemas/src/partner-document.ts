@@ -1,3 +1,7 @@
+import {
+  documentNumberError,
+  normalizeDocumentNumber,
+} from "@repo/shared/document-number";
 import { DocumentType, KycStatus } from "@repo/shared/enums";
 import { z } from "zod";
 
@@ -23,15 +27,29 @@ export const partnerDocumentSchemas = createCrudSchemas(fields, [
   "rejectionReason",
 ]);
 
+// What a partner may submit: the number must fit the document type, and is stored
+// without spaces or dashes and in upper case ("2345 6789 0123" -> "234567890123").
+export const createPartnerDocumentSchema = partnerDocumentSchemas.createSchema
+  .superRefine((value, ctx) => {
+    const message = documentNumberError(value.documentType, value.documentNumber);
+    if (message !== null) {
+      ctx.addIssue({ code: "custom", path: ["documentNumber"], message });
+    }
+  })
+  .transform((value) => ({
+    ...value,
+    documentNumber: normalizeDocumentNumber(value.documentNumber),
+  }));
+
 export type CreatePartnerDocumentInput = z.input<
-  typeof partnerDocumentSchemas.createSchema
+  typeof createPartnerDocumentSchema
 >;
 export type UpdatePartnerDocumentInput = z.input<
   typeof partnerDocumentSchemas.updateSchema
 >;
 
 export type CreatePartnerDocumentParsed = z.output<
-  typeof partnerDocumentSchemas.createSchema
+  typeof createPartnerDocumentSchema
 >;
 
 export type PartnerDocumentOutput = z.output<

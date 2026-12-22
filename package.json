@@ -1,6 +1,13 @@
 {
   "name": "field-service-management",
   "private": true,
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "msw",
+      "sharp"
+    ]
+  },
   "workspaces": {
     "packages": [
       "apps/*",

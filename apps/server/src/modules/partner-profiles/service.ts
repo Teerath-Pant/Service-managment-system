@@ -816,6 +816,22 @@ export const PartnerProfileService = {
     }
     await PartnerProfileService.get(doc.partnerId, franchiseId);
 
+    // A document can be verified only when its images are really stored.
+    if (verified) {
+      const keys = [doc.frontImage, doc.backImage].filter(
+        (key): key is string => typeof key === "string" && key !== ""
+      );
+      const stored = await Promise.all(
+        keys.map(async (key) => await storage.exists(key, "private"))
+      );
+      if (keys.length === 0 || stored.includes(false)) {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "This document has no image on file, so it cannot be verified. Ask the partner to upload it again.",
+        });
+      }
+    }
+
     const [updated] = await db
       .update(partnerDocuments)
       .set({
@@ -838,6 +854,30 @@ export const PartnerProfileService = {
     return updated;
   },
 
+  /** The stored bytes of one side of a document (scope checked like getDocumentImageUrls). */
+  getDocumentImage: async (
+    documentId: string,
+    side: "front" | "back",
+    franchiseId?: string
+  ) => {
+    const doc = await db.query.partnerDocuments.findFirst({
+      where: { id: documentId },
+    });
+    if (!doc) {
+      throw new DatabaseError(
+        "Partner document not found",
+        "NOT_FOUND",
+        "partnerDocument"
+      );
+    }
+    await PartnerProfileService.get(doc.partnerId, franchiseId);
+    const key = side === "front" ? doc.frontImage : doc.backImage;
+    if (key === null || key === "") {
+      throw new DatabaseError("Image not found", "NOT_FOUND", "partnerDocument");
+    }
+    return await storage.getPrivateObject(key);
+  },
+
   getDocumentImageUrls: async (
     documentId: string,
     franchiseId?: string
@@ -853,12 +893,11 @@ export const PartnerProfileService = {
       );
     }
     await PartnerProfileService.get(doc.partnerId, franchiseId);
+    // Same-origin paths served by `GET /api/partner-documents/:id/:side`: a signed
+    // storage URL points at the server's own localhost, which no browser can open.
     return {
-      front: await storage.getPrivateUrl(doc.frontImage),
-      back:
-        doc.backImage === null
-          ? null
-          : await storage.getPrivateUrl(doc.backImage),
+      front: `/api/partner-documents/${doc.id}/front`,
+      back: doc.backImage === null ? null : `/api/partner-documents/${doc.id}/back`,
     };
   },
 };

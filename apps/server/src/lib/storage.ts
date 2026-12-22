@@ -116,6 +116,13 @@ export const storage = {
     return res.Body;
   },
 
+  async getPrivateObject(key: string) {
+    const res = await s3.send(
+      new GetObjectCommand({ Bucket: env.GARAGE_PRIVATE_BUCKET, Key: key })
+    );
+    return { body: res.Body, contentType: res.ContentType };
+  },
+
   // Public bucket private rakhi ja sakti hai (B2 public bucket ke liye card maangta hai);
   // /media/* route yahan se stream karta hai.
   async getPublicObject(key: string) {

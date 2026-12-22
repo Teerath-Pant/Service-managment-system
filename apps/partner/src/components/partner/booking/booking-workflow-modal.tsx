@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
 import {
@@ -25,6 +25,11 @@ import { ARRIVAL_LEAD_HOURS } from "@repo/shared/service-area";
 import { START_OTP_LENGTH } from "@repo/shared/start-otp";
 import { formatDateTime, truncateId } from "@/components/partner/booking/booking-format";
 import { StartCodeSection } from "@/components/partner/booking/start-code-section";
+
+// Leaflet is heavy, so the map loads only when a job with a known address opens.
+const JobRouteMap = lazy(
+  () => import("@/components/partner/booking/job-route-map"),
+);
 
 const MIN_BEFORE_PHOTOS = 1;
 const MAX_BEFORE_PHOTOS = 10;
@@ -349,6 +354,18 @@ const BookingWorkflowModal = ({
 
   const isCompleted = status === "completed";
   const isCancelled = status === "cancelled";
+  // Once the job is accepted the server sends the customer's exact point; the map
+  // stays until the job is done.
+  const routeLatitude = Number(job?.address.latitude);
+  const routeLongitude = Number(job?.address.longitude);
+  const routeTarget =
+    job?.address.latitude != null &&
+    job.address.longitude != null &&
+    Number.isFinite(routeLatitude) &&
+    Number.isFinite(routeLongitude) &&
+    ["accepted", "partner_arrived", "in_progress"].includes(status)
+      ? { lat: routeLatitude, lng: routeLongitude }
+      : null;
   const showBeforeSection =
     status === "partner_arrived" ||
     beforeImages.length > 0 ||
@@ -562,6 +579,22 @@ const BookingWorkflowModal = ({
                     </div>
                   )}
                 </dl>
+                {routeTarget !== null && (
+                  <div className="border-t border-slate-100 pt-3">
+                    <Suspense
+                      fallback={
+                        <div className="flex h-64 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-400">
+                          Loading map…
+                        </div>
+                      }
+                    >
+                      <JobRouteMap
+                        customer={routeTarget}
+                        label={job.customer.name}
+                      />
+                    </Suspense>
+                  </div>
+                )}
               </section>
             )}
 

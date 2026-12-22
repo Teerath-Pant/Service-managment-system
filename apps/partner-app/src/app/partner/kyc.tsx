@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DOCUMENT_NUMBER_RULES, documentNumberError, normalizeDocumentNumber } from '@repo/shared/document-number';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { toast } from 'sonner-native';
@@ -107,7 +108,7 @@ function AddDocumentSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
   const submit = () =>
     add.mutate(
-      { documentType: type, documentNumber: number.trim(), frontImage: front ?? '', backImage: back },
+      { documentType: type, documentNumber: normalizeDocumentNumber(number), frontImage: front ?? '', backImage: back },
       {
         onSuccess: () => {
           toast.success('Document sent for review');
@@ -130,13 +131,23 @@ function AddDocumentSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Add a document">
-      <Chips options={TYPES} value={type} onChange={setType} />
-      <TextField label="Document number" value={number} onChangeText={setNumber} autoCapitalize="characters" autoCorrect={false} />
+      <Chips options={TYPES} value={type} onChange={(next) => { setType(next); setNumber(''); }} />
+      <TextField
+        label="Document number"
+        value={number}
+        onChangeText={(text) => setNumber(text.toUpperCase())}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={DOCUMENT_NUMBER_RULES[type].maxLength}
+        keyboardType={type === 'aadhaar' ? 'number-pad' : 'default'}
+        placeholder={DOCUMENT_NUMBER_RULES[type].hint}
+        error={number.trim() !== '' ? documentNumberError(type, number) ?? undefined : undefined}
+      />
       <View style={styles.photos}>
         {photo('Front', front, setFront)}
         {photo('Back (optional)', back, setBack)}
       </View>
-      <Button label="Send for review" onPress={submit} disabled={!number.trim() || !front} loading={add.isPending} />
+      <Button label="Send for review" onPress={submit} disabled={documentNumberError(type, number) !== null || !front} loading={add.isPending} />
     </BottomSheet>
   );
 }

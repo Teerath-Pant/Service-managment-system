@@ -98,7 +98,13 @@ import { assertPackagesVisible } from "@/lib/catalog-scope";
 import { logger } from "@/lib/logger";
 import { storage } from "@/lib/storage";
 import { assertPackagesEnabled } from "@/lib/franchise-services";
-import { dayLabel, partnersOffOn, weekdayInIndia } from "@/lib/partner-schedule";
+import {
+  bookingDurationMinutes,
+  dayLabel,
+  partnersBusyDuring,
+  partnersOffOn,
+  weekdayInIndia,
+} from "@/lib/partner-schedule";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { metersBetween, partnerDistanceToAddresses } from "@/modules/geo/distance";
@@ -837,6 +843,24 @@ export const BookingService = {
       if (offPartners.has(partner.id)) {
         throw new ORPCError("BAD_REQUEST", {
           message: `This partner is off on ${dayLabel(weekdayInIndia(booking.scheduledAt))}s, so they cannot be assigned a booking on that day`,
+        });
+      }
+
+      // One job at a time for admin/franchise/staff: the partner already has a booking
+      // that overlaps this one's time. The customer's own pick is not checked.
+      const busyPartners = ownerOnly
+        ? new Set<string>()
+        : await partnersBusyDuring(
+            tx,
+            [partner.id],
+            booking.id,
+            booking.scheduledAt,
+            await bookingDurationMinutes(tx, booking.id)
+          );
+      if (busyPartners.has(partner.id)) {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "This partner already has another booking during this time slot",
         });
       }
 

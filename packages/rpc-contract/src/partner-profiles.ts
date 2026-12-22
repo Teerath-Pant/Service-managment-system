@@ -11,6 +11,7 @@ import {
 } from "@repo/schemas/partner-availability";
 import { partnerBankAccountSchemas } from "@repo/schemas/partner-bank-account";
 import {
+  createPartnerDocumentSchema,
   kycStatusOutputSchema,
   partnerDocumentImageUrlsSchema,
   partnerDocumentSchemas,
@@ -53,7 +54,7 @@ export const partnerProfilesContract = {
 
   // --- Documents ---
   addDocument: oc
-    .input(partnerDocumentSchemas.createSchema)
+    .input(createPartnerDocumentSchema)
     .output(partnerDocumentSchemas.outputSchema),
 
   listDocuments: oc.output(z.array(partnerDocumentSchemas.outputSchema)),

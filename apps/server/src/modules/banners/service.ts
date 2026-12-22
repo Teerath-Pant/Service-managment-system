@@ -134,4 +134,19 @@ export const BannerService = {
       )
       .orderBy(asc(banners.sortOrder), desc(banners.createdAt));
   },
+
+  forHome: async (franchiseId?: string): Promise<BannerOutput[]> =>
+    await db
+      .select()
+      .from(banners)
+      .where(
+        and(
+          eq(banners.isActive, true),
+          // Global banners, plus the ones of the franchise serving this area.
+          franchiseId === undefined
+            ? isNull(banners.franchiseId)
+            : or(isNull(banners.franchiseId), eq(banners.franchiseId, franchiseId))
+        )
+      )
+      .orderBy(asc(banners.sortOrder), desc(banners.createdAt)),
 };
