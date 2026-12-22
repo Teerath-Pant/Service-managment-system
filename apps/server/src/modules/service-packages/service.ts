@@ -13,9 +13,15 @@ import type {
   UpdateServicePackageInput,
 } from "@repo/schemas/service-package";
 import type { SQL } from "drizzle-orm";
-import { eq, count, and, desc, getColumns } from "drizzle-orm";
+import { eq, count, and, desc, getColumns, notInArray } from "drizzle-orm";
 
-import { assertEditable, assertParentUsable, canSee, visibleTo } from "@/lib/catalog-scope";
+import {
+  assertEditable,
+  assertParentUsable,
+  canSee,
+  hiddenFor,
+  visibleTo,
+} from "@/lib/catalog-scope";
 import type { Viewer, WriteScope } from "@/lib/catalog-scope";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { imageUploader } from "@/utils/image-uploader";
@@ -128,6 +134,11 @@ export const ServicePackageService = {
         visibleTo(serviceSubCategories.franchiseId, viewer),
       ].filter((f): f is SQL => f !== undefined)
     );
+    // What this franchise switched off is not offered in its area.
+    const hidden = await hiddenFor(viewer);
+    if (hidden.packageIds.length > 0) {
+      filters.push(notInArray(servicePackages.id, hidden.packageIds));
+    }
     const where = and(...filters);
 
     const result = await paginate({
@@ -187,8 +198,9 @@ export const ServicePackageService = {
       );
     }
 
-    // Another franchise's own service is not visible here.
-    if (!canSee(row.franchiseId, viewer)) {
+    // Another franchise's own service, or one this franchise switched off, is not visible here.
+    const hidden = await hiddenFor(viewer);
+    if (!canSee(row.franchiseId, viewer) || hidden.packageIds.includes(row.id)) {
       throw new DatabaseError(
         "Failed to get service packages",
         "NOT_FOUND",

@@ -1,17 +1,24 @@
 import { ORPCError } from "@orpc/server";
 import { db } from "@repo/db";
+import type { DbClient } from "@repo/db";
 import {
   packageAddons,
   packageFeatures,
+  partnerProfiles,
   serviceCategories,
   servicePackages,
   serviceSubCategories,
 } from "@repo/db/schema";
 import { Role } from "@repo/shared/enums";
-import { eq, isNull, or } from "drizzle-orm";
+import { eq, inArray, isNull, or } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
-import { browseFranchiseId, customerPostalCode } from "@/lib/franchise-services";
+import {
+  browseFranchiseId,
+  customerPostalCode,
+  hiddenCatalogFor,
+} from "@/lib/franchise-services";
+import type { HiddenCatalog } from "@/lib/franchise-services";
 import { resolveOperatorFranchiseId } from "@/rpc/procedures";
 
 /** Who writes the catalog: admin (global) or a franchise owner (own items only). */
@@ -85,7 +92,25 @@ export async function assertParentUsable(
 }
 
 /** What a reader may see: everything (admin), or global + one franchise's own. */
-export type Viewer = { all: true } | { all: false; franchiseId: string | null };
+export type Viewer =
+  | { all: true }
+  | {
+      all: false;
+      franchiseId: string | null;
+      /**
+       * Customers and partners: leave out what this franchise switched off in its area.
+       * Not for the franchise's own staff, who must still see it to switch it back on.
+       */
+      onSaleOnly?: boolean;
+    };
+
+/** What this viewer must not be shown (nothing for the admin and the franchise's own staff). */
+export async function hiddenFor(viewer: Viewer): Promise<HiddenCatalog> {
+  if (viewer.all || viewer.onSaleOnly !== true || viewer.franchiseId === null) {
+    return { packageIds: [], subCategoryIds: [], categoryIds: [] };
+  }
+  return await hiddenCatalogFor(viewer.franchiseId);
+}
 
 export async function viewerOf(
   user: { id: string; role?: string | null } | null | undefined,
@@ -98,9 +123,22 @@ export async function viewerOf(
     const franchiseId = await resolveOperatorFranchiseId(user.id, user.role, []);
     return { all: false, franchiseId: franchiseId ?? null };
   }
+  // A partner works for one franchise: that decides what they see, not an address they saved.
+  if (user?.role === Role.partner) {
+    const [partner] = await db
+      .select({ franchiseId: partnerProfiles.franchiseId })
+      .from(partnerProfiles)
+      .where(eq(partnerProfiles.userId, user.id))
+      .limit(1);
+    return { all: false, franchiseId: partner?.franchiseId ?? null, onSaleOnly: true };
+  }
   // An explicit postal code wins; else a signed-in customer's own address decides.
   const code = postalCode ?? (user ? await customerPostalCode(user.id) : undefined);
-  return { all: false, franchiseId: (await browseFranchiseId(code)) ?? null };
+  return {
+    all: false,
+    franchiseId: (await browseFranchiseId(code)) ?? null,
+    onSaleOnly: true,
+  };
 }
 
 /** Same rule as visibleTo, for rows already loaded. */
@@ -108,6 +146,50 @@ export const canSee = (franchiseId: string | null, viewer: Viewer) =>
   viewer.all ||
   franchiseId === null ||
   (viewer.franchiseId !== null && viewer.franchiseId === franchiseId);
+
+/**
+ * Throws unless every package is global or this franchise's own, and so are its sub-category
+ * and category. The lists already hide the rest; this stops a booking, a request or a partner
+ * who sends the id of another franchise's service by hand.
+ */
+export async function assertPackagesVisible(
+  client: DbClient,
+  franchiseId: string,
+  packageIds: string[]
+) {
+  if (packageIds.length === 0) {
+    return;
+  }
+  const rows = await client
+    .select({
+      packageFranchiseId: servicePackages.franchiseId,
+      subCategoryFranchiseId: serviceSubCategories.franchiseId,
+      categoryFranchiseId: serviceCategories.franchiseId,
+    })
+    .from(servicePackages)
+    .innerJoin(
+      serviceSubCategories,
+      eq(serviceSubCategories.id, servicePackages.subcategoryId)
+    )
+    .innerJoin(
+      serviceCategories,
+      eq(serviceCategories.id, serviceSubCategories.categoryId)
+    )
+    .where(inArray(servicePackages.id, packageIds));
+
+  const viewer: Viewer = { all: false, franchiseId };
+  const outside = rows.some(
+    (row) =>
+      !canSee(row.packageFranchiseId, viewer) ||
+      !canSee(row.subCategoryFranchiseId, viewer) ||
+      !canSee(row.categoryFranchiseId, viewer)
+  );
+  if (outside) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: "One or more services are not offered in this area.",
+    });
+  }
+}
 
 export const visibleTo = (column: PgColumn, viewer: Viewer) => {
   if (viewer.all) {

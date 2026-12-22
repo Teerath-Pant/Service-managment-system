@@ -94,6 +94,8 @@ import {
 import type { SQL } from "drizzle-orm";
 
 import { recordEarning, reverseEarning } from "@/lib/earnings";
+import { assertPackagesVisible } from "@/lib/catalog-scope";
+import { assertPackagesEnabled } from "@/lib/franchise-services";
 import { dayLabel, partnersOffOn, weekdayInIndia } from "@/lib/partner-schedule";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
@@ -167,6 +169,11 @@ async function createBookingInternal(
       "servicePackages"
     );
   }
+
+  // Only global services and the ones of the franchise that covers this address,
+  // and not one that franchise switched off in its area.
+  await assertPackagesVisible(tx, franchiseId, packageIds);
+  await assertPackagesEnabled(tx, franchiseId, packageIds);
 
   // The franchise's own price (if it set one) replaces the global price.
   const overrides = await franchisePriceOverrides(tx, franchiseId, packageIds);
@@ -803,6 +810,14 @@ export const BookingService = {
         );
       }
 
+      // A partner works only in their own franchise's area, whoever assigns them (admin too).
+      if (partner.franchiseId !== booking.franchiseId) {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "This partner works for another franchise and cannot be assigned to this booking",
+        });
+      }
+
       if (partner.approvalStatus !== PartnerApprovalStatus.approved) {
         throw new ORPCError("BAD_REQUEST", {
           message: "Partner is not approved and cannot be assigned to bookings",
@@ -1145,6 +1160,8 @@ export const BookingService = {
         and(
           eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.approved),
           eq(partnerProfiles.status, PartnerStatus.active),
+          // Only partners of the franchise that covers this booking.
+          eq(partnerProfiles.franchiseId, booking.franchiseId),
           inArray(partnerProfiles.id, offering),
           notInArray(partnerProfiles.id, declined),
           // Customer must be inside the radius the partner chose.
