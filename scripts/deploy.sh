@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Deploys one commit on the VPS. Run it from the repo root ON THE VPS.
+# Deploys one commit on the VPS. Run it by hand from the repo root ON THE VPS
+# (there is no GitHub pipeline any more, see DEPLOY.md "Deploy"):
 #
-# The GitHub workflow pipes this file over SSH, so the script that runs is always the one
-# from the commit being deployed (it also works the very first time, before the VPS has it):
-#
-#   ssh vps "cd /srv/app && DEPLOY_SHA=<40-char sha> bash -l -s" < scripts/deploy.sh
+#   git fetch origin && DEPLOY_SHA=$(git rev-parse origin/main) bash scripts/deploy.sh
 #
 # Steps, in order. It stops at the first failure, so a broken install, build or migration
 # never reaches the running backend:
@@ -20,7 +18,6 @@
 #   DEPLOY_BRANCH     branch the commit must be on                     (default: main)
 #   DEPLOY_FRONTENDS  frontends to rebuild, any of: user partner admin franchise staff
 #                     default: the DEPLOY_FRONTENDS line in the VPS .env, else all five.
-#                     The GitHub workflow passes all five, so it wins over the VPS .env line.
 #                     franchise and staff need PORT_<NAME> and VITE_SERVER_URL_<NAME> (a real URL, not
 #                     localhost) in the VPS .env. If those are missing the panel is left out, the other
 #                     frontends still deploy, and the run ends red (exit 3) with the keys to add.
@@ -201,7 +198,7 @@ main() {
     for item in "${left_out[@]}"; do
       printf '  - %s\n' "$item" >&2
     done
-    printf 'Edit the root .env on the VPS, then Actions -> CI and deploy -> Run workflow.\n' >&2
+    printf 'Edit the root .env on the VPS, then run this script again.\n' >&2
     exit 3
   fi
 }
