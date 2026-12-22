@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BrandLogo } from "@shared/components/brand/brand-logo";
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { Clock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
@@ -162,9 +163,8 @@ function StaffLoginPage() {
                     Forgot password?
                   </Link>
                 </div>
-                <input
+                <PasswordInput
                   id="staff-password"
-                  type="password"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);

@@ -1,3 +1,4 @@
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { authClient } from "@shared/lib/auth-client";
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -418,9 +419,8 @@ export function SettingsView() {
               >
                 Current Password
               </label>
-              <input
+              <PasswordInput
                 id="current-password"
-                type="password"
                 value={passwordForm.currentPassword}
                 onChange={(e) => {
                   setPasswordForm((prev) => ({
@@ -444,9 +444,8 @@ export function SettingsView() {
               >
                 New Password
               </label>
-              <input
+              <PasswordInput
                 id="new-password"
-                type="password"
                 value={passwordForm.newPassword}
                 onChange={(e) => {
                   setPasswordForm((prev) => ({
@@ -470,9 +469,8 @@ export function SettingsView() {
               >
                 Confirm New Password
               </label>
-              <input
+              <PasswordInput
                 id="confirm-password"
-                type="password"
                 value={passwordForm.confirmPassword}
                 onChange={(e) => {
                   setPasswordForm((prev) => ({

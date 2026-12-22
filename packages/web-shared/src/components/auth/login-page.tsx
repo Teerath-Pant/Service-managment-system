@@ -13,6 +13,7 @@ import { z } from "zod";
 import { SUPPORT_HOURS } from "@repo/shared/service-area";
 import { toast } from "sonner";
 import { BrandLogo } from "@shared/components/brand/brand-logo";
+import { PasswordInput } from "@shared/components/ui/password-input";
 import { authClient } from "@shared/lib/auth-client";
 import { isValidSignInResponse } from "@shared/types/auth";
 
@@ -291,9 +292,8 @@ export default function LoginPage({
                     Forgot password?
                   </Link>
                 </div>
-                <input
+                <PasswordInput
                   id="password"
-                  type="password"
                   value={form.password}
                   onChange={(e) => {
                     handleOnChange({ key: "password", value: e.target.value });
