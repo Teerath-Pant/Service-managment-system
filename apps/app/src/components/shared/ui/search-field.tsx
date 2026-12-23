@@ -22,14 +22,16 @@ export function SearchField({ value, onChange, inputRef, onSubmit, fill }: Props
   const [focused, setFocused] = useState(false);
   const [word, setWord] = useState(0);
   const idle = value.length === 0;
+  // The hint shows only while the field is empty and not being typed into.
+  const hinting = idle && !focused;
   const bg = fill ?? theme.field;
 
-  // While the field is empty, the hint cycles through popular searches.
+  // While the field is empty and idle, the hint cycles through popular searches.
   useEffect(() => {
-    if (!idle) return;
+    if (!hinting) return;
     const t = setInterval(() => setWord((n) => (n + 1) % WORDS.length), 2600);
     return () => clearInterval(t);
-  }, [idle]);
+  }, [hinting]);
 
   return (
     <View style={[styles.search, { backgroundColor: bg, borderColor: focused ? theme.accent : bg }]}>
@@ -38,7 +40,7 @@ export function SearchField({ value, onChange, inputRef, onSubmit, fill }: Props
         {/* A native placeholder can't animate, so this sits over the empty input instead.
             It stays mounted and is hidden with opacity: unmounting it would play the word's
             exit animation, leaving the hint over the first typed letters for a moment. */}
-        <View pointerEvents="none" style={[styles.hint, { opacity: idle ? 1 : 0 }]}>
+        <View pointerEvents="none" style={[styles.hint, { opacity: hinting ? 1 : 0 }]}>
           <Text style={[styles.hintText, { color: theme.muted }]}>Search for </Text>
           <View style={styles.wordBox}>
             <LayoutAnimationConfig skipEntering>

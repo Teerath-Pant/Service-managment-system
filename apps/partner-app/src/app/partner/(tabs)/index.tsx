@@ -101,7 +101,7 @@ export default function JobsScreen() {
             <ShieldAlert size={20} color={theme.warn} strokeWidth={2.2} />
             <Text style={[styles.bannerText, { color: theme.fg }]}>
               {p.approvalStatus === 'pending'
-                ? 'Your account is under review. Add your KYC documents, services and service area so we can approve it.'
+                ? 'Your account is under review. Add your KYC documents and services so we can approve it.'
                 : `Your account is ${p.approvalStatus}. Contact support to know more.`}
             </Text>
           </View>

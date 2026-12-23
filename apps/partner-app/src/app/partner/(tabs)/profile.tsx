@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
-import { Award, BadgeCheck, Bell, ClipboardCheck, Clock, Headphones, Landmark, LogOut, MapPinned, MessageCircle, Pencil, ShieldCheck, SquarePen, Star, Wallet, Wrench } from 'lucide-react-native';
+import { Award, BadgeCheck, Bell, ChevronRight, ClipboardCheck, Clock, Headphones, Landmark, LogOut, MessageCircle, Pencil, ShieldAlert, ShieldCheck, SquarePen, Star, Wallet, Wrench } from 'lucide-react-native';
 
 import { ThemedRefreshControl } from '@/components/shared/ui/refresh-control';
 import { Bone, Skeleton } from '@/components/shared/ui/skeleton';
@@ -13,7 +13,7 @@ import { Button } from '@/components/shared/ui/button';
 import { ConfirmDialog } from '@/components/shared/ui/confirm-dialog';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useUnreadCount } from '@/lib/shared/notifications';
-import { KYC_LABEL, useBankAccounts, useKycStatus, useMyPartner, useMyServices, usePartnerLocation, usePartnerWallet } from '@/lib/partner';
+import { KYC_LABEL, type KycStatus, useBankAccounts, useKycStatus, useMyPartner, useMyServices, usePartnerWallet } from '@/lib/partner';
 import { money } from '@/lib/shared/format';
 import { MenuGroup } from '@/components/shared/menu-group';
 import { useAppStore } from '@/lib/shared/app-store';
@@ -22,9 +22,21 @@ const CIRCLE = 42;
 // A plain ease, no spring: it opens and settles without bouncing.
 const CIRCLES = LinearTransition.duration(280).easing(Easing.inOut(Easing.cubic));
 
-const APPROVAL: Record<string, string> = { pending: 'Under review', approved: 'Approved', rejected: 'Rejected', suspended: 'Suspended' };
+/** What the partner still has to do about KYC; nothing once it is verified. `act`: tapping opens the KYC page. */
+const KYC_NOTE: Partial<Record<KycStatus, { text: string; act: boolean }>> = {
+  not_submitted: { text: 'Upload your ID document to start getting jobs.', act: true },
+  rejected: { text: 'Your document was rejected. Upload it again.', act: true },
+  pending: { text: 'Your document is under review.', act: false },
+};
 
-/** Partner account: stats, setup checklist (KYC, bank, area, services) and the rest of the settings. */
+/** The account's own approval, decided by our team. */
+const ACCOUNT_NOTE: Record<string, { lead: string; text: string }> = {
+  pending: { lead: 'Account under review', text: 'Our team will approve it soon.' },
+  rejected: { lead: 'Account rejected', text: 'Contact support to know more.' },
+  suspended: { lead: 'Account suspended', text: 'Contact support to know more.' },
+};
+
+/** Partner account: stats, setup checklist (KYC, bank, services) and the rest of the settings. */
 export default function PartnerProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -32,13 +44,11 @@ export default function PartnerProfileScreen() {
   const me = useMyPartner();
   const kycQuery = useKycStatus();
   const bankQuery = useBankAccounts();
-  const locationQuery = usePartnerLocation();
   const serviceQuery = useMyServices();
   const walletQuery = usePartnerWallet();
   const p = me.data;
   const kyc = kycQuery.data?.status;
   const banks = bankQuery.data ?? [];
-  const location = locationQuery.data;
   const services = serviceQuery.data?.items ?? [];
   const unread = useUnreadCount();
   const wallet = walletQuery.data;
@@ -53,7 +63,7 @@ export default function PartnerProfileScreen() {
       void refetchKyc();
     }, [refetchMe, refetchKyc]),
   );
-  const refresh = () => Promise.all([me.refetch(), kycQuery.refetch(), bankQuery.refetch(), locationQuery.refetch(), serviceQuery.refetch(), walletQuery.refetch()]);
+  const refresh = () => Promise.all([me.refetch(), kycQuery.refetch(), bankQuery.refetch(), serviceQuery.refetch(), walletQuery.refetch()]);
   const [loggingOut, setLoggingOut] = useState(false);
 
   // Tap a circle and it opens to the left over the name, with its number in words.
@@ -66,6 +76,7 @@ export default function PartnerProfileScreen() {
   ];
   const initials = (p?.fullName ?? '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
   const approved = p?.approvalStatus === 'approved';
+  const kycNote = kyc ? KYC_NOTE[kyc] : undefined;
 
   return (
     <>
@@ -97,7 +108,8 @@ export default function PartnerProfileScreen() {
                       <Text numberOfLines={1} style={[styles.name, { color: theme.fg }]}>
                         {p.fullName}
                       </Text>
-                      {approved ? <BadgeCheck size={18} color={theme.verified} strokeWidth={2.4} aria-label="Verified partner" /> : null}
+                      {/* Verified = approved by the team and KYC confirmed; either one alone is not enough. */}
+                      {approved && kyc === 'verified' ? <BadgeCheck size={18} color={theme.verified} strokeWidth={2.4} aria-label="Verified partner" /> : null}
                     </View>
                     <Text style={[styles.note, { color: theme.muted }]}>{`${p.experienceYears} yrs experience`}</Text>
                   </>
@@ -134,13 +146,28 @@ export default function PartnerProfileScreen() {
           </Animated.View>
         </View>
 
+        {/* Two separate checks, two separate notes: the team approving the account, and the KYC documents. */}
         {p && !approved ? (
           <Animated.View entering={FadeInDown.delay(330).duration(400)} style={[styles.status, { backgroundColor: theme.warnSoft }]}>
             <Clock size={15} color={theme.warn} strokeWidth={2.2} />
             <Text style={[styles.statusNote, { color: theme.muted }]}>
-              <Text style={{ color: theme.warn }}>{APPROVAL[p.approvalStatus] ?? p.approvalStatus}. </Text>
-              {p.approvalStatus === 'pending' ? 'Finish KYC, services and area so we can approve you.' : 'Contact support to know more.'}
+              <Text style={{ color: theme.warn }}>{ACCOUNT_NOTE[p.approvalStatus]?.lead ?? p.approvalStatus}. </Text>
+              {ACCOUNT_NOTE[p.approvalStatus]?.text ?? 'Contact support to know more.'}
             </Text>
+          </Animated.View>
+        ) : null}
+        {p && kycNote ? (
+          <Animated.View entering={FadeInDown.delay(380).duration(400)}>
+            <Tap label={kycNote.text} disabled={!kycNote.act} onPress={() => router.push('/partner/kyc')} to={0.98}>
+              <View style={[styles.status, { backgroundColor: theme.warnSoft }]}>
+                <ShieldAlert size={15} color={theme.warn} strokeWidth={2.2} />
+                <Text style={[styles.statusNote, { color: theme.muted }]}>
+                  <Text style={{ color: theme.warn }}>KYC. </Text>
+                  {kycNote.text}
+                </Text>
+                {kycNote.act ? <ChevronRight size={16} color={theme.warn} strokeWidth={2.2} /> : null}
+              </View>
+            </Tap>
           </Animated.View>
         ) : null}
 
@@ -150,9 +177,9 @@ export default function PartnerProfileScreen() {
           title="Set up"
           items={[
             { icon: Pencil, title: 'Personal details', note: p?.phone, onPress: () => router.push('/partner/edit') },
-            { icon: ShieldCheck, title: 'KYC documents', note: kyc ? KYC_LABEL[kyc] : undefined, onPress: () => router.push('/partner/kyc') },
+            // Once verified there is nothing left to do here, so the row goes.
+            ...(kyc === 'verified' ? [] : [{ icon: ShieldCheck, title: 'KYC documents', note: kyc ? KYC_LABEL[kyc] : undefined, onPress: () => router.push('/partner/kyc') }]),
             { icon: Wrench, title: 'Services you offer', value: services.length, onPress: () => router.push('/partner/services') },
-            { icon: MapPinned, title: 'Service area', note: location ? `Within ${location.serviceRadiusKm} km of your base` : 'Not set: you won’t get jobs', onPress: () => router.push('/partner/location') },
             { icon: Clock, title: 'Working hours', onPress: () => router.push('/partner/availability') },
             { icon: Landmark, title: 'Bank accounts', value: banks.length, onPress: () => router.push('/partner/bank') },
           ]}

@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { toast } from 'sonner-native';
 import { ImagePlus, Plus } from 'lucide-react-native';
 
-import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
+import { afterSheetClose, BottomSheet } from '@/components/shared/ui/bottom-sheet';
 import { Button } from '@/components/shared/ui/button';
 import { Chips } from '@/components/shared/ui/chips';
 import { CardListSkeleton } from '@/components/shared/screen-skeletons';
@@ -83,12 +83,15 @@ export default function KycScreen() {
                 </View>
               );
             })}
+            {/* A verified partner is done: no more documents to add. */}
+            {status === 'verified' ? null : (
             <Tap label="Add document" onPress={() => setAdding(true)} to={0.99}>
               <View style={[styles.row, styles.add, docs.length > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.line }]}>
                 <Plus size={19} color={theme.icon} strokeWidth={2.4} />
                 <Text style={[styles.addText, { color: theme.icon }]}>Add document</Text>
               </View>
             </Tap>
+            )}
           </View>
           <Text style={[styles.footer, { color: theme.muted }]}>Aadhaar, PAN, passport or driving licence. Only the last 4 digits are shown here.</Text>
         </ScrollView>
@@ -111,11 +114,11 @@ function AddDocumentSheet({ open, onClose }: { open: boolean; onClose: () => voi
       { documentType: type, documentNumber: normalizeDocumentNumber(number), frontImage: front ?? '', backImage: back },
       {
         onSuccess: () => {
-          toast.success('Document sent for review');
           setNumber('');
           setFront(null);
           setBack(null);
           onClose();
+          afterSheetClose(() => toast.success('Document sent for review'));
         },
       },
     );
