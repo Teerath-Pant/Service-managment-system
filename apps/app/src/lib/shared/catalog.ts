@@ -1,6 +1,6 @@
 // Catalog from the backend: category > sub-category > package (packages/rpc-contract/src/service-*.ts).
-import { useDeferredValue } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { RPCClientOutputs } from '@/lib/shared/rpc-types';
 import { AirVent, Bug, Hammer, PaintRoller, Scissors, Sparkles, Wrench, Zap, Flower2 } from 'lucide-react-native';
 
@@ -54,29 +54,36 @@ export const usePackages = (filter: { subCategoryId?: string; featured?: boolean
 };
 
 /**
- * Search over the catalog. The field shows each letter at once; the results follow the deferred
- * query at a lower priority, so building the list never holds up the typing.
- * A package matches on its own name and text and on its sub-category's and category's names,
- * so "laundry" finds every service under "Laundry & Garment Care". Every typed word must start
- * a word there ("ac" finds "AC", not "surface"), so short words stay precise.
- * ponytail: matches the first 100 packages on the phone; use a server search endpoint when the catalog grows.
+ * Search over the catalog, done by the server: it matches a package's name and text and its
+ * sub-category's and category's names, and every typed word must start a word there
+ * ("ac" finds "AC", not "surface"). The field shows each letter at once; the request waits
+ * for a short pause in typing, and the last results stay on screen while the next ones load.
+ * Categories whose name matches are picked from the list already on the phone.
  */
 export const useSearch = (query: string) => {
   const categories = useCategories();
-  const packages = usePackages();
-  const subs = useAllSubCategories();
-  const deferred = useDeferredValue(query).trim();
-  const words = deferred.toLowerCase().split(/\s+/).filter(Boolean);
-  const catName = new Map(categories.data.map((c) => [c.id, c.name]));
-  const subText = new Map(subs.data.map((s) => [s.id, `${s.name} ${catName.get(s.categoryId) ?? ''}`]));
+  const typed = query.trim();
+  const [term, setTerm] = useState(typed);
+  useEffect(() => {
+    const id = setTimeout(() => setTerm(typed), typed ? 250 : 0);
+    return () => clearTimeout(id);
+  }, [typed]);
+
+  const found = useQuery({
+    ...rpc.services.packages.list.queryOptions({ input: { page: 1, pageSize: 40, search: term } }),
+    enabled: !!term,
+    placeholderData: keepPreviousData,
+  });
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
   const hit = (text: string) => {
     const tokens = text.toLowerCase().split(/[^a-z0-9]+/);
     return words.every((w) => tokens.some((t) => t.startsWith(w)));
   };
-  const results = words.length ? packages.data.filter((p) => hit(`${p.name} ${p.description ?? ''} ${subText.get(p.subcategoryId) ?? ''}`)) : [];
+  const results = term ? active(found.data?.items) : [];
   // Categories whose name matches, shown above the services as a shortcut.
   const matchedCategories = words.length ? categories.data.filter((c) => hit(c.name)) : [];
-  return { term: deferred, results, matchedCategories, isPending: packages.isPending };
+  // Pending while the pause has not ended or the answer is on its way.
+  return { term, results, matchedCategories, isPending: !!typed && (typed !== term || found.isFetching) };
 };
 
 export const usePackage = (id: string) => useQuery(rpc.services.packages.get.queryOptions({ input: { id } }));

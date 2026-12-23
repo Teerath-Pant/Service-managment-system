@@ -22,6 +22,8 @@ export const servicePackagesContract = {
         subCategory: idOrSlugInputSchema.optional(),
         isFeatured: z.boolean().optional(),
         postalCode: z.string().optional(),
+        // Words to find in a package's name, description, sub-category or category (each must start a word).
+        search: z.string().trim().max(100).optional(),
       })
     )
     .output(offsetPaginationOutputSchema(servicePackageSchemas.outputSchema)),

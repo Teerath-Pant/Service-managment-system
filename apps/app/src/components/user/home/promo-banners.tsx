@@ -101,9 +101,7 @@ function Fill({ run, color }: { run: boolean; color: string }) {
 }
 
 const styles = StyleSheet.create({
-  // The next home section opens with a 24px band plus the heading's own 22px top padding.
-  // Cancel the band, so only the heading's padding sits under the dots.
-  wrap: { marginTop: 16, marginBottom: -24 },
+  wrap: { marginTop: 16 },
   row: { paddingHorizontal: 16, gap: GAP },
   card: { height: 196, borderRadius: 24, overflow: 'hidden', justifyContent: 'space-between', padding: 16 },
   // Plain text on the photo: a soft shadow keeps it readable.

@@ -1,11 +1,8 @@
 import { useEffect } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn, type SharedValue } from 'react-native-reanimated';
-import { toast } from 'sonner-native';
-import { BadgeCheck, Bike, MessageCircle, Phone, Star } from 'lucide-react-native';
+import { BadgeCheck, Bike, Star } from 'lucide-react-native';
 
-import { Tap } from '@/components/shared/ui/tap';
-import { SUPPORT_PHONE } from '@/constants/app';
 import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 
@@ -31,14 +28,10 @@ const initials = (name: string) =>
     .map((w) => w[0])
     .join('');
 
-/** Who is coming: photo, name, rating, and buttons to call or chat; a small rider shows when they arrive. */
+/** Who is coming: photo, name, rating; a small rider shows when they arrive. */
 export function ProAssignedCard({ partner: expert, note, tint, slot }: Props) {
   const theme = useTheme();
   const rating = Number(expert.averageRating);
-
-  // ponytail: calls go to the support line; the backend should give a masked number that rings the professional.
-  const call = () => Linking.openURL(`tel:${SUPPORT_PHONE}`);
-  const chat = () => toast.info('Chat opens on the day of the visit', { description: `You can message ${expert.name.split(' ')[0]} once they start the trip.` });
 
   return (
     <Animated.View entering={FadeInDown.duration(420)} style={[styles.card, { backgroundColor: theme.surface }]}>
@@ -63,16 +56,6 @@ export function ProAssignedCard({ partner: expert, note, tint, slot }: Props) {
             </View>
           ) : null}
         </View>
-        <Tap label={`Call ${expert.name}`} onPress={call} to={0.9}>
-          <View style={[styles.action, { backgroundColor: theme.field }]}>
-            <Phone size={18} color={theme.fg} strokeWidth={2.2} />
-          </View>
-        </Tap>
-        <Tap label={`Chat with ${expert.name}`} onPress={chat} to={0.9}>
-          <View style={[styles.action, { backgroundColor: theme.primary }]}>
-            <MessageCircle size={18} color={theme.onPrimary} strokeWidth={2.2} />
-          </View>
-        </Tap>
       </View>
       {slot ? (
         <View style={[styles.arrival, { backgroundColor: theme.field }]}>
@@ -126,7 +109,6 @@ const styles = StyleSheet.create({
   provider: { fontSize: 12.5, marginTop: 1 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 4 },
   metaText: { fontSize: 12.5, fontWeight: '600' },
-  action: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   arrival: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, borderRadius: 12, paddingHorizontal: 12, height: 40 },
   arrivalText: { fontSize: 13.5 },
   bold: { fontWeight: '800' },

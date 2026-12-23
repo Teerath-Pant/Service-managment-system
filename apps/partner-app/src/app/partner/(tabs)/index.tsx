@@ -11,6 +11,7 @@ import { BellRing, BriefcaseBusiness, CalendarClock, MapPin, Power, ShieldAlert,
 import { Logo } from '@/components/shared/ui/logo';
 import { Button } from '@/components/shared/ui/button';
 import { Tap } from '@/components/shared/ui/tap';
+import { UnderlineTabs } from '@/components/shared/ui/underline-tabs';
 import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { STATUS_LABEL } from '@/lib/shared/bookings';
@@ -25,30 +26,6 @@ const TABS = [
   { key: 'active' as const, label: 'Active' },
   { key: 'past' as const, label: 'Past' },
 ];
-
-/** Underlined tabs with a small count beside each name. */
-function JobTabs({ tab, onChange, counts }: { tab: Tab; onChange: (t: Tab) => void; counts: Record<Tab, string | undefined> }) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.tabs, { borderColor: theme.line }]}>
-      {TABS.map((t) => {
-        const on = t.key === tab;
-        return (
-          <Tap key={t.key} label={t.label} role="button" onPress={() => onChange(t.key)} to={0.97}>
-            <View style={[styles.tab, { borderColor: on ? theme.primary : 'transparent' }]}>
-              <Text style={[styles.tabText, { color: on ? theme.fg : theme.muted, fontWeight: on ? '700' : '600' }]}>{t.label}</Text>
-              {counts[t.key] !== undefined ? (
-                <View style={[styles.count, { backgroundColor: on ? theme.iconSoft : theme.field }]}>
-                  <Text style={[styles.countText, { color: on ? theme.icon : theme.muted }]}>{counts[t.key]}</Text>
-                </View>
-              ) : null}
-            </View>
-          </Tap>
-        );
-      })}
-    </View>
-  );
-}
 
 /** Partner home: online switch, job offers to accept or decline, and the jobs in hand. */
 export default function JobsScreen() {
@@ -121,7 +98,8 @@ export default function JobsScreen() {
       ) : null}
 
       <View style={styles.switch}>
-        <JobTabs
+        <UnderlineTabs
+          tabs={TABS}
           tab={tab}
           onChange={setTab}
           counts={{ active: active.data ? String(mine.length) : undefined, past: past.data ? `${past.data.items.length}${past.hasNextPage ? '+' : ''}` : undefined }}
@@ -293,11 +271,6 @@ const styles = StyleSheet.create({
   banner: { flexDirection: 'row', gap: 10, marginHorizontal: 16, marginTop: 14, padding: 12, borderRadius: 14 },
   bannerText: { flex: 1, fontSize: 13.5, lineHeight: 19 },
   switch: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 4 },
-  tabs: { flexDirection: 'row', gap: 24, borderBottomWidth: StyleSheet.hairlineWidth },
-  tab: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, borderBottomWidth: 2, marginBottom: -StyleSheet.hairlineWidth },
-  tabText: { fontSize: 15 },
-  count: { minWidth: 22, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  countText: { fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
   more: { marginVertical: 16 },
   list: { paddingHorizontal: 10, paddingTop: 12, paddingBottom: 24 },
   gap: { height: 14 },
