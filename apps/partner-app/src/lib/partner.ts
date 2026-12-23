@@ -198,7 +198,7 @@ export const useAddService = () =>
           ...list,
           items: [
             ...list.items,
-            { id: `adding-${vars.packageId}`, partnerId: list.items[0]?.partnerId ?? '', packageId: vars.packageId, customPrice: vars.customPrice == null ? null : String(vars.customPrice), isActive: true, createdAt: new Date(), updatedAt: new Date() },
+            { id: `adding-${vars.packageId}`, partnerId: list.items[0]?.partnerId ?? '', packageId: vars.packageId, customPrice: vars.customPrice == null ? null : String(vars.customPrice), isActive: true, createdAt: new Date(), updatedAt: new Date(), packageName: '', price: '0', available: true },
           ],
         }))(),
       onError: undo,

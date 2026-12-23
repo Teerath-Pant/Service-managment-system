@@ -8,17 +8,16 @@ import { ScreenHeader } from '@/components/shared/ui/screen-header';
 import { TicketSkeleton } from '@/components/user/screen-skeletons';
 import { useTheme } from '@/lib/shared/use-theme';
 import { useSessionUser } from '@/lib/shared/auth-client';
-import { TICKET_LABEL, useCloseTicket, useReplyTicket, useTicket } from '@/lib/shared/support';
+import { TICKET_LABEL, useReplyTicket, useTicket } from '@/lib/shared/support';
 import { shortDate } from '@/lib/shared/format';
 
-/** One ticket: the first message, the thread with support, a reply box and Close. */
+/** One ticket: the first message, the thread with support and a reply box. */
 export default function TicketScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useSessionUser();
   const ticket = useTicket(id);
   const reply = useReplyTicket();
-  const close = useCloseTicket();
   const [message, setMessage] = useState('');
   const t = ticket.data;
 
@@ -62,16 +61,7 @@ export default function TicketScreen() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScreenHeader
-        title="Ticket"
-        right={
-          open ? (
-            <Pressable role="button" aria-label="Close ticket" hitSlop={10} onPress={() => close.mutate({ id })} style={styles.close}>
-              <Text style={[styles.closeText, { color: theme.fg }]}>Close</Text>
-            </Pressable>
-          ) : undefined
-        }
-      />
+      <ScreenHeader title="Ticket" />
       {!t ? (
         <TicketSkeleton />
       ) : (
@@ -136,8 +126,6 @@ const styles = StyleSheet.create({
   who: { fontSize: 12, fontWeight: '700' },
   text: { fontSize: 14.5, lineHeight: 20 },
   at: { fontSize: 11, opacity: 0.8 },
-  close: { height: 40, justifyContent: 'center', paddingHorizontal: 4 },
-  closeText: { fontSize: 14, fontWeight: '700' },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, paddingBottom: 24, borderTopWidth: StyleSheet.hairlineWidth },
   input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15 },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

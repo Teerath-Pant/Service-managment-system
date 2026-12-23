@@ -410,8 +410,16 @@ export const SupportService = {
     });
   },
 
+  // Only the team closes a ticket: admin, or the ticket's franchise (owner/staff).
   close: async (ticketId: string, actor: Actor): Promise<TicketOutput> => {
-    await getTicketFor(ticketId, actor);
+    const ticket = await getTicketFor(ticketId, actor);
+    const inMyFranchise =
+      actor.franchiseId !== undefined && ticket.franchiseId === actor.franchiseId;
+    if (!actor.isAdmin && !inMyFranchise) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "Only our support team can close a ticket",
+      });
+    }
 
     const [updated] = await db
       .update(supportTickets)

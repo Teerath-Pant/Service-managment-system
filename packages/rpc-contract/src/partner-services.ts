@@ -4,7 +4,10 @@ import {
   offsetPaginationInputSchema,
   offsetPaginationOutputSchema,
 } from "@repo/schemas/pagination";
-import { partnerServiceSchemas } from "@repo/schemas/partner-service";
+import {
+  partnerServiceListItemSchema,
+  partnerServiceSchemas,
+} from "@repo/schemas/partner-service";
 import { z } from "zod";
 
 export const partnerServicesContract = {
@@ -16,7 +19,7 @@ export const partnerServicesContract = {
 
   list: oc
     .input(offsetPaginationInputSchema)
-    .output(offsetPaginationOutputSchema(partnerServiceSchemas.outputSchema)),
+    .output(offsetPaginationOutputSchema(partnerServiceListItemSchema)),
 
   toggleActive: oc
     .input(z.object({ id: z.uuid(), isActive: z.boolean() }))

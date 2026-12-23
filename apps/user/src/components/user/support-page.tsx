@@ -27,6 +27,7 @@ import {
   formatWhen,
 } from "@shared/components/support/ticket-badges";
 import UserTicketThread from "@/components/user/user-ticket-thread";
+import TicketBookingPicker from "@/components/user/ticket-booking-picker";
 
 const PAGE_SIZE = 10;
 const inputClass =
@@ -43,16 +44,6 @@ const NewTicketDialog = ({
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [bookingId, setBookingId] = useState("");
-
-  const bookingsQuery = useQuery(
-    rpc.bookings.getMyBookings.queryOptions({
-      input: { page: 1, pageSize: 50 },
-    }),
-  );
-  const bookingOptions = (bookingsQuery.data?.items ?? []).map((b) => ({
-    id: b.id,
-    label: `${b.bookingNumber} · ${b.status.replaceAll("_", " ")}`,
-  }));
 
   const createMutation = useMutation(
     rpc.support.create.mutationOptions({
@@ -96,30 +87,7 @@ const NewTicketDialog = ({
             });
           }}
         >
-          <div className="space-y-1.5">
-            <label
-              htmlFor="ticket-booking"
-              className="block text-[11px] font-bold uppercase tracking-wider text-slate-400"
-            >
-              Related Booking (Optional)
-            </label>
-            <select
-              id="ticket-booking"
-              aria-label="Related booking"
-              value={bookingId}
-              onChange={(e) => {
-                setBookingId(e.target.value);
-              }}
-              className={inputClass}
-            >
-              <option value="">Not about a specific booking</option>
-              {bookingOptions.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <TicketBookingPicker value={bookingId} onChange={setBookingId} />
 
           <div className="space-y-1.5">
             <label

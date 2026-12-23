@@ -23,19 +23,6 @@ const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
   });
   const { data, isLoading } = useQuery(listQuery);
 
-  const { data: packagesData } = useQuery(
-    rpc.services.packages.list.queryOptions({
-      input: { page: 1, pageSize: 100 },
-    }),
-  );
-  const packageNameMap = new Map(
-    packagesData?.items.map((p) => [p.id, p.name]),
-  );
-  // What the customer pays: the selling price, which OdyNow sets.
-  const priceByPackage = new Map(
-    packagesData?.items.map((p) => [p.id, `₹${p.discountPrice ?? p.basePrice}`]),
-  );
-
   const invalidate = async () => {
     await queryClient.invalidateQueries({
       queryKey: rpc.partners.services.list.queryKey({ input: {} }),
@@ -128,29 +115,43 @@ const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
                   className="transition-colors duration-150 hover:bg-slate-50/60"
                 >
                   <td className="px-5 py-3.5 font-bold text-slate-800">
-                    {packageNameMap.get(service.packageId) ?? "Unknown package"}
+                    <span className={service.available ? "" : "text-slate-400"}>
+                      {service.packageName}
+                    </span>
+                    {!service.available && (
+                      <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
+                        Turned off by your franchise. You will not get jobs for
+                        it.
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs font-semibold text-slate-600">
-                    {priceByPackage.get(service.packageId) ?? "-"}
+                    ₹{service.price}
                   </td>
                   <td className="px-4 py-3.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        toggleMutation.mutate({
-                          id: service.id,
-                          isActive: !service.isActive,
-                        });
-                      }}
-                      disabled={toggleMutation.isPending}
-                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide transition-all ${
-                        service.isActive
-                          ? "border-emerald-200/70 bg-emerald-50 text-emerald-700"
-                          : "border-slate-200 bg-slate-100 text-slate-500"
-                      }`}
-                    >
-                      {service.isActive ? "Active" : "Inactive"}
-                    </button>
+                    {service.available ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleMutation.mutate({
+                            id: service.id,
+                            isActive: !service.isActive,
+                          });
+                        }}
+                        disabled={toggleMutation.isPending}
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide transition-all ${
+                          service.isActive
+                            ? "border-emerald-200/70 bg-emerald-50 text-emerald-700"
+                            : "border-slate-200 bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {service.isActive ? "Active" : "Inactive"}
+                      </button>
+                    ) : (
+                      <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                        Unavailable
+                      </span>
+                    )}
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center justify-end">
@@ -190,7 +191,7 @@ const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
         title="Remove this service?"
         message={
           pendingService
-            ? `"${packageNameMap.get(pendingService.packageId) ?? "This service"}" will be removed from your profile. This can't be undone.`
+            ? `"${pendingService.packageName}" will be removed from your profile. This can't be undone.`
             : ""
         }
         confirmLabel="Remove"

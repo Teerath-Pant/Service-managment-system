@@ -26,4 +26,3 @@ export const useTicket = (id: string) =>
 
 export const useCreateTicket = () => useMutation(rpc.support.create.mutationOptions({ onSuccess: () => void refresh() }));
 export const useReplyTicket = () => useMutation(rpc.support.reply.mutationOptions({ onSuccess: () => void refresh() }));
-export const useCloseTicket = () => useMutation(rpc.support.close.mutationOptions({ onSuccess: () => void refresh() }));

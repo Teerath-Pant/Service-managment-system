@@ -43,13 +43,6 @@ const UserTicketThread = ({ ticketId, onClose }: UserTicketThreadProps) => {
     }),
   );
 
-  const closeMutation = useMutation(
-    rpc.support.close.mutationOptions({
-      meta: { successMessage: "Ticket closed" },
-      onSuccess: refresh,
-    }),
-  );
-
   const isClosed = ticket?.status === "closed";
 
   return (
@@ -83,19 +76,6 @@ const UserTicketThread = ({ ticketId, onClose }: UserTicketThreadProps) => {
                   <CalendarCheck size={11} className="text-[#ff8c00]" />
                   {ticket.bookingNumber}
                 </span>
-              )}
-
-              {!isClosed && (
-                <button
-                  type="button"
-                  disabled={closeMutation.isPending}
-                  onClick={() => {
-                    closeMutation.mutate({ id: ticketId });
-                  }}
-                  className="ml-auto rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                >
-                  {closeMutation.isPending ? "Closing..." : "Close ticket"}
-                </button>
               )}
             </div>
           )}

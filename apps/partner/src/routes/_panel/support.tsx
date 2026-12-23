@@ -19,6 +19,7 @@ import { rpc } from "@shared/lib/rpc";
 import supportAnim from "@/assets/lottie/support.lottie";
 import { LottieEmptyState } from "@/components/partner/shared/lottie-state";
 import { PartnerPageHeader } from "@/components/partner/shared/page-header";
+import TicketJobPicker from "@/components/partner/ticket-job-picker";
 
 const PAGE_SIZE = 10;
 const inputClass =
@@ -39,17 +40,6 @@ function NewTicketDialog({
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [bookingId, setBookingId] = useState("");
-
-  const assignedQuery = useQuery(
-    rpc.bookings.getMyAssignments.queryOptions({
-      input: { page: 1, pageSize: 50 },
-    }),
-  );
-
-  const bookingOptions = (assignedQuery.data?.items ?? []).map((a) => ({
-    id: a.bookingId,
-    label: `${a.booking.bookingNumber} · ${a.booking.status.replaceAll("_", " ")}`,
-  }));
 
   const createMutation = useMutation(
     rpc.support.create.mutationOptions({
@@ -72,7 +62,7 @@ function NewTicketDialog({
         }
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-bold text-slate-900">
             New Support Ticket
@@ -94,30 +84,7 @@ function NewTicketDialog({
             });
           }}
         >
-          <div className="space-y-1.5">
-            <label
-              htmlFor="support-booking"
-              className="block text-[11px] font-bold uppercase tracking-wider text-slate-400"
-            >
-              Related Job (Optional)
-            </label>
-            <select
-              id="support-booking"
-              aria-label="Related booking"
-              value={bookingId}
-              onChange={(e) => {
-                setBookingId(e.target.value);
-              }}
-              className={inputClass}
-            >
-              <option value="">Not about a specific job</option>
-              {bookingOptions.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <TicketJobPicker value={bookingId} onChange={setBookingId} />
 
           <div className="space-y-1.5">
             <label

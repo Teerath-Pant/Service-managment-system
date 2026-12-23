@@ -12,6 +12,14 @@ import {
   DialogTitle,
 } from "@shared/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@shared/components/ui/alert-dialog";
+import {
   TicketPriorityBadge,
   TicketStatusBadge,
   formatWhen,
@@ -52,6 +60,13 @@ const TicketThread = ({
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
   const [message, setMessage] = useState("");
+  // A change waiting for "are you sure?": reopening, or moving franchise.
+  const [confirming, setConfirming] = useState<{
+    title: string;
+    description: string;
+    action: string;
+    change: { status: "open" } | { franchiseId: string };
+  } | null>(null);
 
   const ticketQuery = rpc.support.get.queryOptions({ input: { id: ticketId } });
   const { data: ticket, isLoading } = useQuery(ticketQuery);
@@ -68,12 +83,6 @@ const TicketThread = ({
         setMessage("");
         await refresh();
       },
-    }),
-  );
-  const closeMutation = useMutation(
-    rpc.support.close.mutationOptions({
-      meta: { successMessage: "Ticket closed" },
-      onSuccess: refresh,
     }),
   );
   const updateMutation = useMutation(
@@ -134,14 +143,13 @@ const TicketThread = ({
                           // Moving a ticket clears its assigned staff, so it is asked first.
                           if (
                             target !== undefined &&
-                            value !== ticket.franchiseId &&
-                            window.confirm(
-                              `Move this ticket to ${target.name}? Its assigned staff will be cleared.`,
-                            )
+                            value !== ticket.franchiseId
                           ) {
-                            updateMutation.mutate({
-                              ticketId,
-                              franchiseId: value,
+                            setConfirming({
+                              title: `Move this ticket to ${target.name}?`,
+                              description: "Its assigned staff will be cleared.",
+                              action: "Move ticket",
+                              change: { franchiseId: value },
                             });
                           }
                         }}
@@ -224,13 +232,12 @@ const TicketThread = ({
                       type="button"
                       disabled={updateMutation.isPending}
                       onClick={() => {
-                        if (
-                          window.confirm(
-                            "Reopen this closed ticket? The customer or partner will be told.",
-                          )
-                        ) {
-                          updateMutation.mutate({ ticketId, status: "open" });
-                        }
+                        setConfirming({
+                          title: "Reopen this closed ticket?",
+                          description: "The customer or partner will be told.",
+                          action: "Reopen ticket",
+                          change: { status: "open" },
+                        });
                       }}
                       className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#e67300] disabled:opacity-50"
                     >
@@ -238,19 +245,6 @@ const TicketThread = ({
                     </button>
                   )}
                 </div>
-              )}
-
-              {!isAdmin && !isClosed && (
-                <button
-                  type="button"
-                  disabled={closeMutation.isPending}
-                  onClick={() => {
-                    closeMutation.mutate({ id: ticketId });
-                  }}
-                  className="ml-auto rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                >
-                  {closeMutation.isPending ? "Closing..." : "Close ticket"}
-                </button>
               )}
             </div>
           )}
@@ -366,6 +360,49 @@ const TicketThread = ({
           </div>
         )}
       </DialogContent>
+
+      <AlertDialog
+        open={confirming !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setConfirming(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="rounded-2xl bg-white p-5 sm:max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base font-bold text-slate-900">
+              {confirming?.title}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-slate-500">
+              {confirming?.description}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirming(null);
+              }}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirming !== null) {
+                  updateMutation.mutate({ ticketId, ...confirming.change });
+                  setConfirming(null);
+                }
+              }}
+              className="rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67300]"
+            >
+              {confirming?.action}
+            </button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };

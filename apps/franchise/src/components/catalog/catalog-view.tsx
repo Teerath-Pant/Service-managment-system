@@ -1,4 +1,12 @@
 import { rpc } from "@shared/lib/rpc";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@shared/components/ui/alert-dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, LayoutGrid, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -593,20 +601,54 @@ function StatusCell({
 }
 
 function DeleteButton({ name, busy, onConfirm }: { name: string; busy: boolean; onConfirm: () => void }) {
+  const [open, setOpen] = useState(false);
   return (
-    <button
-      type="button"
-      aria-label={`Delete ${name}`}
-      disabled={busy}
-      onClick={() => {
-        if (window.confirm(`Delete "${name}"? This also removes what is inside it.`)) {
-          onConfirm();
-        }
-      }}
-      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
-    >
-      <Trash2 size={15} />
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label={`Delete ${name}`}
+        disabled={busy}
+        onClick={() => {
+          setOpen(true);
+        }}
+        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+      >
+        <Trash2 size={15} />
+      </button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent className="rounded-2xl bg-white p-5 sm:max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base font-bold text-slate-900 wrap-anywhere">
+              Delete &quot;{name}&quot;?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-slate-500">
+              This also removes what is inside it.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+              }}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onConfirm();
+              }}
+              className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-700"
+            >
+              Delete
+            </button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 

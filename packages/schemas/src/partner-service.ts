@@ -14,6 +14,20 @@ const fields = {
 
 export const partnerServiceSchemas = createCrudSchemas(fields, ["partnerId"]);
 
+// My services list: carries the package's own details, so a package the catalog
+// no longer offers in this area still shows its name.
+export const partnerServiceListItemSchema =
+  partnerServiceSchemas.outputSchema.extend({
+    packageName: z.string(),
+    price: z.string(),
+    /** False when the franchise (or the platform) has switched the package off. */
+    available: z.boolean(),
+  });
+
+export type PartnerServiceListItem = z.output<
+  typeof partnerServiceListItemSchema
+>;
+
 export type CreatePartnerServiceInput = z.input<
   typeof partnerServiceSchemas.createSchema
 >;

@@ -26,7 +26,8 @@ export default function PartnerServicesScreen() {
   const [adding, setAdding] = useState(false);
   // One lookup for every row, in place of a search through the whole catalog per row.
   const names = new Map(catalog.data.map((p) => [p.id, p.name]));
-  const nameOf = (id: string) => names.get(id) ?? 'Service';
+  // The row carries its own name; the catalog covers a row that was only just added.
+  const nameOf = (s: (typeof mine)[number]) => s.packageName || (names.get(s.packageId) ?? 'Service');
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
@@ -38,14 +39,14 @@ export default function PartnerServicesScreen() {
           {mine.length ? null : <Text style={[styles.note, { color: theme.muted }]}>Add the services you do. You only get jobs for these.</Text>}
           {mine.map((s) => (
             <View key={s.id} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-              <Pressable role="switch" aria-checked={s.isActive} aria-label={`Offer ${nameOf(s.packageId)}`} onPress={() => toggle.mutate({ id: s.id, isActive: !s.isActive })} style={styles.row}>
+              <Pressable role="switch" aria-checked={s.isActive} aria-label={`Offer ${nameOf(s)}`} disabled={!s.available} onPress={() => toggle.mutate({ id: s.id, isActive: !s.isActive })} style={styles.row}>
                 <View style={styles.flex}>
-                  <Text style={[styles.title, { color: s.isActive ? theme.fg : theme.muted }]}>{nameOf(s.packageId)}</Text>
-                  <Text style={[styles.note, { color: theme.muted }]}>{s.isActive ? 'Taking jobs' : 'Paused'}</Text>
+                  <Text style={[styles.title, { color: s.available && s.isActive ? theme.fg : theme.muted }]}>{nameOf(s)}</Text>
+                  <Text style={[styles.note, { color: theme.muted }]}>{!s.available ? 'Turned off by your franchise' : s.isActive ? 'Taking jobs' : 'Paused'}</Text>
                 </View>
-                <Toggle on={s.isActive} />
+                <Toggle on={s.available && s.isActive} />
               </Pressable>
-              <Tap label={`Remove ${nameOf(s.packageId)}`} onPress={() => remove.mutate({ id: s.id })} disabled={remove.isPending}>
+              <Tap label={`Remove ${nameOf(s)}`} onPress={() => remove.mutate({ id: s.id })} disabled={remove.isPending}>
                 <Trash2 size={18} color={theme.danger} strokeWidth={2.2} />
               </Tap>
             </View>
