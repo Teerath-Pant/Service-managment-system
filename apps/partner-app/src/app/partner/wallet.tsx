@@ -7,7 +7,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { toast } from 'sonner-native';
 import { ArrowDownLeft, ArrowUpRight, Clock, Landmark, type LucideIcon } from 'lucide-react-native';
 
-import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
+import { afterSheetClose, BottomSheet } from '@/components/shared/ui/bottom-sheet';
 import { Button } from '@/components/shared/ui/button';
 import { ScreenHeader } from '@/components/shared/ui/screen-header';
 import { RowListSkeleton } from '@/components/shared/screen-skeletons';
@@ -247,9 +247,9 @@ function WithdrawSheet({ open, onClose, available }: { open: boolean; onClose: (
       { amount },
       {
         onSuccess: () => {
-          toast.success('Withdrawal requested', { description: 'Our team pays it into your primary bank account.' });
           setAmount('');
           onClose();
+          afterSheetClose(() => toast.success('Withdrawal requested', { description: 'Our team pays it into your primary bank account.' }));
         },
       },
     );

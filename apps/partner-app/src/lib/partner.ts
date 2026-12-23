@@ -166,11 +166,6 @@ export const DAYS: DayOfWeek[] = ['monday', 'tuesday', 'wednesday', 'thursday', 
 export const useAvailability = () => useQuery(P.listAvailability.queryOptions());
 export const useSaveAvailability = () => useMutation(P.bulkUpsertAvailability.mutationOptions({ onSuccess: invalidate(P.listAvailability.key()) }));
 
-// ---- Service area ----
-export const RADII = [5, 10, 15, 20, 25];
-export const usePartnerLocation = () => useQuery(P.getLocation.queryOptions());
-export const useSaveLocation = () => useMutation(P.updateLocation.mutationOptions({ onSuccess: invalidate(P.getLocation.key()) }));
-
 // ---- Services offered ----
 const S = rpc.partners.services;
 export const useMyServices = () => useQuery(S.list.queryOptions({ input: { page: 1, pageSize: 100 } }));
