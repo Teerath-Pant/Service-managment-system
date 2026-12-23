@@ -4,6 +4,8 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { common } from '@/constants/colors';
+import { AppToaster } from '@/components/shared/app-toaster';
+import { useRegisterModal } from '@/lib/shared/modal-open';
 import { useTheme } from '@/lib/shared/use-theme';
 
 const OPEN = { duration: 320, easing: Easing.out(Easing.cubic) };
@@ -28,6 +30,8 @@ export function BottomSheet({ open, onClose, title, children, color, decor }: Pr
   const { height } = useWindowDimensions();
   const [mounted, setMounted] = useState(open);
   const t = useSharedValue(0);
+
+  useRegisterModal(mounted);
 
   // Mount as soon as it opens; unmount only after the close animation.
   if (open && !mounted) setMounted(true);
@@ -67,6 +71,7 @@ export function BottomSheet({ open, onClose, title, children, color, decor }: Pr
           <Text style={[styles.title, { color: color ? common.white : theme.fg }]}>{title}</Text>
           {children}
         </Animated.View>
+        <AppToaster inModal />
       </KeyboardAvoidingView>
     </Modal>
   );

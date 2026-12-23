@@ -3,10 +3,18 @@ import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, useWindowDime
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppToaster } from '@/components/shared/app-toaster';
+import { useRegisterModal } from '@/lib/shared/modal-open';
 import { useTheme } from '@/lib/shared/use-theme';
 
 const OPEN = { duration: 320, easing: Easing.out(Easing.cubic) };
 const CLOSE_MS = 220;
+
+/**
+ * Runs `fn` once a sheet closed now is off screen. For a toast that goes with closing a sheet: shown while
+ * the sheet is still up, it would be drawn by the sheet's toaster, then again by the app's when the sheet goes.
+ */
+export const afterSheetClose = (fn: () => void) => setTimeout(fn, CLOSE_MS + 30);
 
 type Props = { open: boolean; onClose: () => void; title: string; children: ReactNode };
 
@@ -17,6 +25,8 @@ export function BottomSheet({ open, onClose, title, children }: Props) {
   const { height } = useWindowDimensions();
   const [mounted, setMounted] = useState(open);
   const t = useSharedValue(0);
+
+  useRegisterModal(mounted);
 
   // Mount as soon as it opens; unmount only after the close animation.
   if (open && !mounted) setMounted(true);
@@ -51,6 +61,7 @@ export function BottomSheet({ open, onClose, title, children }: Props) {
           <Text style={[styles.title, { color: theme.fg }]}>{title}</Text>
           {children}
         </Animated.View>
+        <AppToaster inModal />
       </KeyboardAvoidingView>
     </Modal>
   );

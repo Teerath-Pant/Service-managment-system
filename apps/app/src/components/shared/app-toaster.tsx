@@ -3,6 +3,7 @@ import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react-native';
 import { Toaster } from 'sonner-native';
 
 import { common, toastTone } from '@/constants/colors';
+import { useModalOpen } from '@/lib/shared/modal-open';
 
 const ON = 'rgba(255,255,255,0.86)';
 
@@ -12,12 +13,19 @@ const ON = 'rgba(255,255,255,0.86)';
  * Show one from anywhere: `toast.success('Profile saved', { description: '…' })` with `import { toast } from 'sonner-native'`.
  * Pass `icon` for a custom glyph (white), `action: { label, onClick }` for a button.
  */
-export function AppToaster() {
+/** `inModal`: the one drawn inside a Modal. A Modal is its own window above the app's, so toasts under it would hide behind its backdrop. */
+export function AppToaster({ inModal = false }: { inModal?: boolean }) {
   const insets = useSafeAreaInsets();
+  const modalOpen = useModalOpen();
+  // While a Modal is up its own toaster shows the toasts; two at once would draw each toast twice.
+  if (!inModal && modalOpen) return null;
+
   const icon = { size: 21, strokeWidth: 2.2, color: common.white };
 
   return (
     <Toaster
+      // On iOS the root toaster floats above the app window; inside a Modal that overlay would be below it.
+      fullWindowOverlay={!inModal}
       position="top-center"
       // White close X on every coloured card.
       theme="dark"

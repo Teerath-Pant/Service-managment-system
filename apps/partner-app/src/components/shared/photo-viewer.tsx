@@ -3,11 +3,14 @@ import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 
+import { AppToaster } from '@/components/shared/app-toaster';
+import { useRegisterModal } from '@/lib/shared/modal-open';
 import { common } from '@/constants/colors';
 
 /** Full-screen photo on black; tap anywhere, the X or the back gesture closes it. */
 export function PhotoViewer({ uri, onClose }: { uri: string | null; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  useRegisterModal(!!uri);
   return (
     <Modal visible={!!uri} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <Pressable aria-label="Close photo" onPress={onClose} style={[styles.viewer, { backgroundColor: common.shadow }]}>
@@ -16,6 +19,7 @@ export function PhotoViewer({ uri, onClose }: { uri: string | null; onClose: () 
           <X size={22} color={common.white} strokeWidth={2.4} />
         </View>
       </Pressable>
+      <AppToaster inModal />
     </Modal>
   );
 }

@@ -4,7 +4,9 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTim
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 
+import { AppToaster } from '@/components/shared/app-toaster';
 import { common } from '@/constants/colors';
+import { useRegisterModal } from '@/lib/shared/modal-open';
 import { useTheme } from '@/lib/shared/use-theme';
 
 import { Tap } from './tap';
@@ -31,6 +33,8 @@ export function ConfirmDialog({ open, onClose, onConfirm, icon: Icon, title, mes
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(open);
   const t = useSharedValue(0);
+
+  useRegisterModal(mounted);
 
   // Mount as soon as it opens; unmount only after the close animation.
   if (open && !mounted) setMounted(true);
@@ -88,6 +92,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, icon: Icon, title, mes
             </Tap>
           </View>
         </Animated.View>
+        <AppToaster inModal />
       </View>
     </Modal>
   );
