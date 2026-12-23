@@ -125,10 +125,20 @@ const TicketThread = ({
                       <select
                         aria-label="Franchise"
                         value={ticket.franchiseId ?? ""}
-                        disabled={updateMutation.isPending}
+                        disabled={updateMutation.isPending || isClosed}
                         onChange={(e) => {
                           const { value } = e.target;
-                          if (value !== "") {
+                          const target = franchiseOptions.find(
+                            (f) => f.id === value,
+                          );
+                          // Moving a ticket clears its assigned staff, so it is asked first.
+                          if (
+                            target !== undefined &&
+                            value !== ticket.franchiseId &&
+                            window.confirm(
+                              `Move this ticket to ${target.name}? Its assigned staff will be cleared.`,
+                            )
+                          ) {
                             updateMutation.mutate({
                               ticketId,
                               franchiseId: value,
@@ -151,7 +161,7 @@ const TicketThread = ({
                     <select
                       aria-label="Assigned Staff"
                       value={ticket.assignedStaffId ?? ""}
-                      disabled={updateMutation.isPending}
+                      disabled={updateMutation.isPending || isClosed}
                       onChange={(e) => {
                         const { value } = e.target;
                         updateMutation.mutate({
@@ -172,7 +182,7 @@ const TicketThread = ({
                   <select
                     aria-label="Status"
                     value={ticket.status}
-                    disabled={updateMutation.isPending}
+                    disabled={updateMutation.isPending || isClosed}
                     onChange={(e) => {
                       const status = TicketStatus.values.find(
                         (v) => v === e.target.value,
@@ -192,7 +202,7 @@ const TicketThread = ({
                   <select
                     aria-label="Priority"
                     value={ticket.priority}
-                    disabled={updateMutation.isPending}
+                    disabled={updateMutation.isPending || isClosed}
                     onChange={(e) => {
                       const priority = TicketPriority.values.find(
                         (v) => v === e.target.value,
@@ -209,6 +219,24 @@ const TicketThread = ({
                       </option>
                     ))}
                   </select>
+                  {isClosed && (
+                    <button
+                      type="button"
+                      disabled={updateMutation.isPending}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Reopen this closed ticket? The customer or partner will be told.",
+                          )
+                        ) {
+                          updateMutation.mutate({ ticketId, status: "open" });
+                        }
+                      }}
+                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#e67300] disabled:opacity-50"
+                    >
+                      Reopen ticket
+                    </button>
+                  )}
                 </div>
               )}
 

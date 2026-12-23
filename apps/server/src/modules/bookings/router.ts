@@ -77,11 +77,6 @@ export const bookingsRouter = o.bookings.router({
         )
     ),
 
-  getStartOtp: protectedProcedure.bookings.getStartOtp.handler(
-    async ({ input, context }) =>
-      await StartOtpService.customerCode(context.user.id, input.id)
-  ),
-
   choosePartner: protectedProcedure.bookings.choosePartner.handler(
     async ({ input, context }) => {
       const result = await BookingService.assign(input, context.user.id, true);
@@ -150,6 +145,11 @@ export const bookingsRouter = o.bookings.router({
   updateImage: partnerProcedure.bookings.updateImage.handler(
     async ({ input, context }) =>
       await BookingService.uploadImage(input, context.user.id, Role.partner)
+  ),
+
+  deleteImage: partnerProcedure.bookings.deleteImage.handler(
+    async ({ input, context }) =>
+      await BookingService.deleteImage(input.imageId, context.user.id)
   ),
 
   // Admin / Franchise / Staff

@@ -335,14 +335,9 @@ export default function PartnersTable() {
     StaffPermission.manage_partners,
     StaffPermission.verify_partners,
   );
-  const canVerify = hasPermission(
-    StaffPermission.verify_partners,
-    StaffPermission.manage_partners,
-  );
-  const canManageStatus = hasPermission(
-    StaffPermission.manage_partners,
-    StaffPermission.verify_partners,
-  );
+  // KYC and approval need "Verify Partner KYC" itself; status needs "Partners" itself.
+  const canVerify = hasPermission(StaffPermission.verify_partners);
+  const canManageStatus = hasPermission(StaffPermission.manage_partners);
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");

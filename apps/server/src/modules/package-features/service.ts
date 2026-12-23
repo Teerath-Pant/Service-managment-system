@@ -58,6 +58,23 @@ export const PackageFeatureService = {
     return updated;
   },
 
+  delete: async (id: string): Promise<{ ok: true }> => {
+    const deleted = await db
+      .delete(packageFeatures)
+      .where(eq(packageFeatures.id, id))
+      .returning({ id: packageFeatures.id });
+
+    if (deleted.length === 0) {
+      throw new DatabaseError(
+        "Package feature not found",
+        "NOT_FOUND",
+        "packageFeatures"
+      );
+    }
+
+    return { ok: true };
+  },
+
   list: async (
     input: OffsetPaginationParsed & { package: IdInputParsed }
   ): Promise<OffsetPaginationResult<PackageFeatureOutput>> => {

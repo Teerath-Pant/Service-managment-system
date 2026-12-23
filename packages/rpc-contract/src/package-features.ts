@@ -1,4 +1,5 @@
 import { oc } from "@orpc/contract";
+import { z } from "zod";
 import { idInputSchema } from "@repo/schemas/global";
 import { packageFeatureSchemas } from "@repo/schemas/package-feature";
 import {
@@ -14,6 +15,8 @@ export const packageFeaturesContract = {
   update: oc
     .input(packageFeatureSchemas.updateSchema)
     .output(packageFeatureSchemas.outputSchema),
+
+  delete: oc.input(idInputSchema).output(z.object({ ok: z.literal(true) })),
 
   list: oc
     .input(

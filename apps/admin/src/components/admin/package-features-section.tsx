@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { Check, Edit2, ListPlus, Plus, X } from "lucide-react";
+import { Check, Edit2, ListPlus, Plus, Trash2, X } from "lucide-react";
+import { ConfirmDeleteDialog } from "@/components/admin/shared/confirm-delete-dialog";
 
 interface PackageFeaturesSectionProps {
   packageId: string;
@@ -16,6 +17,9 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editOrder, setEditOrder] = useState(0);
+  const [deleting, setDeleting] = useState<{ id: string; title: string } | null>(
+    null,
+  );
 
   const listQuery = rpc.services.packages.features.list.queryOptions({
     input: { page: 1, pageSize: 50, package: { id: packageId } },
@@ -43,6 +47,16 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
       onSuccess: async () => {
         await invalidate();
         setEditingId(null);
+      },
+    }),
+  );
+
+  const deleteMutation = useMutation(
+    rpc.services.packages.features.delete.mutationOptions({
+      meta: { successMessage: "Feature deleted" },
+      onSuccess: async () => {
+        await invalidate();
+        setDeleting(null);
       },
     }),
   );
@@ -178,11 +192,37 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
                   >
                     <Edit2 size={13} />
                   </button>
+                  <button
+                    type="button"
+                    aria-label="Delete feature"
+                    onClick={() => {
+                      deleteMutation.reset();
+                      setDeleting({ id: feature.id, title: feature.title });
+                    }}
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 size={13} />
+                  </button>
                 </>
               )}
             </div>
           ))}
       </div>
+
+      {deleting !== null && (
+        <ConfirmDeleteDialog
+          title="Delete feature?"
+          description={`"${deleting.title}" will be removed from this service.`}
+          pending={deleteMutation.isPending}
+          error={deleteMutation.error?.message ?? null}
+          onConfirm={() => {
+            deleteMutation.mutate({ id: deleting.id });
+          }}
+          onClose={() => {
+            setDeleting(null);
+          }}
+        />
+      )}
     </div>
   );
 };

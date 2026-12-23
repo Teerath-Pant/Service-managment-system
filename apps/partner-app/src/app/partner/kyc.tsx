@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DOCUMENT_NUMBER_RULES, documentNumberError, normalizeDocumentNumber } from '@repo/shared/document-number';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { toast } from 'sonner-native';
@@ -14,21 +15,6 @@ import { TextField } from '@/components/shared/ui/text-field';
 import { useTheme } from '@/lib/shared/use-theme';
 import { pickImage } from '@/lib/shared/image';
 import { DOCUMENT_LABEL, useAddDocument, useDeleteDocument, useDocuments, useKycStatus, type DocumentType, type KycStatus } from '@/lib/partner';
-
-/**
- * What a document number looks like, per type. `clean` keeps only what can be in it (spaces and dashes go),
- * `ok` is the full format, and the error shows once as many characters as the shortest valid number are typed.
- */
-const NUMBER_RULES: Record<DocumentType, { placeholder: string; digits?: boolean; max: number; min: number; ok: RegExp; error: string }> = {
-  aadhaar: { placeholder: '1234 5678 9012', digits: true, max: 12, min: 12, ok: /^\d{12}$/, error: 'Aadhaar is 12 digits' },
-  pan: { placeholder: 'ABCDE1234F', max: 10, min: 10, ok: /^[A-Z]{5}\d{4}[A-Z]$/, error: 'PAN looks like ABCDE1234F' },
-  passport: { placeholder: 'A1234567', max: 8, min: 8, ok: /^[A-Z]\d{7}$/, error: 'Passport looks like A1234567' },
-  driving_license: { placeholder: 'UP1420110012345', max: 16, min: 12, ok: /^[A-Z]{2}\d{2}[A-Z0-9]{8,12}$/, error: 'Licence looks like UP1420110012345' },
-};
-const cleanNumber = (type: DocumentType, v: string) => {
-  const r = NUMBER_RULES[type];
-  return v.toUpperCase().replace(r.digits ? /\D/g : /[^A-Z0-9]/g, '').slice(0, r.max);
-};
 
 const TYPES = (Object.keys(DOCUMENT_LABEL) as DocumentType[]).map((key) => ({ key, label: DOCUMENT_LABEL[key] }));
 
@@ -120,11 +106,9 @@ function AddDocumentSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const [front, setFront] = useState<string | null>(null);
   const [back, setBack] = useState<string | null>(null);
 
-  const rule = NUMBER_RULES[type];
-  const numberOk = rule.ok.test(number);
   const submit = () =>
     add.mutate(
-      { documentType: type, documentNumber: number, frontImage: front ?? '', backImage: back },
+      { documentType: type, documentNumber: normalizeDocumentNumber(number), frontImage: front ?? '', backImage: back },
       {
         onSuccess: () => {
           toast.success('Document sent for review');
@@ -147,31 +131,23 @@ function AddDocumentSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Add a document">
-      {/* A number from one kind of ID is never valid for another, so changing the kind clears it. */}
-      <Chips
-        options={TYPES}
-        value={type}
-        onChange={(t) => {
-          setType(t);
-          setNumber('');
-        }}
-      />
+      <Chips options={TYPES} value={type} onChange={(next) => { setType(next); setNumber(''); }} />
       <TextField
         label="Document number"
-        placeholder={rule.placeholder}
         value={number}
-        onChangeText={(v) => setNumber(cleanNumber(type, v))}
-        keyboardType={rule.digits ? 'number-pad' : 'default'}
+        onChangeText={(text) => setNumber(text.toUpperCase())}
         autoCapitalize="characters"
         autoCorrect={false}
-        maxLength={rule.max}
-        error={number.length >= rule.min && !numberOk ? rule.error : undefined}
+        maxLength={DOCUMENT_NUMBER_RULES[type].maxLength}
+        keyboardType={type === 'aadhaar' ? 'number-pad' : 'default'}
+        placeholder={DOCUMENT_NUMBER_RULES[type].hint}
+        error={number.trim() !== '' ? documentNumberError(type, number) ?? undefined : undefined}
       />
       <View style={styles.photos}>
         {photo('Front', front, setFront)}
         {photo('Back (optional)', back, setBack)}
       </View>
-      <Button label="Send for review" onPress={submit} disabled={!numberOk || !front} loading={add.isPending} />
+      <Button label="Send for review" onPress={submit} disabled={documentNumberError(type, number) !== null || !front} loading={add.isPending} />
     </BottomSheet>
   );
 }

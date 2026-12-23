@@ -94,7 +94,17 @@ import {
 import type { SQL } from "drizzle-orm";
 
 import { recordEarning, reverseEarning } from "@/lib/earnings";
-import { dayLabel, partnersOffOn, weekdayInIndia } from "@/lib/partner-schedule";
+import { assertPackagesVisible } from "@/lib/catalog-scope";
+import { logger } from "@/lib/logger";
+import { storage } from "@/lib/storage";
+import { assertPackagesEnabled } from "@/lib/franchise-services";
+import {
+  bookingDurationMinutes,
+  dayLabel,
+  partnersBusyDuring,
+  partnersOffOn,
+  weekdayInIndia,
+} from "@/lib/partner-schedule";
 import { franchisePriceOverrides, withFranchisePrice } from "@/lib/pricing";
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 import { metersBetween, partnerDistanceToAddresses } from "@/modules/geo/distance";
@@ -167,6 +177,11 @@ async function createBookingInternal(
       "servicePackages"
     );
   }
+
+  // Only global services and the ones of the franchise that covers this address,
+  // and not one that franchise switched off in its area.
+  await assertPackagesVisible(tx, franchiseId, packageIds);
+  await assertPackagesEnabled(tx, franchiseId, packageIds);
 
   // The franchise's own price (if it set one) replaces the global price.
   const overrides = await franchisePriceOverrides(tx, franchiseId, packageIds);
@@ -803,6 +818,14 @@ export const BookingService = {
         );
       }
 
+      // A partner works only in their own franchise's area, whoever assigns them (admin too).
+      if (partner.franchiseId !== booking.franchiseId) {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "This partner works for another franchise and cannot be assigned to this booking",
+        });
+      }
+
       if (partner.approvalStatus !== PartnerApprovalStatus.approved) {
         throw new ORPCError("BAD_REQUEST", {
           message: "Partner is not approved and cannot be assigned to bookings",
@@ -820,6 +843,24 @@ export const BookingService = {
       if (offPartners.has(partner.id)) {
         throw new ORPCError("BAD_REQUEST", {
           message: `This partner is off on ${dayLabel(weekdayInIndia(booking.scheduledAt))}s, so they cannot be assigned a booking on that day`,
+        });
+      }
+
+      // One job at a time for admin/franchise/staff: the partner already has a booking
+      // that overlaps this one's time. The customer's own pick is not checked.
+      const busyPartners = ownerOnly
+        ? new Set<string>()
+        : await partnersBusyDuring(
+            tx,
+            [partner.id],
+            booking.id,
+            booking.scheduledAt,
+            await bookingDurationMinutes(tx, booking.id)
+          );
+      if (busyPartners.has(partner.id)) {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "This partner already has another booking during this time slot",
         });
       }
 
@@ -1145,6 +1186,8 @@ export const BookingService = {
         and(
           eq(partnerProfiles.approvalStatus, PartnerApprovalStatus.approved),
           eq(partnerProfiles.status, PartnerStatus.active),
+          // Only partners of the franchise that covers this booking.
+          eq(partnerProfiles.franchiseId, booking.franchiseId),
           inArray(partnerProfiles.id, offering),
           notInArray(partnerProfiles.id, declined),
           // Customer must be inside the radius the partner chose.
@@ -1544,6 +1587,89 @@ export const BookingService = {
     }
 
     return image;
+  },
+
+  /**
+   * The partner takes back a photo they uploaded by mistake: a before photo until the report
+   * goes to admin, an after photo while the job is in progress. Never the customer's photos.
+   */
+  deleteImage: async (imageId: string, userId: string): Promise<{ ok: true }> => {
+    const partner = await db.query.partnerProfiles.findFirst({
+      where: { userId },
+      columns: { id: true },
+    });
+    if (!partner) {
+      throw new DatabaseError(
+        "Partner profile not found",
+        "NOT_FOUND",
+        "partnerProfiles"
+      );
+    }
+
+    const [image] = await db
+      .select()
+      .from(bookingImages)
+      .where(eq(bookingImages.id, imageId))
+      .limit(1);
+    if (!image) {
+      throw new DatabaseError("Photo not found", "NOT_FOUND", "bookingImages");
+    }
+
+    const assignment = await db.query.bookingAssignments.findFirst({
+      where: {
+        bookingId: image.bookingId,
+        partnerId: partner.id,
+        status: BookingAssignmentStatus.accepted,
+      },
+    });
+    if (!assignment || image.uploadedBy !== userId) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "You can only remove photos you uploaded for your own job",
+      });
+    }
+
+    const booking = await db.query.bookings.findFirst({
+      where: { id: image.bookingId },
+      columns: { status: true, partnerReportSentAt: true },
+    });
+    if (!booking) {
+      throw new DatabaseError("Booking not found", "NOT_FOUND", "bookings");
+    }
+
+    if (image.type === "before") {
+      if (
+        booking.partnerReportSentAt !== null ||
+        booking.status !== BookingStatus.partner_arrived
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Before photos were already sent to admin and cannot be removed",
+        });
+      }
+    } else if (image.type === "after") {
+      if (booking.status !== BookingStatus.in_progress) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "After photos can only be removed while the job is in progress",
+        });
+      }
+    } else {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "This photo cannot be removed",
+      });
+    }
+
+    await db.delete(bookingImages).where(eq(bookingImages.id, image.id));
+
+    // The file goes too. A failure here leaves only an unlinked file, so it is logged, not thrown.
+    const key = storage.publicKeyOf(image.imageUrl);
+    if (key !== null) {
+      try {
+        await storage.delete(key, "public");
+      } catch (error) {
+        logger.error("[bookings] could not delete a removed photo from storage", error);
+      }
+    }
+
+    return { ok: true };
   },
 
   /** Partner sends the before photos and the problem description to the admin panel. */

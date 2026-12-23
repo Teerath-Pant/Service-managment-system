@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
-import { partnerServices } from "@repo/db/schema";
+import { partnerProfiles, partnerServices } from "@repo/db/schema";
 import type {
   OffsetPaginationParsed,
   OffsetPaginationResult,
@@ -12,6 +12,8 @@ import type {
 } from "@repo/schemas/partner-service";
 import { and, count, desc, eq } from "drizzle-orm";
 
+import { assertPackagesVisible } from "@/lib/catalog-scope";
+import { assertPackagesEnabled } from "@/lib/franchise-services";
 import { paginate } from "@/utils/pagination";
 
 async function resolveApprovedPartnerId(userId: string): Promise<string> {
@@ -43,6 +45,18 @@ export const PartnerServicesService = {
     userId: string
   ): Promise<PartnerServiceOutput> => {
     const partnerId = await resolveApprovedPartnerId(userId);
+
+    // A partner can offer global services and their own franchise's, not another franchise's,
+    // and not one their franchise switched off.
+    const [partner] = await db
+      .select({ franchiseId: partnerProfiles.franchiseId })
+      .from(partnerProfiles)
+      .where(eq(partnerProfiles.id, partnerId))
+      .limit(1);
+    if (partner) {
+      await assertPackagesVisible(db, partner.franchiseId, [input.packageId]);
+      await assertPackagesEnabled(db, partner.franchiseId, [input.packageId]);
+    }
 
     const [service] = await db
       .insert(partnerServices)

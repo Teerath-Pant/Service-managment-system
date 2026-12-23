@@ -1,6 +1,7 @@
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
-import { packageAddons } from "@repo/db/schema";
+import { bookingAddons, packageAddons } from "@repo/db/schema";
+import { ORPCError } from "@orpc/server";
 import type { IdInputParsed } from "@repo/schemas/global";
 import type {
   CreatePackageAddonParsed,
@@ -53,6 +54,36 @@ export const PackageAddonService = {
     }
 
     return updated;
+  },
+
+  delete: async (id: string): Promise<{ ok: true }> => {
+    // A booked addon is part of the booking's record, so it stays; turn it inactive instead.
+    const [booked] = await db
+      .select({ id: bookingAddons.id })
+      .from(bookingAddons)
+      .where(eq(bookingAddons.addonId, id))
+      .limit(1);
+    if (booked) {
+      throw new ORPCError("BAD_REQUEST", {
+        message:
+          "This addon is part of existing bookings, so it cannot be deleted. Turn it inactive instead.",
+      });
+    }
+
+    const deleted = await db
+      .delete(packageAddons)
+      .where(eq(packageAddons.id, id))
+      .returning({ id: packageAddons.id });
+
+    if (deleted.length === 0) {
+      throw new DatabaseError(
+        "Package addon not found",
+        "NOT_FOUND",
+        "packageAddons"
+      );
+    }
+
+    return { ok: true };
   },
 
   list: async (

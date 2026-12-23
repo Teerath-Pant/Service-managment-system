@@ -97,6 +97,12 @@ export const storage = {
     }
   },
 
+  /** The key of a file in the public bucket, from the URL `uploadPublic` gave (null: not ours). */
+  publicKeyOf(url: string): string | null {
+    const prefix = `${env.GARAGE_CDN_URL}/`;
+    return url.startsWith(prefix) ? url.slice(prefix.length) : null;
+  },
+
   async delete(key: string, bucket: "public" | "private") {
     await s3.send(
       new DeleteObjectCommand({ Bucket: bucketFor(bucket), Key: key })
@@ -108,6 +114,13 @@ export const storage = {
       new GetObjectCommand({ Bucket: bucketFor(bucket), Key: key })
     );
     return res.Body;
+  },
+
+  async getPrivateObject(key: string) {
+    const res = await s3.send(
+      new GetObjectCommand({ Bucket: env.GARAGE_PRIVATE_BUCKET, Key: key })
+    );
+    return { body: res.Body, contentType: res.ContentType };
   },
 
   // Public bucket private rakhi ja sakti hai (B2 public bucket ke liye card maangta hai);

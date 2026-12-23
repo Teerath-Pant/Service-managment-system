@@ -30,7 +30,13 @@ import { MIN_NOTICE_HOURS } from "@repo/shared/service-area";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
-import { partnersOffOn } from "@/lib/partner-schedule";
+import { assertPackagesVisible } from "@/lib/catalog-scope";
+import { assertPackagesEnabled } from "@/lib/franchise-services";
+import {
+  bookingDurationMinutes,
+  partnersBusyDuring,
+  partnersOffOn,
+} from "@/lib/partner-schedule";
 import { partnerDistanceToAddresses } from "@/modules/geo/distance";
 
 const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -165,6 +171,11 @@ export const RequestService = {
         "servicePackages"
       );
     }
+
+    // Only a global service or one of the franchise that covers this address,
+    // and not one that franchise switched off in its area.
+    await assertPackagesVisible(db, franchiseId, [pkg.id]);
+    await assertPackagesEnabled(db, franchiseId, [pkg.id]);
 
     // The franchise's own price (if it set one) replaces the global price.
     const priced = withFranchisePrice(
@@ -328,9 +339,23 @@ export const RequestService = {
       booking.scheduledAt
     );
 
+    // Nor one who already has another job overlapping this booking's time.
+    const busy = await partnersBusyDuring(
+      db,
+      partners.map((partner) => partner.partnerId),
+      booking.id,
+      booking.scheduledAt,
+      await bookingDurationMinutes(db, booking.id)
+    );
+
     const list = await Promise.all(
       partners
-        .filter((partner) => offers.has(partner.partnerId) && !off.has(partner.partnerId))
+        .filter(
+          (partner) =>
+            offers.has(partner.partnerId) &&
+            !off.has(partner.partnerId) &&
+            !busy.has(partner.partnerId)
+        )
         .map(async ({ hasLocation, ...partner }) => ({
         ...partner,
         offersService: offers.has(partner.partnerId),

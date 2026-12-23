@@ -1,7 +1,7 @@
 import { rpc } from "@shared/lib/rpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LayoutGrid, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { ChevronLeft, ChevronRight, LayoutGrid, Plus, Search, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { EmptyState, LoadingState } from "@/components/shared/empty-state";
 import { FranchiseModal } from "@/components/shared/franchise-modal";
@@ -21,6 +21,43 @@ const ALL = { page: 1, pageSize: 100 };
 /** A-Z by name (case-insensitive); returns a copy so the query cache is not mutated. */
 function byName<T extends { name: string }>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+}
+
+
+const PAGE_SIZE = 10;
+
+type ListView<T> = {
+  query: string;
+  setQuery: (value: string) => void;
+  page: number;
+  setPage: (page: number) => void;
+  totalPages: number;
+  /** Items matching the search, before paging. */
+  total: number;
+  pageItems: T[];
+};
+
+/** Search (by the text `textOf` gives) and pages over a list that is already loaded. */
+function useListView<T>(items: readonly T[], textOf: (item: T) => string): ListView<T> {
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const needle = query.trim().toLowerCase();
+  const matching = needle === "" ? [...items] : items.filter((item) => textOf(item).toLowerCase().includes(needle));
+  const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+  // A new search starts at page 1; a shrinking list never leaves you on an empty page.
+  useEffect(() => {
+    setPage(1);
+  }, [needle]);
+  const current = Math.min(page, totalPages);
+  return {
+    query,
+    setQuery,
+    page: current,
+    setPage,
+    totalPages,
+    total: matching.length,
+    pageItems: matching.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
+  };
 }
 
 const inputClass =
@@ -147,6 +184,7 @@ function CategoriesTab({ franchiseId }: { franchiseId: string | null }) {
   });
   const [adding, setAdding] = useState(false);
   const items = byName(list.data?.items ?? []);
+  const view = useListView(items, (c) => c.name);
   return (
     <Section
       title="Categories"
@@ -154,9 +192,10 @@ function CategoriesTab({ franchiseId }: { franchiseId: string | null }) {
       onAdd={() => { setAdding(true); }}
       loading={list.isLoading}
       empty={items.length === 0}
+      view={view}
       modal={adding && <CategoryModal onClose={() => { setAdding(false); }} />}
     >
-      {items.map((c) => {
+      {view.pageItems.map((c) => {
         const own = c.franchiseId !== null && c.franchiseId === franchiseId;
         return (
           <tr key={c.id} className="hover:bg-slate-50/60">
@@ -238,6 +277,7 @@ function SubCategoriesTab({ franchiseId }: { franchiseId: string | null }) {
   });
   const [adding, setAdding] = useState(false);
   const items = byName(list.data?.items ?? []);
+  const view = useListView(items, (s) => `${s.name} ${nameOf(s.categoryId)}`);
   return (
     <Section
       title="Sub-categories"
@@ -245,9 +285,10 @@ function SubCategoriesTab({ franchiseId }: { franchiseId: string | null }) {
       onAdd={() => { setAdding(true); }}
       loading={list.isLoading}
       empty={items.length === 0}
+      view={view}
       modal={adding && <SubCategoryModal onClose={() => { setAdding(false); }} />}
     >
-      {items.map((s) => {
+      {view.pageItems.map((s) => {
         const own = s.franchiseId !== null && s.franchiseId === franchiseId;
         return (
           <tr key={s.id} className="hover:bg-slate-50/60">
@@ -357,6 +398,7 @@ function PackagesTab({ franchiseId }: { franchiseId: string | null }) {
   const update = useMutation({ ...rpc.services.packages.update.mutationOptions(), onSuccess: refresh });
   const [adding, setAdding] = useState(false);
   const items = byName(list.data?.items ?? []);
+  const view = useListView(items, (p) => `${p.name} ${subName(p.subcategoryId)}`);
   return (
     <Section
       title="Services"
@@ -364,9 +406,10 @@ function PackagesTab({ franchiseId }: { franchiseId: string | null }) {
       onAdd={() => { setAdding(true); }}
       loading={list.isLoading}
       empty={items.length === 0}
+      view={view}
       modal={adding && <PackageModal onClose={() => { setAdding(false); }} />}
     >
-      {items.map((p) => {
+      {view.pageItems.map((p) => {
         const own = p.franchiseId !== null && p.franchiseId === franchiseId;
         return (
           <tr key={p.id} className="hover:bg-slate-50/60">
@@ -403,6 +446,7 @@ function Section({
   onAdd,
   loading,
   empty,
+  view,
   modal,
   children,
 }: {
@@ -411,6 +455,8 @@ function Section({
   onAdd: () => void;
   loading: boolean;
   empty: boolean;
+  /** Search box and pages for the rows. */
+  view: ListView<unknown>;
   /** The add form; kept outside the table so the markup stays valid. */
   modal: React.ReactNode;
   children: React.ReactNode;
@@ -427,6 +473,21 @@ function Section({
           <Plus size={14} /> Add
         </button>
       </div>
+      {!loading && !empty && (
+        <div className="border-b border-slate-100 px-6 py-3">
+          <label className="relative block max-w-sm">
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={view.query}
+              onChange={(e) => { view.setQuery(e.target.value); }}
+              placeholder={`Search ${title.toLowerCase()}…`}
+              aria-label={`Search ${title.toLowerCase()}`}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            />
+          </label>
+        </div>
+      )}
       {loading && <LoadingState label={`Loading ${title.toLowerCase()}…`} />}
       {!loading && empty && (
         <EmptyState icon={LayoutGrid} title={`No ${title.toLowerCase()} yet`} description="Add your first one." />
@@ -447,6 +508,41 @@ function Section({
             </thead>
             <tbody className="divide-y divide-slate-100">{children}</tbody>
           </table>
+          {view.total === 0 && (
+            <p className="px-6 py-8 text-center text-sm font-semibold text-slate-400">
+              No {title.toLowerCase()} match &quot;{view.query.trim()}&quot;.
+            </p>
+          )}
+        </div>
+      )}
+      {!loading && !empty && view.total > PAGE_SIZE && (
+        <div className="flex items-center justify-between border-t border-slate-100 px-6 py-3 text-xs font-semibold text-slate-500">
+          <span>
+            {(view.page - 1) * PAGE_SIZE + 1}–{Math.min(view.page * PAGE_SIZE, view.total)} of {view.total}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Previous page"
+              disabled={view.page <= 1}
+              onClick={() => { view.setPage(view.page - 1); }}
+              className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span>
+              Page {view.page} of {view.totalPages}
+            </span>
+            <button
+              type="button"
+              aria-label="Next page"
+              disabled={view.page >= view.totalPages}
+              onClick={() => { view.setPage(view.page + 1); }}
+              className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
       )}
       {modal}

@@ -16,10 +16,11 @@ const partnerOps = operatorProcedure(
   StaffPermission.manage_partners,
   StaffPermission.verify_partners
 );
-const verifyPartnerOps = operatorProcedure(
-  StaffPermission.verify_partners,
-  StaffPermission.manage_partners
-);
+// Approving a partner and verifying KYC documents need "Verify Partner KYC" itself;
+// "Partners" (manage_partners) alone is not enough. Admin and the franchise owner are not bound by it.
+const verifyPartnerOps = operatorProcedure(StaffPermission.verify_partners);
+// Changing a partner's active/inactive status needs "Partners" itself.
+const managePartnerOps = operatorProcedure(StaffPermission.manage_partners);
 
 export const partnerProfilesRouter = o.partners.profile.router({
   // Profile
@@ -164,7 +165,7 @@ export const partnerProfilesRouter = o.partners.profile.router({
         const franchiseId = await resolveOperatorFranchiseId(
           context.user.id,
           context.user.role,
-          [StaffPermission.verify_partners, StaffPermission.manage_partners]
+          [StaffPermission.verify_partners]
         );
         const result = await PartnerProfileService.updateApprovalStatus(
           input.partnerId,
@@ -180,12 +181,12 @@ export const partnerProfilesRouter = o.partners.profile.router({
       }
     ),
 
-  updateStatus: partnerOps.partners.profile.updateStatus.handler(
+  updateStatus: managePartnerOps.partners.profile.updateStatus.handler(
     async ({ input, context }) => {
       const franchiseId = await resolveOperatorFranchiseId(
         context.user.id,
         context.user.role,
-        [StaffPermission.manage_partners, StaffPermission.verify_partners]
+        [StaffPermission.manage_partners]
       );
       return await PartnerProfileService.updateStatus(
         input.partnerId,
@@ -210,7 +211,7 @@ export const partnerProfilesRouter = o.partners.profile.router({
         const franchiseId = await resolveOperatorFranchiseId(
           context.user.id,
           context.user.role,
-          [StaffPermission.verify_partners, StaffPermission.manage_partners]
+          [StaffPermission.verify_partners]
         );
         return await PartnerProfileService.getDocumentImageUrls(
           input.id,
@@ -224,7 +225,7 @@ export const partnerProfilesRouter = o.partners.profile.router({
       const franchiseId = await resolveOperatorFranchiseId(
         context.user.id,
         context.user.role,
-        [StaffPermission.verify_partners, StaffPermission.manage_partners]
+        [StaffPermission.verify_partners]
       );
       const result = await PartnerProfileService.verifyDocument(
         input.documentId,

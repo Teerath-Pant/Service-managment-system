@@ -46,4 +46,13 @@ export const bannersRouter = o.banners.router({
       );
     }
   ),
+
+  forHome: publicProcedure.banners.forHome.handler(
+    async ({ input, context }) => {
+      const viewer = await viewerOf(context.session?.user, input.postalCode);
+      return await BannerService.forHome(
+        viewer.all ? undefined : (viewer.franchiseId ?? undefined)
+      );
+    }
+  ),
 });

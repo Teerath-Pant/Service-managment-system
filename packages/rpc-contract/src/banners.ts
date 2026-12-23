@@ -24,4 +24,10 @@ export const bannersContract = {
       z.object({ subCategoryId: z.uuid(), postalCode: z.string().optional() })
     )
     .output(z.array(bannerSchemas.outputSchema)),
+
+  // Active banners for the home page: every active one for this area, whatever
+  // service page it points to.
+  forHome: oc
+    .input(z.object({ postalCode: z.string().optional() }))
+    .output(z.array(bannerSchemas.outputSchema)),
 };

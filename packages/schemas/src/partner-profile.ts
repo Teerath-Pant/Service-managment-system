@@ -51,6 +51,8 @@ export const partnerProfileListOutputSchema =
     name: z.string(),
     email: z.email(),
     kycStatus: z.enum(KycStatus.values),
+    // The franchise the partner works for.
+    franchiseName: z.string().nullable(),
   });
 
 export type CreatePartnerProfileInput = z.input<

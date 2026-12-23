@@ -1,3 +1,8 @@
+import {
+  DOCUMENT_NUMBER_RULES,
+  documentNumberError,
+  normalizeDocumentNumber,
+} from "@repo/shared/document-number";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
@@ -23,6 +28,39 @@ const docLabels: Record<string, string> = {
   driving_license: "Driving License",
 };
 
+// What was picked, shown as soon as it is selected, with a way to pick another.
+const ImagePreview = ({
+  src,
+  label,
+  onRemove,
+}: {
+  src: string;
+  label: string;
+  onRemove: () => void;
+}) => (
+  <div className="mt-2 space-y-1">
+    <a href={src} target="_blank" rel="noreferrer" title="Open full size">
+      <img
+        src={src}
+        alt={`${label} of the document you selected`}
+        className="h-32 w-full rounded-lg border border-slate-200 bg-slate-50 object-contain"
+      />
+    </a>
+    <div className="flex items-center justify-between">
+      <span className="text-[10px] font-semibold text-emerald-600">
+        ✓ {label} selected
+      </span>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="text-[10px] font-bold text-red-500 hover:underline"
+      >
+        Remove
+      </button>
+    </div>
+  </div>
+);
+
 const DocumentsSection = () => {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
@@ -32,6 +70,9 @@ const DocumentsSection = () => {
   const [documentNumber, setDocumentNumber] = useState("");
   const [frontImage, setFrontImage] = useState<string | null>(null);
   const [backImage, setBackImage] = useState<string | null>(null);
+  // Changing a key gives the native file input a fresh, empty state ("Remove").
+  const [frontInputKey, setFrontInputKey] = useState(0);
+  const [backInputKey, setBackInputKey] = useState(0);
   const [error, setError] = useState("");
 
   const listQuery = rpc.partners.profile.listDocuments.queryOptions();
@@ -56,6 +97,8 @@ const DocumentsSection = () => {
     setDocumentNumber("");
     setFrontImage(null);
     setBackImage(null);
+    setFrontInputKey((k) => k + 1);
+    setBackInputKey((k) => k + 1);
     setError("");
   };
 
@@ -96,8 +139,9 @@ const DocumentsSection = () => {
 
   const handleSubmit = () => {
     setError("");
-    if (!documentNumber.trim()) {
-      setError("Document number is required");
+    const numberError = documentNumberError(documentType, documentNumber);
+    if (numberError !== null) {
+      setError(numberError);
       return;
     }
     if (frontImage === null || frontImage === "") {
@@ -107,7 +151,7 @@ const DocumentsSection = () => {
 
     addMutation.mutate({
       documentType,
-      documentNumber: documentNumber.trim(),
+      documentNumber: normalizeDocumentNumber(documentNumber),
       frontImage,
       backImage,
     });
@@ -268,6 +312,8 @@ const DocumentsSection = () => {
                       value === "pan"
                     ) {
                       setDocumentType(value);
+                      setDocumentNumber("");
+                      setError("");
                     }
                   }}
                   className="w-full text-sm font-medium bg-white px-3 py-2.5 rounded-xl border border-slate-200 mt-1"
@@ -290,11 +336,24 @@ const DocumentsSection = () => {
                   id="document-number"
                   type="text"
                   value={documentNumber}
+                  maxLength={DOCUMENT_NUMBER_RULES[documentType].maxLength}
+                  autoCapitalize="characters"
+                  inputMode={documentType === "aadhaar" ? "numeric" : "text"}
+                  placeholder={DOCUMENT_NUMBER_RULES[documentType].hint}
                   onChange={(e) => {
-                    setDocumentNumber(e.target.value);
+                    setDocumentNumber(e.target.value.toUpperCase());
+                    setError("");
                   }}
-                  className="w-full text-sm font-medium bg-white px-3 py-2.5 rounded-xl border border-slate-200 mt-1"
+                  className={`w-full text-sm font-medium bg-white px-3 py-2.5 rounded-xl border mt-1 ${
+                    documentNumber !== "" &&
+                    documentNumberError(documentType, documentNumber) !== null
+                      ? "border-red-300"
+                      : "border-slate-200"
+                  }`}
                 />
+                <p className="mt-1 text-[10px] text-slate-400">
+                  {DOCUMENT_NUMBER_RULES[documentType].hint}
+                </p>
               </div>
             </div>
 
@@ -307,6 +366,7 @@ const DocumentsSection = () => {
                   Front Image *
                 </label>
                 <input
+                  key={frontInputKey}
                   id="document-front-image"
                   type="file"
                   accept="image/*"
@@ -316,9 +376,14 @@ const DocumentsSection = () => {
                   className="text-xs mt-1"
                 />
                 {frontImage !== null && (
-                  <p className="text-[10px] text-emerald-600 mt-1">
-                    ✓ Selected
-                  </p>
+                  <ImagePreview
+                    src={frontImage}
+                    label="Front"
+                    onRemove={() => {
+                      setFrontImage(null);
+                      setFrontInputKey((k) => k + 1);
+                    }}
+                  />
                 )}
               </div>
               <div>
@@ -329,6 +394,7 @@ const DocumentsSection = () => {
                   Back Image (optional)
                 </label>
                 <input
+                  key={backInputKey}
                   id="document-back-image"
                   type="file"
                   accept="image/*"
@@ -338,9 +404,14 @@ const DocumentsSection = () => {
                   className="text-xs mt-1"
                 />
                 {backImage !== null && (
-                  <p className="text-[10px] text-emerald-600 mt-1">
-                    ✓ Selected
-                  </p>
+                  <ImagePreview
+                    src={backImage}
+                    label="Back"
+                    onRemove={() => {
+                      setBackImage(null);
+                      setBackInputKey((k) => k + 1);
+                    }}
+                  />
                 )}
               </div>
             </div>

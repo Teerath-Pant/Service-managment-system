@@ -4,12 +4,11 @@ import type { DbClient } from "@repo/db";
 import {
   addresses,
   franchiseServices,
-  serviceCategories,
   servicePackages,
   serviceSubCategories,
 } from "@repo/db/schema";
 import { FranchiseServiceStatus } from "@repo/shared/enums";
-import { and, desc, eq, inArray, isNull, ne, notInArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm";
 
 import { resolveFranchiseForPostalCode } from "@/lib/franchise";
 
@@ -62,33 +61,95 @@ const disabledPackageIds = (franchiseId: string) =>
 export const disabledPackageIdSet = async (franchiseId: string) =>
   new Set((await disabledPackageIds(franchiseId)).map((row) => row.id));
 
-export const packageEnabledFor = (franchiseId: string) =>
-  notInArray(servicePackages.id, disabledPackageIds(franchiseId));
+/** What one franchise has switched off (or removed), as ids a list can leave out. */
+export type HiddenCatalog = {
+  /** Packages this franchise switched off. */
+  packageIds: string[];
+  /** Sub-categories and categories left with nothing to sell because of that. */
+  subCategoryIds: string[];
+  categoryIds: string[];
+};
 
-export const subCategoryHasEnabledPackage = (franchiseId: string) =>
-  inArray(
-    serviceSubCategories.id,
-    db
-      .select({ id: servicePackages.subcategoryId })
-      .from(servicePackages)
-      .where(
-        and(eq(servicePackages.isActive, true), packageEnabledFor(franchiseId))
+const NOTHING_HIDDEN: HiddenCatalog = {
+  packageIds: [],
+  subCategoryIds: [],
+  categoryIds: [],
+};
+
+/**
+ * What customers and partners of this franchise must not see: the packages it switched off,
+ * and the sub-categories / categories that had services and now have none left to sell. One
+ * that never had a service is left alone. A franchise that switched nothing off costs one
+ * small query.
+ */
+export async function hiddenCatalogFor(
+  franchiseId: string,
+  client: DbClient = db
+): Promise<HiddenCatalog> {
+  const off = await client
+    .select({
+      id: servicePackages.id,
+      subCategoryId: servicePackages.subcategoryId,
+      categoryId: serviceSubCategories.categoryId,
+    })
+    .from(servicePackages)
+    .innerJoin(
+      serviceSubCategories,
+      eq(serviceSubCategories.id, servicePackages.subcategoryId)
+    )
+    .innerJoin(
+      franchiseServices,
+      eq(franchiseServices.packageId, servicePackages.id)
+    )
+    .where(
+      and(
+        eq(franchiseServices.franchiseId, franchiseId),
+        ne(franchiseServices.status, FranchiseServiceStatus.active),
+        eq(servicePackages.isActive, true)
       )
-  );
+    );
+  if (off.length === 0) {
+    return NOTHING_HIDDEN;
+  }
 
-export const categoryHasEnabledPackage = (franchiseId: string) =>
-  inArray(
-    serviceCategories.id,
-    db
-      .select({ id: serviceSubCategories.categoryId })
-      .from(serviceSubCategories)
-      .where(
-        and(
-          eq(serviceSubCategories.isActive, true),
-          subCategoryHasEnabledPackage(franchiseId)
+  const offIds = off.map((row) => row.id);
+  const subIds = [...new Set(off.map((row) => row.subCategoryId))];
+  const catIds = [...new Set(off.map((row) => row.categoryId))];
+
+  // Still on sale in those: active, global or this franchise's own, not switched off.
+  const onSale = await client
+    .select({
+      subCategoryId: servicePackages.subcategoryId,
+      categoryId: serviceSubCategories.categoryId,
+    })
+    .from(servicePackages)
+    .innerJoin(
+      serviceSubCategories,
+      eq(serviceSubCategories.id, servicePackages.subcategoryId)
+    )
+    .where(
+      and(
+        eq(servicePackages.isActive, true),
+        or(
+          isNull(servicePackages.franchiseId),
+          eq(servicePackages.franchiseId, franchiseId)
+        ),
+        notInArray(servicePackages.id, offIds),
+        or(
+          inArray(servicePackages.subcategoryId, subIds),
+          inArray(serviceSubCategories.categoryId, catIds)
         )
       )
-  );
+    );
+  const liveSubs = new Set(onSale.map((row) => row.subCategoryId));
+  const liveCats = new Set(onSale.map((row) => row.categoryId));
+
+  return {
+    packageIds: offIds,
+    subCategoryIds: subIds.filter((id) => !liveSubs.has(id)),
+    categoryIds: catIds.filter((id) => !liveCats.has(id)),
+  };
+}
 
 /** Booking, request aur partner service add me: franchise ne ye package band kiya ho to error. */
 export async function assertPackagesEnabled(
