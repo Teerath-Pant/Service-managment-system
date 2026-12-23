@@ -7,7 +7,7 @@ import { useSessionUser } from '@/lib/shared/auth-client';
 /** First launch shows the intro; guests then browse /home and log in only when they book. */
 export default function Index() {
   const { user, isPending } = useSessionUser();
-  if (isPending) return null; // the splash overlay covers this frame
+  if (isPending) return null;
   if (!user) return <Redirect href={SecureStore.getItem(ONBOARDED_KEY) ? '/home' : '/onboarding'} />;
   return <Redirect href="/home" />;
 }

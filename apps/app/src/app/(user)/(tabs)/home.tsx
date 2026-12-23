@@ -9,16 +9,15 @@ import { SearchX } from 'lucide-react-native';
 
 import { AddressSheet } from '@/components/user/address-sheet';
 import { PackageRow } from '@/components/user/package-row';
-import { SubCategorySection, SubCategorySkeleton } from '@/components/user/sub-category-section';
 import { HomeSkeleton } from '@/components/user/home/home-skeleton';
 import { SectionHead } from '@/components/shared/ui/section-head';
 import { PullFlatList } from '@/components/user/pull-scroll-view';
 import { PromoBanners } from '@/components/user/home/promo-banners';
 import { UnservedCard } from '@/components/user/unserved-card';
 import { useTheme } from '@/lib/shared/use-theme';
-import { toService, useCategories, useHomeFeatured, usePackages, useSearch, useSubCategories, type Package } from '@/lib/shared/catalog';
+import { toService, useCategories, useHomeFeatured, usePackages, useSearch, type Package } from '@/lib/shared/catalog';
 import { CartBar } from '@/components/user/home/cart-bar';
-import { CategoryChips, CategoryChipsSkeleton } from '@/components/user/home/category-chips';
+import { CategoryGrid, CategoryGridSkeleton } from '@/components/user/home/category-grid';
 import { HomeHeader } from '@/components/user/home/home-header';
 import { ServiceCard } from '@/components/user/home/service-card';
 import { CART_H, HEADER_H } from '@/components/user/home/constants';
@@ -31,14 +30,12 @@ export default function HomeScreen() {
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [categoryId, setCategoryId] = useState<string | null>(null);
   const { cartCount: count, cartTotal: total, address, setAddressId } = useAppStore();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const categories = useCategories();
   const featured = usePackages({ featured: true });
   const all = usePackages();
-  const subs = useSubCategories(categoryId);
   const homeFeatured = useHomeFeatured();
 
   // A horizontal row of package cards; used by the featured categories and the "most booked" shelf.
@@ -53,10 +50,10 @@ export default function HomeScreen() {
     </ScrollView>
   );
 
-  // Browsing shows offers and the featured shelf; a category or a search folds them away.
+  // Browsing shows offers, the categories and the featured shelf; a search folds them away.
   // Same search as the Search tab: deferred, so typing never waits on the list.
-  const { term, results } = useSearch(query);
-  const category = categories.data.find((c) => c.id === categoryId);
+  const { results, isPending: searching } = useSearch(query);
+  const searched = !!query.trim();
   // No featured packages yet? Show the newest ones so the shelf is never empty.
   const shelf = (featured.data.length ? featured.data : all.data).slice(0, 10);
 
@@ -68,8 +65,7 @@ export default function HomeScreen() {
   const unserved = !!address?.unserved;
   const loading = categories.isPending || all.isPending;
   const failed = categories.isError || all.isError;
-  // A search wins over a picked category; a category shows its own sections in the header instead.
-  const rows = unserved || loading || failed ? [] : term ? results : category ? [] : all.data;
+  const rows = unserved || loading || failed ? [] : searched ? results : all.data;
 
   // Everything above the package rows.
   // Nothing can be booked at an unserved address, so no services are offered there.
@@ -80,34 +76,25 @@ export default function HomeScreen() {
     </View>
   ) : (
     <>
-      {categories.isPending ? (
-        <CategoryChipsSkeleton />
+      {/* Offers first, only while browsing; a search hides them. */}
+      {!query.trim() ? <PromoBanners /> : null}
+      {/* Every category on one page: no sideways scrolling to find one. */}
+      {query.trim() ? null : categories.isPending ? (
+        <CategoryGridSkeleton />
       ) : (
         <Animated.View entering={FadeIn.duration(300)}>
-          <CategoryChips categories={categories.data} selected={categoryId} onSelect={setCategoryId} />
+          <CategoryGrid categories={categories.data} />
         </Animated.View>
       )}
-      {/* Offers only while browsing; a category or a search hides them. */}
-      {!categoryId && !query.trim() ? <PromoBanners /> : null}
 
       {loading ? (
         <HomeSkeleton />
       ) : failed ? (
         <Empty title="Could not load services" body="Check your connection and that the server is running." action="Try again" onAction={() => void Promise.all([categories.refetch(), all.refetch()])} />
-      ) : term ? (
+      ) : searched ? (
         <Animated.View key="search" entering={FadeIn.duration(220)}>
           <SectionHead title="Results" note={`${results.length} ${results.length === 1 ? 'service' : 'services'}`} />
-          {results.length === 0 ? <Empty title="No services match" body="Try a shorter or different word." action="Clear search" onAction={() => setQuery('')} /> : null}
-        </Animated.View>
-      ) : category ? (
-        <Animated.View key={category.id} entering={FadeIn.duration(220)}>
-          {subs.isPending ? <SubCategorySkeleton /> : null}
-          {subs.data.map((s) => (
-            <SubCategorySection key={s.id} sub={s} />
-          ))}
-          {!subs.isPending && subs.data.length === 0 ? (
-            <Empty title={`No ${category.name} services yet`} body="Pick another category." action="Show all" onAction={() => setCategoryId(null)} />
-          ) : null}
+          {results.length === 0 && !searching ? <Empty title="No services match" body="Try a shorter or different word." action="Clear search" onAction={() => setQuery('')} /> : null}
         </Animated.View>
       ) : (
         <Animated.View key="shelves" entering={FadeIn.duration(260)} exiting={FadeOut.duration(160)}>

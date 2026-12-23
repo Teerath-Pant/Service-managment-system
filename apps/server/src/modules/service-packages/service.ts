@@ -1,6 +1,10 @@
 import { db } from "@repo/db";
 import { DatabaseError } from "@repo/db/errors/database-error";
-import { servicePackages, serviceSubCategories } from "@repo/db/schema";
+import {
+  serviceCategories,
+  servicePackages,
+  serviceSubCategories,
+} from "@repo/db/schema";
 import { slugify } from "@repo/shared/utils/slug";
 import type { IdInputParsed, IdOrSlugInputParsed } from "@repo/schemas/global";
 import type {
@@ -13,7 +17,7 @@ import type {
   UpdateServicePackageInput,
 } from "@repo/schemas/service-package";
 import type { SQL } from "drizzle-orm";
-import { eq, count, and, desc, getColumns, notInArray } from "drizzle-orm";
+import { eq, count, and, desc, getColumns, notInArray, sql } from "drizzle-orm";
 
 import {
   assertEditable,
@@ -108,10 +112,11 @@ export const ServicePackageService = {
     input: OffsetPaginationParsed & {
       subCategory?: IdOrSlugInputParsed;
       isFeatured?: boolean;
+      search?: string;
     },
     viewer: Viewer = { all: true }
   ): Promise<OffsetPaginationResult<ServicePackageOutput>> => {
-    const { page, pageSize, subCategory, isFeatured } = input;
+    const { page, pageSize, subCategory, isFeatured, search } = input;
 
     const filters: SQL[] = [];
 
@@ -126,6 +131,19 @@ export const ServicePackageService = {
 
     if (isFeatured !== undefined) {
       filters.push(eq(servicePackages.isFeatured, isFeatured));
+    }
+
+    // Every typed word must start a word of the name, description, sub-category or category
+    // ("ac" finds "AC repair", not "surface"). ponytail: regex scan, add a trigram/tsvector index if the catalog grows large.
+    const words = (search ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length) {
+      filters.push(eq(servicePackages.isActive, true));
+      const text = sql`(${servicePackages.name} || ' ' || coalesce(${servicePackages.description}, '') || ' ' || ${serviceSubCategories.name} || ' ' || ${serviceCategories.name})`;
+      for (const word of words) {
+        filters.push(
+          sql`${text} ~* ${"\\m" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`
+        );
+      }
     }
 
     filters.push(
@@ -151,6 +169,10 @@ export const ServicePackageService = {
           serviceSubCategories,
           eq(serviceSubCategories.id, servicePackages.subcategoryId)
         )
+        .innerJoin(
+          serviceCategories,
+          eq(serviceCategories.id, serviceSubCategories.categoryId)
+        )
         .where(where)
         .orderBy(desc(servicePackages.name)),
       countQuery: db
@@ -159,6 +181,10 @@ export const ServicePackageService = {
         .innerJoin(
           serviceSubCategories,
           eq(serviceSubCategories.id, servicePackages.subcategoryId)
+        )
+        .innerJoin(
+          serviceCategories,
+          eq(serviceCategories.id, serviceSubCategories.categoryId)
         )
         .where(where),
       page,
