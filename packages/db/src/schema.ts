@@ -5,6 +5,7 @@ import {
   Role,
   PartnerStatus,
   PartnerApprovalStatus,
+  PartnerAreaRequestStatus,
   BookingStatus,
   PaymentStatus,
   RefundStatus,
@@ -48,6 +49,11 @@ export const partnerStatusEnum = d.pgEnum(
 export const partnerApprovalStatusEnum = d.pgEnum(
   "partner_approval_status",
   PartnerApprovalStatus.values
+);
+
+export const partnerAreaRequestStatusEnum = d.pgEnum(
+  "partner_area_request_status",
+  PartnerAreaRequestStatus.values
 );
 
 export const bookingStatusEnum = d.pgEnum(
@@ -288,6 +294,9 @@ export const partnerProfiles = d.snakeCase.table(
     totalReviews: d.integer().notNull().default(0),
     completedJobs: d.integer().notNull().default(0),
     franchiseId: d.uuid().notNull().references(() => franchises.id, { onDelete: "restrict"     }),
+    // The pincode of the area the partner works in (chosen at sign-up). Null for partners who
+    // joined before it was stored. It only changes through an admin-approved area request.
+    postalCode: d.text(),
     approvedBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
     commissionPercentage: d
       .numeric({ precision: 5, scale: 2 })
@@ -323,6 +332,42 @@ export const partnerProfiles = d.snakeCase.table(
       "ck_partner_profiles_completed_jobs_non_negative",
       sql`${t.completedJobs} >= 0`
     ),
+  ]
+);
+
+// A partner's request to work in another pincode. Approving it moves the partner to the franchise
+// that serves that pincode; until then nothing about the partner's area changes.
+export const partnerAreaRequests = d.snakeCase.table(
+  "partner_area_requests",
+  {
+    ...baseColumns,
+    partnerId: d
+      .uuid()
+      .notNull()
+      .references(() => partnerProfiles.id, { onDelete: "cascade" }),
+    fromPostalCode: d.text(),
+    fromFranchiseId: d
+      .uuid()
+      .notNull()
+      .references(() => franchises.id, { onDelete: "restrict" }),
+    toPostalCode: d.text().notNull(),
+    toFranchiseId: d
+      .uuid()
+      .notNull()
+      .references(() => franchises.id, { onDelete: "restrict" }),
+    status: partnerAreaRequestStatusEnum().notNull().default("pending"),
+    reviewedBy: d.uuid().references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: d.timestamp(),
+    rejectionReason: d.text(),
+  },
+  (t) => [
+    // One open request per partner.
+    d
+      .uniqueIndex("uqx_partner_area_requests_one_pending")
+      .on(t.partnerId)
+      .where(sql`${t.status} = 'pending'`),
+    d.index("idx_partner_area_requests_status").on(t.status),
+    d.index("idx_partner_area_requests_partner_id").on(t.partnerId),
   ]
 );
 

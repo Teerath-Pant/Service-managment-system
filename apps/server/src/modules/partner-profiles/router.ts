@@ -10,6 +10,7 @@ import {
 
 import { NotificationEvents } from "@/modules/notifications/events";
 
+import { PartnerAreaRequestService } from "./area-requests";
 import { PartnerProfileService } from "./service";
 
 const partnerOps = operatorProcedure(
@@ -194,6 +195,29 @@ export const partnerProfilesRouter = o.partners.profile.router({
         franchiseId
       );
     }
+  ),
+
+  // Work area: the partner asks, only an admin approves.
+  getMyAreaRequest: partnerProcedure.partners.profile.getMyAreaRequest.handler(
+    async ({ context }) => await PartnerAreaRequestService.getMy(context.user.id)
+  ),
+
+  requestAreaChange: partnerProcedure.partners.profile.requestAreaChange.handler(
+    async ({ input, context }) =>
+      await PartnerAreaRequestService.request(input.postalCode, context.user.id)
+  ),
+
+  cancelAreaRequest: partnerProcedure.partners.profile.cancelAreaRequest.handler(
+    async ({ context }) => await PartnerAreaRequestService.cancel(context.user.id)
+  ),
+
+  listAreaRequests: adminProcedure.partners.profile.listAreaRequests.handler(
+    async ({ input }) => await PartnerAreaRequestService.list(input)
+  ),
+
+  reviewAreaRequest: adminProcedure.partners.profile.reviewAreaRequest.handler(
+    async ({ input, context }) =>
+      await PartnerAreaRequestService.review(input, context.user.id)
   ),
 
   getCommission: adminProcedure.partners.profile.getCommission.handler(

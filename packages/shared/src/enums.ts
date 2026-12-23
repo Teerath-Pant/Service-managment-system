@@ -54,6 +54,15 @@ export const PartnerApprovalStatus = defineEnum([
 ]);
 export type PartnerApprovalStatus = typeof PartnerApprovalStatus.$type;
 
+// A partner asking to move to another work area (pincode). Only an admin can approve it.
+export const PartnerAreaRequestStatus = defineEnum([
+  "pending",
+  "approved",
+  "rejected",
+  "cancelled",
+]);
+export type PartnerAreaRequestStatus = typeof PartnerAreaRequestStatus.$type;
+
 export const BookingStatus = defineEnum([
   "pending",
   "assigned",

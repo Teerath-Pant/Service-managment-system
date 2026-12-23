@@ -21,6 +21,8 @@ const fields = {
   totalReviews: z.number().int(),
   completedJobs: z.number().int(),
   commissionPercentage: z.string(),
+  // Where the partner works. It only changes through an admin-approved area request.
+  postalCode: z.string().nullable(),
   onlineStatus: z.boolean(),
 };
 
@@ -32,6 +34,7 @@ export const partnerProfileSchemas = createCrudSchemas(fields, [
   "totalReviews",
   "completedJobs",
   "commissionPercentage",
+  "postalCode",
   "onlineStatus",
 ]);
 

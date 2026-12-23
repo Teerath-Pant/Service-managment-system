@@ -157,6 +157,8 @@ export const PartnerProfileService = {
           ...profile,
           userId: user.id,
           franchiseId,
+          // Changing it later needs an admin's approval (see area-requests.ts).
+          postalCode,
           // Joining a franchise needs nobody's accept/reject: the partner is in at once.
           // What is checked afterwards is KYC (needed to go online).
           approvalStatus: "approved",
@@ -693,6 +695,7 @@ export const PartnerProfileService = {
           totalReviews: partnerProfiles.totalReviews,
           completedJobs: partnerProfiles.completedJobs,
           commissionPercentage: partnerProfiles.commissionPercentage,
+          postalCode: partnerProfiles.postalCode,
           onlineStatus: partnerProfiles.onlineStatus,
           name: users.name,
           email: users.email,

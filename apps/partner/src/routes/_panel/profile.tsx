@@ -10,6 +10,7 @@ import ProfileHeader from "@/components/partner/profile/profile-header";
 import PersonalDetailsCard from "@/components/partner/profile/personal-details-card";
 import MetricsCard from "@/components/partner/profile/metrics-card";
 import PartnerReviewsSection from "@/components/partner/profile/partner-reviews-section";
+import WorkAreaCard from "@/components/partner/profile/work-area-card";
 import DocumentsSection from "@/components/partner/profile/documents-section";
 
 export const Route = createFileRoute("/_panel/profile")({
@@ -65,6 +66,10 @@ function PartnerProfilePage() {
           <PersonalDetailsCard
             myProfile={myProfile}
             sessionData={sessionData}
+            myProfileQueryKey={myProfileQuery.queryKey}
+          />
+          <WorkAreaCard
+            postalCode={myProfile.postalCode}
             myProfileQueryKey={myProfileQuery.queryKey}
           />
           <DocumentsSection />

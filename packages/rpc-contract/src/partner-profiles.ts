@@ -5,6 +5,11 @@ import {
   offsetPaginationOutputSchema,
 } from "@repo/schemas/pagination";
 import {
+  partnerAreaRequestOutputSchema,
+  requestAreaChangeSchema,
+  reviewAreaRequestSchema,
+} from "@repo/schemas/partner-area-request";
+import {
   partnerAvailabilityBulkUpsertSchema,
   partnerAvailabilityOutputSchema,
   partnerAvailabilityUpsertSchema,
@@ -32,7 +37,12 @@ import {
   commissionOutputSchema,
   setCommissionSchema,
 } from "@repo/schemas/partner-profile";
-import { KycStatus, PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
+import {
+  KycStatus,
+  PartnerApprovalStatus,
+  PartnerAreaRequestStatus,
+  PartnerStatus,
+} from "@repo/shared/enums";
 import { z } from "zod";
 
 export const partnerProfilesContract = {
@@ -97,6 +107,26 @@ export const partnerProfilesContract = {
   updateLocation: oc
     .input(partnerLocationUpsertSchema)
     .output(partnerLocationOutputSchema),
+
+  // --- Work area ---
+  // The partner's latest request to move to another pincode (null if never asked).
+  getMyAreaRequest: oc.output(partnerAreaRequestOutputSchema.nullable()),
+  // Needs an admin's approval; the area does not change until then.
+  requestAreaChange: oc
+    .input(requestAreaChangeSchema)
+    .output(partnerAreaRequestOutputSchema),
+  cancelAreaRequest: oc.output(z.object({ ok: z.literal(true) })),
+  // Admin only.
+  listAreaRequests: oc
+    .input(
+      offsetPaginationInputSchema.extend({
+        status: z.enum(PartnerAreaRequestStatus.values).optional(),
+      })
+    )
+    .output(offsetPaginationOutputSchema(partnerAreaRequestOutputSchema)),
+  reviewAreaRequest: oc
+    .input(reviewAreaRequestSchema)
+    .output(partnerAreaRequestOutputSchema),
 
   // --- Admin ---
   listAll: oc
