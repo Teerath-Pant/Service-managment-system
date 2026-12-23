@@ -106,90 +106,112 @@ export function PartnerDetailsModal({
       onClose={onClose}
     >
       <div className="space-y-5">
-        {/* Top Summary Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <PartnerStatusBadge status={activePartner.status} />
-            <PartnerApprovalBadge status={activePartner.approvalStatus} />
-            <KycStatusBadge status={activePartner.kycStatus} />
-            <span
-              className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                activePartner.onlineStatus
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-slate-200 bg-white text-slate-500"
-              }`}
-            >
-              {activePartner.onlineStatus ? "Online" : "Offline"}
-            </span>
+        {/* Status (what the partner is) and Actions (what you can do), kept apart. */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/70">
+          <div className="space-y-2.5 p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Status
+            </p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold text-slate-500">Account</p>
+                <PartnerStatusBadge status={activePartner.status} />
+              </div>
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold text-slate-500">Approval</p>
+                <PartnerApprovalBadge status={activePartner.approvalStatus} />
+              </div>
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold text-slate-500">KYC</p>
+                <KycStatusBadge status={activePartner.kycStatus} />
+              </div>
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold text-slate-500">Availability</p>
+                <span
+                  className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                    activePartner.onlineStatus
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-slate-200 bg-white text-slate-500"
+                  }`}
+                >
+                  {activePartner.onlineStatus ? "Online" : "Offline"}
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Joining needs no approval; only a suspended partner is let back in. */}
-            {activePartner.approvalStatus === "suspended" && (
+          <div className="space-y-2.5 border-t border-slate-200/80 bg-white/60 p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Actions
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Joining needs no approval; only a suspended partner is let back in. */}
+              {activePartner.approvalStatus === "suspended" && (
+                <button
+                  type="button"
+                  disabled={setApproval.isPending}
+                  onClick={() => {
+                    setApproval.mutate({
+                      partnerId: activePartner.id,
+                      approvalStatus: "approved",
+                    });
+                  }}
+                  className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  Re-approve
+                </button>
+              )}
+              {activePartner.approvalStatus === "approved" && (
+                <button
+                  type="button"
+                  disabled={setApproval.isPending}
+                  onClick={() => {
+                    setApproval.mutate({
+                      partnerId: activePartner.id,
+                      approvalStatus: "suspended",
+                    });
+                  }}
+                  className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-100 disabled:opacity-50"
+                >
+                  Suspend
+                </button>
+              )}
               <button
                 type="button"
-                disabled={setApproval.isPending}
+                disabled={setStatus.isPending}
                 onClick={() => {
-                  setApproval.mutate({
+                  setStatus.mutate({
                     partnerId: activePartner.id,
-                    approvalStatus: "approved",
+                    status: activePartner.status === "active" ? "inactive" : "active",
                   });
                 }}
-                className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
-                Re-approve
+                {activePartner.status === "active" ? "Deactivate" : "Activate"}
               </button>
-            )}
-            {activePartner.approvalStatus === "approved" && (
               <button
                 type="button"
-                disabled={setApproval.isPending}
+                disabled={toggleAvailability.isPending}
                 onClick={() => {
-                  setApproval.mutate({
+                  toggleAvailability.mutate({
                     partnerId: activePartner.id,
-                    approvalStatus: "suspended",
+                    onlineStatus: !activePartner.onlineStatus,
                   });
                 }}
-                className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-100 disabled:opacity-50"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
-                Suspend
+                {activePartner.onlineStatus ? "Set Offline" : "Set Online"}
               </button>
-            )}
-            <button
-              type="button"
-              disabled={setStatus.isPending}
-              onClick={() => {
-                setStatus.mutate({
-                  partnerId: activePartner.id,
-                  status: activePartner.status === "active" ? "inactive" : "active",
-                });
-              }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              {activePartner.status === "active" ? "Deactivate" : "Activate"}
-            </button>
-            <button
-              type="button"
-              disabled={toggleAvailability.isPending}
-              onClick={() => {
-                toggleAvailability.mutate({
-                  partnerId: activePartner.id,
-                  onlineStatus: !activePartner.onlineStatus,
-                });
-              }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              {activePartner.onlineStatus ? "Set Offline" : "Set Online"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEdit(activePartner);
-              }}
-              className="rounded-xl bg-[#ff8c00] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#e67e00]"
-            >
-              Edit Partner
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEdit(activePartner);
+                }}
+                className="rounded-xl bg-[#ff8c00] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#e67e00]"
+              >
+                Edit Partner
+              </button>
+            </div>
           </div>
         </div>
 
