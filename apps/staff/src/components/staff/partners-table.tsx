@@ -46,12 +46,15 @@ const statusBadgeClass: Record<PartnerStatus, string> = {
   blocked: "bg-rose-100 text-rose-800 border-rose-200",
 };
 
+// "kyc_pending": partners whose documents wait for a decision. Joining needs no approval.
+type PartnerFilter = "all" | "kyc_pending" | PartnerApprovalStatus;
+
 const approvalFilters: {
-  value: "all" | PartnerApprovalStatus;
+  value: PartnerFilter;
   label: string;
 }[] = [
   { value: "all", label: "All" },
-  { value: PartnerApprovalStatus.pending, label: "Pending KYC" },
+  { value: "kyc_pending", label: "Pending KYC" },
   { value: PartnerApprovalStatus.approved, label: "Approved" },
   { value: PartnerApprovalStatus.rejected, label: "Rejected" },
   { value: PartnerApprovalStatus.suspended, label: "Suspended" },
@@ -120,16 +123,10 @@ const getDocStatus = (doc: {
 function PartnerDocumentsDialog({
   partner,
   canVerify,
-  approvalPending,
-  onApprovePartner,
-  onRejectPartner,
   onClose,
 }: {
   partner: PartnerProfileListOutput;
   canVerify: boolean;
-  approvalPending: boolean;
-  onApprovePartner: (partnerId: string) => void;
-  onRejectPartner: (partnerId: string) => void;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -294,36 +291,6 @@ function PartnerDocumentsDialog({
           </div>
         )}
 
-        {canVerify &&
-          partner.approvalStatus === PartnerApprovalStatus.pending && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-              <p className="text-xs font-medium text-slate-500">
-                Complete partner onboarding once documents look valid.
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={approvalPending}
-                  onClick={() => {
-                    onRejectPartner(partner.id);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-rose-50 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 disabled:opacity-50"
-                >
-                  <X size={14} /> Reject Partner
-                </button>
-                <button
-                  type="button"
-                  disabled={approvalPending}
-                  onClick={() => {
-                    onApprovePartner(partner.id);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
-                >
-                  <Check size={14} /> Approve Partner
-                </button>
-              </div>
-            </div>
-          )}
       </DialogContent>
     </Dialog>
   );
@@ -341,9 +308,7 @@ export default function PartnersTable() {
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [approvalFilter, setApprovalFilter] = useState<
-    "all" | PartnerApprovalStatus
-  >("all");
+  const [approvalFilter, setApprovalFilter] = useState<PartnerFilter>("all");
   const [docsTarget, setDocsTarget] = useState<PartnerProfileListOutput | null>(
     null,
   );
@@ -357,7 +322,9 @@ export default function PartnersTable() {
         pageSize: PAGE_SIZE,
         ...(approvalFilter === "all"
           ? {}
-          : { approvalStatus: approvalFilter }),
+          : approvalFilter === "kyc_pending"
+            ? { kycStatus: "pending" as const }
+            : { approvalStatus: approvalFilter }),
       },
       enabled: canViewPartners,
     }),
@@ -368,21 +335,9 @@ export default function PartnersTable() {
       input: {
         page: 1,
         pageSize: 6,
-        approvalStatus: PartnerApprovalStatus.pending,
+        kycStatus: "pending",
       },
       enabled: canVerify,
-    }),
-  );
-
-  const approvalMutation = useMutation(
-    rpc.partners.profile.updateApprovalStatus.mutationOptions({
-      meta: { successMessage: "Partner approval updated" },
-      onSuccess: async () => {
-        setDocsTarget(null);
-        await queryClient.invalidateQueries({
-          queryKey: rpc.partners.profile.listAll.key(),
-        });
-      },
     }),
   );
 
@@ -445,7 +400,7 @@ export default function PartnersTable() {
             <button
               type="button"
               onClick={() => {
-                setApprovalFilter(PartnerApprovalStatus.pending);
+                setApprovalFilter("kyc_pending");
                 setPage(1);
               }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 ring-1 ring-amber-200 transition hover:bg-amber-100"
@@ -465,7 +420,7 @@ export default function PartnersTable() {
                 Pending Verification Queue ({pendingQueueTotal})
               </h2>
               <p className="text-xs text-slate-500">
-                Open a partner to inspect all KYC documents and approve on one
+                Open a partner to inspect all KYC documents and verify them on one
                 screen.
               </p>
             </div>
@@ -636,41 +591,6 @@ export default function PartnersTable() {
                           <FileCheck2 size={13} /> KYC
                         </button>
 
-                        {canVerify &&
-                          partner.approvalStatus ===
-                            PartnerApprovalStatus.pending && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={approvalMutation.isPending}
-                                onClick={() => {
-                                  approvalMutation.mutate({
-                                    partnerId: partner.id,
-                                    approvalStatus:
-                                      PartnerApprovalStatus.approved,
-                                  });
-                                }}
-                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
-                              >
-                                <Check size={12} /> Approve
-                              </button>
-                              <button
-                                type="button"
-                                disabled={approvalMutation.isPending}
-                                onClick={() => {
-                                  approvalMutation.mutate({
-                                    partnerId: partner.id,
-                                    approvalStatus:
-                                      PartnerApprovalStatus.rejected,
-                                  });
-                                }}
-                                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100"
-                              >
-                                <X size={12} /> Reject
-                              </button>
-                            </>
-                          )}
-
                         {canManageStatus &&
                           partner.approvalStatus ===
                             PartnerApprovalStatus.approved && (
@@ -723,19 +643,6 @@ export default function PartnersTable() {
         <PartnerDocumentsDialog
           partner={docsTarget}
           canVerify={canVerify}
-          approvalPending={approvalMutation.isPending}
-          onApprovePartner={(partnerId) => {
-            approvalMutation.mutate({
-              partnerId,
-              approvalStatus: PartnerApprovalStatus.approved,
-            });
-          }}
-          onRejectPartner={(partnerId) => {
-            approvalMutation.mutate({
-              partnerId,
-              approvalStatus: PartnerApprovalStatus.rejected,
-            });
-          }}
           onClose={() => {
             setDocsTarget(null);
           }}

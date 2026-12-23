@@ -32,7 +32,7 @@ import {
   commissionOutputSchema,
   setCommissionSchema,
 } from "@repo/schemas/partner-profile";
-import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
+import { KycStatus, PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
 import { z } from "zod";
 
 export const partnerProfilesContract = {
@@ -103,6 +103,8 @@ export const partnerProfilesContract = {
     .input(
       offsetPaginationInputSchema.extend({
         approvalStatus: z.enum(PartnerApprovalStatus.values).optional(),
+        // Where the partner's documents stand (the staff verification queue).
+        kycStatus: z.enum(KycStatus.values).optional(),
         status: z.enum(PartnerStatus.values).optional(),
         bookingId: z.uuid().optional(),
       })

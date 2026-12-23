@@ -1,5 +1,5 @@
 import { rpc } from "@shared/lib/rpc";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle, XCircle } from "lucide-react";
 import type { JSX } from "react/jsx-runtime";
 
@@ -57,6 +57,10 @@ const ProfileHeader = ({
     }),
   );
 
+  // Going online needs verified KYC; going offline never does.
+  const { data: kyc } = useQuery(rpc.partners.profile.getKycStatus.queryOptions());
+  const kycVerified = kyc?.status === "verified";
+
   const badge =
     approvalBadge[myProfile.approvalStatus] ?? approvalBadge.pending;
   const userImage = sessionData?.user?.image;
@@ -95,19 +99,21 @@ const ProfileHeader = ({
         </div>
       </div>
 
-      {/* Online/Offline Switch */}
+      {/* Online/Offline Switch, and why Online is off when KYC is not verified */}
+      <div className="relative z-10 flex flex-col items-center gap-2 md:items-end">
       <div className="relative z-10 flex items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-1">
         <button
           type="button"
           onClick={() => {
             toggleOnlineMutation.mutate({ online: true });
           }}
-          disabled={toggleOnlineMutation.isPending}
-          className={`rounded-lg px-5 py-2 text-xs font-bold transition-all ${
+          disabled={toggleOnlineMutation.isPending || !kycVerified}
+          title={kycVerified ? undefined : "Your KYC must be verified before you can go online"}
+          className={`rounded-lg px-5 py-2 text-xs font-bold transition-all disabled:cursor-not-allowed ${
             myProfile.onlineStatus
               ? "bg-white text-emerald-600 shadow-xs"
               : "text-slate-400 hover:text-slate-600"
-          }`}
+          } ${kycVerified ? "" : "opacity-50"}`}
         >
           Online
         </button>
@@ -125,6 +131,16 @@ const ProfileHeader = ({
         >
           Offline
         </button>
+      </div>
+      {!kycVerified && kyc !== undefined && (
+        <p className="relative z-10 max-w-xs text-center text-[11px] font-semibold text-amber-600 md:text-right">
+          {kyc.status === "pending"
+            ? "Your KYC is under review. You can go online once it is verified."
+            : kyc.status === "rejected"
+              ? "Your KYC was rejected. Upload your documents again to go online."
+              : "Upload your KYC documents. You can go online once they are verified."}
+        </p>
+      )}
       </div>
     </div>
   );

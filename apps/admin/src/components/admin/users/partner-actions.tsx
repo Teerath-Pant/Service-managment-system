@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@shared/lib/rpc";
-import { Check, Loader2, Power, ShieldBan, X } from "lucide-react";
+import { Check, Loader2, Power, ShieldBan } from "lucide-react";
 import { PartnerApprovalStatus, PartnerStatus } from "@repo/shared/enums";
 
 type PartnerActionsProps = {
@@ -38,42 +38,6 @@ const PartnerActions = ({ partnerId, approvalStatus, status }: PartnerActionsPro
       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
         Actions
       </p>
-
-      {/* Pending approval — the only decision here is approve or reject */}
-      {approvalStatus === PartnerApprovalStatus.pending && (
-        <div className="flex items-center gap-2">
-          <button
-            disabled={isBusy}
-            onClick={() =>{
-              approvalMutation.mutate({
-                partnerId,
-                approvalStatus: PartnerApprovalStatus.approved,
-              })}
-            }
-            className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-3 py-2 rounded-lg transition-all"
-          >
-            {approvalMutation.isPending ? (
-              <Loader2 size={13} className="animate-spin" />
-            ) : (
-              <Check size={13} />
-            )}
-            Approve
-          </button>
-          <button
-            disabled={isBusy}
-            onClick={() =>{
-              approvalMutation.mutate({
-                partnerId,
-                approvalStatus: PartnerApprovalStatus.rejected,
-              })}
-            }
-            className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 disabled:opacity-50 px-3 py-2 rounded-lg transition-all"
-          >
-            <X size={13} />
-            Reject
-          </button>
-        </div>
-      )}
 
       {/* Already approved — manage active/inactive/blocked */}
       {approvalStatus === PartnerApprovalStatus.approved && (

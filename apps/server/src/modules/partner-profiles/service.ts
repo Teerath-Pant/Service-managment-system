@@ -46,6 +46,7 @@ import type {
   PartnerApprovalStatus,
   PartnerStatus,
 } from "@repo/shared/enums";
+import type { SQL } from "drizzle-orm";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { DEFAULT_PARTNER_SHARE } from "@/lib/earnings";
@@ -92,6 +93,20 @@ export const deriveKycStatus = (
     return "verified";
   }
   return docs.some((d) => d.rejectionReason === null) ? "pending" : "rejected";
+};
+
+/** Throws unless at least one of the partner's KYC documents has been verified. */
+export const assertKycVerified = async (partnerId: string) => {
+  const docs = await db.query.partnerDocuments.findMany({
+    where: { partnerId },
+    columns: { verified: true, rejectionReason: true },
+  });
+  if (deriveKycStatus(docs) !== "verified") {
+    throw new ORPCError("BAD_REQUEST", {
+      message:
+        "Your KYC must be verified before you can go online. Upload your documents and wait for them to be verified.",
+    });
+  }
 };
 
 export const PartnerProfileService = {
@@ -142,6 +157,9 @@ export const PartnerProfileService = {
           ...profile,
           userId: user.id,
           franchiseId,
+          // Joining a franchise needs nobody's accept/reject: the partner is in at once.
+          // What is checked afterwards is KYC (needed to go online).
+          approvalStatus: "approved",
           commissionPercentage: await platformCommission(tx),
         });
       });
@@ -210,6 +228,11 @@ export const PartnerProfileService = {
         "NOT_FOUND",
         "partnerProfile"
       );
+    }
+
+    // Going online needs verified KYC; going offline is always allowed.
+    if (online) {
+      await assertKycVerified(profile.id);
     }
 
     const [updated] = await db
@@ -581,12 +604,14 @@ export const PartnerProfileService = {
   listAll: async (
     input: OffsetPaginationParsed & {
       approvalStatus?: PartnerApprovalStatus;
+      kycStatus?: KycStatus;
       status?: PartnerStatus;
       bookingId?: string;
     },
     franchiseId?: string
   ): Promise<OffsetPaginationResult<PartnerProfileListOutput>> => {
-    const { page, pageSize, approvalStatus, status, bookingId } = input;
+    const { page, pageSize, approvalStatus, kycStatus, status, bookingId } =
+      input;
 
     const filters = [];
     if (franchiseId !== undefined) {
@@ -597,6 +622,21 @@ export const PartnerProfileService = {
     }
     if (status !== undefined) {
       filters.push(eq(partnerProfiles.status, status));
+    }
+    if (kycStatus !== undefined) {
+      // The same rule as deriveKycStatus, as SQL.
+      const docs = (extra: SQL) =>
+        sql`exists (select 1 from partner_documents pd where pd.partner_id = ${partnerProfiles.id} and ${extra})`;
+      const anyDoc = sql`true`;
+      const verified = sql`pd.verified`;
+      const awaiting = sql`(not pd.verified and pd.rejection_reason is null)`;
+      const kycFilters: Record<KycStatus, SQL> = {
+        verified: docs(verified),
+        not_submitted: sql`not ${docs(anyDoc)}`,
+        pending: sql`not ${docs(verified)} and ${docs(awaiting)}`,
+        rejected: sql`${docs(anyDoc)} and not ${docs(verified)} and not ${docs(awaiting)}`,
+      };
+      filters.push(kycFilters[kycStatus]);
     }
 
     if (bookingId !== undefined) {

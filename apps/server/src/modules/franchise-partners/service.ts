@@ -28,7 +28,7 @@ import { EarningsStatus, PayoutStatus } from "@repo/shared/enums";
 import type { SQL } from "drizzle-orm";
 import { and, count, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 
-import { deriveKycStatus } from "../partner-profiles/service";
+import { assertKycVerified, deriveKycStatus } from "../partner-profiles/service";
 
 const money = (value: unknown) => new Decimal((value as string | null) ?? 0).toFixed(2);
 
@@ -309,6 +309,9 @@ export const FranchisePartnerService = {
 
   setOnline: async (franchiseId: string, partnerId: string, online: boolean) => {
     await ownPartner(franchiseId, partnerId);
+    if (online) {
+      await assertKycVerified(partnerId);
+    }
     await db
       .update(partnerProfiles)
       .set({ onlineStatus: online })

@@ -15,7 +15,7 @@ import { UnderlineTabs } from '@/components/shared/ui/underline-tabs';
 import { common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { STATUS_LABEL } from '@/lib/shared/bookings';
-import { useAssignments, useMyPartner, usePastAssignments, useRespond, useToggleOnline, type Assignment } from '@/lib/partner';
+import { useAssignments, useKycStatus, useMyPartner, usePastAssignments, useRespond, useToggleOnline, type Assignment } from '@/lib/partner';
 import { morePages } from '@/lib/shared/rpc';
 import { JobListSkeleton } from '@/components/partner/job-card-skeleton';
 import { StatusPill } from '@/components/shared/status-pill';
@@ -41,6 +41,7 @@ export default function JobsScreen() {
   const insets = useSafeAreaInsets();
   const me = useMyPartner();
   const online = useToggleOnline();
+  const kyc = useKycStatus();
   // Approval happens on the admin side: read it again whenever this tab is shown, not only after a restart.
   const refetchMe = me.refetch;
   useFocusEffect(
@@ -79,7 +80,17 @@ export default function JobsScreen() {
             </Text>
           </View>
           {p ? (
-            <OnlinePill on={p.onlineStatus} busy={online.isPending} onPress={() => online.mutate({ online: !p.onlineStatus })} />
+            <OnlinePill on={p.onlineStatus} busy={online.isPending} onPress={() => {
+                // Going online needs verified KYC; going offline never does.
+                if (!p.onlineStatus && kyc.data?.status !== 'verified') {
+                  toast.error('Verify your KYC to go online', {
+                    description: kyc.data?.status === 'pending' ? 'Your documents are under review.' : 'Upload your documents under KYC.',
+                  });
+                  return;
+                }
+                online.mutate({ online: !p.onlineStatus });
+              }}
+            />
           ) : null}
         </View>
       </View>

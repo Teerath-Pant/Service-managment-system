@@ -123,7 +123,8 @@ export function PartnerDetailsModal({
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {activePartner.approvalStatus !== "approved" && (
+            {/* Joining needs no approval; only a suspended partner is let back in. */}
+            {activePartner.approvalStatus === "suspended" && (
               <button
                 type="button"
                 disabled={setApproval.isPending}
@@ -135,22 +136,7 @@ export function PartnerDetailsModal({
                 }}
                 className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
-                Approve
-              </button>
-            )}
-            {activePartner.approvalStatus === "pending" && (
-              <button
-                type="button"
-                disabled={setApproval.isPending}
-                onClick={() => {
-                  setApproval.mutate({
-                    partnerId: activePartner.id,
-                    approvalStatus: "rejected",
-                  });
-                }}
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-              >
-                Reject
+                Re-approve
               </button>
             )}
             {activePartner.approvalStatus === "approved" && (
