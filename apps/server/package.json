@@ -9,6 +9,7 @@
     "dev": "tsx watch src/index.ts",
     "test": "tsx --test src/lib/*.test.ts",
     "e2e": "tsx --env-file=.env src/e2e/franchise-flow.e2e.ts",
+    "seed:catalog:images": "tsx --env-file=.env src/scripts/seed-catalog-with-images.ts",
     "start": "node dist/index.mjs"
   },
   "dependencies": {

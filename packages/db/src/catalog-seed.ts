@@ -1,3 +1,4 @@
+import { slugify } from "@repo/shared/utils/slug";
 import { and, eq, or } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
@@ -1420,19 +1421,43 @@ async function getOrInsert<T extends { id: string }>(
   return { row, created: true };
 }
 
+export type SeedImageFolder =
+  | "service-categories"
+  | "service-sub-categories"
+  | "service-packages";
+
+export type SeedCatalogOptions = {
+  /**
+   * Optional local-asset uploader. Return a CDN URL to store for this item,
+   * or `undefined` if no local image was provided (keeps fallback / existing DB URL).
+   */
+  resolveImage?: (folder: SeedImageFolder, slug: string) => Promise<string | undefined>;
+  /** When true, existing DB rows also get their `image` column updated if `resolveImage` returns a URL. */
+  updateExistingImages?: boolean;
+};
+
+// oxlint-disable-next-line typescript/no-explicit-any
 export async function seedCatalog(
-  db: PostgresJsDatabase
+  db: PostgresJsDatabase<any>,
+  options: SeedCatalogOptions = {}
 ): Promise<{
   categories: number;
   subCategories: number;
   packages: number;
+  imagesUpdated: number;
   totalCreated: number;
 }> {
   let categories = 0;
   let subCategories = 0;
   let packages = 0;
+  let imagesUpdated = 0;
+
+  const { resolveImage, updateExistingImages = false } = options;
 
   for (const [i, cat] of catalog.entries()) {
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    const catResolvedImage = await resolveImage?.("service-categories", cat.slug);
+
     // oxlint-disable-next-line eslint/no-await-in-loop
     const c = await getOrInsert(
       async () =>
@@ -1452,7 +1477,7 @@ export async function seedCatalog(
             name: cat.name,
             slug: cat.slug,
             icon: cat.icon ?? "",
-            image: cat.image ?? null,
+            image: catResolvedImage ?? cat.image ?? null,
             isFeatured: cat.isFeatured ?? false,
             isActive: cat.isActive ?? true,
             sortOrder: i,
@@ -1461,9 +1486,26 @@ export async function seedCatalog(
     );
     if (c.created) {
       categories += 1;
+    } else if (
+      updateExistingImages &&
+      catResolvedImage !== undefined &&
+      c.row.image !== catResolvedImage
+    ) {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      await db
+        .update(serviceCategories)
+        .set({ image: catResolvedImage })
+        .where(eq(serviceCategories.id, c.row.id));
+      imagesUpdated += 1;
     }
 
     for (const sub of cat.subs) {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      const subResolvedImage = await resolveImage?.(
+        "service-sub-categories",
+        sub.slug
+      );
+
       // oxlint-disable-next-line eslint/no-await-in-loop
       const s = await getOrInsert(
         async () =>
@@ -1487,22 +1529,52 @@ export async function seedCatalog(
               name: sub.name,
               slug: sub.slug,
               description: sub.description ?? null,
-              image: sub.image ?? null,
+              image: subResolvedImage ?? sub.image ?? null,
               isActive: sub.isActive ?? true,
             })
             .returning()
       );
       if (s.created) {
         subCategories += 1;
+      } else if (
+        updateExistingImages &&
+        subResolvedImage !== undefined &&
+        s.row.image !== subResolvedImage
+      ) {
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        await db
+          .update(serviceSubCategories)
+          .set({ image: subResolvedImage })
+          .where(eq(serviceSubCategories.id, s.row.id));
+        imagesUpdated += 1;
       }
 
       for (const pkg of sub.packages) {
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        const pkgResolvedImage = await resolveImage?.(
+          "service-packages",
+          slugify(pkg.name)
+        );
+
         // oxlint-disable-next-line eslint/no-await-in-loop
         const existing = await db
           .select()
           .from(servicePackages)
           .where(eq(servicePackages.subcategoryId, s.row.id));
-        if (existing.some((p) => p.name === pkg.name)) {
+        const existingPkg = existing.find((p) => p.name === pkg.name);
+        if (existingPkg) {
+          if (
+            updateExistingImages &&
+            pkgResolvedImage !== undefined &&
+            existingPkg.image !== pkgResolvedImage
+          ) {
+            // oxlint-disable-next-line eslint/no-await-in-loop
+            await db
+              .update(servicePackages)
+              .set({ image: pkgResolvedImage })
+              .where(eq(servicePackages.id, existingPkg.id));
+            imagesUpdated += 1;
+          }
           continue;
         }
 
@@ -1519,7 +1591,7 @@ export async function seedCatalog(
             ...(pkg.taxPercentage === undefined
               ? {}
               : { taxPercentage: pkg.taxPercentage }),
-            image: pkg.image ?? null,
+            image: pkgResolvedImage ?? pkg.image ?? null,
             isFeatured: pkg.isFeatured ?? false,
             isActive: pkg.isActive ?? true,
           })
@@ -1563,6 +1635,7 @@ export async function seedCatalog(
     categories,
     subCategories,
     packages,
+    imagesUpdated,
     totalCreated: categories + subCategories + packages,
   };
 }
