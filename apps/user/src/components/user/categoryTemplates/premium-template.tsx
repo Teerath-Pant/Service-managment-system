@@ -55,10 +55,10 @@ const PremiumTemplate = ({ category }: CategoryTemplateProps) => {
                 onClick={handleSeeAll}
                 className="flex-none w-[88%] md:w-[47%] lg:w-[calc(20%-19.2px)] snap-start group cursor-pointer text-left"
               >
-                <div className="relative aspect-square rounded-2xl overflow-hidden mb-4 bg-slate-900">
+                <div className="relative aspect-square rounded-2xl overflow-hidden mb-4 bg-slate-100 ring-1 ring-slate-200/70">
                   {pkg.image===null ? (
-                    <div className="w-full h-full flex items-center justify-center bg-slate-800">
-                      <PackageSearch className="w-10 h-10 text-slate-500" />
+                    <div className="w-full h-full flex items-center justify-center bg-slate-100">
+                      <PackageSearch className="w-10 h-10 text-slate-400" />
                     </div>
                   ) : (
                     <img
