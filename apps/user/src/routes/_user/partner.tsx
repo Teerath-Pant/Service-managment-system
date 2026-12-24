@@ -48,36 +48,36 @@ export const Route = createFileRoute("/_user/partner")({
 });
 
 const IMG = {
-  hero: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80",
-  story:
-    "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80",
-  team: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=1200&q=80",
+  ways: "/become-partner/two-ways-to-work-with-odynow.webp",
+  who: "/become-partner/who-can-join-odynow.webp",
+  join: "/become-partner/become-a-partner-of-odynow.webp",
+  why: "/become-partner/why-do-professionals-go-for-odynow.webp",
 };
 
 // The sticky panel follows one work order through four stages as you scroll.
 const panels = [
   {
     id: "ways",
-    img: IMG.story,
-    alt: "Service crew planning a job on site",
+    img: IMG.ways,
+    alt: "Two ways to work with OdyNow",
     status: "Requested",
   },
   {
     id: "who",
-    img: IMG.hero,
-    alt: "Technician checking equipment on site",
+    img: IMG.who,
+    alt: "Who can join OdyNow",
     status: "Scheduled",
   },
   {
     id: "how-it-works",
-    img: IMG.team,
-    alt: "Technician preparing tools for a service call",
+    img: IMG.join,
+    alt: "Become a partner of OdyNow",
     status: "On site",
   },
   {
     id: "why",
-    img: IMG.story,
-    alt: "Crew finishing a job and signing off",
+    img: IMG.why,
+    alt: "Why do professionals go for OdyNow",
     status: "Paid",
   },
 ];
@@ -425,7 +425,7 @@ function BecomePartnerPage() {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[5fr_6fr] lg:px-8">
         <aside className="hidden lg:block">
           <div className="sticky top-6 h-[calc(100vh-10rem)] py-25">
-            <div className="relative h-full overflow-hidden rounded-2xl bg-[#0e2238] shadow-xl">
+            <div className="relative h-full overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-[#d5dee8]/80">
               {panels.map((p, i) => (
                 <img
                   key={p.id}
@@ -435,7 +435,7 @@ function BecomePartnerPage() {
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  className={`absolute inset-0 h-full w-full scale-[1.22] object-cover transition-opacity duration-700 ${
                     active === i ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -473,15 +473,17 @@ function BecomePartnerPage() {
         <div>
           {/* Two ways */}
           <section data-panel="0" id="ways" className="py-16 lg:py-28">
-            <img
-              src={IMG.story}
-              alt="Service crew planning a job on site"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+            <div className="mb-8 h-64 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d5dee8]/80 lg:hidden">
+              <img
+                src={IMG.ways}
+                alt="Two ways to work with OdyNow"
+                className="h-full w-full scale-[1.22] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               Two ways to work with OdyNow
             </h2>
@@ -569,15 +571,17 @@ function BecomePartnerPage() {
             id="who"
             className="border-t border-[#d5dee8] py-16 lg:py-28"
           >
-            <img
-              src={IMG.hero}
-              alt="Technician checking equipment on site"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+            <div className="mb-8 h-64 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d5dee8]/80 lg:hidden">
+              <img
+                src={IMG.who}
+                alt="Who can join OdyNow"
+                className="h-full w-full scale-[1.22] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               Who can join OdyNow
             </h2>
@@ -612,15 +616,17 @@ function BecomePartnerPage() {
             id="partner-application"
             className="scroll-mt-4 border-t border-[#d5dee8] py-16 lg:py-28"
           >
-            <img
-              src={IMG.team}
-              alt="Technician preparing tools for a service call"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+            <div className="mb-8 h-64 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d5dee8]/80 lg:hidden">
+              <img
+                src={IMG.join}
+                alt="Become a partner of OdyNow"
+                className="h-full w-full scale-[1.22] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               Become a partner of OdyNow
             </h2>
@@ -663,15 +669,17 @@ function BecomePartnerPage() {
             id="why"
             className="border-t border-[#d5dee8] py-16 lg:py-28"
           >
-            <img
-              src={IMG.story}
-              alt="Crew finishing a job and signing off"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+            <div className="mb-8 h-64 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d5dee8]/80 lg:hidden">
+              <img
+                src={IMG.why}
+                alt="Why do professionals go for OdyNow"
+                className="h-full w-full scale-[1.22] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               Why do professionals go for OdyNow
             </h2>
