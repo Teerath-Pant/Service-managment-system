@@ -65,7 +65,8 @@ export default function HomeScreen() {
   const unserved = !!address?.unserved;
   const loading = categories.isPending || all.isPending;
   const failed = categories.isError || all.isError;
-  const rows = unserved || loading || failed ? [] : searched ? results : all.data;
+  // Rows only for a search; browsing is categories + shelves.
+  const rows = unserved || loading || failed || !searched ? [] : results;
 
   // Everything above the package rows.
   // Nothing can be booked at an unserved address, so no services are offered there.
@@ -115,11 +116,6 @@ export default function HomeScreen() {
           ) : (
             <Empty title="No services yet" body="Services added from the admin panel show up here." />
           )}
-
-          <Animated.View entering={FadeInDown.delay(210).duration(420)}>
-            {band}
-            <SectionHead title="All services" note={`${all.data.length}`} />
-          </Animated.View>
         </Animated.View>
       )}
     </>
@@ -128,7 +124,7 @@ export default function HomeScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       {/* One virtualized list: everything above the package rows is its header, and only the rows
-          near the screen are built (search results, or "All services" while browsing). */}
+          near the screen are built (search results only). */}
       <PullFlatList
         data={rows}
         keyExtractor={(p) => p.id}
@@ -198,7 +194,7 @@ const styles = StyleSheet.create({
   shelf: { paddingHorizontal: 16, gap: 12 },
   row: { paddingHorizontal: 16 },
   rowGap: { height: 18 },
-  band: { height: 24 },
+  band: { height: 8 },
   unserved: { padding: 16, justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 24 },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
