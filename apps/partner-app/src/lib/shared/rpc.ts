@@ -59,15 +59,33 @@ const isAddressMutation = (key: readonly unknown[] | undefined) => {
   return Array.isArray(path) && path[0] === 'addresses';
 };
 
+// A request that never reached the server (no internet, server down) carries raw platform text,
+// e.g. "java.net.UnknownHostException: Unable to resolve host...". Never show that to people.
+const NETWORK = /network request failed|failed to fetch|java\.|exception|timed? ?out|unable to resolve host/i;
+const OFFLINE = 'No internet connection. Check it and try again.';
+
+/** Toast text for any error: the server's own message, or a plain line when the request failed on the way. */
+export function errorText(e: unknown, fallback = 'Something went wrong. Try again.') {
+  const message = (e as { message?: unknown } | null)?.message;
+  if (e instanceof TypeError || (typeof message === 'string' && NETWORK.test(message))) return OFFLINE;
+  return typeof message === 'string' && message ? message : fallback;
+}
+
+/** Error toast; the no-internet one shows once however many requests fail. */
+export function toastError(e: unknown, fallback?: string) {
+  const text = errorText(e, fallback);
+  toast.error(text, text === OFFLINE ? { id: 'offline' } : undefined);
+}
+
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
-  queryCache: new QueryCache({ onError: (e) => toast.error(e.message) }),
+  queryCache: new QueryCache({ onError: (e) => toastError(e) }),
   // meta.silent: the mutation shows its own errors.
   mutationCache: new MutationCache({
     onSuccess: (_d, _v, _c, m) => {
       if (!isAddressMutation(m.options.mutationKey)) return;
       for (const queryKey of ADDRESS_BOUND_KEYS) void queryClient.invalidateQueries({ queryKey });
     },
-    onError: (e, _v, _c, m) => void (m.meta?.silent || toast.error(e.message)),
+    onError: (e, _v, _c, m) => void (m.meta?.silent || toastError(e)),
   }),
 });

@@ -73,8 +73,9 @@ export default function PartnerJobScreen() {
   const needsReport = j.status === 'partner_arrived' && !reportSent;
   const askCode = j.status === 'partner_arrived' && reportSent && !!otp.data?.required;
   const needsCode = askCode && (startCode.length !== START_CODE_LENGTH || !otp.data?.sent);
-  // Before photos are locked once the report is sent.
-  const canAddPhoto = j.assignment.status === 'accepted' && j.status !== 'cancelled' && (photoType !== 'before' || (!reportSent && beforeCount < MAX_BEFORE_PHOTOS));
+  // Photos only from "I've arrived" on; before photos are locked once the report is sent.
+  const arrived = j.status === 'partner_arrived' || j.status === 'in_progress' || j.status === 'completed';
+  const canAddPhoto = arrived && j.assignment.status === 'accepted' && (photoType !== 'before' || (!reportSent && beforeCount < MAX_BEFORE_PHOTOS));
   const items = j.items.map((i) => ({ id: i.id, name: i.packageName, price: Number(i.unitPrice), qty: i.quantity, lineTotal: Number(i.totalPrice) }));
   const addressText = [a.addressLine1, a.addressLine2, a.landmark, a.city, a.postalCode].filter(Boolean).join(', ');
   const reportOk = !!beforeCount && description.trim().length >= 10;
@@ -172,6 +173,7 @@ export default function PartnerJobScreen() {
           </View>
         </CartSection>
 
+        {arrived || j.images.length ? (
         <CartSection title="Photos" note={j.images.length ? undefined : 'Take a photo before you start and after you finish'} delay={180}>
           {j.images.length ? (
             <View style={styles.photos}>
@@ -192,6 +194,7 @@ export default function PartnerJobScreen() {
             </Tap>
           ) : null}
         </CartSection>
+        ) : null}
 
         {needsReport ? (
           <CartSection title="Report to our team" note={`Add 1 to ${MAX_BEFORE_PHOTOS} before photos (${beforeCount} added) and describe the problem`} delay={240}>
