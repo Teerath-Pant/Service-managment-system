@@ -30,12 +30,12 @@ const collage = [
   {
     src: "/hero/h2.webp",
     alt: "Electrician and plumber team at work in a home",
-    cls: "mt-10",
+    cls: "mt-0 sm:mt-10",
   },
   {
     src: "/hero/h3.webp",
     alt: "Home service professional with tools ready for a repair",
-    cls: "-mt-10",
+    cls: "mt-0 sm:-mt-10",
   },
   {
     src: "/hero/h4.webp",
@@ -197,7 +197,7 @@ export default function HeroBanner() {
             className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-linear-to-br from-[#ff8c00]/25 via-orange-100/40 to-transparent"
           />
           <div
-            className="grid grid-cols-2 gap-3 sm:gap-4"
+            className="grid grid-cols-2 items-start gap-3 sm:gap-4"
             aria-label="Our service professionals at work"
           >
             {collage.map((c, i) => (

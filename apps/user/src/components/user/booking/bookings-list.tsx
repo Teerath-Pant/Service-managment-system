@@ -50,14 +50,14 @@ const BookingsList = () => {
   const items = data?.items ?? [];
 
   return (
-    <div className="min-h-[80vh] bg-slate-50/60 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[80vh] bg-slate-50/60 py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e67300] ring-1 ring-orange-200/70">
+            {/* <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e67300] ring-1 ring-orange-200/70">
               <CalendarCheck size={12} /> Booking History
-            </span>
+            </span> */}
             <div className="mt-2 flex items-center gap-2.5">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                 My Bookings

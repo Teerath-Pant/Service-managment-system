@@ -74,10 +74,13 @@ export const Route = createFileRoute("/_user/about-us")({
 /* Content                                                             */
 /* ------------------------------------------------------------------ */
 const IMG = {
-  hero: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80",
-  story:
-    "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80",
-  team: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=1200&q=80",
+  story: "/about-us/why-we-started-ddynow.webp",
+  features:
+    "/about-us/one-platform-for-homes-and-the-people-who-look-after-them.webp",
+  howItWorks:
+    "/about-us/how-we-check-every-professional-before-they-reach-your-door.webp",
+  switching:
+    "/about-us/what-you-can-expect-when-you-book-with-odyNow.webp",
 };
 
 // The sticky panel follows one work order through four stages as you scroll.
@@ -85,26 +88,30 @@ const panels = [
   {
     id: "story",
     img: IMG.story,
-    alt: "Service crew planning a job on site",
+    alt: "Why we started OdyNow",
     status: "Requested",
+    cutout: false,
   },
   {
     id: "features",
-    img: IMG.hero,
-    alt: "Technician checking equipment on site",
+    img: IMG.features,
+    alt: "One platform for homes and the people who look after them",
     status: "Scheduled",
+    cutout: false,
   },
   {
     id: "how-it-works",
-    img: IMG.team,
-    alt: "Technician preparing tools for a service call",
+    img: IMG.howItWorks,
+    alt: "How we check every professional before they reach your door",
     status: "On site",
+    cutout: true,
   },
   {
     id: "switching",
-    img: IMG.story,
-    alt: "Crew finishing a job and signing off",
+    img: IMG.switching,
+    alt: "What you can expect when you book with OdyNow",
     status: "Paid",
+    cutout: false,
   },
 ];
 
@@ -620,7 +627,7 @@ function AboutUsPage() {
         {/* Sticky panel (desktop) */}
         <aside className="hidden lg:block">
           <div className="sticky top-6 h-[calc(100vh-10rem)] py-25">
-            <div className="relative h-full overflow-hidden rounded-2xl bg-[#0e2238] shadow-xl">
+            <div className="relative h-full overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-[#d5dee8]/80">
               {panels.map((p, i) => (
                 <img
                   key={p.id}
@@ -630,9 +637,11 @@ function AboutUsPage() {
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                    active === i ? "opacity-100" : "opacity-0"
-                  }`}
+                  className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${
+                    p.cutout
+                      ? "bg-white object-contain p-4 pb-24"
+                      : "scale-[1.22] object-cover"
+                  } ${active === i ? "opacity-100" : "opacity-0"}`}
                 />
               ))}
               <div className="absolute inset-x-5 bottom-5 rounded-xl bg-white/95 p-4 shadow-xl backdrop-blur">
@@ -669,15 +678,17 @@ function AboutUsPage() {
         <div>
           {/* Story */}
           <section data-panel="0" id="story" className="py-16 lg:py-28">
-            <img
-              src={IMG.story}
-              alt="Service crew planning a job on site"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+            <div className="mb-8 h-64 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d5dee8]/80 lg:hidden">
+              <img
+                src={IMG.story}
+                alt="Why we started OdyNow"
+                className="h-full w-full scale-[1.22] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               Why we started OdyNow
             </h2>
@@ -717,15 +728,17 @@ function AboutUsPage() {
             id="features"
             className="border-t border-[#d5dee8] py-16 lg:py-28"
           >
-            <img
-              src={IMG.hero}
-              alt="Technician checking equipment on site"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+            <div className="mb-8 h-64 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d5dee8]/80 lg:hidden">
+              <img
+                src={IMG.features}
+                alt="One platform for homes and the people who look after them"
+                className="h-full w-full scale-[1.22] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               One platform for homes and the people who look after them
             </h2>
@@ -792,9 +805,9 @@ function AboutUsPage() {
             className="scroll-mt-4 border-t border-[#d5dee8] py-16 lg:py-28"
           >
             <img
-              src={IMG.team}
-              alt="Technician preparing tools for a service call"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
+              src={IMG.howItWorks}
+              alt="How we check every professional before they reach your door"
+              className="mb-8 h-72 w-full rounded-2xl bg-white object-contain p-3 ring-1 ring-[#d5dee8]/80 lg:hidden"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
@@ -847,15 +860,17 @@ function AboutUsPage() {
             id="switching"
             className="border-t border-[#d5dee8] py-16 lg:py-28"
           >
-            <img
-              src={IMG.story}
-              alt="Crew finishing a job and signing off"
-              className="mb-8 h-64 w-full rounded-2xl object-cover lg:hidden"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+            <div className="mb-8 h-64 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d5dee8]/80 lg:hidden">
+              <img
+                src={IMG.switching}
+                alt="What you can expect when you book with OdyNow"
+                className="h-full w-full scale-[1.22] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
             <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
               What you can expect when you book with OdyNow
             </h2>

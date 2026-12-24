@@ -46,11 +46,11 @@ const TealOverlayTemplate = ({ category }: CategoryTemplateProps) => {
               <button
                 key={pkg.id}
                 onClick={handleSeeAll}
-                className="flex-none w-[85%] md:w-[46%] lg:w-[calc(33.333%-16px)] h-95 snap-start rounded-2xl overflow-hidden relative group/card shadow-md hover:shadow-xl transition-all duration-300 text-left bg-slate-900"
+                className="flex-none w-[85%] md:w-[46%] lg:w-[calc(33.333%-16px)] h-95 snap-start rounded-2xl overflow-hidden relative group/card shadow-md hover:shadow-xl transition-all duration-300 text-left bg-slate-100 ring-1 ring-slate-200/70"
               >
                 {pkg.image===null ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-slate-800">
-                    <PackageSearch className="w-10 h-10 text-slate-500" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
+                    <PackageSearch className="w-10 h-10 text-slate-400" />
                   </div>
                 ) : (
                   <img
@@ -60,7 +60,7 @@ const TealOverlayTemplate = ({ category }: CategoryTemplateProps) => {
                   />
                 )}
 
-                <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/25 to-transparent" />
 
                 {pkg.isFeatured && (
                   <div className="absolute top-3 left-3 z-20 bg-teal-600/90 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-bold text-white flex items-center gap-1 shadow-sm">

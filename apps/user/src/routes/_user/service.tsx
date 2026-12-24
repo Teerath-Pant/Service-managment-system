@@ -623,7 +623,7 @@ function ServiceDetailsPage() {
                 <p className="mb-4 text-xs font-bold uppercase tracking-wider text-slate-500">
                   Select a service
                 </p>
-                <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-3">
                   {tabs.map((tab) => {
                     const active = tab.id === subCategory.id;
                     return (
@@ -666,10 +666,10 @@ function ServiceDetailsPage() {
                     {subCategory.name}
                   </h2>
                 </div>
-                <span className="text-xs font-semibold text-slate-400">
+                {/* <span className="text-xs font-semibold text-slate-400">
                   {activePackages.length}{" "}
                   {activePackages.length === 1 ? "Package" : "Packages"}
-                </span>
+                </span> */}
               </div>
               {packagesContent}
             </div>
