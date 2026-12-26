@@ -95,7 +95,7 @@ function AvailabilitySection() {
             type="button"
             onClick={handleSave}
             disabled={bulkMutation.isPending}
-            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#ff8f00] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e68000] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1E37D4] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
           >
             {bulkMutation.isPending ? (
               <>
@@ -116,7 +116,7 @@ function AvailabilitySection() {
         <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white py-24">
           <Loader2
             size={30}
-            className="animate-spin stroke-[1.8] text-[#ff8f00]"
+            className="animate-spin stroke-[1.8] text-[#2B49F8]"
           />
           <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
             Loading schedule…
@@ -131,14 +131,14 @@ function AvailabilitySection() {
                 key={slot.dayOfWeek}
                 className={`group relative flex min-h-42 flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-all duration-200 ${
                   active
-                    ? "border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-orange-200/80 hover:shadow-md"
+                    ? "border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-blue-200/80 hover:shadow-md"
                     : "border-slate-200/60 bg-slate-50/70 opacity-85"
                 }`}
               >
                 {active ? (
                   <Clock3
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-4 -bottom-4 h-24 w-24 -rotate-12 text-orange-500/[0.04]"
+                    className="pointer-events-none absolute -right-4 -bottom-4 h-24 w-24 -rotate-12 text-blue-600/[0.04]"
                   />
                 ) : (
                   <Moon
@@ -163,7 +163,7 @@ function AvailabilitySection() {
                       updateSlot(slot.dayOfWeek, { isAvailable: !active });
                     }}
                     className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out outline-none ${
-                      active ? "bg-[#ff8f00]" : "bg-slate-200"
+                      active ? "bg-[#2B49F8]" : "bg-slate-200"
                     }`}
                   >
                     <span
@@ -189,7 +189,7 @@ function AvailabilitySection() {
                               startTime: e.target.value,
                             });
                           }}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-center text-xs font-bold text-slate-700 shadow-xs outline-none transition focus:border-[#ff8f00]"
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-center text-xs font-bold text-slate-700 shadow-xs outline-none transition focus:border-[#2B49F8]"
                         />
                       </div>
 
@@ -205,7 +205,7 @@ function AvailabilitySection() {
                               endTime: e.target.value,
                             });
                           }}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-center text-xs font-bold text-slate-700 shadow-xs outline-none transition focus:border-[#ff8f00]"
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-center text-xs font-bold text-slate-700 shadow-xs outline-none transition focus:border-[#2B49F8]"
                         />
                       </div>
                     </div>

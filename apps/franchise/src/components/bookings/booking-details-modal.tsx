@@ -178,7 +178,7 @@ export function BookingDetailsModal({
               onChange={(e) => {
                 setSelectedPartnerId(e.target.value);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none"
             >
               <option value="">
                 {partnersLoading
@@ -203,7 +203,7 @@ export function BookingDetailsModal({
             <button
               type="submit"
               disabled={finished || assignMutation.isPending || selectedPartnerId === ""}
-              className="w-full rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white hover:bg-[#e67e00] disabled:opacity-50"
+              className="w-full rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E37D4] disabled:opacity-50"
             >
               {assignMutation.isPending ? "Assigning…" : "Assign Partner"}
             </button>
@@ -229,7 +229,7 @@ export function BookingDetailsModal({
                 setCancelReason(e.target.value);
               }}
               placeholder="Reason for cancelling"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none disabled:opacity-50"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none disabled:opacity-50"
             />
             <button
               type="submit"

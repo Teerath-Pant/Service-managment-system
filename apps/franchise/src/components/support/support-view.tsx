@@ -25,7 +25,7 @@ import { PageHeader } from "@/components/shared/page-header";
 
 const PAGE_SIZE = 15;
 const selectClass =
-  "text-xs font-bold text-slate-700 border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:border-[#ff8c00]";
+  "text-xs font-bold text-slate-700 border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:border-[#2B49F8]";
 
 export function FranchiseSupportView() {
   const queryClient = useQueryClient();
@@ -197,7 +197,7 @@ export function FranchiseSupportView() {
                         </p>
                         {ticket.bookingNumber !== null && (
                           <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-400">
-                            <CalendarCheck size={11} className="text-[#ff8c00]" />
+                            <CalendarCheck size={11} className="text-[#2B49F8]" />
                             Booking {ticket.bookingNumber}
                           </p>
                         )}
@@ -229,7 +229,7 @@ export function FranchiseSupportView() {
                                 assignedStaffId: value === "" ? null : value,
                               });
                             }}
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#ff8c00] focus:outline-none disabled:opacity-50"
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#2B49F8] focus:outline-none disabled:opacity-50"
                           >
                             <option value="">Unassigned</option>
                             {staffOptions.map((member) => (

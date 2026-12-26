@@ -1,5 +1,13 @@
 import { authClient } from "@shared/lib/auth-client";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  FadeIn,
+  FaqRevealItem,
+  FaqRevealList,
+  ScrollCard,
+  SplitTextHeading,
+  StepReveal,
+} from "@/components/user/motion-primitives";
 // import { createPageSeoHead } from "@/lib/seo";
 import { useEffect, useState } from "react";
 import {
@@ -500,10 +508,10 @@ const numbers = [
 /* Small shared pieces                                                 */
 /* ------------------------------------------------------------------ */
 const inlineLink =
-  "font-semibold text-[#b85f00] underline decoration-2 underline-offset-4 hover:text-[#8f4800] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]";
+  "font-semibold text-[#1E37D4] underline decoration-2 underline-offset-4 hover:text-[#162B9E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B49F8]";
 
 const primaryBtn =
-  "inline-flex items-center gap-2 rounded-lg bg-[#ff8c00] px-6 py-3.5 font-bold text-[#0e2238] shadow-[0_3px_0_#b85f00] transition active:translate-y-[2px] active:shadow-[0_1px_0_#b85f00] hover:bg-[#ff9d26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e2238]";
+  "inline-flex items-center gap-2 rounded-lg bg-[#2B49F8] px-6 py-3.5 font-bold text-white shadow-[0_3px_0_#162B9E] transition active:translate-y-[2px] active:shadow-[0_1px_0_#162B9E] hover:bg-[#1E37D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B49F8]";
 
 function AboutUsPage() {
   const [active, setActive] = useState(0);
@@ -571,15 +579,23 @@ function AboutUsPage() {
       <section className="ps-grid border-b border-[#d5dee8]">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
           <div>
-            <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
-              About OdyNow: home services you can trust in Rudrapur
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
-              We help homes in Rudrapur book verified professionals for
-              repairs, cleaning and maintenance, and we help service businesses
-              run their work in one place.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <SplitTextHeading
+              as="h1"
+              text="About OdyNow: home services you can trust in Rudrapur"
+              highlightWords={["OdyNow:", "Rudrapur"]}
+              className="ps-head text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.75rem]"
+            />
+            <FadeIn delay={0.22}>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
+                We help homes in Rudrapur book verified professionals for
+                repairs, cleaning and maintenance, and we help service businesses
+                run their work in one place.
+              </p>
+            </FadeIn>
+            <FadeIn
+              delay={0.34}
+              className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"
+            >
               <Link
                 to="/signup"
                 onClick={(e) => {
@@ -594,28 +610,34 @@ function AboutUsPage() {
               <Link to="/partner" className={inlineLink}>
                 Become a Partner
               </Link>
-            </div>
+            </FadeIn>
           </div>
 
           {/* Job ticket with a stamp that lands once */}
-          <div className="relative mx-auto w-full max-w-full">
+          <ScrollCard
+            variant="pop"
+            delay={0.18}
+            className="relative mx-auto w-full max-w-full"
+          >
             <img
               src="/About.webp"
               alt="Technician checking equipment on site"
               className="rounded-2xl "
             />
-          </div>
+          </ScrollCard>
         </div>
 
         <dl className="mx-auto grid max-w-7xl grid-cols-3 border-t border-[#d5dee8] px-4 sm:px-6 lg:px-8">
           {numbers.map((n, i) => (
-            <div
+            <ScrollCard
               key={n.v}
+              variant="pop"
+              delay={i * 0.09}
               className={`py-6 ${i > 0 ? "md:border-l md:pl-8" : ""} border-[#d5dee8]`}
             >
               <dt className="ps-head text-3xl font-extrabold">{n.k}</dt>
               <dd className="mt-1 text-sm text-[#5b7089]">{n.v}</dd>
-            </div>
+            </ScrollCard>
           ))}
         </dl>
       </section>
@@ -664,7 +686,7 @@ function AboutUsPage() {
                     <span
                       key={p.id}
                       className={`h-1.5 rounded-full transition-colors duration-500 ${
-                        i <= active ? "bg-[#ff8c00]" : "bg-[#d5dee8]"
+                        i <= active ? "bg-[#2B49F8]" : "bg-[#d5dee8]"
                       }`}
                     />
                   ))}
@@ -689,9 +711,12 @@ function AboutUsPage() {
                 }}
               />
             </div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Why we started OdyNow
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="Why we started OdyNow"
+              highlightWords={["OdyNow"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
             <div className="mt-6 max-w-xl space-y-5 text-lg leading-relaxed text-[#3d5168]">
               <p>
                 Most of us have spent a morning calling one plumber after
@@ -739,43 +764,52 @@ function AboutUsPage() {
                 }}
               />
             </div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              One platform for homes and the people who look after them
-            </h2>
-            <ul className="mt-10 divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
-              {features.map(({ icon: Icon, title, body, links }) => (
-                <li key={title} className="flex gap-4 py-5">
-                  <Icon
-                    className="mt-1 h-6 w-6 shrink-0 text-[#b85f00]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <h3 className="ps-head text-lg font-extrabold">{title}</h3>
-                    <p className="mt-1 max-w-lg leading-relaxed text-[#3d5168]">
-                      {body}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-                      {links.map((l) =>
-                        "book" in l ? (
-                          <Link
-                            key={l.label}
-                            to="/signup"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              void handleBookClick();
-                            }}
-                            className={inlineLink}
-                          >
-                            {l.label}
-                          </Link>
-                        ) : (
-                          <Link key={l.label} to={l.to} className={inlineLink}>
-                            {l.label}
-                          </Link>
-                        ),
-                      )}
+            <SplitTextHeading
+              as="h2"
+              text="One platform for homes and the people who look after them"
+              highlightWords={["homes", "people"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
+            <ul className="mt-10 divide-y divide-[#d5dee8] border-y border-[#d5dee8] overflow-x-clip">
+              {features.map(({ icon: Icon, title, body, links }, index) => (
+                <li key={title} className="py-5">
+                  <ScrollCard
+                    variant="slide-right"
+                    delay={(index % 4) * 0.08}
+                    className="flex gap-4"
+                  >
+                    <Icon
+                      className="mt-1 h-6 w-6 shrink-0 text-[#1E37D4]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h3 className="ps-head text-lg font-extrabold">{title}</h3>
+                      <p className="mt-1 max-w-lg leading-relaxed text-[#3d5168]">
+                        {body}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                        {links.map((l) =>
+                          "book" in l ? (
+                            <Link
+                              key={l.label}
+                              to="/signup"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                void handleBookClick();
+                              }}
+                              className={inlineLink}
+                            >
+                              {l.label}
+                            </Link>
+                          ) : (
+                            <Link key={l.label} to={l.to} className={inlineLink}>
+                              {l.label}
+                            </Link>
+                          ),
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  </ScrollCard>
                 </li>
               ))}
             </ul>
@@ -787,12 +821,18 @@ function AboutUsPage() {
               <span>Common jobs</span>
             </div>
             <ul className="mt-2 divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
-              {services.map((sv) => (
-                <li key={sv.title} className="flex justify-between gap-4 py-4">
-                  <span className="ps-head font-extrabold">{sv.title}</span>
-                  <span className="max-w-[55%] text-right leading-relaxed text-[#3d5168]">
-                    {sv.jobs}
-                  </span>
+              {services.map((sv, index) => (
+                <li key={sv.title} className="py-4">
+                  <ScrollCard
+                    variant="lift"
+                    delay={(index % 4) * 0.06}
+                    className="flex justify-between gap-4"
+                  >
+                    <span className="ps-head font-extrabold">{sv.title}</span>
+                    <span className="max-w-[55%] text-right leading-relaxed text-[#3d5168]">
+                      {sv.jobs}
+                    </span>
+                  </ScrollCard>
                 </li>
               ))}
             </ul>
@@ -813,18 +853,22 @@ function AboutUsPage() {
                 e.currentTarget.style.display = "none";
               }}
             />
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              How we check every professional before they reach your door
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="How we check every professional before they reach your door"
+              highlightWords={["check", "professional"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               Anyone who wants to take bookings on OdyNow goes through our
               checks first. Fill in the steps you actually follow, and remove
               any you don't:
             </p>
-            <ol className="mt-10 space-y-0">
+            <ol className="mt-10 space-y-0 overflow-x-clip">
               {steps.map((s, i) => (
-                <li
+                <StepReveal
                   key={s.title}
+                  index={i}
                   className="relative flex gap-5 pb-9 last:pb-0"
                 >
                   {i < steps.length - 1 && (
@@ -844,7 +888,7 @@ function AboutUsPage() {
                       {s.body}
                     </p>
                   </div>
-                </li>
+                </StepReveal>
               ))}
             </ol>
             <p className="mt-10 max-w-xl text-[#3d5168]">
@@ -871,24 +915,33 @@ function AboutUsPage() {
                 }}
               />
             </div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              What you can expect when you book with OdyNow
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="What you can expect when you book with OdyNow"
+              highlightWords={["OdyNow"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
             <ul className="mt-6 max-w-xl space-y-5">
-              {expectations.map((e) => (
-                <li key={e.title} className="flex items-start gap-2">
-                  <CheckCircle2
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#137a3a]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <h3 className="ps-head text-lg font-extrabold">
-                      {e.title}
-                    </h3>
-                    <p className="mt-1 leading-relaxed text-[#3d5168]">
-                      {e.body}
-                    </p>
-                  </div>
+              {expectations.map((e, i) => (
+                <li key={e.title}>
+                  <ScrollCard
+                    variant="pop"
+                    delay={(i % 4) * 0.08}
+                    className="flex items-start gap-2"
+                  >
+                    <CheckCircle2
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#137a3a]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h3 className="ps-head text-lg font-extrabold">
+                        {e.title}
+                      </h3>
+                      <p className="mt-1 leading-relaxed text-[#3d5168]">
+                        {e.body}
+                      </p>
+                    </div>
+                  </ScrollCard>
                 </li>
               ))}
             </ul>
@@ -905,39 +958,41 @@ function AboutUsPage() {
       {/* ---------------------------------------------------------- */}
       {/* FAQ (AEO)                                                   */}
       {/* ---------------------------------------------------------- */}
-      <section className="relative overflow-hidden bg-[#fffaf4] py-20 sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-[#f6f8ff] py-20 sm:py-24 lg:py-28">
         {/* Background decoration */}
-        <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
+        <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-blue-200/30 blur-[100px]" />
         <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
 
         <div className="relative mx-auto max-w-375 px-4 sm:px-6 lg:px-8">
           {/* Section heading */}
-          <div className="mb-8 max-w-3xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
+          <FadeIn className="mb-8 max-w-3xl">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-bold text-[#1E37D4] shadow-sm">
               <HelpCircle size={16} />
               Got questions?
             </div>
 
-            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-              Questions people ask{" "}
-              <span className="text-[#e87916]">about OdyNow</span>
-            </h2>
-          </div>
+            <SplitTextHeading
+              as="h2"
+              text="Questions people ask about OdyNow"
+              highlightWords={["about", "OdyNow"]}
+              className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl"
+            />
+          </FadeIn>
 
           {/* FAQ accordion */}
-          <div className="mx-auto max-w-375 space-y-4">
+          <FaqRevealList className="mx-auto max-w-375 space-y-4">
             {aboutFaqs.map((faq, index) => {
               const isOpen = openIndex === index;
 
               return (
-                <div
-                  key={faq.question}
-                  className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
-                    isOpen
-                      ? "border-orange-200 shadow-[0_12px_35px_rgba(234,120,22,0.09)]"
-                      : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-orange-200 hover:shadow-md"
-                  }`}
-                >
+                <FaqRevealItem key={faq.question} index={index}>
+                  <div
+                    className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
+                      isOpen
+                        ? "border-blue-200 shadow-[0_12px_35px_rgba(43,73,248,0.09)]"
+                        : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-blue-200 hover:shadow-md"
+                    }`}
+                  >
                   <button
                     type="button"
                     onClick={() => {
@@ -950,8 +1005,8 @@ function AboutUsPage() {
                       <span
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors ${
                           isOpen
-                            ? "bg-orange-500 text-white"
-                            : "bg-orange-50 text-[#d97706]"
+                            ? "bg-blue-600 text-white"
+                            : "bg-blue-50 text-[#1E37D4]"
                         }`}
                       >
                         {String(index + 1).padStart(2, "0")}
@@ -959,7 +1014,7 @@ function AboutUsPage() {
 
                       <span
                         className={`text-base font-bold leading-7 sm:text-lg ${
-                          isOpen ? "text-[#c96a16]" : "text-slate-800"
+                          isOpen ? "text-[#1E37D4]" : "text-slate-800"
                         }`}
                       >
                         {faq.question}
@@ -969,7 +1024,7 @@ function AboutUsPage() {
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                         isOpen
-                          ? "rotate-180 bg-orange-100 text-orange-600"
+                          ? "rotate-180 bg-blue-100 text-blue-700"
                           : "bg-slate-100 text-slate-500"
                       }`}
                     >
@@ -985,17 +1040,18 @@ function AboutUsPage() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="ml-17 mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
+                      <div className="ml-17 mr-5 border-t border-blue-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
                         <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
                           {faq.answer}
                         </p>
                       </div>
                     </div>
                   </div>
-                </div>
+                  </div>
+                </FaqRevealItem>
               );
             })}
-          </div>
+          </FaqRevealList>
         </div>
       </section>
     </div>

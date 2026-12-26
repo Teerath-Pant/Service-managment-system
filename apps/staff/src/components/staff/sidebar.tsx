@@ -31,7 +31,7 @@ const navLinkBase =
 const navInactive =
   "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900";
 const navActive =
-  "bg-orange-50/90 text-[#e67300] ring-1 ring-orange-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
+  "bg-blue-50/90 text-[#1E37D4] ring-1 ring-blue-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
 
 export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   const navigate = useNavigate();
@@ -257,7 +257,7 @@ export default function StaffSidebar({ sidebarOpen, setSidebarOpen }: Props) {
               <span>Notifications</span>
             </span>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#ff8c00] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+              <span className="rounded-full bg-[#2B49F8] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}

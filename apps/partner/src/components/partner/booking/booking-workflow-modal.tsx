@@ -153,7 +153,7 @@ function getStepCircleClass(finished: boolean, current: boolean): string {
     return "bg-emerald-500 text-white";
   }
   if (current) {
-    return "bg-[#ff8f00] text-white";
+    return "bg-[#2B49F8] text-white";
   }
   return "bg-slate-200 text-slate-400";
 }
@@ -165,7 +165,7 @@ function getStatusBadgeClass(isCompleted: boolean, isCancelled: boolean): string
   if (isCancelled) {
     return "border-rose-200 bg-rose-50 text-rose-700";
   }
-  return "border-orange-200 bg-orange-50 text-[#e67300]";
+  return "border-blue-200 bg-blue-50 text-[#1E37D4]";
 }
 
 const BookingWorkflowModal = ({
@@ -634,7 +634,7 @@ const BookingWorkflowModal = ({
               <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
-                    <ClipboardList size={15} className="text-[#ff8c00]" />
+                    <ClipboardList size={15} className="text-[#2B49F8]" />
                     Before Work &amp; Inspection Report
                   </p>
                   {reportSent ? (
@@ -712,7 +712,7 @@ const BookingWorkflowModal = ({
                           rows={4}
                           maxLength={MAX_DESCRIPTION}
                           placeholder="What is the problem? What did you find on site?"
-                          className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm text-slate-800 focus:border-[#ff8f00] focus:bg-white focus:outline-none"
+                          className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm text-slate-800 focus:border-[#2B49F8] focus:bg-white focus:outline-none"
                         />
                         <p className="mt-1 text-right text-[11px] text-slate-400">
                           {description.length}/{MAX_DESCRIPTION}
@@ -734,7 +734,7 @@ const BookingWorkflowModal = ({
                             description: trimmed,
                           });
                         }}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff8f00] px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-[#e68000] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-[#1E37D4] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {reportMutation.isPending ? (
                           <Loader2 size={15} className="animate-spin" />
@@ -962,7 +962,7 @@ const PhotoGrid = ({
       <button
         type="button"
         onClick={onAdd}
-        className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all hover:border-[#ff8f00] hover:text-[#e68000]"
+        className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all hover:border-[#2B49F8] hover:text-[#1E37D4]"
       >
         <Camera size={20} />
         Add shot

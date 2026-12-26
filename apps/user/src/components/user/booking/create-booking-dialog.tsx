@@ -221,7 +221,7 @@ const CreateBookingDialog = ({
             <button
               type="button"
               onClick={goToBookings}
-              className="flex-1 rounded-xl bg-[#ff8c00] px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
+              className="flex-1 rounded-xl bg-[#2B49F8] px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
             >
               View my bookings
             </button>
@@ -301,8 +301,8 @@ const CreateBookingDialog = ({
                         }}
                         className={`flex flex-col items-center justify-center py-2 rounded-xl border transition-all cursor-pointer ${
                           active
-                            ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                            : "bg-white border-slate-200 text-slate-700 hover:border-[#ff8f00]/50"
+                            ? "bg-[#2B49F8] border-[#1E37D4] text-white shadow-sm"
+                            : "bg-white border-slate-200 text-slate-700 hover:border-[#2B49F8]/50"
                         }`}
                       >
                         <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
@@ -337,8 +337,8 @@ const CreateBookingDialog = ({
                           !open
                             ? "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed line-through"
                             : selectedTime === time
-                              ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm cursor-pointer"
-                              : "bg-white border-slate-200 text-slate-700 hover:border-[#ff8f00]/50 cursor-pointer"
+                              ? "bg-[#2B49F8] border-[#1E37D4] text-white shadow-sm cursor-pointer"
+                              : "bg-white border-slate-200 text-slate-700 hover:border-[#2B49F8]/50 cursor-pointer"
                         }`}
                       >
                         {formatTimeLabel(time)}
@@ -353,7 +353,7 @@ const CreateBookingDialog = ({
             <div className="md:col-span-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-4">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Tag size={12} className="text-[#ff8f00]" /> Coupon Code
+                  <Tag size={12} className="text-[#2B49F8]" /> Coupon Code
                   (optional)
                 </Label>
                 <CouponInput
@@ -413,7 +413,7 @@ const CreateBookingDialog = ({
                   disabled={
                     !canSubmit || items.length === 0 || createMutation.isPending
                   }
-                  className="flex flex-1 items-center justify-center gap-1.5 text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-1.5 text-xs font-bold text-white bg-[#2B49F8] hover:bg-[#1E37D4] disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all cursor-pointer"
                 >
                   {createMutation.isPending && (
                     <Loader2 size={13} className="animate-spin" />

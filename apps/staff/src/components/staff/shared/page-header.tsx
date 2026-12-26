@@ -28,7 +28,7 @@ export function PageHeader({
         )}
         <div className="flex items-start gap-3.5 sm:items-center">
           {Icon !== undefined && (
-            <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] shadow-xs ring-1 ring-orange-200/70 sm:flex">
+            <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] shadow-xs ring-1 ring-blue-200/70 sm:flex">
               <Icon className="h-5 w-5" strokeWidth={2.2} />
             </div>
           )}

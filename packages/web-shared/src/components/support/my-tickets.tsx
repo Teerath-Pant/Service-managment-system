@@ -16,7 +16,7 @@ import TicketThread from "@shared/components/support/ticket-thread";
 
 const PAGE_SIZE = 10;
 const inputClass =
-  "w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500";
+  "w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600";
 
 // Bookings this user can attach to a ticket: own bookings (customer) or
 // assigned jobs (partner). The server re-checks ownership.
@@ -147,7 +147,7 @@ const NewTicketDialog = ({
               subject.trim() === "" ||
               description.trim() === ""
             }
-            className="w-full text-sm font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] disabled:opacity-50 py-2.5 rounded-xl"
+            className="w-full text-sm font-bold text-white bg-[#2B49F8] hover:bg-[#1E37D4] disabled:opacity-50 py-2.5 rounded-xl"
           >
             {createMutation.isPending ? "Submitting..." : "Submit ticket"}
           </button>
@@ -179,7 +179,7 @@ const MyTickets = () => {
           onClick={() => {
             setCreating(true);
           }}
-          className="flex items-center gap-1.5 text-sm font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] px-4 py-2 rounded-xl"
+          className="flex items-center gap-1.5 text-sm font-bold text-white bg-[#2B49F8] hover:bg-[#1E37D4] px-4 py-2 rounded-xl"
         >
           <Plus size={15} /> New ticket
         </button>

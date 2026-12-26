@@ -75,7 +75,7 @@ const CategoriesTable = () => {
               setEditing(null);
               setShowModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e67e00] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1E37D4] active:scale-[0.98]"
           >
             <Plus size={14} className="stroke-[2.5]" />
             <span>Add Category</span>
@@ -183,7 +183,7 @@ const CategoriesTable = () => {
                               isActive: !cat.isActive,
                             });
                           }}
-                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 disabled:cursor-not-allowed disabled:opacity-60 ${
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-600/30 disabled:cursor-not-allowed disabled:opacity-60 ${
                             cat.isActive ? "bg-emerald-500" : "bg-slate-300"
                           }`}
                         >
@@ -211,7 +211,7 @@ const CategoriesTable = () => {
                             setEditing(cat);
                             setShowModal(true);
                           }}
-                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-orange-50 hover:text-[#ff8c00]"
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-blue-50 hover:text-[#2B49F8]"
                         >
                           <Edit2 size={14} className="stroke-[2.2]" />
                         </button>
@@ -229,7 +229,7 @@ const CategoriesTable = () => {
                         <Link
                           to="/category/$id"
                           params={{ id: cat.id }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-orange-100"
+                          className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition-colors hover:bg-blue-100"
                         >
                           <span>Sub-categories</span>
                           <ChevronRight size={13} className="stroke-[2.5]" />

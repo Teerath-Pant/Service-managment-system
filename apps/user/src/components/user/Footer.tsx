@@ -3,12 +3,13 @@ import { partnerUrl } from "@shared/lib/urls";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Mail, MapPin } from "lucide-react";
 import { FooterServices } from "@/components/user/footer-services";
+import { FadeIn } from "@/components/user/motion-primitives";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   const footerLinkClass =
-    "text-sm leading-7 text-slate-400 transition-colors duration-200 hover:text-orange-400";
+    "text-sm leading-7 text-slate-400 transition-colors duration-200 hover:text-[#FC7A1B]";
 
   const headingClass =
     "mb-5 text-sm font-extrabold uppercase tracking-wider text-white";
@@ -18,12 +19,12 @@ export default function Footer() {
   return (
     <footer className="relative overflow-hidden bg-[#111820] text-white">
       {/* Background decoration */}
-      <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-orange-500/[0.06] blur-[100px]" />
-      <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-orange-500/[0.04] blur-[100px]" />
+      <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-blue-600/[0.06] blur-[100px]" />
+      <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-blue-600/[0.04] blur-[100px]" />
 
       <div className="relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
         {/* Top brand and CTA area */}
-        <div className="flex flex-col gap-8 border-b border-white/10 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
+        <FadeIn className="flex flex-col gap-8 border-b border-white/10 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
           <div className="max-w-xl">
             {/* Same blue wordmark as the navbar; the white card keeps it readable on the dark footer. */}
             <Link to="/" className="inline-flex items-center rounded-xl bg-white px-4 py-2.5">
@@ -42,7 +43,7 @@ export default function Footer() {
             <Link
               to="/"
               hash="our-services"
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/15 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-orange-500/25"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2B49F8] to-[#1E37D4] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/15 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-blue-600/25"
             >
               Book a Service
               <ArrowRight
@@ -53,13 +54,13 @@ export default function Footer() {
 
             <Link
               to="/partner"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:border-orange-400/50 hover:bg-white/[0.08]"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:border-[#FC7A1B]/60 hover:bg-white/[0.08]"
             >
               Become a Partner
               <ArrowUpRight size={16} />
             </Link>
           </div>
-        </div>
+        </FadeIn>
 
         {/* Footer links */}
 
@@ -147,21 +148,21 @@ export default function Footer() {
             href="mailto:odynow01@gmail.com"
             className="group flex items-center gap-3"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400 transition-colors group-hover:bg-orange-500/20">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-400/15 bg-blue-600/10 text-blue-400 transition-colors group-hover:bg-blue-600/20">
               <Mail size={19} />
             </span>
             <span>
               <span className="block text-xs font-semibold text-slate-500">
                 Email Us
               </span>
-              <span className="mt-1 block text-sm font-semibold text-slate-200 transition-colors group-hover:text-orange-400">
+              <span className="mt-1 block text-sm font-semibold text-slate-200 transition-colors group-hover:text-blue-400">
                 odynow01@gmail.com
               </span>
             </span>
           </a>
 
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/15 bg-orange-500/10 text-orange-400">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-400/15 bg-blue-600/10 text-blue-400">
               <MapPin size={19} />
             </span>
             <span>

@@ -20,7 +20,7 @@ import { PageHeader } from "@/components/shared/page-header";
 const PAGE_SIZE = 10;
 
 const inputClass =
-  "w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800 focus:border-orange-500 focus:outline-none";
+  "w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800 focus:border-blue-600 focus:outline-none";
 
 type StatusTab = "offered" | FranchiseServiceStatus;
 
@@ -119,7 +119,7 @@ export function ServicesView() {
         actions={
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#ff8c00]/50 hover:text-[#e67300]"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#2B49F8]/50 hover:text-[#1E37D4]"
           >
             <Shapes size={15} />
             <span>Manage Own Catalog</span>
@@ -140,7 +140,7 @@ export function ServicesView() {
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 statusTab === tab.value
-                  ? "bg-[#ff8c00] text-white shadow-xs"
+                  ? "bg-[#2B49F8] text-white shadow-xs"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -159,14 +159,14 @@ export function ServicesView() {
               setPage(1);
             }}
             placeholder="Search service name…"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3.5 pl-10 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3.5 pl-10 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:outline-none"
           />
         </div>
       </div>
 
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200/80 bg-orange-50/70 px-4 py-3">
-          <span className="text-xs font-bold text-[#e67300]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-3">
+          <span className="text-xs font-bold text-[#1E37D4]">
             {selectedIds.length} selected
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -239,7 +239,7 @@ export function ServicesView() {
                       aria-label="Select all services on page"
                       checked={allSelected}
                       onChange={toggleAll}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+                      className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
                     />
                   </th>
                   <th className="px-4 py-3">Service</th>
@@ -266,13 +266,13 @@ export function ServicesView() {
                           onChange={() => {
                             toggleOne(svc.packageId);
                           }}
-                          className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+                          className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
                         />
                       </td>
                       <td className="px-4 py-3.5 font-bold text-slate-800">
                         {svc.packageName}
                         {svc.isOwn && (
-                          <span className="ml-2 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-[#e67300]">
+                          <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1E37D4]">
                             Yours
                           </span>
                         )}
@@ -360,7 +360,7 @@ export function ServicesView() {
                                 setBase(svc.priceOverrideBase ?? "");
                                 setDiscount(svc.priceOverrideDiscount ?? "");
                               }}
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-orange-50 hover:text-[#ff8c00]"
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-[#2B49F8]"
                             >
                               <Pencil size={13} />
                             </button>
@@ -410,7 +410,7 @@ export function ServicesView() {
                                 status: FranchiseServiceStatus.active,
                               });
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-[#e67300] hover:bg-orange-100 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#1E37D4] hover:bg-blue-100 disabled:opacity-50"
                           >
                             <RotateCcw size={12} />
                             <span>Restore</span>

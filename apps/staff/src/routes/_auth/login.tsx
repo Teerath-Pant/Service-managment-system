@@ -55,15 +55,15 @@ function StaffLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 md:p-10">
       <div className="grid min-h-150 w-full max-w-6xl overflow-hidden rounded-3xl border border-slate-100 md:grid-cols-2 md:bg-white md:shadow-xl">
         {/* Left Branding Hero matching Admin theme */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-orange-600 to-amber-500 p-8 text-white md:flex md:p-12">
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-[#2B49F8] via-[#213CE0] to-[#162B9E] p-8 text-white md:flex md:p-12">
           <div className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-xl" />
-          <div className="absolute -right-20 -bottom-20 h-60 w-60 rounded-full bg-amber-400/20 blur-2xl" />
+          <div className="absolute -right-20 -bottom-20 h-60 w-60 rounded-full bg-[#FC7A1B]/25 blur-2xl" />
 
           <div className="relative z-10 flex items-center gap-3">
-            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-orange-900/20">
+            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-blue-950/25">
               <BrandLogo height={28} className="block" />
             </div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-100">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-100">
               Staff Operations Panel
             </span>
           </div>
@@ -71,23 +71,23 @@ function StaffLoginPage() {
           <div className="relative z-10 my-auto py-8">
             <h1 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
               Operations, Support <br />
-              <span className="text-amber-100">&amp; Marketing Desk.</span>
+              <span className="text-[#FFD2AD]">&amp; Marketing Desk.</span>
             </h1>
-            <p className="mb-8 max-w-sm text-sm text-orange-50/90 md:text-base">
+            <p className="mb-8 max-w-sm text-sm text-blue-50/90 md:text-base">
               Manage customer bookings, support tickets, partner verification,
               banners, and promotional coupons from one dedicated staff
               workspace.
             </p>
 
             <div className="space-y-4">
-              <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur-xs">
-                <ShieldCheck className="h-5 w-5 text-amber-200" />
+              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-xs">
+                <ShieldCheck className="h-5 w-5 text-[#FC7A1B]" />
                 <span className="text-sm font-medium">
                   Franchise-Scoped &amp; Role-Guarded Access
                 </span>
               </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur-xs">
-                <Clock className="h-5 w-5 text-amber-200" />
+              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-xs">
+                <Clock className="h-5 w-5 text-[#FC7A1B]" />
                 <span className="text-sm font-medium">
                   Fast Dispatch, Banners &amp; Promo Campaigns
                 </span>
@@ -95,7 +95,7 @@ function StaffLoginPage() {
             </div>
           </div>
 
-          <div className="relative z-10 text-xs text-orange-100/70">
+          <div className="relative z-10 text-xs text-blue-100/75">
             © 2026 OdyNow Staff. All rights reserved.
           </div>
         </div>
@@ -137,7 +137,7 @@ function StaffLoginPage() {
                     }
                   }}
                   placeholder="name@example.com"
-                  className={`w-full rounded-xl border bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  className={`w-full rounded-xl border bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B49F8] ${
                     errors.email ? "border-red-500" : "border-slate-200"
                   }`}
                 />
@@ -158,7 +158,7 @@ function StaffLoginPage() {
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="text-xs font-semibold text-orange-600 transition-colors hover:text-orange-700"
+                    className="text-xs font-semibold text-[#2B49F8] transition-colors hover:text-[#1E37D4]"
                   >
                     Forgot password?
                   </Link>
@@ -176,7 +176,7 @@ function StaffLoginPage() {
                     }
                   }}
                   placeholder="••••••••"
-                  className={`w-full rounded-xl border bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  className={`w-full rounded-xl border bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B49F8] ${
                     errors.password ? "border-red-500" : "border-slate-200"
                   }`}
                 />
@@ -190,7 +190,7 @@ function StaffLoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full cursor-pointer rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 active:scale-[0.98] disabled:opacity-60"
+                className="w-full cursor-pointer rounded-xl bg-linear-to-r from-[#2B49F8] to-[#1E37D4] px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all hover:from-[#233FE0] hover:to-[#182EB8] focus:outline-none focus:ring-2 focus:ring-[#2B49F8] focus:ring-offset-2 active:scale-[0.98] disabled:opacity-60"
               >
                 {submitting ? "Signing In…" : "Sign In"}
               </button>

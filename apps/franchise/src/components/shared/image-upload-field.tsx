@@ -55,7 +55,7 @@ export function ImageUploadField({
           </button>
         </div>
       ) : (
-        <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-orange-50 px-3 py-2 text-xs font-bold text-[#e67300] transition hover:bg-orange-100">
+        <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-[#1E37D4] transition hover:bg-blue-100">
           <ImagePlus size={14} />
           <span>Upload Image</span>
           <input

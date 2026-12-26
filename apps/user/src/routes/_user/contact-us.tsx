@@ -1,4 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  FadeIn,
+  ScrollCard,
+  SplitTextHeading,
+} from "@/components/user/motion-primitives";
 import { createPageSeoHead } from "@/lib/seo";
 import { useState } from "react";
 import type { ChangeEvent } from "react";
@@ -60,7 +65,7 @@ export const Route = createFileRoute("/_user/contact-us")({
 const labelClass =
   "block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5";
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ff8c00] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/20 transition";
+  "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2B49F8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B49F8]/20 transition";
 
 function ContactUs() {
   const { categories } = useActiveCategories();
@@ -108,57 +113,79 @@ function ContactUs() {
       <div className="mx-auto max-w-6xl space-y-8">
         {/* Top Dark Hero Banner */}
         <section className="relative overflow-hidden rounded-3xl bg-[#111820] p-6 sm:p-10 text-white shadow-xl">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#ff8c00]/20 blur-3xl" />
-          <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-orange-400/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#2B49F8]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl" />
 
           <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl space-y-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-orange-300 ring-1 ring-white/10">
-                <LifeBuoy size={12} className="text-[#ff8c00]" />
-                Customer Care &amp; Support
-              </span>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                Contact Us
-              </h1>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Have questions or need help? Please fill out the form below and
-                we&apos;ll get back to you as soon as possible.
-              </p>
+              <FadeIn>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-300 ring-1 ring-white/10">
+                  <LifeBuoy size={12} className="text-[#2B49F8]" />
+                  Customer Care &amp; Support
+                </span>
+              </FadeIn>
+              <SplitTextHeading
+                as="h1"
+                text="Contact Us"
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white"
+              />
+              <FadeIn delay={0.18}>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  Have questions or need help? Please fill out the form below and
+                  we&apos;ll get back to you as soon as possible.
+                </p>
+              </FadeIn>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xs">
+              <ScrollCard
+                variant="pop"
+                delay={0.18}
+                className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xs"
+              >
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Hours
                 </p>
                 <p className="mt-1 text-xs sm:text-sm font-bold text-white">
                   9 AM – 7 PM
                 </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xs">
+              </ScrollCard>
+              <ScrollCard
+                variant="pop"
+                delay={0.26}
+                className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xs"
+              >
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Availability
                 </p>
                 <p className="mt-1 text-xs sm:text-sm font-bold text-white">
                   7 Days / Week
                 </p>
-              </div>
-              <div className="col-span-2 sm:col-span-1 rounded-2xl border border-orange-400/25 bg-[#ff8c00]/15 px-4 py-3 backdrop-blur-xs">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-orange-200">
+              </ScrollCard>
+              <ScrollCard
+                variant="pop"
+                delay={0.34}
+                className="col-span-2 sm:col-span-1 rounded-2xl border border-blue-400/25 bg-[#2B49F8]/15 px-4 py-3 backdrop-blur-xs"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-wider text-blue-200">
                   Service Area
                 </p>
                 <p className="mt-1 text-xs sm:text-sm font-bold text-white">
                   {SERVICE_AREA.city}
                 </p>
-              </div>
+              </ScrollCard>
             </div>
           </div>
         </section>
 
         {/* Main Grid: Form Left + Contact Stack Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start overflow-x-clip">
           {/* Left: Enquiry Form */}
-          <div className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+          <ScrollCard
+            variant="slide-left"
+            delay={0.08}
+            className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs space-y-6"
+          >
             <div className="border-b border-slate-100 pb-4">
               <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
                 Send Us a Message
@@ -182,7 +209,7 @@ function ContactUs() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="name" className={labelClass}>
-                    Full Name <span className="text-[#ff8c00]">*</span>
+                    Full Name <span className="text-[#2B49F8]">*</span>
                   </label>
                   <input
                     type="text"
@@ -198,7 +225,7 @@ function ContactUs() {
 
                 <div>
                   <label htmlFor="phone" className={labelClass}>
-                    Phone Number <span className="text-[#ff8c00]">*</span>
+                    Phone Number <span className="text-[#2B49F8]">*</span>
                   </label>
                   <input
                     type="tel"
@@ -231,7 +258,7 @@ function ContactUs() {
 
                 <div>
                   <label htmlFor="city" className={labelClass}>
-                    City <span className="text-[#ff8c00]">*</span>
+                    City <span className="text-[#2B49F8]">*</span>
                   </label>
                   <input
                     type="text"
@@ -248,7 +275,7 @@ function ContactUs() {
 
               <div>
                 <label htmlFor="service" className={labelClass}>
-                  Service / Topic <span className="text-[#ff8c00]">*</span>
+                  Service / Topic <span className="text-[#2B49F8]">*</span>
                 </label>
                 <select
                   id="service"
@@ -267,7 +294,7 @@ function ContactUs() {
 
               <div>
                 <label htmlFor="message" className={labelClass}>
-                  Message <span className="text-[#ff8c00]">*</span>
+                  Message <span className="text-[#2B49F8]">*</span>
                 </label>
                 <textarea
                   id="message"
@@ -283,24 +310,28 @@ function ContactUs() {
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#ff8c00] to-[#e67300] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition hover:brightness-105 active:scale-[0.99]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#2B49F8] to-[#1E37D4] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:brightness-105 active:scale-[0.99]"
               >
                 <Send size={15} />
                 <span>Send Message</span>
               </button>
 
               <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-400">
-                <Lock size={12} className="text-[#ff8c00]" />
+                <Lock size={12} className="text-[#2B49F8]" />
                 We respect your privacy and never share your contact details.
               </p>
             </form>
-          </div>
+          </ScrollCard>
 
           {/* Right: Unified Contact Card + Booking Ticket CTA */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs divide-y divide-slate-100">
+            <ScrollCard
+              variant="slide-right"
+              delay={0.14}
+              className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs divide-y divide-slate-100"
+            >
               <div className="flex items-start gap-3.5 pb-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
                   <Mail size={18} />
                 </span>
                 <div className="min-w-0">
@@ -309,7 +340,7 @@ function ContactUs() {
                   </p>
                   <a
                     href="mailto:odynow01@gmail.com"
-                    className="mt-0.5 block truncate text-sm font-extrabold text-slate-900 transition hover:text-[#ff8c00]"
+                    className="mt-0.5 block truncate text-sm font-extrabold text-slate-900 transition hover:text-[#2B49F8]"
                   >
                     odynow01@gmail.com
                   </a>
@@ -320,7 +351,7 @@ function ContactUs() {
               </div>
 
               <div className="flex items-start gap-3.5 py-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
                   <Clock size={18} />
                 </span>
                 <div>
@@ -337,7 +368,7 @@ function ContactUs() {
               </div>
 
               <div className="flex items-start gap-3.5 pt-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
                   <MapPin size={18} />
                 </span>
                 <div>
@@ -355,12 +386,16 @@ function ContactUs() {
                   </address>
                 </div>
               </div>
-            </div>
+            </ScrollCard>
 
             {/* Existing Booking Support CTA + Trust */}
-            <div className="rounded-3xl bg-[#111820] p-6 text-white shadow-lg space-y-4">
+            <ScrollCard
+              variant="slide-right"
+              delay={0.24}
+              className="rounded-3xl bg-[#111820] p-6 text-white shadow-lg space-y-4"
+            >
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff8c00]/15 text-[#ff8c00] ring-1 ring-[#ff8c00]/30">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2B49F8]/15 text-[#2B49F8] ring-1 ring-[#2B49F8]/30">
                   <ShieldCheck size={20} />
                 </span>
                 <div>
@@ -376,12 +411,12 @@ function ContactUs() {
 
               <Link
                 to="/support"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/15 transition hover:bg-[#ff8c00] hover:ring-[#ff8c00]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/15 transition hover:bg-[#2B49F8] hover:ring-[#2B49F8]"
               >
                 <span>Open Support Desk</span>
                 <ArrowRight size={14} />
               </Link>
-            </div>
+            </ScrollCard>
           </div>
         </div>
       </div>

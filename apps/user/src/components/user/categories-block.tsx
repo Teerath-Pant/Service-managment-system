@@ -46,7 +46,7 @@ export default function CategoriesBlock() {
             Can&apos;t find what you need?{" "}
             <Link
               to="/contact-us"
-              className="font-semibold text-[#ff8c00] transition-colors duration-200 hover:text-orange-600"
+              className="font-semibold text-[#2B49F8] transition-colors duration-200 hover:text-blue-700"
             >
               Tell us the job →
             </Link>{" "}

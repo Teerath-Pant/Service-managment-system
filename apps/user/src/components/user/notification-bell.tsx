@@ -144,7 +144,7 @@ const NotificationBell = () => {
               {/* Header */}
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
                     <Bell className="h-5 w-5" />
                   </div>
                   <div>
@@ -153,7 +153,7 @@ const NotificationBell = () => {
                         Notifications
                       </h2>
                       {unread > 0 && (
-                        <span className="rounded-full bg-[#ff8c00] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                        <span className="rounded-full bg-[#2B49F8] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
                           {unread} new
                         </span>
                       )}
@@ -174,7 +174,7 @@ const NotificationBell = () => {
                     className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                   >
                     <RefreshCw
-                      className={`h-4 w-4 ${isFetching && !isFetchingNextPage ? "animate-spin text-[#ff8c00]" : ""}`}
+                      className={`h-4 w-4 ${isFetching && !isFetchingNextPage ? "animate-spin text-[#2B49F8]" : ""}`}
                     />
                   </button>
                   <button
@@ -199,7 +199,7 @@ const NotificationBell = () => {
                   onClick={() => {
                     markAllReadMutation.mutate();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#e67300] ring-1 ring-orange-200/80 transition hover:bg-orange-50 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#1E37D4] ring-1 ring-blue-200/80 transition hover:bg-blue-50 disabled:opacity-40"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
                   <span>
@@ -242,13 +242,13 @@ const NotificationBell = () => {
                       className={`px-5 py-4 transition-colors ${
                         n.isRead
                           ? "bg-white hover:bg-slate-50/60"
-                          : "bg-orange-50/45"
+                          : "bg-blue-50/45"
                       }`}
                     >
                       <div className="flex items-start gap-3">
                         <div
                           className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
-                            n.isRead ? "bg-slate-200" : "bg-[#ff8c00]"
+                            n.isRead ? "bg-slate-200" : "bg-[#2B49F8]"
                           }`}
                         />
                         <div className="min-w-0 flex-1">
@@ -274,7 +274,7 @@ const NotificationBell = () => {
                                 onClick={() => {
                                   markReadMutation.mutate({ id: n.id });
                                 }}
-                                className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-white px-2 py-1 text-[11px] font-bold text-[#e67300] transition hover:bg-orange-50 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-white px-2 py-1 text-[11px] font-bold text-[#1E37D4] transition hover:bg-blue-50 disabled:opacity-50"
                               >
                                 <Check className="h-3 w-3" />
                                 <span>Mark read</span>
@@ -294,7 +294,7 @@ const NotificationBell = () => {
                       onClick={() => {
                         void fetchNextPage();
                       }}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-orange-50/70 px-4 py-2.5 text-xs font-bold text-[#e67300] transition-colors hover:border-[#ff8c00] hover:bg-[#ff8c00] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2.5 text-xs font-bold text-[#1E37D4] transition-colors hover:border-[#2B49F8] hover:bg-[#2B49F8] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isFetchingNextPage ? (
                         <>
@@ -323,11 +323,11 @@ const NotificationBell = () => {
         onClick={() => {
           setOpen(true);
         }}
-        className="relative block text-[#1f2937] hover:text-[#ff8c00]"
+        className="relative block text-[#1f2937] hover:text-[#2B49F8]"
       >
         <Bell className="h-5 w-5 sm:h-6 sm:w-6" />
         {unread > 0 && (
-          <span className="absolute -top-1.5 -right-2 rounded-full border-2 border-white bg-[#ff8c00] px-1.5 py-0.5 text-[9px] font-bold text-white">
+          <span className="absolute -top-1.5 -right-2 rounded-full border-2 border-white bg-[#2B49F8] px-1.5 py-0.5 text-[9px] font-bold text-white">
             {unread}
           </span>
         )}

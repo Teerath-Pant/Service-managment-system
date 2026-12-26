@@ -213,7 +213,7 @@ const BannerModal = ({
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-xl bg-[#ff8f00] py-2.5 text-sm font-bold text-white transition hover:bg-[#e68000] disabled:opacity-50"
+          className="w-full rounded-xl bg-[#2B49F8] py-2.5 text-sm font-bold text-white transition hover:bg-[#1E37D4] disabled:opacity-50"
         >
           {buttonLabel}
         </button>
@@ -269,7 +269,7 @@ const BannersManager = () => {
             onClick={() => {
               setModal({ banner: null });
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e67e00] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1E37D4] active:scale-[0.98]"
           >
             <Plus size={14} className="stroke-[2.5]" />
             <span>Add Banner</span>
@@ -365,7 +365,7 @@ const BannersManager = () => {
                         onClick={() => {
                           setModal({ banner });
                         }}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-orange-50 hover:text-[#ff8c00]"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-[#2B49F8]"
                       >
                         <Edit2 size={14} />
                       </button>

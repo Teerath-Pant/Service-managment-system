@@ -98,7 +98,7 @@ const PackageDetailsModal = ({
         (subCategoryName !== undefined && subCategoryName !== "") ? (
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             {categoryName !== undefined && categoryName !== "" && (
-              <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300] ring-1 ring-orange-200/70">
+              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1E37D4] ring-1 ring-blue-200/70">
                 {categoryName}
               </span>
             )}
@@ -130,7 +130,7 @@ const PackageDetailsModal = ({
 
       <div className="grid grid-cols-3 gap-3">
         <div className="bg-slate-50 rounded-xl p-3 text-center">
-          <IndianRupee size={16} className="mx-auto text-[#ff8c00] mb-1" />
+          <IndianRupee size={16} className="mx-auto text-[#2B49F8] mb-1" />
           <p className="text-sm font-bold text-slate-800">₹{price}</p>
           {hasDiscount && (
             <p className="text-[11px] text-slate-400 line-through">
@@ -140,14 +140,14 @@ const PackageDetailsModal = ({
           <p className="text-[10px] text-slate-400 mt-0.5">Price</p>
         </div>
         <div className="bg-slate-50 rounded-xl p-3 text-center">
-          <Clock size={16} className="mx-auto text-[#ff8c00] mb-1" />
+          <Clock size={16} className="mx-auto text-[#2B49F8] mb-1" />
           <p className="text-sm font-bold text-slate-800">
             {pkg.durationMinutes} mins
           </p>
           <p className="text-[10px] text-slate-400 mt-0.5">Duration</p>
         </div>
         <div className="bg-slate-50 rounded-xl p-3 text-center">
-          <Percent size={16} className="mx-auto text-[#ff8c00] mb-1" />
+          <Percent size={16} className="mx-auto text-[#2B49F8] mb-1" />
           <p className="text-sm font-bold text-slate-800">
             {Number(pkg.taxPercentage)}%
           </p>
@@ -160,7 +160,7 @@ const PackageDetailsModal = ({
           <h3 className="text-sm font-bold text-slate-900">What&apos;s included</h3>
           {featuresLoading ? (
             <div className="flex items-center gap-2 text-xs text-slate-400 py-1">
-              <Loader2 size={14} className="animate-spin text-[#ff8c00]" />
+              <Loader2 size={14} className="animate-spin text-[#2B49F8]" />
               Loading inclusions...
             </div>
           ) : (
@@ -187,7 +187,7 @@ const PackageDetailsModal = ({
           <h3 className="text-sm font-bold text-slate-900">Add-ons</h3>
           {addonsLoading ? (
             <div className="flex items-center gap-2 text-xs text-slate-400 py-1">
-              <Loader2 size={14} className="animate-spin text-[#ff8c00]" />
+              <Loader2 size={14} className="animate-spin text-[#2B49F8]" />
               Loading add-ons...
             </div>
           ) : (
@@ -207,7 +207,7 @@ const PackageDetailsModal = ({
                             price: addon.price,
                           });
                         }}
-                        className="h-4 w-4 accent-[#ff8c00]"
+                        className="h-4 w-4 accent-[#2B49F8]"
                       />
                       <span className="min-w-0 flex-1 text-slate-700">
                         {addon.name}
@@ -241,7 +241,7 @@ const PackageDetailsModal = ({
             <button
               type="button"
               onClick={onDecrease}
-              className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-[#ff8c00] font-bold hover:bg-slate-100"
+              className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-[#2B49F8] font-bold hover:bg-slate-100"
             >
               -
             </button>
@@ -249,7 +249,7 @@ const PackageDetailsModal = ({
             <button
               type="button"
               onClick={onAdd}
-              className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-[#ff8c00] font-bold hover:bg-slate-100"
+              className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-[#2B49F8] font-bold hover:bg-slate-100"
             >
               +
             </button>
@@ -258,7 +258,7 @@ const PackageDetailsModal = ({
           <button
             type="button"
             onClick={onAdd}
-            className="w-full flex items-center justify-center gap-2 bg-white border border-[#ff8c00] text-[#ff8c00] hover:bg-orange-50 font-bold py-3 rounded-xl transition-all active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-2 bg-white border border-[#2B49F8] text-[#2B49F8] hover:bg-blue-50 font-bold py-3 rounded-xl transition-all active:scale-[0.98]"
           >
             <ShoppingBag size={16} /> Add to Cart
           </button>
@@ -267,7 +267,7 @@ const PackageDetailsModal = ({
           <button
             type="button"
             onClick={onBook}
-            className="w-full flex items-center justify-center gap-2 bg-[#ff8c00] hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-all active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-2 bg-[#2B49F8] hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all active:scale-[0.98]"
           >
             <CalendarCheck size={16} /> Book Now
           </button>

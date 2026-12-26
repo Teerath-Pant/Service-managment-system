@@ -23,7 +23,7 @@ export function EmptyState({
         compact ? "px-4 py-10" : "px-6 py-14"
       }`}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
         <Icon className="h-5 w-5" strokeWidth={2.2} />
       </div>
       <h3 className="mt-3.5 text-sm font-bold text-slate-800">{title}</h3>
@@ -38,7 +38,7 @@ export function EmptyState({
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-400">
-      <Loader2 className="h-5 w-5 animate-spin text-[#ff8c00]" />
+      <Loader2 className="h-5 w-5 animate-spin text-[#2B49F8]" />
       <span className="text-xs font-semibold text-slate-500">{label}</span>
     </div>
   );

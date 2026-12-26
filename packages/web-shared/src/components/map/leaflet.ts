@@ -11,7 +11,7 @@ const pin = (color: string, size = 32) =>
   });
 
 export const pins = {
-  orange: pin("#ff8f00"),
+  orange: pin("#2B49F8"),
   blue: pin("#2563eb"),
   slate: pin("#64748b", 26),
   green: pin("#059669"),

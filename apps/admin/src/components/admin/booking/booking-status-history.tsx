@@ -16,7 +16,7 @@ function getCurrentStepDotClass(status: BookingStatus): string {
   if (status === "cancelled" || status === "refunded") {
     return "bg-rose-500 ring-4 ring-rose-100 text-white";
   }
-  return "bg-[#ff8c00] ring-4 ring-orange-100 text-white";
+  return "bg-[#2B49F8] ring-4 ring-blue-100 text-white";
 }
 
 const BookingStatusHistory = ({ bookingId }: BookingStatusHistoryProps) => {

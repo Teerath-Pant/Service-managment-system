@@ -71,7 +71,7 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
     <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <PackagePlus size={18} className="text-[#ff8c00]" /> Addons
+          <PackagePlus size={18} className="text-[#2B49F8]" /> Addons
         </h3>
         {data !== undefined && (
           <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
@@ -87,7 +87,7 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
             setName(e.target.value);
           }}
           placeholder="Addon name"
-          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#2B49F8] focus:bg-white focus:outline-none"
         />
         <input
           value={price}
@@ -95,14 +95,14 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
             setPrice(e.target.value);
           }}
           placeholder="Price (₹)"
-          className="w-26 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+          className="w-26 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#2B49F8] focus:bg-white focus:outline-none"
         />
         <button
           type="button"
           aria-label="Add addon"
           onClick={handleSubmit}
           disabled={addMutation.isPending}
-          className="flex items-center gap-1 rounded-xl bg-[#ff8c00] px-4 text-sm font-bold text-white transition hover:bg-[#e67e00] disabled:opacity-50"
+          className="flex items-center gap-1 rounded-xl bg-[#2B49F8] px-4 text-sm font-bold text-white transition hover:bg-[#1E37D4] disabled:opacity-50"
         >
           <Plus size={15} />
         </button>
@@ -119,7 +119,7 @@ const PackageAddonsSection = ({ packageId }: PackageAddonsSectionProps) => {
           >
             <span className="flex-1 text-sm font-semibold text-slate-800">
               {addon.name}{" "}
-              <span className="ml-1 font-bold text-[#e67300] tabular-nums">
+              <span className="ml-1 font-bold text-[#1E37D4] tabular-nums">
                 ₹{addon.price}
               </span>
             </span>

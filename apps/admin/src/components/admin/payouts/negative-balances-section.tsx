@@ -49,7 +49,7 @@ function SettleRow({ row }: { row: Owed }) {
             onChange={(e) => {
               setAmount(e.target.value);
             }}
-            className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs tabular-nums focus:border-[#ff8c00] focus:outline-none"
+            className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs tabular-nums focus:border-[#2B49F8] focus:outline-none"
           />
           <input
             value={note}
@@ -58,7 +58,7 @@ function SettleRow({ row }: { row: Owed }) {
             onChange={(e) => {
               setNote(e.target.value);
             }}
-            className="w-44 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-[#ff8c00] focus:outline-none"
+            className="w-44 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-[#2B49F8] focus:outline-none"
           />
           <button
             type="button"
@@ -97,10 +97,10 @@ export default function NegativeBalancesSection() {
   return (
     <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
-        <TriangleAlert className="h-4 w-4 text-[#ff8c00]" />
+        <TriangleAlert className="h-4 w-4 text-[#2B49F8]" />
         <p className="text-sm font-bold text-slate-800">Negative Balances</p>
         {owed.data !== undefined && (
-          <span className="rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300]">
+          <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1E37D4]">
             {owed.data.length}
           </span>
         )}

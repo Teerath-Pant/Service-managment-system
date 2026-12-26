@@ -30,7 +30,7 @@ const ConfirmDialog = ({
         <div className="flex items-start justify-between">
           <div
             className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-              isDangerous ? "bg-rose-50 text-rose-500" : "bg-orange-50 text-[#ff8f00]"
+              isDangerous ? "bg-rose-50 text-rose-500" : "bg-blue-50 text-[#2B49F8]"
             }`}
           >
             <AlertTriangle size={20} />
@@ -59,7 +59,7 @@ const ConfirmDialog = ({
             onClick={onConfirm}
             disabled={isLoading}
             className={`flex-1 font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50 text-white ${
-              isDangerous ? "bg-rose-500 hover:bg-rose-600" : "bg-[#ff8f00] hover:bg-[#e68000]"
+              isDangerous ? "bg-rose-500 hover:bg-rose-600" : "bg-[#2B49F8] hover:bg-[#1E37D4]"
             }`}
           >
             {isLoading ? "Please wait..." : confirmLabel}

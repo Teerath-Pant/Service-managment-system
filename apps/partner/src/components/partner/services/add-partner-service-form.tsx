@@ -79,7 +79,7 @@ const AddPartnerServiceForm = ({
       <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="flex items-center gap-2 text-base font-bold text-slate-800">
-            <PackagePlus size={18} className="text-[#ff8f00]" /> Add a Service
+            <PackagePlus size={18} className="text-[#2B49F8]" /> Add a Service
           </h3>
           <button
             type="button"
@@ -191,7 +191,7 @@ const AddPartnerServiceForm = ({
             <button
               type="submit"
               disabled={addMutation.isPending || noAvailablePackages}
-              className="flex-1 rounded-xl bg-[#ff8f00] py-2.5 text-sm font-bold text-white transition hover:bg-[#e68000] disabled:opacity-50"
+              className="flex-1 rounded-xl bg-[#2B49F8] py-2.5 text-sm font-bold text-white transition hover:bg-[#1E37D4] disabled:opacity-50"
             >
               {addMutation.isPending ? "Adding..." : "Add Service"}
             </button>
@@ -206,7 +206,7 @@ const selectClass = (hasError: boolean) =>
   `w-full rounded-xl border bg-slate-50/50 px-3 py-2.5 text-sm font-medium text-slate-800 transition-all focus:outline-none ${
     hasError
       ? "border-red-300 focus:border-red-500"
-      : "border-slate-200 focus:border-[#ff8f00]"
+      : "border-slate-200 focus:border-[#2B49F8]"
   }`;
 
 const inputClass = selectClass;

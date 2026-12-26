@@ -33,7 +33,7 @@ export function StaffRecentBookings() {
     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
             <CalendarDays size={17} />
           </div>
           <div>
@@ -47,7 +47,7 @@ export function StaffRecentBookings() {
         </div>
         <Link
           to="/bookings"
-          className="inline-flex items-center gap-1 rounded-xl bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-[#ff8c00] hover:text-white"
+          className="inline-flex items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition-colors hover:bg-[#2B49F8] hover:text-white"
         >
           <span>View All</span>
           <ArrowRight size={13} />

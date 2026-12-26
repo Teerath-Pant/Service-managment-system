@@ -105,7 +105,7 @@ export function IdleSessionGuard() {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-bold text-slate-900">
-            <Clock size={18} className="text-[#ff8c00]" />
+            <Clock size={18} className="text-[#2B49F8]" />
             Session Inactivity Warning
           </DialogTitle>
           <DialogDescription className="text-sm text-slate-500">
@@ -131,7 +131,7 @@ export function IdleSessionGuard() {
           <button
             type="button"
             onClick={staySignedIn}
-            className="rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67e00]"
+            className="rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4]"
           >
             Stay Signed In
           </button>

@@ -10,8 +10,10 @@ import { authClient } from "@shared/lib/auth-client";
 import { partnerUrl } from "@shared/lib/urls";
 import { useNavigate } from "@tanstack/react-router";
 import { Briefcase } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { toast } from "sonner";
+import { SplitTextHeading } from "@/components/user/motion-primitives";
 
 const partnerSignupUrl = `${partnerUrl}/signup`;
 
@@ -48,6 +50,71 @@ export default function HeroBanner() {
   const navigate = useNavigate();
   const [signOutPromptOpen, setSignOutPromptOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [heroVisible, setHeroVisible] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) {
+      return;
+    }
+
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    let rafId = 0;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) {
+          return;
+        }
+        if (entry.isIntersecting) {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            setHeroVisible(true);
+          });
+          if (isMobile) {
+            observer.disconnect();
+          }
+        } else if (!isMobile) {
+          cancelAnimationFrame(rafId);
+          setHeroVisible(false);
+        }
+      },
+      { threshold: 0, rootMargin: "0px" }
+    );
+
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, []);
+
+  const revealStyle = (delay: number, y = 24, withScale = false): CSSProperties => ({
+    opacity: heroVisible ? 1 : 0,
+    transform: heroVisible
+      ? "translateY(0px) scale(1)"
+      : `translateY(${y}px)${withScale ? " scale(0.97)" : ""}`,
+    transition: heroVisible
+      ? `transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, opacity 0.6s ease ${delay}s`
+      : "transform 0.2s ease-out 0s, opacity 0.2s ease-out 0s",
+    willChange: "transform, opacity",
+  });
+
+  const popCardStyle = (index: number): CSSProperties => {
+    const delay = 0.14 + index * 0.16;
+    return {
+      opacity: heroVisible ? 1 : 0,
+      transform: heroVisible
+        ? "translateY(0px) scale(1)"
+        : "translateY(28px) scale(0.76)",
+      transition: heroVisible
+        ? `transform 0.72s cubic-bezier(0.34, 1.35, 0.64, 1) ${delay}s, opacity 0.45s ease ${delay}s`
+        : "transform 0.2s ease-out 0s, opacity 0.2s ease-out 0s",
+      willChange: "transform, opacity",
+    };
+  };
 
   // Signed out: go register. Signed in: straight to the services list.
   const handleStartClick = async () => {
@@ -79,7 +146,8 @@ export default function HeroBanner() {
 
   return (
     <section
-      className="relative isolate w-full overflow-hidden bg-linear-to-br from-orange-50 via-white to-slate-50 text-[#1f2937]"
+      ref={sectionRef}
+      className="relative isolate w-full overflow-hidden bg-linear-to-br from-blue-50 via-white to-slate-50 text-[#1f2937]"
       style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
       <style>{`
@@ -100,56 +168,58 @@ export default function HeroBanner() {
         className="pointer-events-none absolute inset-0 -z-10"
       >
         <div className="hbm-dots absolute inset-0 mask-[radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
-        <div className="hbm-float absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#ff8c00]/20 blur-3xl" />
-        <div className="hbm-float absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#ff8c00]/10 blur-3xl [animation-delay:-3s]" />
+        <div className="hbm-float absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#2B49F8]/20 blur-3xl" />
+        <div className="hbm-float absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#FC7A1B]/12 blur-3xl [animation-delay:-3s]" />
       </div>
 
       <div className="mx-auto grid max-w-375 items-center gap-14 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
         {/* ---------------- Left ---------------- */}
-        <div className="hbm-rise">
-          <h1 className="ps-head text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.75rem]">
-            Home Services in{" "}
-            <span className="relative inline-block bg-linear-to-r from-[#ff8c00] to-[#e67300] bg-clip-text text-transparent">
-              Rudrapur, Price Shown{" "}
-            </span>
-            Before Booking
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-1 left-0 h-1.5 w-full rounded-full bg-linear-to-r from-[#ff8c00]/70 to-transparent"
-            />
-          </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+        <div>
+          <SplitTextHeading
+            as="h1"
+            text="Home Services in Rudrapur, Price Shown Before Booking"
+            highlightWords={["Rudrapur,", "Price", "Shown"]}
+            className="ps-head text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.75rem]"
+          />
+          <p
+            style={revealStyle(0.24, 22)}
+            className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg"
+          >
             Book verified AC technician, plumber, electrician or cleaning team
             in few taps. You’ll know the price and who is coming before anyone
             rings your bell.
           </p>
 
           {/* ---------------- Intro under hero ---------------- */}
-          
-            <div className="relative rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl shadow-orange-900/5 ring-1 ring-slate-200/70 backdrop-blur sm:p-8 my-8">
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-linear-to-r from-[#ff8c00] via-[#ffb347] to-[#ff8c00]"
-              />
-              <p className="text-lg font-bold leading-snug sm:text-xl">
-                “A dripping tap or AC that doesn’t cool should not cost you a
-                day of phone calls.”
-              </p>
-              <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Book trusted home services online in Rudrapur. Pick a job.
-                See the price. Pick a time and a verified professional comes to
-                your door. Need a plumber or electrician in your area today?
-                When you book, check for a same day slot.
-              </p>
-            </div>
-         
+          <div
+            style={revealStyle(0.38, 28, true)}
+            className="relative rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl shadow-blue-900/5 ring-1 ring-slate-200/70 backdrop-blur sm:p-8 my-8"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-linear-to-r from-[#2B49F8] via-[#FC7A1B] to-[#2B49F8]"
+            />
+            <p className="text-lg font-bold leading-snug sm:text-xl">
+              “A dripping tap or AC that doesn’t cool should not cost you a day
+              of phone calls.”
+            </p>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Book trusted home services online in Rudrapur. Pick a job. See the
+              price. Pick a time and a verified professional comes to your door.
+              Need a plumber or electrician in your area today? When you book,
+              check for a same day slot.
+            </p>
+          </div>
 
-          <div className="mt-6 flex max-w-sm flex-col gap-4 sm:max-w-none sm:flex-row sm:items-center sm:justify-start">
+          <div
+            style={revealStyle(0.5, 22)}
+            className="mt-6 flex max-w-sm flex-col gap-4 sm:max-w-none sm:flex-row sm:items-center sm:justify-start"
+          >
             <button
               onClick={() => {
                 void handleStartClick();
               }}
-              className="inline-flex w-full items-center justify-center rounded-full bg-linear-to-r from-[#ff8c00] to-[#e67300] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00] sm:w-auto"
+              className="inline-flex w-full items-center justify-center rounded-full bg-linear-to-r from-[#2B49F8] to-[#1E37D4] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-600/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B49F8] sm:w-auto"
             >
               Book a Service
             </button>
@@ -158,13 +228,16 @@ export default function HeroBanner() {
               onClick={() => {
                 void handleStartClick();
               }}
-              className="inline-flex w-full items-center justify-center rounded-full border border-[#ff8c00] bg-white px-7 py-3.5 text-sm font-bold text-[#b85f00] transition duration-300 hover:-translate-y-0.5 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00] sm:w-auto"
+              className="inline-flex w-full items-center justify-center rounded-full border border-[#2B49F8] bg-white px-7 py-3.5 text-sm font-bold text-[#1E37D4] transition duration-300 hover:-translate-y-0.5 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B49F8] sm:w-auto"
             >
               Find a Pro in Your Area
             </button>
           </div>
 
-          <dl className="mt-8 flex flex-wrap items-start gap-y-5 divide-slate-200 sm:divide-x">
+          <dl
+            style={revealStyle(0.62, 18)}
+            className="mt-8 flex flex-wrap items-start gap-y-5 divide-slate-200 sm:divide-x"
+          >
             {stats.map((s) => (
               <div key={s.v} className="pr-8 sm:px-8 sm:first:pl-0">
                 <dt className="bg-linear-to-b from-[#1f2937] to-slate-600 bg-clip-text text-3xl font-extrabold text-transparent">
@@ -176,13 +249,16 @@ export default function HeroBanner() {
           </dl>
 
           {
-            <p className="mt-6 text-sm text-slate-600">
+            <p
+              style={revealStyle(0.72, 16)}
+              className="mt-6 text-sm text-slate-600"
+            >
               Are you a pro?{" "}
               <button
                 onClick={() => {
                   void handleBecomePartnerClick();
                 }}
-                className="font-bold text-[#b85f00] underline decoration-[#ff8c00]/60 decoration-2 underline-offset-4 transition hover:text-[#8f4800] hover:decoration-[#ff8c00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]"
+                className="font-bold text-[#1E37D4] underline decoration-[#FC7A1B]/70 decoration-2 underline-offset-4 transition hover:text-[#162B9E] hover:decoration-[#FC7A1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B49F8]"
               >
                 Partner up
               </button>
@@ -194,7 +270,7 @@ export default function HeroBanner() {
         <div className="relative">
           <div
             aria-hidden="true"
-            className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-linear-to-br from-[#ff8c00]/25 via-orange-100/40 to-transparent"
+            className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-linear-to-br from-[#2B49F8]/25 via-blue-100/40 to-transparent"
           />
           <div
             className="grid grid-cols-2 items-start gap-3 sm:gap-4"
@@ -203,8 +279,8 @@ export default function HeroBanner() {
             {collage.map((c, i) => (
               <div
                 key={c.src}
-                className={`hbm-pop group relative overflow-hidden rounded-3xl bg-slate-100 shadow-xl shadow-slate-900/10 ring-4 ring-white ${c.cls}`}
-                style={{ animationDelay: `${0.1 + i * 0.12}s` }}
+                style={popCardStyle(i)}
+                className={`group relative overflow-hidden rounded-3xl bg-slate-100 shadow-xl shadow-slate-900/10 ring-4 ring-white ${c.cls}`}
               >
                 <img
                   src={c.src}
@@ -234,8 +310,8 @@ export default function HeroBanner() {
       >
         <AlertDialogContent className="bg-white rounded-2xl p-6 ring-slate-100 shadow-xl sm:max-w-md">
           <AlertDialogHeader className="sm:place-items-start sm:text-left">
-            <div className="mb-1 inline-flex size-11 items-center justify-center rounded-xl bg-orange-50">
-              <Briefcase className="text-[#ff8f00]" size={22} />
+            <div className="mb-1 inline-flex size-11 items-center justify-center rounded-xl bg-blue-50">
+              <Briefcase className="text-[#2B49F8]" size={22} />
             </div>
             <AlertDialogTitle className="text-lg font-bold text-slate-900">
               Sign out to become a partner?
@@ -263,7 +339,7 @@ export default function HeroBanner() {
                 void confirmSignOut();
               }}
               disabled={signingOut}
-              className="rounded-xl bg-[#ff8f00] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/10 transition hover:bg-[#e68000] active:scale-[0.98] disabled:opacity-50"
+              className="rounded-xl bg-[#2B49F8] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/10 transition hover:bg-[#1E37D4] active:scale-[0.98] disabled:opacity-50"
             >
               {signingOut ? "Signing out..." : "Yes, sign out"}
             </button>

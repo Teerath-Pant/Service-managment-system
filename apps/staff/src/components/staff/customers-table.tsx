@@ -87,7 +87,7 @@ function CustomerBookingsDialog({
 
         {canViewBookings && bookingsQuery.isLoading && (
           <div className="flex items-center justify-center py-8 text-xs text-slate-400">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#ff8c00]" />
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#2B49F8]" />
             Loading customer bookings...
           </div>
         )}
@@ -133,7 +133,7 @@ function CustomerBookingsDialog({
               <Link
                 to="/bookings"
                 search={{ customerId: customer.userId }}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#ff8c00] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#2B49F8] hover:underline"
               >
                 <CalendarDays size={13} /> View all in Bookings
               </Link>
@@ -217,7 +217,7 @@ export default function CustomersTable() {
               setSearchTerm(e.target.value);
             }}
             placeholder="Filter page by customer name or email..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:bg-white focus:outline-none"
           />
         </div>
       </div>
@@ -238,7 +238,7 @@ export default function CustomersTable() {
               {listQuery.isLoading && (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-slate-400">
-                    <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+                    <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
                     <span className="text-xs font-medium">
                       Loading customers...
                     </span>
@@ -294,7 +294,7 @@ export default function CustomersTable() {
                         onClick={() => {
                           setSelectedCustomer(customer);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-[#ff8c00]"
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#2B49F8]"
                       >
                         <Eye size={13} /> Bookings
                       </button>

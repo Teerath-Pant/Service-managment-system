@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/staff/shared/page-header";
 const PAGE_SIZE = 10;
 
 const inputClass =
-  "w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800 focus:border-[#ff8c00] focus:outline-none";
+  "w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800 focus:border-[#2B49F8] focus:outline-none";
 
 type StatusTab = "offered" | FranchiseServiceStatus;
 
@@ -135,7 +135,7 @@ export function FranchiseServicesView() {
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 statusTab === tab.value
-                  ? "bg-[#ff8c00] text-white shadow-xs"
+                  ? "bg-[#2B49F8] text-white shadow-xs"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -154,14 +154,14 @@ export function FranchiseServicesView() {
               setPage(1);
             }}
             placeholder="Search service name…"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3.5 pl-10 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3.5 pl-10 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:outline-none"
           />
         </div>
       </div>
 
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200/80 bg-orange-50/70 px-4 py-3">
-          <span className="text-xs font-bold text-[#e67300]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-3">
+          <span className="text-xs font-bold text-[#1E37D4]">
             {selectedIds.length} selected
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -217,7 +217,7 @@ export function FranchiseServicesView() {
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         {list.isLoading && (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400">
-            <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+            <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
             <span className="text-xs font-medium">Loading services…</span>
           </div>
         )}
@@ -237,7 +237,7 @@ export function FranchiseServicesView() {
                       aria-label="Select all services on page"
                       checked={allSelected}
                       onChange={toggleAll}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+                      className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
                     />
                   </th>
                   <th className="px-4 py-3">Service</th>
@@ -264,7 +264,7 @@ export function FranchiseServicesView() {
                           onChange={() => {
                             toggleOne(svc.packageId);
                           }}
-                          className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+                          className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
                         />
                       </td>
                       <td className="px-4 py-3.5 font-bold text-slate-800">
@@ -353,7 +353,7 @@ export function FranchiseServicesView() {
                                 setBase(svc.priceOverrideBase ?? "");
                                 setDiscount(svc.priceOverrideDiscount ?? "");
                               }}
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-orange-50 hover:text-[#ff8c00]"
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-[#2B49F8]"
                             >
                               <Pencil size={13} />
                             </button>
@@ -403,7 +403,7 @@ export function FranchiseServicesView() {
                                 status: FranchiseServiceStatus.active,
                               });
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-[#e67300] hover:bg-orange-100 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#1E37D4] hover:bg-blue-100 disabled:opacity-50"
                           >
                             <Plus size={12} />
                             <span>Add Service</span>

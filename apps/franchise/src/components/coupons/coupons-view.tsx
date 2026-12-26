@@ -13,7 +13,7 @@ const PAGE_SIZE = 10;
 const PRICE_REGEX = /^\d+(?:\.\d{1,2})?$/u;
 
 const fieldClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:outline-none";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:outline-none";
 const labelClass =
   "block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1";
 
@@ -278,7 +278,7 @@ function CreateCouponModal({ onClose }: { onClose: () => void }) {
             onChange={(e) => {
               setIsActive(e.target.checked);
             }}
-            className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+            className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
           />
           Active immediately
         </label>
@@ -301,7 +301,7 @@ function CreateCouponModal({ onClose }: { onClose: () => void }) {
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67300] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {createMutation.isPending && (
               <Loader2 size={13} className="animate-spin" />
@@ -348,7 +348,7 @@ export function FranchiseCouponsView() {
             onClick={() => {
               setOpenCreate(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67300]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1E37D4]"
           >
             <Plus size={15} />
             <span>Create Coupon</span>
@@ -382,7 +382,7 @@ export function FranchiseCouponsView() {
                 {items.map((coupon) => (
                   <tr key={coupon.id} className="hover:bg-slate-50/60">
                     <td className="px-6 py-3.5 font-bold text-slate-800">
-                      <span className="mr-2 inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 font-mono text-xs font-extrabold text-[#e67300]">
+                      <span className="mr-2 inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 font-mono text-xs font-extrabold text-[#1E37D4]">
                         <Tag size={11} />
                         {coupon.code}
                       </span>

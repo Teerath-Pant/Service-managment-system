@@ -61,7 +61,7 @@ const AddressCard = ({
       onClick={() => {
         onEdit(address);
       }}
-      className="p-2 border border-slate-200 absolute top-4 right-4 rounded-full text-slate-500 hover:bg-slate-50 hover:text-orange-600 transition-colors"
+      className="p-2 border border-slate-200 absolute top-4 right-4 rounded-full text-slate-500 hover:bg-slate-50 hover:text-blue-700 transition-colors"
       title="Edit Address"
     >
       <Edit2 size={14} />

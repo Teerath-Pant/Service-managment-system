@@ -67,17 +67,17 @@ const ProfileHeader = ({
 
   return (
     <div className="relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] md:flex-row">
-      <div className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-orange-100/60 blur-3xl" />
+      <div className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-blue-100/60 blur-3xl" />
 
       <div className="relative z-10 flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
         {userImage !== null && userImage !== undefined && userImage !== "" ? (
           <img
             src={userImage}
             alt={myProfile.fullName}
-            className="h-20 w-20 rounded-2xl border-2 border-orange-100 object-cover shadow-xs"
+            className="h-20 w-20 rounded-2xl border-2 border-blue-100 object-cover shadow-xs"
           />
         ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-linear-to-br from-[#ff8f00] to-[#ff6d00] text-2xl font-extrabold text-white shadow-sm ring-2 ring-orange-100">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-linear-to-br from-[#2B49F8] to-[#ff6d00] text-2xl font-extrabold text-white shadow-sm ring-2 ring-blue-100">
             {myProfile.fullName.charAt(0).toUpperCase()}
           </div>
         )}

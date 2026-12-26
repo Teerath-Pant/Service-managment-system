@@ -65,7 +65,7 @@ export function CategoriesGrid({
           isDark ? "text-slate-300" : "text-slate-400"
         }`}
       >
-        <Loader2 size={18} className="animate-spin text-[#ff8c00]" /> Loading categories...
+        <Loader2 size={18} className="animate-spin text-[#2B49F8]" /> Loading categories...
       </div>
     );
   }

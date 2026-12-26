@@ -72,7 +72,7 @@ export function AuditLogsView() {
                 setSelectedUserId(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#2B49F8] focus:outline-none"
             >
               <option value="">All Team Members</option>
               {staffMembers.map((member) => (
@@ -89,7 +89,7 @@ export function AuditLogsView() {
                 setEntityType(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#2B49F8] focus:outline-none"
             >
               {ENTITY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -148,7 +148,7 @@ export function AuditLogsView() {
                       <p className="text-xs text-slate-400">{log.actorEmail}</p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="inline-flex rounded-full border border-orange-200/70 bg-orange-50 px-2.5 py-0.5 text-xs font-bold capitalize text-[#e67300]">
+                      <span className="inline-flex rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-0.5 text-xs font-bold capitalize text-[#1E37D4]">
                         {humanizeAction(log.action)}
                       </span>
                     </td>

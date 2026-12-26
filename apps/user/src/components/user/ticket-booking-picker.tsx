@@ -21,7 +21,7 @@ const titleOf = (booking: BookingOutput) => {
 };
 
 const optionClass =
-  "flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-orange-200 has-checked:border-[#ff8c00] has-checked:bg-orange-50/60 has-focus-visible:ring-2 has-focus-visible:ring-[#ff8c00]/30";
+  "flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-blue-200 has-checked:border-[#2B49F8] has-checked:bg-blue-50/60 has-focus-visible:ring-2 has-focus-visible:ring-[#2B49F8]/30";
 
 // Which booking a new ticket is about, shown with enough detail to tell them apart.
 const TicketBookingPicker = ({
@@ -52,7 +52,7 @@ const TicketBookingPicker = ({
             onChange={() => {
               onChange("");
             }}
-            className="accent-[#ff8c00]"
+            className="accent-[#2B49F8]"
           />
           <span className="text-sm font-semibold text-slate-700">
             Not about a specific booking
@@ -74,7 +74,7 @@ const TicketBookingPicker = ({
               onChange={() => {
                 onChange(booking.id);
               }}
-              className="shrink-0 accent-[#ff8c00]"
+              className="shrink-0 accent-[#2B49F8]"
             />
             <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50">
               {booking.coverImage ? (

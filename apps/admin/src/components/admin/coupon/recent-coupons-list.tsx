@@ -48,7 +48,7 @@ const RecentCouponsList = () => {
     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
             <Ticket size={18} />
           </div>
           <div>
@@ -120,20 +120,20 @@ const RecentCouponsList = () => {
           return (
             <div
               key={coupon.id}
-              className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 transition-all hover:border-orange-200/80 hover:bg-white hover:shadow-xs"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 transition-all hover:border-blue-200/80 hover:bg-white hover:shadow-xs"
             >
               <Ticket
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-4 -right-4 h-20 w-20 -rotate-12 text-orange-500/[0.05] transition-transform duration-300 group-hover:scale-105"
+                className="pointer-events-none absolute -bottom-4 -right-4 h-20 w-20 -rotate-12 text-blue-600/[0.05] transition-transform duration-300 group-hover:scale-105"
               />
               <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
                     <Icon className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg border border-dashed border-orange-300 bg-orange-50 px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-[#d96b00]">
+                      <span className="rounded-lg border border-dashed border-blue-300 bg-blue-50 px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-[#1E37D4]">
                         {coupon.code}
                       </span>
                       <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">

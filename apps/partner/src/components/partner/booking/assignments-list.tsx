@@ -48,7 +48,7 @@ const AssignmentsList = () => {
         description="Respond to incoming service requests and track active job progress."
         badge={
           data !== undefined && (
-            <span className="rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300]">
+            <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1E37D4]">
               {data.total} {status === "all" ? "total" : status}
             </span>
           )
@@ -63,7 +63,7 @@ const AssignmentsList = () => {
         <div className="relative flex items-center rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
           <SlidersHorizontal
             size={15}
-            className="pointer-events-none absolute left-3.5 text-[#ff8c00]"
+            className="pointer-events-none absolute left-3.5 text-[#2B49F8]"
           />
           <select
             id="jobs-status-filter"
@@ -77,7 +77,7 @@ const AssignmentsList = () => {
                 setPage(1);
               }
             }}
-            className="w-full appearance-none rounded-2xl bg-transparent py-2.5 pr-9 pl-10 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+            className="w-full appearance-none rounded-2xl bg-transparent py-2.5 pr-9 pl-10 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/30"
           >
             {STATUS_FILTERS.map((filter) => (
               <option key={filter.value} value={filter.value}>
@@ -104,7 +104,7 @@ const AssignmentsList = () => {
             }}
             className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
               status === filter.value
-                ? "bg-[#ff8c00] text-white shadow-xs"
+                ? "bg-[#2B49F8] text-white shadow-xs"
                 : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
             }`}
           >

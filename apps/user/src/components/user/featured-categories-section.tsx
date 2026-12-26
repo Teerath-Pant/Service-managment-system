@@ -10,6 +10,7 @@ import BlueSquareTemplate from "@/components/user/categoryTemplates/blue-square-
 import OrangeBorderedTemplate from "@/components/user/categoryTemplates/orange-bordered-template";
 import TealOverlayTemplate from "@/components/user/categoryTemplates/teal-overlay-template";
 import type { CategoryTemplateProps } from "@/components/user/categoryTemplates/shared";
+import { FadeIn } from "@/components/user/motion-primitives";
 import { useActivePostalCode } from "@/hooks/use-active-postal-code";
 
 const TEMPLATES: ComponentType<CategoryTemplateProps>[] = [
@@ -46,7 +47,11 @@ const FeaturedCategoriesSection = () => {
         // Cycles back to the first template once we run out — supports
         // any number of featured categories, not just 7.
         const Template = TEMPLATES[index % TEMPLATES.length];
-        return <Template key={category.id} category={category} />;
+        return (
+          <FadeIn key={category.id} y={24} duration={0.55}>
+            <Template category={category} />
+          </FadeIn>
+        );
       })}
     </>
   );

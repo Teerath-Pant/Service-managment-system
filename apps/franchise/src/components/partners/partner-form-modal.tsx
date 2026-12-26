@@ -20,7 +20,7 @@ interface PartnerFormModalProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20";
+  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20";
 
 export function PartnerFormModal({
   initialData,
@@ -233,7 +233,7 @@ export function PartnerFormModal({
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-[#ff8c00] px-5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#e67e00] disabled:opacity-60"
+            className="rounded-xl bg-[#2B49F8] px-5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1E37D4] disabled:opacity-60"
           >
             {submitLabel}
           </button>

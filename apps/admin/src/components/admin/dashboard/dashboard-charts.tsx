@@ -38,9 +38,9 @@ function BookingsDonutChart() {
       key: "active",
       label: "Active",
       value: active,
-      color: "#ff8c00",
-      barClass: "bg-[#ff8c00]",
-      dotClass: "bg-[#ff8c00]",
+      color: "#2B49F8",
+      barClass: "bg-[#2B49F8]",
+      dotClass: "bg-[#2B49F8]",
     },
     {
       key: "completed",
@@ -83,11 +83,11 @@ function BookingsDonutChart() {
     <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <PieChart
         aria-hidden="true"
-        className="pointer-events-none absolute -right-5 -bottom-5 h-28 w-28 -rotate-12 text-orange-500/[0.04]"
+        className="pointer-events-none absolute -right-5 -bottom-5 h-28 w-28 -rotate-12 text-blue-600/[0.04]"
       />
       <div className="relative z-10 flex items-center justify-between border-b border-slate-100 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
             <PieChart className="h-4.5 w-4.5" />
           </div>
           <div>
@@ -237,7 +237,7 @@ function WalletFlowBarChart() {
       key: "hand",
       label: "In Hand",
       amount: Number(data?.moneyInHand ?? 0),
-      color: "from-[#ff8c00] to-orange-400",
+      color: "from-[#2B49F8] to-blue-400",
       badge: "Balance",
     },
   ];

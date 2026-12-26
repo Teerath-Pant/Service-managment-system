@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { rpc } from "@shared/lib/rpc";
 import { useQuery } from "@tanstack/react-query";
+import { SplitTextHeading } from "@/components/user/motion-primitives";
 import { useActivePostalCode } from "@/hooks/use-active-postal-code";
 
 // Cycled over the banners so neighbouring cards differ, as the old fixed cards did.
@@ -64,9 +65,12 @@ const OffersCarousel: React.FC = () => {
 
   return (
     <section className="relative w-full max-w-7xl mx-auto px-4 py-8 select-none">
-      <h2 className="text-2xl font-bold text-slate-900 mb-6 tracking-tight">
-        Offers & discounts
-      </h2>
+      <SplitTextHeading
+        as="h2"
+        text="Offers & discounts"
+        highlightWords={["discounts"]}
+        className="text-2xl font-bold text-slate-900 mb-6 tracking-tight"
+      />
 
       <div className="relative group">
         {/* Left Arrow Button */}

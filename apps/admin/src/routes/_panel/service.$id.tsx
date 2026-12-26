@@ -48,14 +48,14 @@ function ServiceDetailPage() {
         description={pkg.description ?? undefined}
         breadcrumb={
           <>
-            <Link to="/services" className="hover:text-[#ff8c00]">
+            <Link to="/services" className="hover:text-[#2B49F8]">
               All Services
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
             <Link
               to="/subcategory/$id"
               params={{ id: pkg.subcategoryId }}
-              className="hover:text-[#ff8c00]"
+              className="hover:text-[#2B49F8]"
             >
               Packages
             </Link>

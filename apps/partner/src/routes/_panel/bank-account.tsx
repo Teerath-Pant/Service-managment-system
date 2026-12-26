@@ -110,7 +110,7 @@ function BankAccountsSection() {
             onClick={() => {
               setShowForm(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1E37D4]"
           >
             <Plus size={14} />
             <span>Link First Bank Account</span>
@@ -211,7 +211,7 @@ function BankAccountsSection() {
                       setPrimaryMutation.mutate({ id: acc.id });
                     }}
                     disabled={setPrimaryMutation.isPending}
-                    className="rounded-lg border border-slate-300/40 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#ff8f00] transition-all hover:bg-white/60 hover:text-[#e68000]"
+                    className="rounded-lg border border-slate-300/40 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#2B49F8] transition-all hover:bg-white/60 hover:text-[#1E37D4]"
                   >
                     Set Primary
                   </button>
@@ -239,7 +239,7 @@ function BankAccountsSection() {
             className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 py-2.5 text-xs font-bold transition-all active:scale-[0.98] ${
               showForm
                 ? "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                : "border-[#e68000] bg-[#ff8f00] text-white shadow-xs hover:bg-[#e68000]"
+                : "border-[#1E37D4] bg-[#2B49F8] text-white shadow-xs hover:bg-[#1E37D4]"
             }`}
           >
             {showForm ? (
@@ -281,7 +281,7 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setAccountHolderName(e.target.value);
                 }}
-                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#2B49F8] focus:bg-white"
               />
             </div>
 
@@ -300,7 +300,7 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setBankName(e.target.value);
                 }}
-                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#2B49F8] focus:bg-white"
               />
             </div>
 
@@ -319,7 +319,7 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setAccountNumber(e.target.value);
                 }}
-                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#2B49F8] focus:bg-white"
               />
             </div>
 
@@ -338,7 +338,7 @@ function BankAccountsSection() {
                 onChange={(e) => {
                   setIfscCode(e.target.value);
                 }}
-                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold uppercase text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#ff8f00] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm font-semibold uppercase text-slate-700 outline-none transition-all hover:bg-slate-50 focus:border-[#2B49F8] focus:bg-white"
               />
             </div>
           </div>
@@ -356,7 +356,7 @@ function BankAccountsSection() {
               <span
                 aria-hidden="true"
                 className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border border-transparent transition-colors duration-200 ease-in-out ${
-                  isPrimary ? "bg-[#ff8f00]" : "bg-slate-200"
+                  isPrimary ? "bg-[#2B49F8]" : "bg-slate-200"
                 }`}
               >
                 <span
@@ -379,7 +379,7 @@ function BankAccountsSection() {
             type="button"
             onClick={handleSubmit}
             disabled={addMutation.isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff8f00] px-4 py-3 text-sm font-bold text-white transition-all duration-200 hover:bg-[#e68000] active:scale-[0.99] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2B49F8] px-4 py-3 text-sm font-bold text-white transition-all duration-200 hover:bg-[#1E37D4] active:scale-[0.99] disabled:opacity-50"
           >
             {addMutation.isPending ? (
               <>

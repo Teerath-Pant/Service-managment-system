@@ -67,7 +67,7 @@ function AdminNotificationsPage() {
           <span
             className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
               unreadCount > 0
-                ? "border-orange-200/80 bg-orange-50 text-[#e67300]"
+                ? "border-blue-200/80 bg-blue-50 text-[#1E37D4]"
                 : "border-slate-200 bg-white text-slate-500"
             }`}
           >
@@ -81,7 +81,7 @@ function AdminNotificationsPage() {
             onClick={() => {
               markAllReadMutation.mutate();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1E37D4] disabled:opacity-50"
           >
             <CheckCheck className="h-4 w-4" />
             <span>
@@ -114,7 +114,7 @@ function AdminNotificationsPage() {
               <div
                 key={n.id}
                 className={`flex flex-wrap items-start justify-between gap-4 px-6 py-4 transition-colors ${
-                  n.isRead ? "bg-white" : "bg-orange-50/40"
+                  n.isRead ? "bg-white" : "bg-blue-50/40"
                 }`}
               >
                 <div className="flex items-start gap-3.5">
@@ -122,7 +122,7 @@ function AdminNotificationsPage() {
                     className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       n.isRead
                         ? "bg-slate-100 text-slate-400"
-                        : "bg-orange-100 text-[#ff8c00]"
+                        : "bg-blue-100 text-[#2B49F8]"
                     }`}
                   >
                     <Bell className="h-4 w-4" />
@@ -136,7 +136,7 @@ function AdminNotificationsPage() {
                         {n.type.replaceAll("_", " ")}
                       </span>
                       {!n.isRead && (
-                        <span className="rounded-full bg-[#ff8c00] px-2 py-0.5 text-[10px] font-bold text-white">
+                        <span className="rounded-full bg-[#2B49F8] px-2 py-0.5 text-[10px] font-bold text-white">
                           New
                         </span>
                       )}
@@ -155,7 +155,7 @@ function AdminNotificationsPage() {
                     onClick={() => {
                       markReadMutation.mutate({ id: n.id });
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-orange-200 bg-white px-3 py-1.5 text-xs font-bold text-[#e67300] transition hover:bg-orange-50 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition hover:bg-blue-50 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Mark read</span>

@@ -297,7 +297,7 @@ const AddressForm = ({
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-800">
-            <MapPin size={13} className="text-orange-500" /> Pin location on map
+            <MapPin size={13} className="text-blue-600" /> Pin location on map
           </p>
           <span className="text-[11px] font-medium text-slate-600">
             Needed to show you partners near this address.
@@ -331,7 +331,7 @@ const AddressForm = ({
             onChange={(e) => {
               setField("isDefault", e.target.checked);
             }}
-            className="h-4 w-4 accent-[#ff8f00]"
+            className="h-4 w-4 accent-[#2B49F8]"
           />
           Set as default address
         </label>
@@ -347,7 +347,7 @@ const AddressForm = ({
           <button
             type="submit"
             disabled={isPending}
-            className="flex-1 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50 cursor-pointer"
+            className="flex-1 bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50 cursor-pointer"
           >
             {buttonLabel}
           </button>
@@ -361,7 +361,7 @@ const inputClass = (hasError: boolean) =>
   `w-full text-sm font-medium text-slate-900 bg-white placeholder:text-slate-400 px-3 py-2 rounded-xl border focus:outline-none transition-all ${
     hasError
       ? "border-red-300 focus:border-red-500"
-      : "border-slate-300 focus:border-[#ff8f00]"
+      : "border-slate-300 focus:border-[#2B49F8]"
   }`;
 
 const ErrorText = ({ children }: { children: React.ReactNode }) => (

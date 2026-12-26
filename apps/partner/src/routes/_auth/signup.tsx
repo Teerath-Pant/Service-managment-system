@@ -43,7 +43,7 @@ const defaults: Form = {
 };
 
 const inputCls = (err?: string) =>
-  `w-full px-4 py-2.5 border rounded-xl bg-slate-50/50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm ${
+  `w-full px-4 py-2.5 border rounded-xl bg-slate-50/50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2B49F8] focus:bg-white transition-all text-sm ${
     err ? "border-red-500" : "border-slate-200"
   }`;
 const labelCls =
@@ -145,23 +145,23 @@ function PartnerSignup() {
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 md:p-10">
       <div className="w-full max-w-6xl md:bg-white rounded-3xl md:shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2 md:border border-slate-100">
-        <div className="relative bg-linear-to-br from-orange-600 to-amber-500 p-8 md:p-12 text-white hidden md:flex flex-col justify-between overflow-hidden">
+        <div className="relative bg-linear-to-br from-[#2B49F8] via-[#213CE0] to-[#162B9E] p-8 md:p-12 text-white hidden md:flex flex-col justify-between overflow-hidden">
           <div className="absolute -top-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-xl" />
-          <div className="absolute -bottom-20 -right-20 w-60 h-60 bg-amber-400/20 rounded-full blur-2xl" />
+          <div className="absolute -bottom-20 -right-20 w-60 h-60 bg-[#FC7A1B]/25 rounded-full blur-2xl" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-orange-900/20">
+            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-blue-950/25">
               <BrandLogo height={28} className="block" />
             </div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-100">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-100">
               Partner
             </span>
           </div>
           <div className="relative z-10 my-auto py-8">
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight mb-4">
               Grow your business <br />
-              <span className="text-amber-100">with OdyNow.</span>
+              <span className="text-[#FFD2AD]">with OdyNow.</span>
             </h1>
-            <p className="text-orange-50/90 text-sm md:text-base max-w-sm mb-8">
+            <p className="text-blue-50/90 text-sm md:text-base max-w-sm mb-8">
               Join as a professional, get jobs near you and earn on your own
               schedule.
             </p>
@@ -173,19 +173,19 @@ function PartnerSignup() {
               ].map(([Icon, text]) => (
                 <div
                   key={text as string}
-                  className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-sm border border-white/10"
+                  className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-sm border border-white/15"
                 >
                   {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                   {(() => {
                     const I = Icon as typeof ShieldCheck;
-                    return <I className="w-5 h-5 text-amber-200" />;
+                    return <I className="w-5 h-5 text-[#FC7A1B]" />;
                   })()}
                   <span className="text-sm font-medium">{text as string}</span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="relative z-10 text-xs text-orange-100/70">
+          <div className="relative z-10 text-xs text-blue-100/75">
             © 2026 OdyNow. All rights reserved.
           </div>
         </div>
@@ -200,7 +200,7 @@ function PartnerSignup() {
               <Link
                 to="/login"
                 search={{}}
-                className="font-semibold text-orange-600 hover:text-orange-700"
+                className="font-semibold text-[#2B49F8] hover:text-[#1E37D4]"
               >
                 Sign in
               </Link>
@@ -271,7 +271,7 @@ function PartnerSignup() {
               <button
                 type="submit"
                 disabled={register.isPending}
-                className="w-full mt-2 py-3 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-linear-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-all active:scale-[0.98] cursor-pointer"
+                className="w-full mt-2 py-3 px-4 rounded-xl shadow-md shadow-blue-600/20 text-sm font-bold text-white bg-linear-to-r from-[#2B49F8] to-[#1E37D4] hover:from-[#233FE0] hover:to-[#182EB8] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2B49F8] transition-all active:scale-[0.98] cursor-pointer"
               >
                 {register.isPending ? "Creating account..." : "Create partner account"}
               </button>

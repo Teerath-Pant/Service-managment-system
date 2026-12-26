@@ -59,7 +59,7 @@ const PartnerServicesList = ({ onAddService }: PartnerServicesListProps) => {
             <button
               type="button"
               onClick={onAddService}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1E37D4]"
             >
               <Plus size={14} />
               <span>Add First Service</span>

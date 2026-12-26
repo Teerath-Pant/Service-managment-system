@@ -181,7 +181,7 @@ const ServiceRequest = ({
     <div className="space-y-4">
       {header}
 
-      <p className="text-xs font-semibold text-slate-600 bg-orange-50 rounded-xl p-3">
+      <p className="text-xs font-semibold text-slate-600 bg-blue-50 rounded-xl p-3">
         Our team picks the right professional for you.
       </p>
 
@@ -204,13 +204,13 @@ const ServiceRequest = ({
             setProblem(event.target.value);
           }}
           placeholder="e.g. AC is running but not cooling since yesterday"
-          className="w-full text-sm p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          className="w-full text-sm p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600"
         />
       </label>
 
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-[#ff8c00]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[#2B49F8]">
             <CalendarClock size={18} />
           </span>
           <div>
@@ -237,8 +237,8 @@ const ServiceRequest = ({
                 }}
                 className={`flex w-16 shrink-0 flex-col items-center rounded-xl border py-2 transition ${
                   active
-                    ? "border-[#ff8c00] bg-[#ff8c00] text-white shadow-md shadow-orange-200"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-[#ff8c00]/50"
+                    ? "border-[#2B49F8] bg-[#2B49F8] text-white shadow-md shadow-blue-200"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-[#2B49F8]/50"
                 }`}
               >
                 <span className="text-[10px] font-semibold uppercase tracking-wide opacity-80">
@@ -280,8 +280,8 @@ const ServiceRequest = ({
                         }}
                         className={`rounded-full border py-2 text-xs font-bold transition ${
                           active
-                            ? "border-[#ff8c00] bg-orange-50 text-[#e67e00] ring-2 ring-[#ff8c00]/30"
-                            : "border-slate-200 bg-white text-slate-600 hover:border-[#ff8c00]/50"
+                            ? "border-[#2B49F8] bg-blue-50 text-[#1E37D4] ring-2 ring-[#2B49F8]/30"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-[#2B49F8]/50"
                         }`}
                       >
                         {timeLabel(s)}
@@ -309,7 +309,7 @@ const ServiceRequest = ({
 
       {!sessionLoading && !session && (
         <p className="text-sm text-slate-600">
-          <Link to="/login" className="font-bold text-[#ff8c00] underline">
+          <Link to="/login" className="font-bold text-[#2B49F8] underline">
             Log in
           </Link>{" "}
           to send your request.
@@ -339,7 +339,7 @@ const ServiceRequest = ({
                 }}
                 className={`w-full text-left text-xs p-3 rounded-xl border ${
                   addressId === a.id
-                    ? "border-[#ff8f00] bg-orange-50/50"
+                    ? "border-[#2B49F8] bg-blue-50/50"
                     : "border-slate-200"
                 }`}
               >
@@ -354,7 +354,7 @@ const ServiceRequest = ({
               onClick={() => {
                 setAdding(true);
               }}
-              className="text-xs font-bold text-[#ff8c00]"
+              className="text-xs font-bold text-[#2B49F8]"
             >
               + Add new address
             </button>
@@ -392,7 +392,7 @@ const ServiceRequest = ({
                 });
               }
             }}
-            className="w-full text-sm font-bold text-white bg-[#ff8c00] hover:bg-orange-600 disabled:opacity-50 py-2.5 rounded-xl"
+            className="w-full text-sm font-bold text-white bg-[#2B49F8] hover:bg-blue-700 disabled:opacity-50 py-2.5 rounded-xl"
           >
             {sendMutation.isPending && "Sending..."}
             {!sendMutation.isPending &&
@@ -475,8 +475,8 @@ const PriceList = ({
                   }}
                   className={`flex w-full items-start justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
                     active
-                      ? "border-[#ff8c00] bg-orange-50 ring-2 ring-[#ff8c00]/30"
-                      : "border-slate-200 bg-white hover:border-[#ff8c00]/50"
+                      ? "border-[#2B49F8] bg-blue-50 ring-2 ring-[#2B49F8]/30"
+                      : "border-slate-200 bg-white hover:border-[#2B49F8]/50"
                   }`}
                 >
                   <div className="min-w-0">

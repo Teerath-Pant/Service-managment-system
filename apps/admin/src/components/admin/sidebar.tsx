@@ -36,7 +36,7 @@ const navLinkBase =
 const navInactive =
   "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900";
 const navActive =
-  "bg-orange-50/90 text-[#e67300] ring-1 ring-orange-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
+  "bg-blue-50/90 text-[#1E37D4] ring-1 ring-blue-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
 
 export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   const location = useLocation();
@@ -61,7 +61,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
   let usersLinkClassName = navInactive;
   if (isUsersRouteActive) {
     usersLinkClassName = isUsersOpen
-      ? "text-[#e67300] bg-orange-50/50"
+      ? "text-[#1E37D4] bg-blue-50/50"
       : navActive;
   }
 
@@ -139,7 +139,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
                       "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900",
                   }}
                   activeProps={{
-                    className: "bg-orange-50 text-[#e67300]",
+                    className: "bg-blue-50 text-[#1E37D4]",
                   }}
                 >
                   <UserCircle className="h-4 w-4 shrink-0" />
@@ -156,7 +156,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
                       "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900",
                   }}
                   activeProps={{
-                    className: "bg-orange-50 text-[#e67300]",
+                    className: "bg-blue-50 text-[#1E37D4]",
                   }}
                 >
                   <Briefcase className="h-4 w-4 shrink-0" />
@@ -284,7 +284,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: Props) {
               <span>Notifications</span>
             </span>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#ff8c00] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+              <span className="rounded-full bg-[#2B49F8] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}

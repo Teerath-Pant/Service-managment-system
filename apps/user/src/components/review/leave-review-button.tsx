@@ -26,7 +26,7 @@ const LeaveReviewButton = ({ bookingId }: LeaveReviewButtonProps) => {
         onClick={() => {
           setOpen(true);
         }}
-        className="flex items-center gap-1 text-xs font-bold text-[#ff8f00] hover:text-[#e68000] rounded-lg transition"
+        className="flex items-center gap-1 text-xs font-bold text-[#2B49F8] hover:text-[#1E37D4] rounded-lg transition"
       >
         <Pen size={12} /> Write a Review
       </button>

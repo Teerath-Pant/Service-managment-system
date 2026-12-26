@@ -82,7 +82,7 @@ export function PartnersView() {
               setPage(1);
             }}
             placeholder="Search partner by name, email, or phone…"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-3.5 pl-10 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-3.5 pl-10 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -96,7 +96,7 @@ export function PartnersView() {
             setStatusFilter(matched ?? "all");
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:bg-white focus:outline-none"
+          className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-600 focus:bg-white focus:outline-none"
         >
           <option value="all">All Statuses</option>
           {PartnerStatus.values.map((st) => (
@@ -116,7 +116,7 @@ export function PartnersView() {
             setApprovalFilter(matched ?? "all");
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:bg-white focus:outline-none"
+          className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-600 focus:bg-white focus:outline-none"
         >
           <option value="all">All Approvals</option>
           {PartnerApprovalStatus.values.map((st) => (
@@ -138,7 +138,7 @@ export function PartnersView() {
             }
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:bg-white focus:outline-none"
+          className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-600 focus:bg-white focus:outline-none"
         >
           <option value="all">All Availability</option>
           <option value="online">Online Only</option>
@@ -241,7 +241,7 @@ export function PartnersView() {
                             setEditingPartner(partner);
                             setShowFormModal(true);
                           }}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-orange-50 hover:text-[#ff8c00]"
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-[#2B49F8]"
                         >
                           <Edit2 size={14} />
                         </button>

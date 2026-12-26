@@ -55,7 +55,7 @@ const BookingsList = () => {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            {/* <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e67300] ring-1 ring-orange-200/70">
+            {/* <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1E37D4] ring-1 ring-blue-200/70">
               <CalendarCheck size={12} /> Booking History
             </span> */}
             <div className="mt-2 flex items-center gap-2.5">
@@ -76,7 +76,7 @@ const BookingsList = () => {
           <Link
             to="/service"
             search={{ city: "rudrapur" }}
-            className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-linear-to-r from-[#ff8c00] to-[#e67300] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/15 transition hover:brightness-105 active:scale-[0.98]"
+            className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-linear-to-r from-[#2B49F8] to-[#1E37D4] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/15 transition hover:brightness-105 active:scale-[0.98]"
           >
             Book a Service <ArrowRight size={14} />
           </Link>
@@ -110,7 +110,7 @@ const BookingsList = () => {
 
         {isLoading && (
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
-            <Loader2 size={24} className="animate-spin text-[#ff8c00]" />
+            <Loader2 size={24} className="animate-spin text-[#2B49F8]" />
             <span className="text-xs font-semibold">
               Loading your bookings...
             </span>
@@ -119,7 +119,7 @@ const BookingsList = () => {
 
         {!isLoading && items.length === 0 && (
           <div className="rounded-3xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center shadow-xs">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100">
               <PackageSearch size={26} strokeWidth={1.7} />
             </div>
             <p className="text-base font-bold text-slate-900">
@@ -134,7 +134,7 @@ const BookingsList = () => {
               <Link
                 to="/service"
                 search={{ city: "rudrapur" }}
-                className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e67300]"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E37D4]"
               >
                 Explore Services <ArrowRight size={14} />
               </Link>

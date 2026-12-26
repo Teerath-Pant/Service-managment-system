@@ -1,7 +1,9 @@
 import { BrandLogo } from "@shared/components/brand/brand-logo";
 import { authClient } from "@shared/lib/auth-client";
+import { partnerUrl } from "@shared/lib/urls";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, ShoppingCart, User, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react-sync";
 import { useState } from "react";
 import ProfileMenu from "@/components/profile-menu";
 import NotificationBell from "@/components/user/notification-bell";
@@ -57,8 +59,8 @@ export const Navbar = () => {
                   to={item.to}
                   className={`whitespace-nowrap text-sm font-semibold transition-colors ${
                     active
-                      ? "text-[#ff8c00]"
-                      : "text-slate-600 hover:text-[#ff8c00]"
+                      ? "text-[#2B49F8]"
+                      : "text-slate-600 hover:text-[#2B49F8]"
                   }`}
                 >
                   {item.label}
@@ -68,16 +70,24 @@ export const Navbar = () => {
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center justify-self-end gap-2.5 sm:gap-4 shrink-0">
+          <div className="flex items-center justify-self-end gap-2 sm:gap-2.5 xl:gap-3.5 shrink-0">
             {!isPending && !data && (
-              <Link
-                to="/login"
-                search={{ redirect: location.pathname }}
-                preload={false}
-                className="inline-flex items-center justify-center rounded-full border-2 border-[#ff8c00] px-3.5 py-1.5 text-xs font-bold text-[#ff8c00] transition-colors hover:bg-[#ff8c00] hover:text-white"
-              >
-                Login
-              </Link>
+              <>
+                <Link
+                  to="/login"
+                  search={{ redirect: location.pathname }}
+                  preload={false}
+                  className="inline-flex shrink-0 whitespace-nowrap items-center justify-center rounded-full bg-[#2B49F8] px-3.5 xl:px-4 py-1.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-[#1E37D4]"
+                >
+                  Login
+                </Link>
+                <a
+                  href={`${partnerUrl}/login`}
+                  className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center justify-center rounded-full bg-[#FC7A1B] px-3.5 xl:px-4 py-1.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition-colors hover:bg-[#E0660D]"
+                >
+                  Partner Portal
+                </a>
+              </>
             )}
 
             {data && <NotificationBell />}
@@ -85,13 +95,13 @@ export const Navbar = () => {
             <Link
               to="/cart"
               aria-label="Cart"
-              className="text-[#1f2937] hover:text-[#ff8c00] transition-colors relative"
-              activeProps={{ className: "text-[#ff8c00]" }}
+              className="text-[#1f2937] hover:text-[#2B49F8] transition-colors relative"
+              activeProps={{ className: "text-[#2B49F8]" }}
             >
               <div className="relative">
                 <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6" />
                 {totalCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-[#ff8c00] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
+                  <span className="absolute -top-1.5 -right-2 bg-[#FC7A1B] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
                     {totalCount}
                   </span>
                 )}
@@ -107,7 +117,7 @@ export const Navbar = () => {
                     setMobileMenuOpen(false);
                     setProfileMenuOpen(!profileMenuOpen);
                   }}
-                  className="text-[#1f2937] hover:text-[#ff8c00] hover:cursor-pointer transition-colors flex items-center"
+                  className="text-[#1f2937] hover:text-[#2B49F8] hover:cursor-pointer transition-colors flex items-center"
                 >
                   {data.user.image !== null &&
                   data.user.image !== undefined &&
@@ -120,19 +130,21 @@ export const Navbar = () => {
                   ) : (
                     <User
                       strokeWidth={1.5}
-                      className="h-6 w-6 sm:h-7 sm:w-7 text-[#1f2937] hover:text-[#ff8c00] transition-colors"
+                      className="h-6 w-6 sm:h-7 sm:w-7 text-[#1f2937] hover:text-[#2B49F8] transition-colors"
                     />
                   )}
                 </button>
 
-                {profileMenuOpen && (
-                  <ProfileMenu
-                    setProfileMenuOpen={() => {
-                      setProfileMenuOpen((prev) => !prev);
-                    }}
-                    data={data}
-                  />
-                )}
+                <AnimatePresence>
+                  {profileMenuOpen && (
+                    <ProfileMenu
+                      setProfileMenuOpen={() => {
+                        setProfileMenuOpen((prev) => !prev);
+                      }}
+                      data={data}
+                    />
+                  )}
+                </AnimatePresence>
               </div>
             )}
 
@@ -145,7 +157,7 @@ export const Navbar = () => {
                 setProfileMenuOpen(false);
                 setMobileMenuOpen((prev) => !prev);
               }}
-              className="lg:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#ff8c00]"
+              className="lg:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2B49F8]"
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -154,29 +166,53 @@ export const Navbar = () => {
       </nav>
 
       {/* Mobile Navigation Links Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1">
-          {NAV_LINKS.map((item) => {
-            const active = location.pathname === item.to;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                }}
-                className={`block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                  active
-                    ? "bg-orange-50 text-[#ff8c00]"
-                    : "text-slate-700 hover:bg-slate-50 hover:text-[#ff8c00]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden overflow-hidden border-t border-slate-100 bg-white"
+          >
+            <div className="px-4 py-3 space-y-1">
+              {NAV_LINKS.map((item) => {
+                const active = location.pathname === item.to;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                      active
+                        ? "bg-blue-50 text-[#2B49F8]"
+                        : "text-slate-700 hover:bg-slate-50 hover:text-[#2B49F8]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+
+              {!isPending && !data && (
+                <div className="pt-2 border-t border-slate-100">
+                  <a
+                    href={`${partnerUrl}/login`}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                    }}
+                    className="flex w-full items-center justify-center rounded-full bg-[#FC7A1B] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition-colors hover:bg-[#E0660D]"
+                  >
+                    Partner Portal
+                  </a>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {data && isDashboardPath(location.pathname) && <DashboardDesktopNav />}
     </header>

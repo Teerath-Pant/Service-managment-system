@@ -126,7 +126,7 @@ function CartPage() {
                 Your Cart
               </h1>
               {!isCartLoading && cart.totalCount > 0 && (
-                <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-[#e67300] ring-1 ring-orange-200/70">
+                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-[#1E37D4] ring-1 ring-blue-200/70">
                   {cart.totalCount}{" "}
                   {cart.totalCount === 1 ? "service" : "services"}
                 </span>
@@ -139,7 +139,7 @@ function CartPage() {
 
           <Link
             to="/services-page"
-            className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-orange-200 hover:text-[#ff8c00]"
+            className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-blue-200 hover:text-[#2B49F8]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Browse Services
@@ -148,7 +148,7 @@ function CartPage() {
 
         {isCartLoading && (
           <div className="flex items-center justify-center gap-2 rounded-3xl border border-slate-200/80 bg-white py-20 text-slate-400 shadow-sm">
-            <Loader2 size={20} className="animate-spin text-[#ff8c00]" />
+            <Loader2 size={20} className="animate-spin text-[#2B49F8]" />
             <span className="text-sm font-medium">Loading your cart...</span>
           </div>
         )}
@@ -300,7 +300,7 @@ function CartPage() {
                     handleCheckoutClick();
                   }}
                   disabled={!session}
-                  className="w-full flex items-center justify-center gap-2 bg-[#ff8c00] hover:bg-orange-600 text-white font-bold py-3.5 rounded-2xl shadow-md shadow-orange-500/15 transition-all active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 bg-[#2B49F8] hover:bg-blue-700 text-white font-bold py-3.5 rounded-2xl shadow-md shadow-blue-600/15 transition-all active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   Checkout Now
@@ -312,7 +312,7 @@ function CartPage() {
                     onClick={() => {
                       void handleLoginFirst();
                     }}
-                    className="w-full flex items-center justify-center gap-2 rounded-2xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/70 text-xs font-bold text-[#e67300] py-2.5 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 rounded-2xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/70 text-xs font-bold text-[#1E37D4] py-2.5 transition-colors cursor-pointer"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     Login first to checkout
@@ -326,7 +326,7 @@ function CartPage() {
                   <span>Verified OdyNow professionals only</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#ff8c00] shrink-0" />
+                  <Sparkles className="h-4 w-4 text-[#2B49F8] shrink-0" />
                   <span>Reschedule or manage easily from bookings</span>
                 </div>
               </div>

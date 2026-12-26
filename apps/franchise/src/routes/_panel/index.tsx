@@ -32,7 +32,7 @@ function FranchiseDashboardPage() {
             </Link>
             <Link
               to="/bookings"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#e67e00]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1E37D4]"
             >
               <CalendarDays className="h-3.5 w-3.5" />
               <span>Manage Bookings</span>

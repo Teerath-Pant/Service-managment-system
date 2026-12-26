@@ -2,6 +2,12 @@ import { rpc } from "@shared/lib/rpc";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Loader2 } from "lucide-react";
+import {
+  FadeIn,
+  HeroEntrance,
+  ScrollCard,
+  SplitTextHeading,
+} from "@/components/user/motion-primitives";
 
 export const Route = createFileRoute("/_user/html-sitemap")({
   component: HtmlSitemapPage,
@@ -67,18 +73,21 @@ function HtmlSitemapPage() {
   ).size;
 
   return (
-    <div className="min-h-screen bg-[#fffaf4] text-slate-900">
+    <div className="min-h-screen bg-[#f6f8ff] text-slate-900">
       {/* Header */}
-      <section className="border-b border-orange-100 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <section className="border-b border-blue-100 bg-white">
+        <HeroEntrance className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#e67300]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E37D4]">
                 Directory Index
               </p>
-              <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                OdyNow HTML Sitemap
-              </h1>
+              <SplitTextHeading
+                as="h1"
+                text="OdyNow HTML Sitemap"
+                highlightWords={["HTML", "Sitemap"]}
+                className="mt-2.5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"
+              />
               <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
                 Browse our active franchise cities and service categories. Pick
                 any city below to view available services and pricing.
@@ -97,7 +106,7 @@ function HtmlSitemapPage() {
                 </div>
                 <span className="h-8 w-px bg-slate-200" aria-hidden="true" />
                 <div>
-                  <p className="text-2xl font-extrabold tabular-nums text-[#e67300]">
+                  <p className="text-2xl font-extrabold tabular-nums text-[#1E37D4]">
                     {stateCount}
                   </p>
                   <p className="text-xs font-medium text-slate-500">
@@ -107,13 +116,13 @@ function HtmlSitemapPage() {
               </div>
             )}
           </div>
-        </div>
+        </HeroEntrance>
       </section>
 
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         {/* Operating Cities */}
-        <section>
-          <div className="border-b border-orange-100 pb-5">
+        <FadeIn>
+          <div className="border-b border-blue-100 pb-5">
             <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
               Operating Cities
               {!isLoading && !isError ? ` (${franchises.length})` : ""}
@@ -126,7 +135,7 @@ function HtmlSitemapPage() {
 
           {isLoading && (
             <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-14 text-sm text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin text-[#ff8c00]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#2B49F8]" />
               Loading franchise cities...
             </div>
           )}
@@ -141,7 +150,7 @@ function HtmlSitemapPage() {
                 onClick={() => {
                   void refetch();
                 }}
-                className="mt-3 text-xs font-semibold text-[#e67300] hover:underline cursor-pointer"
+                className="mt-3 text-xs font-semibold text-[#1E37D4] hover:underline cursor-pointer"
               >
                 Try again
               </button>
@@ -158,46 +167,52 @@ function HtmlSitemapPage() {
 
           {!isLoading && !isError && franchises.length > 0 && (
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {franchises.map((franchise) => (
-                <Link
+              {franchises.map((franchise, index) => (
+                <ScrollCard
                   key={franchise.id}
-                  to="/services-page"
-                  hash="all-services"
-                  className="group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 transition-colors hover:border-[#ff8c00]/70 hover:bg-[#fffcf7]"
+                  variant="pop"
+                  delay={(index % 4) * 0.06}
+                  className="h-full"
                 >
-                  <div>
-                    <h3 className="text-[15px] font-bold text-slate-900 group-hover:text-[#e67300]">
-                      {franchise.city}
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {franchise.state}
-                    </p>
-                    {franchise.service !== null && (
-                      <p className="mt-2.5 text-xs leading-5 text-slate-600">
-                        {franchise.service.name}
+                  <Link
+                    to="/services-page"
+                    hash="all-services"
+                    className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 transition-colors hover:border-[#2B49F8]/70 hover:bg-[#f4f7ff]"
+                  >
+                    <div>
+                      <h3 className="text-[15px] font-bold text-slate-900 group-hover:text-[#1E37D4]">
+                        {franchise.city}
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {franchise.state}
                       </p>
-                    )}
-                  </div>
+                      {franchise.service !== null && (
+                        <p className="mt-2.5 text-xs leading-5 text-slate-600">
+                          {franchise.service.name}
+                        </p>
+                      )}
+                    </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
-                    <span className="truncate text-slate-400">
-                      {franchise.postalCodes.length > 0
-                        ? `PIN ${franchise.postalCodes.join(", ")}`
-                        : franchise.name}
-                    </span>
-                    <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-[#e67300]">
-                      Services
-                      <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </Link>
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
+                      <span className="truncate text-slate-400">
+                        {franchise.postalCodes.length > 0
+                          ? `PIN ${franchise.postalCodes.join(", ")}`
+                          : franchise.name}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-[#1E37D4]">
+                        Services
+                        <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </Link>
+                </ScrollCard>
               ))}
             </div>
           )}
-        </section>
+        </FadeIn>
 
         {/* Home Service Categories */}
-        <section className="border-t border-orange-100 pt-10">
+        <FadeIn delay={0.08} className="border-t border-blue-100 pt-10">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
@@ -210,40 +225,45 @@ function HtmlSitemapPage() {
             <Link
               to="/services-page"
               hash="all-services"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#e67300] hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#1E37D4] hover:underline"
             >
               View all services
               <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICE_CATEGORIES.map((service) => (
-              <Link
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 overflow-x-clip">
+            {SERVICE_CATEGORIES.map((service, index) => (
+              <ScrollCard
                 key={service.id}
-                to="/services-page"
-                hash="all-services"
-                className="group flex items-center gap-3.5 rounded-xl border border-slate-200/90 bg-white p-3 transition-colors hover:border-[#ff8c00]/70 hover:bg-[#fffcf7]"
+                variant="slide-right"
+                delay={(index % 3) * 0.08}
               >
-                <img
-                  src={service.image}
-                  alt={service.name}
-                  loading="lazy"
-                  className="h-14 w-14 shrink-0 rounded-lg object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-bold text-slate-900 group-hover:text-[#e67300]">
-                    {service.name}
-                  </h3>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
-                    {service.description}
-                  </p>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-[#e67300]" />
-              </Link>
+                <Link
+                  to="/services-page"
+                  hash="all-services"
+                  className="group flex items-center gap-3.5 rounded-xl border border-slate-200/90 bg-white p-3 transition-colors hover:border-[#2B49F8]/70 hover:bg-[#f4f7ff]"
+                >
+                  <img
+                    src={service.image}
+                    alt={service.name}
+                    loading="lazy"
+                    className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-bold text-slate-900 group-hover:text-[#1E37D4]">
+                      {service.name}
+                    </h3>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                      {service.description}
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-[#1E37D4]" />
+                </Link>
+              </ScrollCard>
             ))}
           </div>
-        </section>
+        </FadeIn>
       </div>
     </div>
   );

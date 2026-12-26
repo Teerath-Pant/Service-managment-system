@@ -122,7 +122,7 @@ const PersonalDetailsCard = ({
             <button
               onClick={handleSave}
               disabled={updateMutation.isPending}
-              className="flex items-center gap-1 px-3 py-2 text-xs font-bold bg-orange-500 text-white hover:bg-orange-600 rounded-xl transition shadow-sm"
+              className="flex items-center gap-1 px-3 py-2 text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 rounded-xl transition shadow-sm"
             >
               <Save size={14} />{" "}
               {updateMutation.isPending ? "Saving..." : "Save"}
@@ -131,7 +131,7 @@ const PersonalDetailsCard = ({
         ) : (
           <button
             onClick={() => {setIsEditing(true)}}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-orange-50 text-orange-600 hover:bg-orange-100/80 rounded-xl transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100/80 rounded-xl transition-all"
           >
             <Edit2 size={14} /> <span className="hidden sm:inline">Edit Details</span>
           </button>
@@ -141,7 +141,7 @@ const PersonalDetailsCard = ({
       {/* Personal Details */}
       <div className="space-y-5">
         <h3 className="text-base font-bold text-slate-800 border-b border-slate-50 pb-3 flex items-center gap-2 max-w-[70%]">
-          <User size={18} className="text-[#ff8f00]" /> Personal Details
+          <User size={18} className="text-[#2B49F8]" /> Personal Details
         </h3>
 
         <div className="grid sm:grid-cols-2 gap-5">
@@ -198,7 +198,7 @@ const PersonalDetailsCard = ({
       {/* Professional */}
       <div className="space-y-5">
         <h3 className="text-base font-bold text-slate-800 border-b border-slate-50 pb-3 flex items-center gap-2">
-          <Briefcase size={18} className="text-[#ff8f00]" /> Professional
+          <Briefcase size={18} className="text-[#2B49F8]" /> Professional
           Experience
         </h3>
 
@@ -242,7 +242,7 @@ const inputClass = (hasError: boolean) =>
   `w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
     hasError
       ? "border-red-300 focus:border-red-500 focus:ring-red-500"
-      : "border-slate-200 focus:border-[#ff8f00]"
+      : "border-slate-200 focus:border-[#2B49F8]"
   }`;
 
 const ReadValue = ({ children }: { children: React.ReactNode }) => (

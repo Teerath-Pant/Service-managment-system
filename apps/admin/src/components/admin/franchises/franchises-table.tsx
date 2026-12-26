@@ -109,7 +109,7 @@ export default function FranchisesTable() {
             onClick={() => {
               setModalTarget("add");
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-[#e67e00]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#1E37D4]"
           >
             <Plus size={16} /> Add Franchise
           </button>
@@ -130,7 +130,7 @@ export default function FranchisesTable() {
               setPage(1);
             }}
             placeholder="Search by franchise name, city, state, or email..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -145,7 +145,7 @@ export default function FranchisesTable() {
               }}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
                 status === f.value
-                  ? "bg-[#ff8c00] text-white shadow-xs"
+                  ? "bg-[#2B49F8] text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -172,7 +172,7 @@ export default function FranchisesTable() {
               {query.isLoading && (
                 <tr>
                   <td colSpan={6} className="py-14 text-center text-slate-400">
-                    <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+                    <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
                     <span className="text-xs font-medium">
                       Loading franchises...
                     </span>
@@ -241,7 +241,7 @@ export default function FranchisesTable() {
                         {franchise.postalCodes.slice(0, 3).map((code) => (
                           <span
                             key={code}
-                            className="rounded-md bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-bold text-[#e67300]"
+                            className="rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-bold text-[#1E37D4]"
                           >
                             {code}
                           </span>

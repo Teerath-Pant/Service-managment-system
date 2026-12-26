@@ -16,7 +16,7 @@ import { ImageUploadField } from "@/components/shared/image-upload-field";
 import { PageHeader } from "@/components/shared/page-header";
 
 const fieldClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:outline-none";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:outline-none";
 const labelClass =
   "block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1";
 
@@ -198,7 +198,7 @@ function BannerFormModal({
             onChange={(e) => {
               setIsActive(e.target.checked);
             }}
-            className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+            className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
           />
           Active
         </label>
@@ -221,7 +221,7 @@ function BannerFormModal({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67300] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {isPending && <Loader2 size={13} className="animate-spin" />}
             <span>{isEdit ? "Save Changes" : "Create Banner"}</span>
@@ -278,7 +278,7 @@ export function FranchiseBannersView() {
             onClick={() => {
               setModalTarget("add");
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67300]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1E37D4]"
           >
             <Plus size={15} />
             <span>Add Banner</span>

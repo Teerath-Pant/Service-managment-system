@@ -18,7 +18,7 @@ function Login() {
           New here?{" "}
           <Link
             to="/signup"
-            className="font-semibold text-orange-600 hover:text-orange-700"
+            className="font-semibold text-blue-700 hover:text-blue-700"
           >
             Join as a partner
           </Link>

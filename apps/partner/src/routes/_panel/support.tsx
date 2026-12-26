@@ -23,7 +23,7 @@ import TicketJobPicker from "@/components/partner/ticket-job-picker";
 
 const PAGE_SIZE = 10;
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20";
 
 export const Route = createFileRoute("/_panel/support")({
   component: PartnerSupportPage,
@@ -140,7 +140,7 @@ function NewTicketDialog({
               subject.trim() === "" ||
               description.trim() === ""
             }
-            className="w-full rounded-xl bg-[#ff8c00] py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
+            className="w-full rounded-xl bg-[#2B49F8] py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {createMutation.isPending ? "Submitting..." : "Submit Ticket"}
           </button>
@@ -169,7 +169,7 @@ function PartnerSupportPage() {
         description="Get help with bookings, payouts, or KYC verification."
         badge={
           data !== undefined && (
-            <span className="rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300]">
+            <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1E37D4]">
               {data.total} {data.total === 1 ? "ticket" : "tickets"}
             </span>
           )
@@ -180,7 +180,7 @@ function PartnerSupportPage() {
             onClick={() => {
               setCreating(true);
             }}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e67e00] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1E37D4] active:scale-[0.98]"
           >
             <Plus size={15} />
             <span>New Ticket</span>
@@ -206,7 +206,7 @@ function PartnerSupportPage() {
               onClick={() => {
                 setCreating(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1E37D4]"
             >
               <Plus size={14} />
               <span>Create First Ticket</span>

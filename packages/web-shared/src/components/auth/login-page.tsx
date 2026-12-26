@@ -167,14 +167,14 @@ export default function LoginPage({
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 md:p-10">
       <div className="max-w-6xl w-full md:bg-white rounded-3xl md:shadow-xl overflow-hidden grid md:grid-cols-2 min-h-150 md:border border-slate-100">
         {/* LEFT SIDE: Hero Section / Branding Area */}
-        <div className="hidden relative bg-linear-to-br from-orange-600 to-amber-500 p-8 md:p-12 text-white md:flex flex-col justify-between overflow-hidden">
+        <div className="hidden relative bg-linear-to-br from-[#2B49F8] via-[#213CE0] to-[#162B9E] p-8 md:p-12 text-white md:flex flex-col justify-between overflow-hidden">
           {/* Background Decorative Circles */}
           <div className="absolute -top-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-xl" />
-          <div className="absolute -bottom-20 -right-20 w-60 h-60 bg-amber-400/20 rounded-full blur-2xl" />
+          <div className="absolute -bottom-20 -right-20 w-60 h-60 bg-[#FC7A1B]/25 rounded-full blur-2xl" />
 
           {/* Top Logo/Brand Name */}
           <div className="relative z-10">
-            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-orange-900/20">
+            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg shadow-blue-950/25">
               {homeTo === undefined ? (
                 <BrandLogo height={30} className="block" />
               ) : (
@@ -189,9 +189,9 @@ export default function LoginPage({
           <div className="relative z-10 my-auto py-8">
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight mb-4">
               {copy.title[0]} <br />
-              <span className="text-amber-100">{copy.title[1]}</span>
+              <span className="text-[#FFD2AD]">{copy.title[1]}</span>
             </h1>
-            <p className="text-orange-50/90 text-sm md:text-base max-w-sm mb-8">
+            <p className="text-blue-50/90 text-sm md:text-base max-w-sm mb-8">
               {copy.body}
             </p>
 
@@ -200,9 +200,9 @@ export default function LoginPage({
               {copy.features.map(({ icon: Icon, text }) => (
                 <div
                   key={text}
-                  className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-sm border border-white/10"
+                  className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-sm border border-white/15"
                 >
-                  <Icon className="w-5 h-5 text-amber-200" />
+                  <Icon className="w-5 h-5 text-[#FC7A1B]" />
                   <span className="text-sm font-medium">{text}</span>
                 </div>
               ))}
@@ -210,7 +210,7 @@ export default function LoginPage({
           </div>
 
           {/* Footer Note */}
-          <div className="relative z-10 text-xs text-orange-100/70">
+          <div className="relative z-10 text-xs text-blue-100/75">
             © 2026 OdyNow. All rights reserved.
           </div>
         </div>
@@ -230,7 +230,7 @@ export default function LoginPage({
             {homeTo !== undefined && (
               <Link
                 to={homeTo}
-                className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 transition-colors hover:text-orange-600"
+                className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 transition-colors hover:text-[#2B49F8]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to home
@@ -265,7 +265,7 @@ export default function LoginPage({
                     handleOnChange({ key: "email", value: e.target.value });
                   }}
                   placeholder="name@example.com"
-                  className={`w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm ${
+                  className={`w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2B49F8] focus:bg-white transition-all text-sm ${
                     errors.email ? "border-red-500" : "border-slate-200"
                   }`}
                 />
@@ -287,7 +287,7 @@ export default function LoginPage({
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors"
+                    className="text-xs font-semibold text-[#2B49F8] hover:text-[#1E37D4] transition-colors"
                   >
                     Forgot password?
                   </Link>
@@ -299,7 +299,7 @@ export default function LoginPage({
                     handleOnChange({ key: "password", value: e.target.value });
                   }}
                   placeholder="••••••••"
-                  className={`w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm ${
+                  className={`w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2B49F8] focus:bg-white transition-all text-sm ${
                     errors.password ? "border-red-500" : "border-slate-200"
                   }`}
                 />
@@ -313,7 +313,7 @@ export default function LoginPage({
               {/* Sign In Button */}
               <button
                 type="submit"
-                className="w-full py-3 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-linear-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-all transform active:scale-[0.98] cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl shadow-md shadow-blue-600/20 text-sm font-bold text-white bg-linear-to-r from-[#2B49F8] to-[#1E37D4] hover:from-[#233FE0] hover:to-[#182EB8] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2B49F8] transition-all transform active:scale-[0.98] cursor-pointer"
               >
                 Sign In
               </button>

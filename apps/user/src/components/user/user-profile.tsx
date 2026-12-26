@@ -107,7 +107,7 @@ const UserProfile = () => {
   if (isLoading) {
     return (
       <div className="min-h-[70vh] bg-slate-50/70 flex items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-200 border-t-[#ff8c00]" />
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-200 border-t-[#2B49F8]" />
       </div>
     );
   }
@@ -160,13 +160,13 @@ const UserProfile = () => {
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Hero Profile Banner */}
         <section className="relative overflow-hidden rounded-3xl bg-[#111820] p-6 sm:p-8 text-white shadow-xl">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#ff8c00]/20 blur-3xl" />
-          <div className="pointer-events-none absolute -left-16 -bottom-24 h-56 w-56 rounded-full bg-orange-400/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#2B49F8]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -bottom-24 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl" />
 
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
               <div className="relative shrink-0">
-                <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#ff8c00] to-[#e67300] text-white ring-4 ring-white/10 shadow-lg">
+                <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#2B49F8] to-[#1E37D4] text-white ring-4 ring-white/10 shadow-lg">
                   {avatarContent}
                 </div>
                 <span
@@ -202,7 +202,7 @@ const UserProfile = () => {
                     userEmail !== undefined &&
                     userEmail !== "" && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-xs font-medium text-slate-200 ring-1 ring-white/10">
-                        <Mail size={12} className="text-[#ff8c00]" />
+                        <Mail size={12} className="text-[#2B49F8]" />
                         {userEmail}
                       </span>
                     )}
@@ -210,7 +210,7 @@ const UserProfile = () => {
                     userPhone !== undefined &&
                     userPhone !== "" && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-xs font-medium text-slate-200 ring-1 ring-white/10">
-                        <Phone size={12} className="text-[#ff8c00]" />
+                        <Phone size={12} className="text-[#2B49F8]" />
                         {userPhone}
                       </span>
                     )}
@@ -233,7 +233,7 @@ const UserProfile = () => {
                     type="button"
                     onClick={handleSave}
                     disabled={updateProfileMutation.isPending}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-[#e67300] active:scale-[0.98] disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2B49F8] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-[#1E37D4] active:scale-[0.98] disabled:opacity-50"
                   >
                     <Save size={16} />
                     {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
@@ -245,7 +245,7 @@ const UserProfile = () => {
                   onClick={() => {
                     setIsEditing(true);
                   }}
-                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-[#e67300] active:scale-[0.98]"
+                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-[#2B49F8] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-[#1E37D4] active:scale-[0.98]"
                 >
                   <PenLine size={15} /> Edit Profile
                 </button>
@@ -259,7 +259,7 @@ const UserProfile = () => {
           {/* Personal Information Card */}
           <div className="lg:col-span-2 rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-xs space-y-5">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100">
                 <UserCircle2 size={20} />
               </div>
               <div>
@@ -275,7 +275,7 @@ const UserProfile = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 space-y-2">
                 <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <User size={13} className="text-[#ff8c00]" /> Gender
+                  <User size={13} className="text-[#2B49F8]" /> Gender
                 </span>
                 {isEditing ? (
                   <select
@@ -290,7 +290,7 @@ const UserProfile = () => {
                         setGender(value);
                       }
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#ff8c00] focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/20"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#2B49F8] focus:outline-none focus:ring-2 focus:ring-[#2B49F8]/20"
                   >
                     <option value="">Select Gender</option>
                     <option value="male">Male</option>
@@ -307,7 +307,7 @@ const UserProfile = () => {
 
               <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 space-y-2">
                 <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <Calendar size={13} className="text-[#ff8c00]" /> Date of Birth
+                  <Calendar size={13} className="text-[#2B49F8]" /> Date of Birth
                 </span>
                 {isEditing ? (
                   <input
@@ -316,7 +316,7 @@ const UserProfile = () => {
                     onChange={(e) => {
                       setDob(e.target.value);
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#ff8c00] focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/20"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#2B49F8] focus:outline-none focus:ring-2 focus:ring-[#2B49F8]/20"
                   />
                 ) : (
                   <p className="text-base font-bold text-slate-800">
@@ -341,7 +341,7 @@ const UserProfile = () => {
               </h3>
 
               <div className="flex items-center gap-3 rounded-2xl bg-slate-50/80 p-3.5 border border-slate-100">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#ff8c00] shadow-2xs ring-1 ring-slate-200/70">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2B49F8] shadow-2xs ring-1 ring-slate-200/70">
                   <Calendar size={16} />
                 </div>
                 <div>
@@ -382,29 +382,29 @@ const UserProfile = () => {
             <div className="grid grid-cols-2 gap-3">
               <Link
                 to="/booking"
-                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-orange-200 hover:bg-orange-50/40"
+                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-blue-200 hover:bg-blue-50/40"
               >
                 <div className="space-y-1">
-                  <CalendarCheck size={18} className="text-[#ff8c00]" />
+                  <CalendarCheck size={18} className="text-[#2B49F8]" />
                   <p className="text-xs font-bold text-slate-800">Bookings</p>
                 </div>
                 <ArrowRight
                   size={14}
-                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                 />
               </Link>
 
               <Link
                 to="/wallet"
-                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-orange-200 hover:bg-orange-50/40"
+                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-blue-200 hover:bg-blue-50/40"
               >
                 <div className="space-y-1">
-                  <Wallet size={18} className="text-[#ff8c00]" />
+                  <Wallet size={18} className="text-[#2B49F8]" />
                   <p className="text-xs font-bold text-slate-800">My Wallet</p>
                 </div>
                 <ArrowRight
                   size={14}
-                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                 />
               </Link>
             </div>

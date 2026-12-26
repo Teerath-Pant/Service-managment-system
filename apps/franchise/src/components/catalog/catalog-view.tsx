@@ -69,7 +69,7 @@ function useListView<T>(items: readonly T[], textOf: (item: T) => string): ListV
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20";
+  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20";
 const labelClass = "mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -85,7 +85,7 @@ const SubmitButton = ({ busy, label }: { busy: boolean; label: string }) => (
   <button
     type="submit"
     disabled={busy}
-    className="w-full rounded-xl bg-[#ff8c00] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#e67300] disabled:opacity-50"
+    className="w-full rounded-xl bg-[#2B49F8] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1E37D4] disabled:opacity-50"
   >
     {busy ? "Saving…" : label}
   </button>
@@ -96,7 +96,7 @@ const SubmitButton = ({ busy, label }: { busy: boolean; label: string }) => (
 const OwnerBadge = ({ own }: { own: boolean }) => (
   <span
     className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-      own ? "bg-orange-50 text-[#e67300]" : "bg-slate-100 text-slate-500"
+      own ? "bg-blue-50 text-[#1E37D4]" : "bg-slate-100 text-slate-500"
     }`}
   >
     {own ? "Yours" : "Platform"}
@@ -476,7 +476,7 @@ function Section({
         <button
           type="button"
           onClick={onAdd}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#e67300]"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1E37D4]"
         >
           <Plus size={14} /> Add
         </button>
@@ -491,7 +491,7 @@ function Section({
               onChange={(e) => { view.setQuery(e.target.value); }}
               placeholder={`Search ${title.toLowerCase()}…`}
               aria-label={`Search ${title.toLowerCase()}`}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
           </label>
         </div>
@@ -676,7 +676,7 @@ export function CatalogView() {
             }}
             className={`rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
               tab === t.id
-                ? "bg-orange-50 text-[#e67300] ring-1 ring-orange-200/70"
+                ? "bg-blue-50 text-[#1E37D4] ring-1 ring-blue-200/70"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >

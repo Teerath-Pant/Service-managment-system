@@ -84,7 +84,7 @@ const ReviewForm = ({ bookingId, onSuccess, onCancel }: ReviewFormProps) => {
             setReviewText(e.target.value);
           }}
           placeholder="How was the service?"
-          className="w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f00]"
+          className="w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2B49F8]"
         />
       </div>
 
@@ -111,7 +111,7 @@ const ReviewForm = ({ bookingId, onSuccess, onCancel }: ReviewFormProps) => {
               </button>
             </div>
           ))}
-          <label className="w-16 h-16 flex items-center justify-center border-2 border-dashed border-slate-200 rounded-lg cursor-pointer hover:border-[#ff8f00] transition">
+          <label className="w-16 h-16 flex items-center justify-center border-2 border-dashed border-slate-200 rounded-lg cursor-pointer hover:border-[#2B49F8] transition">
             <ImagePlus size={18} className="text-slate-400" />
             <input
               type="file"
@@ -142,7 +142,7 @@ const ReviewForm = ({ bookingId, onSuccess, onCancel }: ReviewFormProps) => {
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="flex-1 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
+          className="flex-1 bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
         >
           {createMutation.isPending ? "Submitting..." : "Submit Review"}
         </button>

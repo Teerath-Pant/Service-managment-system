@@ -32,7 +32,7 @@ import type {
 type SettingsTab = "profile" | "account";
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20";
+  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20";
 
 export function SettingsView() {
   const navigate = useNavigate();
@@ -141,7 +141,7 @@ export function SettingsView() {
       />
 
       {loadedProfile && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200/70 bg-orange-50/50 px-5 py-3.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200/70 bg-blue-50/50 px-5 py-3.5 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-extrabold text-slate-900">
               {loadedProfile.name}
@@ -169,7 +169,7 @@ export function SettingsView() {
           }}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
             tab === "profile"
-              ? "bg-orange-50 text-[#e67300] ring-1 ring-orange-200"
+              ? "bg-blue-50 text-[#1E37D4] ring-1 ring-blue-200"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -183,7 +183,7 @@ export function SettingsView() {
           }}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
             tab === "account"
-              ? "bg-orange-50 text-[#e67300] ring-1 ring-orange-200"
+              ? "bg-blue-50 text-[#1E37D4] ring-1 ring-blue-200"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -202,7 +202,7 @@ export function SettingsView() {
         >
           {profileQuery.isLoading ? (
             <div className="flex items-center justify-center py-12 text-xs font-medium text-slate-400">
-              <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#ff8c00]" />
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#2B49F8]" />
               Loading franchise profile...
             </div>
           ) : (
@@ -368,7 +368,7 @@ export function SettingsView() {
                     {loadedProfile.postalCodes.map((code) => (
                       <span
                         key={code}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50/80 px-3 py-1 font-mono text-xs font-bold text-[#e67300]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 font-mono text-xs font-bold text-[#1E37D4]"
                       >
                         <MapPin size={12} />
                         <span>{code}</span>
@@ -382,7 +382,7 @@ export function SettingsView() {
                 <button
                   type="submit"
                   disabled={updateProfileMutation.isPending}
-                  className="rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#e67e00] disabled:opacity-60"
+                  className="rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1E37D4] disabled:opacity-60"
                 >
                   {updateProfileMutation.isPending
                     ? "Saving Profile…"
@@ -490,7 +490,7 @@ export function SettingsView() {
             <button
               type="submit"
               disabled={changePasswordMutation.isPending}
-              className="rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#e67e00] disabled:opacity-60"
+              className="rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4] disabled:opacity-60"
             >
               {changePasswordMutation.isPending
                 ? "Updating…"

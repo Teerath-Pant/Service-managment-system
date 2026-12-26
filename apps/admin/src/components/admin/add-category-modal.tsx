@@ -210,7 +210,7 @@ const AddCategoryModal = ({ initialData, onClose }: AddCategoryModalProps) => {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
+          className="w-full bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
         >
           {/* {isPending
             ? "Saving..."
@@ -229,7 +229,7 @@ export const inputClass = (hasError: boolean) =>
   `w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-xl border focus:outline-none transition-all ${
     hasError
       ? "border-red-300 focus:border-red-500"
-      : "border-slate-200 focus:border-[#ff8f00]"
+      : "border-slate-200 focus:border-[#2B49F8]"
   }`;
 
 export const ErrorText = ({ children }: { children: React.ReactNode }) => (

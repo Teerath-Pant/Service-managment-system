@@ -91,7 +91,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
     .toUpperCase();
 
   return (
-    <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_8px_30px_-12px_rgba(15,23,42,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-orange-300/80 hover:shadow-[0_22px_45px_-15px_rgba(249,115,22,0.18)]">
+    <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_8px_30px_-12px_rgba(15,23,42,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-blue-300/80 hover:shadow-[0_22px_45px_-15px_rgba(249,115,22,0.18)]">
       {/* Dark Premium Hero Band */}
       <div
         className={`relative overflow-hidden bg-linear-to-br px-5 pt-5 pb-5 text-white ${getHeroBackdrop(isCompleted, isCancelled, isRejectedOrExpired)}`}
@@ -99,7 +99,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full blur-2xl ${
-            isCompleted ? "bg-emerald-500/25" : "bg-[#ff8c00]/25"
+            isCompleted ? "bg-emerald-500/25" : "bg-[#2B49F8]/25"
           }`}
         />
         <Sparkles
@@ -113,7 +113,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-bold tracking-wide text-slate-200 backdrop-blur-xs">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                isCompleted ? "bg-emerald-400" : "bg-[#ff8c00]"
+                isCompleted ? "bg-emerald-400" : "bg-[#2B49F8]"
               }`}
             />
             #{assignment.booking.bookingNumber}
@@ -132,7 +132,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
 
         <div className="relative z-10 mt-4 flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-orange-300/90">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300/90">
               Service Package
             </p>
             <h3 className="mt-1 truncate text-xl font-extrabold capitalize tracking-tight text-white">
@@ -157,13 +157,13 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
       <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
         <div className="space-y-4">
           {/* Visit Time & Assigned Timeline */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-orange-100/90 bg-linear-to-r from-orange-50/80 to-amber-50/40 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-100/90 bg-linear-to-r from-blue-50/80 to-amber-50/40 px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#ff8c00] shadow-xs ring-1 ring-orange-200/70">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2B49F8] shadow-xs ring-1 ring-blue-200/70">
                 <CalendarClock size={17} strokeWidth={2.2} />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#e67300]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#1E37D4]">
                   Scheduled Visit
                 </p>
                 <p className="text-xs font-extrabold text-slate-900">
@@ -184,7 +184,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
           {/* Customer & Location */}
           <div className="flex items-start justify-between gap-3 px-1">
             <div className="flex min-w-0 items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-orange-500 to-amber-500 text-xs font-extrabold text-white shadow-xs">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-600 to-amber-500 text-xs font-extrabold text-white shadow-xs">
                 {customerInitial === "" ? "C" : customerInitial}
               </div>
               <div className="min-w-0">
@@ -224,7 +224,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
             <div className="flex items-start gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-3">
               <MessageSquareWarning
                 size={15}
-                className="mt-0.5 shrink-0 text-[#ff8c00]"
+                className="mt-0.5 shrink-0 text-[#2B49F8]"
               />
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -291,7 +291,7 @@ const AssignmentCard = ({ assignment, onManage }: AssignmentCardProps) => {
                 className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold text-white shadow-md transition-all active:scale-[0.99] ${
                   isCompleted
                     ? "bg-linear-to-r from-emerald-600 to-teal-600 shadow-emerald-600/20 hover:from-emerald-700 hover:to-teal-700"
-                    : "bg-linear-to-r from-[#ff8f00] to-[#ff6d00] shadow-orange-500/25 hover:from-[#e68000] hover:to-[#e65c00]"
+                    : "bg-linear-to-r from-[#2B49F8] to-[#ff6d00] shadow-blue-600/25 hover:from-[#1E37D4] hover:to-[#e65c00]"
                 }`}
               >
                 {isCompleted ? (

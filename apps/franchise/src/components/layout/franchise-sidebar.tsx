@@ -29,7 +29,7 @@ const navLinkBase =
 const navInactive =
   "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900";
 const navActive =
-  "bg-orange-50/90 text-[#e67300] ring-1 ring-orange-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
+  "bg-blue-50/90 text-[#1E37D4] ring-1 ring-blue-200/70 shadow-[0_1px_2px_rgba(249,115,22,0.08)]";
 
 const NAV_GROUPS = [
   {

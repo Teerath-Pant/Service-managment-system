@@ -45,7 +45,7 @@ export function StaffRecentSupport() {
         </div>
         <Link
           to="/support"
-          className="inline-flex items-center gap-1 rounded-xl bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-[#ff8c00] hover:text-white"
+          className="inline-flex items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition-colors hover:bg-[#2B49F8] hover:text-white"
         >
           <span>Open Helpdesk</span>
           <ArrowRight size={13} />

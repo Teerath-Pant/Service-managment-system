@@ -115,7 +115,7 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
         description="Manage sub-categories and drill down into sellable service packages."
         breadcrumb={
           <>
-            <Link to="/categories" className="hover:text-[#ff8c00]">
+            <Link to="/categories" className="hover:text-[#2B49F8]">
               Categories
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
               setEditing(null);
               setShowModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e67e00] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1E37D4] active:scale-[0.98]"
           >
             <Plus size={14} className="stroke-[2.5]" />
             <span>Add Sub-Category</span>
@@ -238,7 +238,7 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
                             setEditing(sub);
                             setShowModal(true);
                           }}
-                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-orange-50 hover:text-[#ff8c00]"
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-blue-50 hover:text-[#2B49F8]"
                         >
                           <Edit2 size={14} className="stroke-[2.2]" />
                         </button>
@@ -256,7 +256,7 @@ const SubcategoriesTable = ({ categoryId }: SubcategoriesTableProps) => {
                         <Link
                           to="/subcategory/$id"
                           params={{ id: sub.id }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-orange-100"
+                          className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition-colors hover:bg-blue-100"
                         >
                           <span>Packages</span>
                           <ChevronRight size={13} className="stroke-[2.5]" />

@@ -232,7 +232,7 @@ const BookingDetailsModal = ({
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                         paidPayment === undefined
-                          ? "bg-orange-50 text-[#ff8c00]"
+                          ? "bg-blue-50 text-[#2B49F8]"
                           : "bg-emerald-50 text-emerald-600"
                       }`}
                     >
@@ -261,7 +261,7 @@ const BookingDetailsModal = ({
                       onClick={() => {
                         payMutation.mutate({ bookingId: booking.id });
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1E37D4] disabled:opacity-50"
                     >
                       {payMutation.isPending && (
                         <Loader2 size={13} className="animate-spin" />

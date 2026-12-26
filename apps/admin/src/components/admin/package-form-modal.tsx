@@ -423,7 +423,7 @@ export const PackageEditor = ({
           type="button"
           onClick={submit}
           disabled={isPending}
-          className="flex-1 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
+          className="flex-1 bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
         >
           {submitLabel}
         </button>
@@ -437,9 +437,9 @@ const labelClass =
 const sectionLabelClass =
   "text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5";
 const smallInputClass =
-  "text-sm font-medium bg-slate-50/50 px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f00]";
+  "text-sm font-medium bg-slate-50/50 px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2B49F8]";
 const addButtonClass =
-  "flex items-center gap-1 bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold px-4 rounded-xl text-sm transition";
+  "flex items-center gap-1 bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-bold px-4 rounded-xl text-sm transition";
 
 // Enter runs the given action instead of submitting a surrounding form.
 const onEnter =
@@ -495,7 +495,7 @@ const DraftFeaturesField = ({
   return (
     <div className="space-y-2 border-t border-slate-100 pt-4">
       <p className={sectionLabelClass}>
-        <ListPlus size={14} className="text-[#ff8f00]" /> Features (optional)
+        <ListPlus size={14} className="text-[#2B49F8]" /> Features (optional)
       </p>
       <div className="flex gap-2">
         <input
@@ -577,7 +577,7 @@ const DraftAddonsField = ({
   return (
     <div className="space-y-2 border-t border-slate-100 pt-4">
       <p className={sectionLabelClass}>
-        <PackagePlus size={14} className="text-[#ff8f00]" /> Addons (optional)
+        <PackagePlus size={14} className="text-[#2B49F8]" /> Addons (optional)
       </p>
       <div className="flex gap-2">
         <input

@@ -60,7 +60,7 @@ function NotificationsPage() {
         icon={Bell}
         badge={
           unreadCount > 0 ? (
-            <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-[#e67300] ring-1 ring-orange-200/70">
+            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-[#1E37D4] ring-1 ring-blue-200/70">
               {unreadCount} unread
             </span>
           ) : undefined
@@ -73,7 +73,7 @@ function NotificationsPage() {
               onClick={() => {
                 markAllReadMutation.mutate();
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:border-orange-200 hover:text-[#ff8c00] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:border-blue-200 hover:text-[#2B49F8] disabled:opacity-50"
             >
               <CheckCheck size={14} /> Mark All Read
             </button>
@@ -84,7 +84,7 @@ function NotificationsPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         {listQuery.isLoading && (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400">
-            <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+            <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
             <span className="text-xs font-medium">
               Loading notifications...
             </span>
@@ -101,13 +101,13 @@ function NotificationsPage() {
               <div
                 key={item.id}
                 className={`flex items-start justify-between gap-4 px-6 py-4 transition-colors ${
-                  item.isRead ? "bg-white" : "bg-orange-50/40"
+                  item.isRead ? "bg-white" : "bg-blue-50/40"
                 }`}
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
                     {!item.isRead && (
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#ff8c00]" />
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#2B49F8]" />
                     )}
                     <p className="text-sm font-bold text-slate-900">
                       {item.title}
@@ -130,7 +130,7 @@ function NotificationsPage() {
                     onClick={() => {
                       markReadMutation.mutate({ id: item.id });
                     }}
-                    className="shrink-0 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#ff8c00] ring-1 ring-orange-200 transition hover:bg-orange-50"
+                    className="shrink-0 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#2B49F8] ring-1 ring-blue-200 transition hover:bg-blue-50"
                   >
                     Mark Read
                   </button>
