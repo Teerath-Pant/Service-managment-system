@@ -78,7 +78,7 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
     <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <ListPlus size={18} className="text-[#ff8c00]" /> Features
+          <ListPlus size={18} className="text-[#2B49F8]" /> Features
         </h3>
         {data !== undefined && (
           <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
@@ -94,7 +94,7 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
             setTitle(e.target.value);
           }}
           placeholder="Feature title"
-          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#2B49F8] focus:bg-white focus:outline-none"
         />
         <input
           type="number"
@@ -103,14 +103,14 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
             setDisplayOrder(Number(e.target.value));
           }}
           placeholder="Order"
-          className="w-20 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+          className="w-20 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium focus:border-[#2B49F8] focus:bg-white focus:outline-none"
         />
         <button
           type="button"
           aria-label="Add feature"
           onClick={handleSubmit}
           disabled={addMutation.isPending}
-          className="flex items-center gap-1 rounded-xl bg-[#ff8c00] px-4 text-sm font-bold text-white transition hover:bg-[#e67e00] disabled:opacity-50"
+          className="flex items-center gap-1 rounded-xl bg-[#2B49F8] px-4 text-sm font-bold text-white transition hover:bg-[#1E37D4] disabled:opacity-50"
         >
           <Plus size={15} />
         </button>
@@ -136,7 +136,7 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
                     onChange={(e) => {
                       setEditTitle(e.target.value);
                     }}
-                    className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium focus:border-[#ff8c00] focus:outline-none"
+                    className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium focus:border-[#2B49F8] focus:outline-none"
                   />
                   <input
                     type="number"
@@ -144,7 +144,7 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
                     onChange={(e) => {
                       setEditOrder(Number(e.target.value));
                     }}
-                    className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium focus:border-[#ff8c00] focus:outline-none"
+                    className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium focus:border-[#2B49F8] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -188,7 +188,7 @@ const PackageFeaturesSection = ({ packageId }: PackageFeaturesSectionProps) => {
                       setEditTitle(feature.title);
                       setEditOrder(feature.displayOrder);
                     }}
-                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-orange-50 hover:text-[#ff8c00]"
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-blue-50 hover:text-[#2B49F8]"
                   >
                     <Edit2 size={13} />
                   </button>

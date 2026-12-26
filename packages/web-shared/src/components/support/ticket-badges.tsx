@@ -10,7 +10,7 @@ const statusStyle: Record<TicketStatus, string> = {
 const priorityStyle: Record<TicketPriority, string> = {
   low: "bg-slate-100 text-slate-500",
   medium: "bg-sky-50 text-sky-700",
-  high: "bg-orange-50 text-orange-700",
+  high: "bg-blue-50 text-blue-700",
   urgent: "bg-red-50 text-red-700",
 };
 

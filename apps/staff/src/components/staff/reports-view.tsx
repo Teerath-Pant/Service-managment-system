@@ -201,7 +201,7 @@ export function StaffReportsView() {
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <Briefcase className="h-4.5 w-4.5 text-[#ff8c00]" />
+            <Briefcase className="h-4.5 w-4.5 text-[#2B49F8]" />
             <div>
               <h2 className="text-sm font-bold text-slate-900">
                 Top Partners (Recent Completed Jobs)
@@ -215,7 +215,7 @@ export function StaffReportsView() {
         </div>
         {leaderboardQuery.isLoading && (
           <div className="flex justify-center py-10 text-slate-400">
-            <Loader2 className="h-5 w-5 animate-spin text-[#ff8c00]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#2B49F8]" />
           </div>
         )}
         {!leaderboardQuery.isLoading && topPartners.length === 0 && (
@@ -231,7 +231,7 @@ export function StaffReportsView() {
                 className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 text-xs font-extrabold text-[#e67300]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-xs font-extrabold text-[#1E37D4]">
                     #{index + 1}
                   </span>
                   <div>
@@ -280,14 +280,14 @@ export function StaffReportsView() {
                 setPage(1);
               }}
               placeholder="Search booking, customer, partner…"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
 
         {transactionsQuery.isLoading && (
           <div className="flex justify-center py-12 text-slate-400">
-            <Loader2 className="h-5 w-5 animate-spin text-[#ff8c00]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#2B49F8]" />
           </div>
         )}
         {!transactionsQuery.isLoading && txItems.length === 0 && (

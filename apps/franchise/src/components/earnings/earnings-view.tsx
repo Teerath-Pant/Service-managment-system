@@ -37,7 +37,7 @@ function formatMoney(value: string | undefined): string {
 }
 
 const inputClass =
-  "rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none";
+  "rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none";
 
 function WithdrawCard({
   available,
@@ -98,7 +98,7 @@ function WithdrawCard({
           onClick={() => {
             withdraw.mutate({ amount: amount.trim() });
           }}
-          className="rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67e00] disabled:opacity-50"
+          className="rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4] disabled:opacity-50"
         >
           {withdraw.isPending ? "Requesting…" : "Request withdrawal"}
         </button>
@@ -260,7 +260,7 @@ export function EarningsView() {
               }}
               className={`rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
                 tab === key
-                  ? "bg-orange-50 text-[#e67300] ring-1 ring-orange-200"
+                  ? "bg-blue-50 text-[#1E37D4] ring-1 ring-blue-200"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >

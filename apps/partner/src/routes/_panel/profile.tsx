@@ -25,7 +25,7 @@ function PartnerProfilePage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-24 text-slate-400">
-        <Loader2 className="h-7 w-7 animate-spin text-[#ff8c00]" />
+        <Loader2 className="h-7 w-7 animate-spin text-[#2B49F8]" />
         <p className="text-xs font-bold uppercase tracking-wider">
           Loading partner workspace…
         </p>

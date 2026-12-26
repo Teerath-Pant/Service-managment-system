@@ -309,7 +309,7 @@ export function CreateCouponForm({ onSuccess }: { onSuccess: () => void }) {
         <Button
           type="submit"
           disabled={createMutation.isPending}
-          className="h-10 gap-1.5 rounded-xl bg-[#ff8c00] px-5 text-xs font-bold text-white hover:bg-[#e67e00]"
+          className="h-10 gap-1.5 rounded-xl bg-[#2B49F8] px-5 text-xs font-bold text-white hover:bg-[#1E37D4]"
         >
           <Plus size={14} />
           {createMutation.isPending ? "Creating..." : "Create Coupon"}

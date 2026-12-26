@@ -48,7 +48,7 @@ const WalletPage = () => {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e67300] ring-1 ring-orange-200/70">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1E37D4] ring-1 ring-blue-200/70">
               <Wallet size={12} /> OdyNow Credits
             </span>
             <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
@@ -61,7 +61,7 @@ const WalletPage = () => {
 
           <Link
             to="/booking"
-            className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-orange-200 hover:text-[#ff8c00]"
+            className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-blue-200 hover:text-[#2B49F8]"
           >
             <CalendarCheck size={14} /> View My Bookings
           </Link>
@@ -70,15 +70,15 @@ const WalletPage = () => {
         {/* Balance Hero + Info Card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="relative overflow-hidden rounded-3xl bg-[#111820] p-6 sm:p-8 text-white shadow-xl lg:col-span-7 flex flex-col justify-between">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#ff8c00]/25 blur-3xl" />
-            <div className="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-orange-400/15 blur-3xl" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#2B49F8]/25 blur-3xl" />
+            <div className="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-blue-400/15 blur-3xl" />
 
             <div className="relative flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">
-                <Wallet size={14} className="text-[#ff8c00]" />
+                <Wallet size={14} className="text-[#2B49F8]" />
                 Available balance
               </span>
-              <span className="rounded-full bg-orange-500/15 px-3 py-1 text-[11px] font-semibold text-orange-300 ring-1 ring-orange-400/25">
+              <span className="rounded-full bg-blue-600/15 px-3 py-1 text-[11px] font-semibold text-blue-300 ring-1 ring-blue-400/25">
                 Service Credit Only
               </span>
             </div>
@@ -100,7 +100,7 @@ const WalletPage = () => {
               <Link
                 to="/service"
                 search={{ city: "rudrapur" }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff8c00] to-[#e67300] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:brightness-105 active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2B49F8] to-[#1E37D4] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-600/20 transition hover:brightness-105 active:scale-[0.98]"
               >
                 Book a Service <ArrowRight size={14} />
               </Link>
@@ -128,7 +128,7 @@ const WalletPage = () => {
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100">
                   <Sparkles size={15} />
                 </span>
                 <div>
@@ -178,14 +178,14 @@ const WalletPage = () => {
 
           {isLoading && (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-400">
-              <Loader2 size={22} className="animate-spin text-[#ff8c00]" />
+              <Loader2 size={22} className="animate-spin text-[#2B49F8]" />
               <span className="text-xs font-medium">Loading transactions...</span>
             </div>
           )}
 
           {!isLoading && items.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100">
                 <Wallet size={22} />
               </div>
               <p className="text-sm font-bold text-slate-800">

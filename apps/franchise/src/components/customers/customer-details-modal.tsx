@@ -74,7 +74,7 @@ export function CustomerDetailsModal({
                 <p className="text-[10px] font-semibold uppercase text-slate-400">
                   Total Spent
                 </p>
-                <p className="font-extrabold text-[#e67300]">
+                <p className="font-extrabold text-[#1E37D4]">
                   ₹{activeCustomer.totalSpent}
                 </p>
               </div>

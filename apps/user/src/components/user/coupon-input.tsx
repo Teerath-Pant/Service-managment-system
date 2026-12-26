@@ -106,13 +106,13 @@ const CouponInput = ({
               setError("");
             }}
             placeholder="Enter coupon code"
-            className="w-full text-sm font-medium bg-slate-50/50 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8c00]"
+            className="w-full text-sm font-medium bg-slate-50/50 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2B49F8]"
           />
         </div>
         <button
           onClick={handleApply}
           disabled={validateMutation.isPending}
-          className="bg-[#ff8c00] hover:bg-orange-600 text-white font-bold px-5 rounded-xl text-sm transition disabled:opacity-50"
+          className="bg-[#2B49F8] hover:bg-blue-700 text-white font-bold px-5 rounded-xl text-sm transition disabled:opacity-50"
         >
           {validateMutation.isPending ? "..." : "Apply"}
         </button>

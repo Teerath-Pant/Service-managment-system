@@ -207,7 +207,7 @@ export function PartnerDetailsModal({
                   onClose();
                   onEdit(activePartner);
                 }}
-                className="rounded-xl bg-[#ff8c00] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#e67e00]"
+                className="rounded-xl bg-[#2B49F8] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#1E37D4]"
               >
                 Edit Partner
               </button>
@@ -226,7 +226,7 @@ export function PartnerDetailsModal({
               }}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
                 tab === item.id
-                  ? "bg-orange-50 text-[#e67300] ring-1 ring-orange-200"
+                  ? "bg-blue-50 text-[#1E37D4] ring-1 ring-blue-200"
                   : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
               }`}
             >
@@ -390,7 +390,7 @@ export function PartnerDetailsModal({
                 onChange={(e) => {
                   setServiceIdInput(e.target.value);
                 }}
-                className="min-w-48 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-orange-500 focus:outline-none"
+                className="min-w-48 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none"
               >
                 <option value="">Choose a service to assign…</option>
                 {packages?.items.map((pkg) => (
@@ -410,7 +410,7 @@ export function PartnerDetailsModal({
                     serviceId: serviceIdInput.trim(),
                   });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#e67e00] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1E37D4] disabled:opacity-50"
               >
                 <Plus size={13} />
                 <span>Assign Service</span>
@@ -462,7 +462,7 @@ export function PartnerDetailsModal({
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Pending Payout
                 </p>
-                <p className="mt-1 text-lg font-extrabold text-[#e67300]">
+                <p className="mt-1 text-lg font-extrabold text-[#1E37D4]">
                   {activePartner.pendingPayout || "—"}
                 </p>
               </div>

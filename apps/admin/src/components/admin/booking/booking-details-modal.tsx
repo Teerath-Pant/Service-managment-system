@@ -165,7 +165,7 @@ const BookingDetailsModal = ({
                           onClick={() => {
                             setProfilePartnerId(booking.assignedPartnerId ?? null);
                           }}
-                          className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/60 p-3 text-left text-sm font-semibold text-[#e68000] transition hover:border-amber-200 hover:bg-amber-50"
+                          className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/60 p-3 text-left text-sm font-semibold text-[#1E37D4] transition hover:border-amber-200 hover:bg-amber-50"
                         >
                           <span className="truncate underline decoration-dotted underline-offset-4">
                             {booking.assignedPartnerName}
@@ -246,7 +246,7 @@ const BookingDetailsModal = ({
                       onClick={() => {
                         setShowAssign(true);
                       }}
-                      className="text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] px-4 py-2.5 rounded-xl transition-all"
+                      className="text-xs font-bold text-white bg-[#2B49F8] hover:bg-[#1E37D4] px-4 py-2.5 rounded-xl transition-all"
                     >
                       Assign Partner
                     </button>
@@ -261,7 +261,7 @@ const BookingDetailsModal = ({
                             unassignMutation.mutate({ id: booking.id });
                             setConfirmUnassign(false);
                           }}
-                          className="rounded-xl bg-[#ff8f00] px-3.5 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#e68000] disabled:opacity-50"
+                          className="rounded-xl bg-[#2B49F8] px-3.5 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#1E37D4] disabled:opacity-50"
                         >
                           {unassignMutation.isPending
                             ? "Removing…"
@@ -284,7 +284,7 @@ const BookingDetailsModal = ({
                         onClick={() => {
                           setConfirmUnassign(true);
                         }}
-                        className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-xs font-bold text-[#e68000] transition-all hover:bg-amber-100 disabled:opacity-50"
+                        className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-xs font-bold text-[#1E37D4] transition-all hover:bg-amber-100 disabled:opacity-50"
                       >
                         Change Partner
                       </button>

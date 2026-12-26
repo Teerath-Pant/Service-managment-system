@@ -25,7 +25,7 @@ function PartnerServicesPage() {
             onClick={() => {
               setShowAddModal(true);
             }}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#e67e00] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1E37D4] active:scale-[0.98]"
           >
             <Plus size={15} />
             <span>Add Service</span>

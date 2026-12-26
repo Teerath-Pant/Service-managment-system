@@ -31,7 +31,7 @@ import TicketBookingPicker from "@/components/user/ticket-booking-picker";
 
 const PAGE_SIZE = 10;
 const inputClass =
-  "w-full text-sm border border-slate-200 bg-slate-50/50 rounded-xl px-3.5 py-2.5 text-slate-800 focus:bg-white focus:border-[#ff8c00] focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/20 transition";
+  "w-full text-sm border border-slate-200 bg-slate-50/50 rounded-xl px-3.5 py-2.5 text-slate-800 focus:bg-white focus:border-[#2B49F8] focus:outline-none focus:ring-2 focus:ring-[#2B49F8]/20 transition";
 
 const NewTicketDialog = ({
   onClose,
@@ -152,7 +152,7 @@ const NewTicketDialog = ({
                 subject.trim() === "" ||
                 description.trim() === ""
               }
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-[#e67300] disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#1E37D4] disabled:opacity-50"
             >
               {createMutation.isPending && (
                 <Loader2 size={14} className="animate-spin" />
@@ -181,13 +181,13 @@ const SupportPage = () => {
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Hero Header */}
         <section className="relative overflow-hidden rounded-3xl bg-[#111820] p-6 sm:p-8 text-white shadow-xl">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[#ff8c00]/20 blur-3xl" />
-          <div className="pointer-events-none absolute -left-16 -bottom-20 h-52 w-52 rounded-full bg-orange-400/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[#2B49F8]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -bottom-20 h-52 w-52 rounded-full bg-blue-400/10 blur-3xl" />
 
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-orange-300 ring-1 ring-white/10">
-                <LifeBuoy size={12} className="text-[#ff8c00]" /> Customer Care
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-300 ring-1 ring-white/10">
+                <LifeBuoy size={12} className="text-[#2B49F8]" /> Customer Care
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Help &amp; Support
@@ -203,7 +203,7 @@ const SupportPage = () => {
               onClick={() => {
                 setCreating(true);
               }}
-              className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#ff8c00] to-[#e67300] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:brightness-105 active:scale-[0.98]"
+              className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#2B49F8] to-[#1E37D4] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:brightness-105 active:scale-[0.98]"
             >
               <Plus size={16} /> New Ticket
             </button>
@@ -232,14 +232,14 @@ const SupportPage = () => {
 
             {isLoading && (
               <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-400">
-                <Loader2 size={22} className="animate-spin text-[#ff8c00]" />
+                <Loader2 size={22} className="animate-spin text-[#2B49F8]" />
                 <span className="text-xs font-medium">Loading tickets...</span>
               </div>
             )}
 
             {!isLoading && items.length === 0 && (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center">
-                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
+                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100">
                   <LifeBuoy size={26} strokeWidth={1.7} />
                 </div>
                 <p className="text-base font-bold text-slate-900">
@@ -254,7 +254,7 @@ const SupportPage = () => {
                   onClick={() => {
                     setCreating(true);
                   }}
-                  className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#e67300]"
+                  className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E37D4]"
                 >
                   <Plus size={14} /> Create Support Ticket
                 </button>
@@ -270,14 +270,14 @@ const SupportPage = () => {
                       onClick={() => {
                         setOpenId(t.id);
                       }}
-                      className="group w-full rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 text-left transition hover:border-orange-200 hover:bg-white hover:shadow-xs flex items-center justify-between gap-3"
+                      className="group w-full rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 text-left transition hover:border-blue-200 hover:bg-white hover:shadow-xs flex items-center justify-between gap-3"
                     >
                       <div className="flex min-w-0 items-center gap-3.5">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100">
                           <MessageSquareText size={17} />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-slate-900 truncate group-hover:text-[#e67300] transition">
+                          <p className="text-sm font-bold text-slate-900 truncate group-hover:text-[#1E37D4] transition">
                             {t.subject}
                           </p>
                           <p className="mt-0.5 text-xs text-slate-400">
@@ -290,7 +290,7 @@ const SupportPage = () => {
                         <TicketStatusBadge status={t.status} />
                         <ChevronRight
                           size={16}
-                          className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                          className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                         />
                       </div>
                     </button>
@@ -322,7 +322,7 @@ const SupportPage = () => {
 
               <ul className="space-y-3.5">
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-100">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100">
                     <CalendarCheck size={15} />
                   </span>
                   <div>
@@ -368,29 +368,29 @@ const SupportPage = () => {
             <div className="grid grid-cols-2 gap-3">
               <Link
                 to="/booking"
-                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-orange-200 hover:bg-orange-50/40"
+                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-blue-200 hover:bg-blue-50/40"
               >
                 <div className="space-y-1">
-                  <CalendarCheck size={17} className="text-[#ff8c00]" />
+                  <CalendarCheck size={17} className="text-[#2B49F8]" />
                   <p className="text-xs font-bold text-slate-800">Bookings</p>
                 </div>
                 <ArrowRight
                   size={14}
-                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                 />
               </Link>
 
               <Link
                 to="/wallet"
-                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-orange-200 hover:bg-orange-50/40"
+                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-blue-200 hover:bg-blue-50/40"
               >
                 <div className="space-y-1">
-                  <Wallet size={17} className="text-[#ff8c00]" />
+                  <Wallet size={17} className="text-[#2B49F8]" />
                   <p className="text-xs font-bold text-slate-800">My Wallet</p>
                 </div>
                 <ArrowRight
                   size={14}
-                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                 />
               </Link>
             </div>

@@ -153,7 +153,7 @@ const LocationPickerClient = ({
             }
           }}
           placeholder="Search area, landmark or city"
-          className="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          className="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
         />
         <button
           type="button"
@@ -187,7 +187,7 @@ const LocationPickerClient = ({
                 center={point}
                 radius={radiusKm * 1000}
                 pathOptions={{
-                  color: "#ff8f00",
+                  color: "#2B49F8",
                   weight: 1.5,
                   fillOpacity: 0.1,
                 }}
@@ -222,7 +222,7 @@ const LocationPickerClient = ({
           type="button"
           onClick={useCurrent}
           disabled={locating}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-orange-50 px-3.5 py-2 text-xs font-semibold text-orange-600 transition hover:bg-orange-100 disabled:opacity-50 cursor-pointer"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50 cursor-pointer"
         >
           <Crosshair size={14} className={locating ? "animate-spin" : ""} />
           {locating ? "Locating..." : "Use my current location"}

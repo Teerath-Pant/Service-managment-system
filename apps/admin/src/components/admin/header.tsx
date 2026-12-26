@@ -102,7 +102,7 @@ export default function AdminHeader({
         <button
           type="button"
           aria-label="Open navigation"
-          className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#ff8c00] lg:hidden"
+          className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#2B49F8] lg:hidden"
           onClick={() => {
             setSidebarOpen(true);
           }}
@@ -120,10 +120,10 @@ export default function AdminHeader({
           disabled={refreshing}
           title="Refresh current page"
           aria-label="Refresh current page"
-          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-orange-200 hover:bg-orange-50/70 hover:text-[#e67300] disabled:opacity-60"
+          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-blue-200 hover:bg-blue-50/70 hover:text-[#1E37D4] disabled:opacity-60"
         >
           <RefreshCw
-            className={`h-4 w-4 ${spinning ? "animate-spin text-[#ff8c00]" : ""}`}
+            className={`h-4 w-4 ${spinning ? "animate-spin text-[#2B49F8]" : ""}`}
           />
         </button>
 
@@ -131,11 +131,11 @@ export default function AdminHeader({
           type="button"
           onClick={onOpenNotifications}
           aria-label={`Notifications, ${unreadCount} unread`}
-          className="relative rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-orange-200 hover:bg-orange-50/70 hover:text-[#e67300]"
+          className="relative rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-blue-200 hover:bg-blue-50/70 hover:text-[#1E37D4]"
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 rounded-full border-2 border-white bg-[#ff8c00] px-1.5 py-0.5 text-[9px] font-bold leading-none text-white tabular-nums">
+            <span className="absolute -top-1.5 -right-1.5 rounded-full border-2 border-white bg-[#2B49F8] px-1.5 py-0.5 text-[9px] font-bold leading-none text-white tabular-nums">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
@@ -143,7 +143,7 @@ export default function AdminHeader({
 
         <div className="h-6 w-px bg-slate-200" />
         <div className="flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-slate-50/70 py-1 pr-3 pl-1.5">
-          <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-[#ff8c00] to-amber-500 text-xs font-bold text-white shadow-xs">
+          <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-[#2B49F8] to-amber-500 text-xs font-bold text-white shadow-xs">
             {data?.user?.image !== null && data?.user?.image !== undefined ? (
               <img
                 src={data.user.image}
@@ -159,7 +159,7 @@ export default function AdminHeader({
               {userName}
             </p>
             <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-slate-400">
-              <Shield className="h-2.5 w-2.5 text-[#ff8c00]" />
+              <Shield className="h-2.5 w-2.5 text-[#2B49F8]" />
               Administrator
             </p>
           </div>

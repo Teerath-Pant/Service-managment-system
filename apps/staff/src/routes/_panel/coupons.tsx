@@ -38,7 +38,7 @@ function CouponsPage() {
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger
                 render={
-                  <Button className="h-10 gap-2 rounded-xl bg-[#ff8c00] px-4 text-xs font-bold text-white shadow-sm shadow-orange-500/20 hover:bg-[#e67e00]">
+                  <Button className="h-10 gap-2 rounded-xl bg-[#2B49F8] px-4 text-xs font-bold text-white shadow-sm shadow-blue-600/20 hover:bg-[#1E37D4]">
                     <Plus size={16} /> Create Coupon
                   </Button>
                 }

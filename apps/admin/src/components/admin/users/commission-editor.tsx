@@ -27,14 +27,14 @@ export function PlatformCommission() {
   );
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-orange-200/80 bg-linear-to-r from-orange-50/90 via-amber-50/50 to-white px-4 py-3.5">
+    <div className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-linear-to-r from-blue-50/90 via-amber-50/50 to-white px-4 py-3.5">
       <Percent
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-4 -right-3 h-20 w-20 -rotate-12 text-orange-500/[0.08]"
+        className="pointer-events-none absolute -bottom-4 -right-3 h-20 w-20 -rotate-12 text-blue-600/[0.08]"
       />
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#ff8c00] ring-1 ring-orange-200/80 shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2B49F8] ring-1 ring-blue-200/80 shadow-xs">
             <Percent size={16} />
           </div>
           <div>
@@ -42,7 +42,7 @@ export function PlatformCommission() {
               <span className="text-sm font-bold text-slate-800">
                 Partner Share (global)
               </span>
-              <span className="rounded-full border border-orange-200 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#e67300]">
+              <span className="rounded-full border border-blue-200 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1E37D4]">
                 Global
               </span>
             </div>
@@ -53,7 +53,7 @@ export function PlatformCommission() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs focus-within:border-[#ff8c00]">
+          <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs focus-within:border-[#2B49F8]">
             <input
               value={shown}
               inputMode="decimal"
@@ -97,7 +97,7 @@ export function PlatformCommission() {
               onClick={() => {
                 setConfirming(true);
               }}
-              className="rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
+              className="rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1E37D4] disabled:opacity-50"
             >
               Save Share
             </button>

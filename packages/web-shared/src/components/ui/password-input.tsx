@@ -24,7 +24,7 @@ function PasswordInput({ className, disabled, ...props }: PasswordInputProps) {
         onClick={() => {
           setVisible((prev) => !prev);
         }}
-        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 transition-colors hover:text-orange-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 transition-colors hover:text-[#2B49F8] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
       >
         {visible ? (
           <EyeOff className="h-4.5 w-4.5" aria-hidden="true" />

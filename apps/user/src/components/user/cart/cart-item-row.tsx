@@ -78,7 +78,7 @@ const CartItemRow = ({
               <button
                 type="button"
                 onClick={onViewDetails}
-                className="mt-1.5 inline-flex items-center gap-0.5 text-xs font-semibold text-[#e67300] hover:underline cursor-pointer"
+                className="mt-1.5 inline-flex items-center gap-0.5 text-xs font-semibold text-[#1E37D4] hover:underline cursor-pointer"
               >
                 View Details <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -92,7 +92,7 @@ const CartItemRow = ({
               type="button"
               aria-label={`Decrease quantity for ${item.packageName}`}
               onClick={onDecrement}
-              className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-600 transition hover:bg-white hover:text-[#ff8c00] cursor-pointer"
+              className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-600 transition hover:bg-white hover:text-[#2B49F8] cursor-pointer"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -103,7 +103,7 @@ const CartItemRow = ({
               type="button"
               aria-label={`Increase quantity for ${item.packageName}`}
               onClick={onIncrement}
-              className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-600 transition hover:bg-white hover:text-[#ff8c00] cursor-pointer"
+              className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-600 transition hover:bg-white hover:text-[#2B49F8] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>

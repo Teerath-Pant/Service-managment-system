@@ -79,7 +79,7 @@ const BookingsTable = ({
         description="Track live service requests, assign partners, and manage order lifecycle."
         badge={
           data !== undefined && (
-            <span className="rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300]">
+            <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1E37D4]">
               {data.total}{" "}
               {status === "all" ? "total" : status.replaceAll("_", " ")}
             </span>
@@ -93,7 +93,7 @@ const BookingsTable = ({
                 onClick={() => {
                   void navigate({ to: "/bookings", search: {} });
                 }}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-bold text-[#e67300] transition hover:bg-orange-100"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-[#1E37D4] transition hover:bg-blue-100"
               >
                 <span>
                   Customer:{" "}
@@ -115,7 +115,7 @@ const BookingsTable = ({
                     setPage(1);
                   }
                 }}
-                className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pr-9 pl-3.5 text-xs font-bold text-slate-700 shadow-xs transition-colors focus:border-[#ff8c00] focus:outline-none"
+                className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pr-9 pl-3.5 text-xs font-bold text-slate-700 shadow-xs transition-colors focus:border-[#2B49F8] focus:outline-none"
               >
                 {STATUS_FILTERS.map((filter) => (
                   <option key={filter.value} value={filter.value}>
@@ -205,7 +205,7 @@ const BookingsTable = ({
                       </p>
                       {booking.serviceName !== null &&
                       booking.serviceName !== "" ? (
-                        <span className="mt-0.5 inline-flex rounded-md bg-orange-50 px-1.5 py-0.5 text-[11px] font-semibold text-[#e67300]">
+                        <span className="mt-0.5 inline-flex rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-semibold text-[#1E37D4]">
                           Request: {booking.serviceName}
                         </span>
                       ) : (
@@ -235,8 +235,8 @@ const BookingsTable = ({
                           }}
                           className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                             booking.status === BookingStatus.pending
-                              ? "bg-[#ff8c00] text-white hover:bg-[#e67e00]"
-                              : "bg-orange-50 text-[#e67300] hover:bg-orange-100"
+                              ? "bg-[#2B49F8] text-white hover:bg-[#1E37D4]"
+                              : "bg-blue-50 text-[#1E37D4] hover:bg-blue-100"
                           }`}
                         >
                           <Eye size={13} className="stroke-[2.3]" />

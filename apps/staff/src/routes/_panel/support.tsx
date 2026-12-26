@@ -80,7 +80,7 @@ function SupportPage() {
   if (staffLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-        <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+        <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
         <span className="text-xs font-medium">Checking permissions...</span>
       </div>
     );
@@ -95,7 +95,7 @@ function SupportPage() {
           icon={LifeBuoy}
         />
         <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-100 bg-white px-6 py-16 text-center shadow-sm">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-[#ff8c00] ring-1 ring-amber-200/80">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-[#2B49F8] ring-1 ring-amber-200/80">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h2 className="mt-4 text-base font-bold text-slate-900">
@@ -143,7 +143,7 @@ function SupportPage() {
               }}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
                 status === f.value
-                  ? "bg-[#ff8c00] text-white shadow-xs"
+                  ? "bg-[#2B49F8] text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -180,7 +180,7 @@ function SupportPage() {
               );
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-[#2B49F8] focus:outline-none"
           >
             <option value="updatedAt">Sort: Latest Reply</option>
             <option value="priority">Sort: Priority (Urgent first)</option>
@@ -196,7 +196,7 @@ function SupportPage() {
               );
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-[#ff8c00] focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-[#2B49F8] focus:outline-none"
           >
             {priorityFilters.map((p) => (
               <option key={p.value} value={p.value}>
@@ -210,7 +210,7 @@ function SupportPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         {query.isLoading && (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400">
-            <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+            <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
             <span className="text-xs font-medium">Loading tickets...</span>
           </div>
         )}
@@ -287,7 +287,7 @@ function SupportPage() {
                       <span>Updated {formatWhen(ticket.updatedAt)}</span>
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs font-bold text-[#ff8c00]">
+                  <span className="shrink-0 text-xs font-bold text-[#2B49F8]">
                     Open Thread →
                   </span>
                 </button>

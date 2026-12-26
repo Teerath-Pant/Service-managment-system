@@ -9,7 +9,7 @@ import { FranchiseModal } from "@/components/shared/franchise-modal";
 import { ImageUploadField } from "@/components/shared/image-upload-field";
 
 const fieldClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:outline-none";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:outline-none";
 const labelClass =
   "block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1";
 
@@ -167,7 +167,7 @@ export function CategoryFormModal({
               onChange={(e) => {
                 setIsActive(e.target.checked);
               }}
-              className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+              className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
             />
             Active
           </label>
@@ -178,7 +178,7 @@ export function CategoryFormModal({
               onChange={(e) => {
                 setIsFeatured(e.target.checked);
               }}
-              className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+              className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
             />
             Featured on Home
           </label>
@@ -202,7 +202,7 @@ export function CategoryFormModal({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67300] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {isPending && <Loader2 size={13} className="animate-spin" />}
             <span>{isEdit ? "Save Changes" : "Create Category"}</span>
@@ -375,7 +375,7 @@ export function SubCategoryFormModal({
             onChange={(e) => {
               setIsActive(e.target.checked);
             }}
-            className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+            className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
           />
           Active
         </label>
@@ -398,7 +398,7 @@ export function SubCategoryFormModal({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67300] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {isPending && <Loader2 size={13} className="animate-spin" />}
             <span>{isEdit ? "Save Changes" : "Create Sub-Category"}</span>
@@ -682,7 +682,7 @@ export function PackageFormModal({
               onChange={(e) => {
                 setIsActive(e.target.checked);
               }}
-              className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+              className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
             />
             Active
           </label>
@@ -693,7 +693,7 @@ export function PackageFormModal({
               onChange={(e) => {
                 setIsFeatured(e.target.checked);
               }}
-              className="h-4 w-4 rounded border-slate-300 accent-[#ff8c00]"
+              className="h-4 w-4 rounded border-slate-300 accent-[#2B49F8]"
             />
             Featured
           </label>
@@ -717,7 +717,7 @@ export function PackageFormModal({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67300] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {isPending && <Loader2 size={13} className="animate-spin" />}
             <span>{isEdit ? "Save Package" : "Create Package"}</span>

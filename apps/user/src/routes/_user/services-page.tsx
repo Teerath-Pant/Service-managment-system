@@ -1,4 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  FadeIn,
+  FaqRevealItem,
+  FaqRevealList,
+  ScrollCard,
+  SplitTextHeading,
+  StepReveal,
+} from "@/components/user/motion-primitives";
 import { useState } from "react";
 import CategoriesBlock from "@/components/user/categories-block";
 import {
@@ -325,7 +333,7 @@ function ServicesPage() {
 
   return (
     <main
-      className="min-h-screen overflow-hidden bg-[#fffaf4] text-[#202a35] antialiased"
+      className="min-h-screen overflow-hidden bg-[#f6f8ff] text-[#202a35] antialiased"
       style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
       <script
@@ -338,8 +346,8 @@ function ServicesPage() {
         .hovisu-heading { letter-spacing: -0.045em; }
         .hovisu-grid {
           background-image:
-            linear-gradient(to right, rgba(126, 82, 37, .045) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(126, 82, 37, .045) 1px, transparent 1px);
+            linear-gradient(to right, rgba(43, 73, 248, .045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(43, 73, 248, .045) 1px, transparent 1px);
           background-size: 38px 38px;
         }
         .hovisu-card-image { transition: transform .65s cubic-bezier(.2,.7,.2,1); }
@@ -350,24 +358,28 @@ function ServicesPage() {
       `}</style>
 
       {/* HERO */}
-      <section className="hovisu-grid relative border-b border-orange-100">
+      <section className="hovisu-grid relative border-b border-blue-100">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.04fr_.96fr] lg:gap-16 lg:px-8 lg:py-24">
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-orange-800 shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-[#f28a20]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-bold text-blue-800 shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-[#2B49F8]" />
               Home services made simpler
             </span>
 
-            <h1 className="hovisu-heading mt-6 max-w-2xl text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.7rem]">
-              Home repair and cleaning services{" "}
-              <span className="text-[#e87916]">in Rudrapur</span>
-            </h1>
+            <SplitTextHeading
+              as="h1"
+              text="Home repair and cleaning services in Rudrapur"
+              highlightWords={["in", "Rudrapur"]}
+              className="hovisu-heading mt-6 max-w-2xl text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.7rem]"
+            />
 
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
-              AC repair, plumbers, electricians, deep cleaning, painting and pest control, all from verified professionals. Click on a service to view the price before booking.
-            </p>
+            <FadeIn delay={0.22}>
+              <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+                AC repair, plumbers, electricians, deep cleaning, painting and pest control, all from verified professionals. Click on a service to view the price before booking.
+              </p>
+            </FadeIn>
 
-            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4 border-t border-orange-100 pt-6">
+            <FadeIn delay={0.34} className="mt-9 flex flex-wrap gap-x-7 gap-y-4 border-t border-blue-100 pt-6">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                 <span>
@@ -383,12 +395,12 @@ function ServicesPage() {
                 <strong className="text-slate-900">500+</strong> verified
                 professionals
               </div>
-            </div>
+            </FadeIn>
           </div>
 
-          <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-            <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-orange-200/70 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[2rem] bg-orange-100 shadow-[0_28px_70px_rgba(103,66,31,.16)]">
+          <FadeIn delay={0.2} className="relative mx-auto w-full max-w-xl lg:max-w-none">
+            <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-blue-200/70 blur-3xl" />
+            <div className="relative overflow-hidden rounded-[2rem] bg-blue-100 shadow-[0_28px_70px_rgba(43,73,248,.14)]">
               <img
                 src="/services/home%20page.webp"
                 alt="Bright, comfortable modern home interior"
@@ -397,7 +409,7 @@ function ServicesPage() {
               <div className="absolute inset-0 bg-linear-to-t from-slate-950/65 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/70 bg-white/95 p-4 shadow-xl backdrop-blur sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                     <ShieldCheck className="h-6 w-6" />
                   </div>
                   <div>
@@ -411,14 +423,14 @@ function ServicesPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </FadeIn>
         </div>
       </section>
 
       {/* INTRO */}
       <section className="px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-[.75fr_1.25fr] md:items-center">
-          <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
+          <span className="text-sm font-extrabold uppercase tracking-[.18em] text-blue-700">
             A better way to get things done
           </span>
           <div>
@@ -430,7 +442,7 @@ function ServicesPage() {
                 <a
                   key={service.id}
                   href={`#${service.id}`}
-                  className="rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-orange-800 shadow-sm transition hover:bg-orange-50"
+                  className="rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-bold text-blue-800 shadow-sm transition hover:bg-blue-50"
                 >
                   {service.shortTitle}
                 </a>
@@ -448,35 +460,41 @@ function ServicesPage() {
         className="scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
+          <FadeIn className="mx-auto max-w-2xl text-center">
+            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-blue-700">
               What we do
             </span>
-            <h2 className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Home services we provide in Rudrapur
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="Home services we provide in Rudrapur"
+              highlightWords={["Rudrapur"]}
+              className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl"
+            />
             <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
               Pick a service to see its price and the slots available in your
               area.
             </p>
-          </div>
+          </FadeIn>
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => {
               const Icon = service.icon;
               return (
-                <article
+                <ScrollCard
                   key={service.id}
-                  className="hovisu-card group scroll-mt-24 flex h-full flex-col overflow-hidden rounded-2xl border border-orange-100 bg-[#fffdf9] transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_20px_50px_rgba(111,70,31,.10)]"
+                  variant="tilt"
+                  delay={(index % 3) * 0.1}
+                  className="h-full"
                 >
-                  <div className="relative h-52 overflow-hidden bg-orange-50">
+                  <article className="hovisu-card group scroll-mt-24 flex h-full flex-col overflow-hidden rounded-2xl border border-blue-100 bg-[#f8faff] transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_20px_50px_rgba(43,73,248,.10)]">
+                  <div className="relative h-52 overflow-hidden bg-blue-50">
                     <img
                       src={service.image}
                       alt={service.title}
                       loading="lazy"
                       className="hovisu-card-image h-full w-full object-cover"
                     />
-                    <div className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-orange-700 shadow-md">
+                    <div className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-blue-700 shadow-md">
                       <Icon className="h-5 w-5" />
                     </div>
                     <span className="absolute right-4 top-4 rounded-full bg-slate-900/75 px-3 py-1.5 text-xs font-bold text-white">
@@ -497,7 +515,7 @@ function ServicesPage() {
                       {service.tasks.map((task) => (
                         <span
                           key={task}
-                          className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-900"
+                          className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-900"
                         >
                           {task}
                         </span>
@@ -505,7 +523,8 @@ function ServicesPage() {
                     </div>
                    
                   </div>
-                </article>
+                  </article>
+                </ScrollCard>
               );
             })}
           </div>
@@ -514,7 +533,7 @@ function ServicesPage() {
             Need something not listed here?{" "}
             <Link
               to="/contact-us"
-              className="font-extrabold text-orange-700 hover:text-orange-900"
+              className="font-extrabold text-blue-700 hover:text-blue-900"
             >
               Tell us about the job <span aria-hidden="true">→</span>
             </Link>{" "}
@@ -526,33 +545,40 @@ function ServicesPage() {
       {/* WHY HOVISU */}
       <section className="hovisu-grid px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
+          <FadeIn className="mx-auto max-w-3xl text-center">
+            <span className="text-sm font-extrabold uppercase tracking-[.18em] text-blue-700">
               The OdyNow difference
             </span>
-            <h2 className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Why book home services on OdyNow
-            </h2>
-          </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {reasons.map(({ icon: Icon, description }) => (
-              <article
+            <SplitTextHeading
+              as="h2"
+              text="Why book home services on OdyNow"
+              highlightWords={["OdyNow"]}
+              className="hovisu-heading mt-4 text-3xl font-extrabold sm:text-4xl lg:text-5xl"
+            />
+          </FadeIn>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 overflow-x-clip">
+            {reasons.map(({ icon: Icon, description }, index) => (
+              <ScrollCard
                 key={description}
-                className="rounded-2xl border border-orange-100 bg-white p-6 shadow-[0_8px_28px_rgba(100,65,30,.04)]"
+                variant="slide-right"
+                delay={(index % 3) * 0.12}
+                className="h-full"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
-                  <Icon className="h-6 w-6" />
-                </div>
-                <p className="mt-5 text-base leading-7 text-slate-700">
-                  {description}
-                </p>
-              </article>
+                <article className="h-full rounded-2xl border border-blue-100 bg-white p-6 shadow-[0_8px_28px_rgba(43,73,248,.05)] transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <p className="mt-5 text-base leading-7 text-slate-700">
+                    {description}
+                  </p>
+                </article>
+              </ScrollCard>
             ))}
           </div>
           <div className="mt-10 text-center">
             <a
               href="#services"
-              className="inline-flex items-center gap-2 rounded-full bg-[#f28a20] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/10 transition hover:bg-[#df7410]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#2B49F8] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-blue-900/10 transition hover:bg-[#1E37D4]"
             >
               View Services/Pricing <ArrowRight className="h-4 w-4" />
             </a>
@@ -567,43 +593,48 @@ function ServicesPage() {
       >
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
-            <div>
-              <span className="text-sm font-extrabold uppercase tracking-[.18em] text-orange-700">
+            <FadeIn>
+              <span className="text-sm font-extrabold uppercase tracking-[.18em] text-blue-700">
                 Simple booking
               </span>
-              <h2 className="hovisu-heading mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-                Reservations
-              </h2>
+              <SplitTextHeading
+                as="h2"
+                text="Reservations"
+                highlightWords={["Reservations"]}
+                className="hovisu-heading mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl"
+              />
               <a
                 href="#services"
-                className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#f28a20] px-6 py-3.5 font-extrabold text-white transition hover:bg-[#df7410]"
+                className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#2B49F8] px-6 py-3.5 font-extrabold text-white transition hover:bg-[#1E37D4]"
               >
                 Book a service <ArrowRight className="h-4 w-4" />
               </a>
-            </div>
-            <div className="space-y-0">
+            </FadeIn>
+            <div className="space-y-0 overflow-x-clip">
               {steps.map((step, index) => {
                 const Icon = step.icon;
                 return (
-                  <div
+                  <StepReveal
+                    as="div"
+                    index={index}
                     key={step.number}
-                    className="relative flex gap-5 border-b border-orange-100 py-7 first:pt-0 last:border-0 last:pb-0 sm:gap-7"
+                    className="relative flex gap-5 border-b border-blue-100 py-7 first:pt-0 last:border-0 last:pb-0 sm:gap-7"
                   >
                     {index !== steps.length - 1 && (
-                      <span className="absolute bottom-0 left-6 top-16 w-px bg-orange-200" />
+                      <span className="absolute bottom-0 left-6 top-16 w-px bg-blue-200" />
                     )}
-                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="text-xs font-extrabold tracking-widest text-orange-700">
+                      <span className="text-xs font-extrabold tracking-widest text-blue-700">
                         STEP {step.number}
                       </span>
                       <p className="mt-2 max-w-lg leading-7 text-slate-600">
                         {step.description}
                       </p>
                     </div>
-                  </div>
+                  </StepReveal>
                 );
               })}
             </div>
@@ -612,38 +643,41 @@ function ServicesPage() {
       </section>
 
       {/* FAQ */}
-      <section className="relative overflow-hidden bg-[#fffaf4] py-20 sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-[#f6f8ff] py-20 sm:py-24 lg:py-28">
             {/* Background decoration */}
-            <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
+            <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-blue-200/30 blur-[100px]" />
             <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
       
             <div className="relative mx-auto max-w-375 px-4 sm:px-6 lg:px-8">
               {/* Section heading */}
-              <div className="mb-8 max-w-4xl">
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
+              <FadeIn className="mb-8 max-w-4xl">
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-bold text-[#1E37D4] shadow-sm">
                   <HelpCircle size={16} />
                   Got questions?
                 </div>
       
-                <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                  Questions about our home services
-                </h2>
-              </div>
+                <SplitTextHeading
+                  as="h2"
+                  text="Questions about our home services"
+                  highlightWords={["home", "services"]}
+                  className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl"
+                />
+              </FadeIn>
       
               {/* FAQ accordion */}
-              <div className="mx-auto max-w-375 space-y-4">
+              <FaqRevealList className="mx-auto max-w-375 space-y-4">
                 {faqs.map((faq, index) => {
                   const isOpen = openIndex === index;
       
                   return (
-                    <div
-                      key={faq.question}
-                      className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
-                        isOpen
-                          ? "border-orange-200 shadow-[0_12px_35px_rgba(234,120,22,0.09)]"
-                          : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-orange-200 hover:shadow-md"
-                      }`}
-                    >
+                    <FaqRevealItem key={faq.question} index={index}>
+                      <div
+                        className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
+                          isOpen
+                            ? "border-blue-200 shadow-[0_12px_35px_rgba(43,73,248,0.09)]"
+                            : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-blue-200 hover:shadow-md"
+                        }`}
+                      >
                       <button
                         type="button"
                         onClick={() => {
@@ -656,8 +690,8 @@ function ServicesPage() {
                           <span
                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors ${
                               isOpen
-                                ? "bg-orange-500 text-white"
-                                : "bg-orange-50 text-[#d97706]"
+                                ? "bg-blue-600 text-white"
+                                : "bg-blue-50 text-[#1E37D4]"
                             }`}
                           >
                             {String(index + 1).padStart(2, "0")}
@@ -665,7 +699,7 @@ function ServicesPage() {
       
                           <span
                             className={`text-base font-bold leading-7 sm:text-lg ${
-                              isOpen ? "text-[#c96a16]" : "text-slate-800"
+                              isOpen ? "text-[#1E37D4]" : "text-slate-800"
                             }`}
                           >
                             {faq.question}
@@ -675,7 +709,7 @@ function ServicesPage() {
                         <span
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                             isOpen
-                              ? "rotate-180 bg-orange-100 text-orange-600"
+                              ? "rotate-180 bg-blue-100 text-blue-700"
                               : "bg-slate-100 text-slate-500"
                           }`}
                         >
@@ -691,17 +725,18 @@ function ServicesPage() {
                         }`}
                       >
                         <div className="overflow-hidden">
-                          <div className="ml-17 mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
+                          <div className="ml-17 mr-5 border-t border-blue-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
                             <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
                               {faq.answer}
                             </p>
                           </div>
                         </div>
                       </div>
-                    </div>
+                      </div>
+                    </FaqRevealItem>
                   );
                 })}
-              </div>
+              </FaqRevealList>
       
             </div>
           </section>

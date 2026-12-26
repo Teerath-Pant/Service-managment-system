@@ -74,7 +74,7 @@ const RequestAssignDialog = ({ bookingId, onClose }: Props) => {
                   }}
                   className={`w-full rounded-xl border p-3 text-left transition-colors ${
                     partnerId === p.partnerId
-                      ? "border-[#ff8f00] bg-orange-50/50"
+                      ? "border-[#2B49F8] bg-blue-50/50"
                       : "border-slate-200 hover:bg-slate-50/70"
                   }`}
                 >
@@ -87,7 +87,7 @@ const RequestAssignDialog = ({ bookingId, onClose }: Props) => {
                         </span>
                       )}
                       {isNearest && (
-                        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold text-[#e67300]">
+                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold text-[#1E37D4]">
                           Nearest
                         </span>
                       )}
@@ -132,7 +132,7 @@ const RequestAssignDialog = ({ bookingId, onClose }: Props) => {
               assignMutation.mutate({ bookingId, partnerId });
             }
           }}
-          className="w-full rounded-xl bg-[#ff8f00] py-2.5 text-sm font-bold text-white hover:bg-[#e68000] disabled:opacity-50"
+          className="w-full rounded-xl bg-[#2B49F8] py-2.5 text-sm font-bold text-white hover:bg-[#1E37D4] disabled:opacity-50"
         >
           {assignMutation.isPending ? "Assigning..." : "Assign and approve"}
         </button>

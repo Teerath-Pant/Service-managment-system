@@ -146,7 +146,7 @@ const CreateCouponForm = ({
     >
       {!inDialog && (
         <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70">
             <TicketPlus size={18} />
           </div>
           <div>
@@ -278,7 +278,7 @@ const CreateCouponForm = ({
           onChange={(e) => {
             setField("isActive", e.target.checked);
           }}
-          className="h-4 w-4 accent-[#ff8c00]"
+          className="h-4 w-4 accent-[#2B49F8]"
         />
         Activate coupon immediately
       </label>
@@ -292,7 +292,7 @@ const CreateCouponForm = ({
       <button
         type="submit"
         disabled={createMutation.isPending}
-        className="w-full rounded-xl bg-[#ff8c00] py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50"
+        className="w-full rounded-xl bg-[#2B49F8] py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#1E37D4] disabled:opacity-50"
       >
         {createMutation.isPending ? "Creating…" : "Create Coupon"}
       </button>
@@ -304,7 +304,7 @@ const inputClass = (hasError: boolean) =>
   `w-full text-sm font-medium text-slate-800 bg-slate-50/60 px-3 py-2.5 rounded-xl border focus:bg-white focus:outline-none transition-all ${
     hasError
       ? "border-rose-300 focus:border-rose-500"
-      : "border-slate-200 focus:border-[#ff8c00]"
+      : "border-slate-200 focus:border-[#2B49F8]"
   }`;
 
 const Field = ({

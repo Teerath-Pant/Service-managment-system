@@ -21,8 +21,8 @@ const TONE_MAP: Record<
   }
 > = {
   orange: {
-    watermark: "text-orange-500/[0.07]",
-    accentBar: "from-[#ff8c00] to-amber-400",
+    watermark: "text-blue-600/[0.07]",
+    accentBar: "from-[#2B49F8] to-amber-400",
   },
   blue: {
     watermark: "text-blue-600/[0.06]",
@@ -77,14 +77,14 @@ export function StatCard({
   );
 
   const cardBody = featured ? (
-    <div className="group relative overflow-hidden rounded-2xl bg-linear-to-br from-[#ff8c00] via-orange-500 to-amber-500 p-5 text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-10px_rgba(249,115,22,0.65)]">
+    <div className="group relative overflow-hidden rounded-2xl bg-linear-to-br from-[#2B49F8] via-blue-600 to-amber-500 p-5 text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-10px_rgba(249,115,22,0.65)]">
       <Icon
         aria-hidden="true"
         className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 -rotate-12 text-white/15 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
         strokeWidth={1.5}
       />
       <div className="relative z-10 min-w-0">
-        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-orange-100">
+        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-blue-100">
           {label}
         </p>
         <p
@@ -93,7 +93,7 @@ export function StatCard({
           {displayValue}
         </p>
         {badge !== undefined && (
-          <p className="mt-1.5 text-xs font-medium text-orange-50/90">
+          <p className="mt-1.5 text-xs font-medium text-blue-50/90">
             {badge}
           </p>
         )}

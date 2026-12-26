@@ -61,12 +61,12 @@ function BannerCustomerPreview({
         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           Customer Page Preview
         </span>
-        <span className="text-[11px] font-semibold text-[#e67300]">
+        <span className="text-[11px] font-semibold text-[#1E37D4]">
           {targetLabel}
         </span>
       </div>
-      <div className="relative overflow-hidden rounded-2xl border border-orange-100 bg-orange-50">
-        <div className="absolute inset-y-0 right-0 hidden w-1/2 bg-orange-100/60 sm:block" />
+      <div className="relative overflow-hidden rounded-2xl border border-blue-100 bg-blue-50">
+        <div className="absolute inset-y-0 right-0 hidden w-1/2 bg-blue-100/60 sm:block" />
         <div className="relative flex flex-col-reverse items-stretch sm:flex-row sm:items-center">
           <div className="space-y-2 p-4 sm:w-1/2 sm:p-5">
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
@@ -81,7 +81,7 @@ function BannerCustomerPreview({
           </div>
           <div className="flex h-28 items-center justify-center p-2.5 sm:h-36 sm:w-1/2">
             {image === null || image === undefined || image === "" ? (
-              <ImageOff className="h-12 w-12 text-orange-200" />
+              <ImageOff className="h-12 w-12 text-blue-200" />
             ) : (
               <img
                 src={image}
@@ -300,7 +300,7 @@ function BannerModal({
               onChange={(e) => {
                 setForm((prev) => ({ ...prev, isActive: e.target.checked }));
               }}
-              className="h-4 w-4 rounded accent-[#ff8c00]"
+              className="h-4 w-4 rounded accent-[#2B49F8]"
             />
             <span>Active</span>
           </label>
@@ -329,7 +329,7 @@ function BannerModal({
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition-colors hover:bg-[#e67e00] disabled:opacity-50"
+            className="rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {getBannerSubmitLabel(isPending, isEditing)}
           </button>
@@ -409,7 +409,7 @@ export default function BannersManager() {
             onClick={() => {
               setModalTarget("add");
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-[#e67e00]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#1E37D4]"
           >
             <Plus size={16} /> Add Banner
           </button>
@@ -418,7 +418,7 @@ export default function BannersManager() {
 
       {bannersQuery.isLoading && (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-100 bg-white py-16 text-slate-400">
-          <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+          <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
           <span className="text-xs font-medium">Loading banners...</span>
         </div>
       )}
@@ -459,7 +459,7 @@ export default function BannersManager() {
                     className={`absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold backdrop-blur-xs ${
                       isGlobal
                         ? "bg-slate-900/75 text-white"
-                        : "bg-orange-500/90 text-white"
+                        : "bg-blue-600/90 text-white"
                     }`}
                   >
                     {isGlobal ? (
@@ -476,7 +476,7 @@ export default function BannersManager() {
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#ff8c00]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#2B49F8]">
                       {targetLabel}
                     </p>
                     <h3 className="mt-1 text-base font-bold text-slate-900">
@@ -527,7 +527,7 @@ export default function BannersManager() {
                         onClick={() => {
                           setPreviewTarget(banner);
                         }}
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-orange-50 hover:text-[#e67300]"
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-blue-50 hover:text-[#1E37D4]"
                       >
                         <Eye size={15} />
                       </button>

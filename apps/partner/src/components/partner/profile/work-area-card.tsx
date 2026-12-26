@@ -61,7 +61,7 @@ const WorkAreaCard = ({
   return (
     <div className="space-y-4 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm md:p-8">
       <div className="flex items-start gap-3">
-        <div className="rounded-xl bg-orange-50 p-2.5 text-orange-500">
+        <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
           <MapPin size={18} />
         </div>
         <div>
@@ -138,13 +138,13 @@ const WorkAreaCard = ({
                 setValue(e.target.value.replace(/\D/g, ""));
                 setError("");
               }}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-orange-400"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400"
             />
             <button
               type="button"
               onClick={submit}
               disabled={requestMutation.isPending}
-              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-white hover:bg-orange-600 disabled:opacity-60"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-60"
             >
               <Send size={14} />
               {requestMutation.isPending ? "Sending…" : "Request change"}

@@ -107,8 +107,8 @@ function SignOutPrompt() {
     >
       <AlertDialogContent className="bg-white rounded-2xl p-6 ring-slate-100 shadow-xl sm:max-w-md">
         <AlertDialogHeader className="sm:place-items-start sm:text-left">
-          <div className="mb-1 inline-flex size-11 items-center justify-center rounded-xl bg-orange-50">
-            <Briefcase className="text-[#ff8f00]" size={22} />
+          <div className="mb-1 inline-flex size-11 items-center justify-center rounded-xl bg-blue-50">
+            <Briefcase className="text-[#2B49F8]" size={22} />
           </div>
           <AlertDialogTitle className="text-lg font-bold text-slate-900">
             Sign out to become a partner?
@@ -134,7 +134,7 @@ function SignOutPrompt() {
               void confirm();
             }}
             disabled={busy}
-            className="rounded-xl bg-[#ff8f00] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/10 transition hover:bg-[#e68000] active:scale-[0.98] disabled:opacity-50"
+            className="rounded-xl bg-[#2B49F8] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/10 transition hover:bg-[#1E37D4] active:scale-[0.98] disabled:opacity-50"
           >
             {busy ? "Signing out..." : "Sign out & continue"}
           </button>
@@ -213,12 +213,12 @@ function CreatePartnerProfile() {
       {signedIn && <SignOutPrompt />}
       <div className="max-w-xl w-full bg-white border border-slate-100 rounded-2xl p-6 md:p-8 shadow-sm relative overflow-hidden">
         {/* Top Decorative Glow */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full blur-3xl -z-10" />
+        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full blur-3xl -z-10" />
 
         {/* Header Section */}
         <div className="text-center sm:text-left mb-8 border-b border-slate-100 pb-5">
           <h1 className="text-2xl font-bold text-slate-900 flex items-center justify-center sm:justify-start gap-2">
-            <Briefcase className="text-[#ff8f00]" size={26} />
+            <Briefcase className="text-[#2B49F8]" size={26} />
             Become a Partner
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -253,7 +253,7 @@ function CreatePartnerProfile() {
                 className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
                   formErrors[id]
                     ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                    : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                    : "border-slate-200 focus:border-[#2B49F8] focus:ring-1 focus:ring-[#2B49F8]"
                 }`}
                 placeholder={placeholder}
               />
@@ -283,7 +283,7 @@ function CreatePartnerProfile() {
               className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
                 formErrors.fullName
                   ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                  : "border-slate-200 focus:border-[#2B49F8] focus:ring-1 focus:ring-[#2B49F8]"
               }`}
               placeholder="John Doe"
             />
@@ -314,7 +314,7 @@ function CreatePartnerProfile() {
                 className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
                   formErrors.phone
                     ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                    : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                    : "border-slate-200 focus:border-[#2B49F8] focus:ring-1 focus:ring-[#2B49F8]"
                 }`}
                 placeholder="9876543210"
               />
@@ -343,7 +343,7 @@ function CreatePartnerProfile() {
                 className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
                   formErrors.alternatePhone
                     ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                    : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                    : "border-slate-200 focus:border-[#2B49F8] focus:ring-1 focus:ring-[#2B49F8]"
                 }`}
                 placeholder="Optional"
               />
@@ -375,7 +375,7 @@ function CreatePartnerProfile() {
               className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
                 formErrors.experienceYears
                   ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                  : "border-slate-200 focus:border-[#2B49F8] focus:ring-1 focus:ring-[#2B49F8]"
               }`}
             />
             {formErrors.experienceYears && (
@@ -407,7 +407,7 @@ function CreatePartnerProfile() {
               className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
                 formErrors.postalCode
                   ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                  : "border-slate-200 focus:border-[#2B49F8] focus:ring-1 focus:ring-[#2B49F8]"
               }`}
             />
             <p className="text-xs text-slate-400">
@@ -438,7 +438,7 @@ function CreatePartnerProfile() {
               className={`w-full text-sm font-medium text-slate-800 bg-slate-50/50 px-3 py-2.5 rounded-lg border focus:outline-none transition-all ${
                 formErrors.bio
                   ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  : "border-slate-200 focus:border-[#ff8f00] focus:ring-1 focus:ring-[#ff8f00]"
+                  : "border-slate-200 focus:border-[#2B49F8] focus:ring-1 focus:ring-[#2B49F8]"
               }`}
               placeholder="Tell us about your services, skills, or background..."
             />
@@ -463,7 +463,7 @@ function CreatePartnerProfile() {
           <button
             type="submit"
             disabled={createPartnerMutation.isPending}
-            className="w-full bg-[#ff8f00] hover:bg-[#e68000] text-white font-semibold py-3 rounded-xl transition-all duration-200 shadow-md shadow-orange-500/10 hover:shadow-orange-500/20 active:scale-[0.98] text-sm disabled:opacity-50 disabled:pointer-events-none mt-2 flex items-center justify-center"
+            className="w-full bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-semibold py-3 rounded-xl transition-all duration-200 shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 active:scale-[0.98] text-sm disabled:opacity-50 disabled:pointer-events-none mt-2 flex items-center justify-center"
           >
             {createPartnerMutation.isPending
               ? "Creating account..."
@@ -473,7 +473,7 @@ function CreatePartnerProfile() {
             Already registered?{" "}
             <a
               href={partnerLoginUrl}
-              className="font-semibold text-[#b85f00] underline"
+              className="font-semibold text-[#1E37D4] underline"
             >
               Sign in
             </a>

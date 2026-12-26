@@ -79,7 +79,7 @@ const BookingCard = ({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-slate-600">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#ff8c00]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#2B49F8]" />
                     {booking.bookingNumber}
                   </span>
                   <BookingStatusBadge status={booking.status} />
@@ -90,7 +90,7 @@ const BookingCard = ({
                 </h3>
 
                 <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                  <Calendar size={13} className="shrink-0 text-[#ff8c00]" />
+                  <Calendar size={13} className="shrink-0 text-[#2B49F8]" />
                   <span>
                     {isRequest ? "Scheduled Visit:" : "Booking Slot:"}{" "}
                     {formatDateTime(booking.scheduledAt)}
@@ -134,7 +134,7 @@ const BookingCard = ({
             )}
 
             {canReview && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-100 bg-orange-50/40 px-3.5 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50/40 px-3.5 py-2">
                 <span className="text-xs font-medium text-slate-700">
                   How was the service?
                 </span>
@@ -151,7 +151,7 @@ const BookingCard = ({
                 onClick={onReschedule}
                 title="Reschedule booking"
                 aria-label="Reschedule booking"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#ff8c00] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2B49F8] cursor-pointer"
               >
                 <RotateCcw size={14} />
                 <span>Reschedule</span>
@@ -174,7 +174,7 @@ const BookingCard = ({
             <button
               type="button"
               onClick={onView}
-              className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-[#ff8c00] px-5 py-2 text-xs font-bold text-white shadow-sm shadow-orange-500/15 transition hover:bg-[#e67300] active:scale-[0.98] cursor-pointer"
+              className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-[#2B49F8] px-5 py-2 text-xs font-bold text-white shadow-sm shadow-blue-600/15 transition hover:bg-[#1E37D4] active:scale-[0.98] cursor-pointer"
             >
               <Eye size={14} />
               <span>View Details</span>

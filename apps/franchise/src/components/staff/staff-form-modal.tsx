@@ -30,7 +30,7 @@ type FormState = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 transition-all focus:border-[#ff8c00] focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/15";
+  "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 transition-all focus:border-[#2B49F8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/15";
 
 const labelClass =
   "block text-xs font-bold uppercase tracking-wider text-slate-500";
@@ -241,7 +241,7 @@ export function StaffFormModal({ initial, onClose }: StaffFormModalProps) {
               onChange={(e) => {
                 setField("isActive", e.target.checked);
               }}
-              className="h-4 w-4 rounded accent-[#ff8c00]"
+              className="h-4 w-4 rounded accent-[#2B49F8]"
             />
             <span>Active Account (Can Sign In)</span>
           </label>
@@ -301,7 +301,7 @@ export function StaffFormModal({ initial, onClose }: StaffFormModalProps) {
                 onClick={() => {
                   setField("permissions", [...StaffPermission.values]);
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-orange-200 hover:text-[#ff8c00]"
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-blue-200 hover:text-[#2B49F8]"
               >
                 Select All
               </button>
@@ -329,14 +329,14 @@ export function StaffFormModal({ initial, onClose }: StaffFormModalProps) {
                   }}
                   className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition-all ${
                     checked
-                      ? "border-orange-300 bg-orange-50/70 ring-1 ring-orange-200"
+                      ? "border-blue-300 bg-blue-50/70 ring-1 ring-blue-200"
                       : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
                   {checked ? (
                     <CheckSquare
                       size={16}
-                      className="mt-0.5 shrink-0 text-[#ff8c00]"
+                      className="mt-0.5 shrink-0 text-[#2B49F8]"
                     />
                   ) : (
                     <Square
@@ -370,7 +370,7 @@ export function StaffFormModal({ initial, onClose }: StaffFormModalProps) {
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition-colors hover:bg-[#e67e00] disabled:opacity-50"
+            className="rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {getSubmitText(isPending, isEditing)}
           </button>

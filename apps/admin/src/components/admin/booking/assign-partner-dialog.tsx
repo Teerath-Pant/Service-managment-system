@@ -91,7 +91,7 @@ const AssignPartnerDialog = ({
                 }}
                 className={`w-full text-left border rounded-xl p-3 ${
                   partnerId === p.partnerId
-                    ? "border-[#ff8f00] bg-orange-50/50"
+                    ? "border-[#2B49F8] bg-blue-50/50"
                     : "border-slate-200"
                 }`}
               >
@@ -130,7 +130,7 @@ const AssignPartnerDialog = ({
               assignMutation.mutate({ bookingId, partnerId });
             }
           }}
-          className="w-full text-sm font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] disabled:opacity-50 py-2.5 rounded-xl"
+          className="w-full text-sm font-bold text-white bg-[#2B49F8] hover:bg-[#1E37D4] disabled:opacity-50 py-2.5 rounded-xl"
         >
           {assignMutation.isPending ? "Assigning..." : "Assign Partner"}
         </button>

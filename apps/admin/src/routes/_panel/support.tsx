@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_panel/support")({
 
 const PAGE_SIZE = 15;
 const selectClass =
-  "text-xs font-bold text-slate-700 border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:border-[#ff8c00]";
+  "text-xs font-bold text-slate-700 border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:border-[#2B49F8]";
 
 function buildFranchiseFilter(value: string) {
   if (value === "unassigned") {
@@ -191,7 +191,7 @@ function AdminSupportPage() {
                       </span>
                     ) : (
                       <div className="flex flex-col items-start gap-1">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300] ring-1 ring-orange-200/70">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1E37D4] ring-1 ring-blue-200/70">
                           <Building2 size={11} />
                           {t.franchiseName}
                         </span>

@@ -20,8 +20,8 @@ const TONE_MAP: Record<
   }
 > = {
   orange: {
-    watermark: "text-orange-500/[0.07]",
-    accentBar: "from-[#ff8c00] to-amber-400",
+    watermark: "text-blue-600/[0.07]",
+    accentBar: "from-[#2B49F8] to-amber-400",
   },
   blue: {
     watermark: "text-blue-600/[0.06]",
@@ -72,7 +72,7 @@ export function PartnerStatCard({
   );
 
   const content = featured ? (
-    <div className="group relative overflow-hidden rounded-2xl bg-linear-to-br from-[#ff8c00] via-orange-500 to-amber-500 p-5 text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.55)] transition-all duration-200 hover:-translate-y-0.5">
+    <div className="group relative overflow-hidden rounded-2xl bg-linear-to-br from-[#2B49F8] via-blue-600 to-amber-500 p-5 text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.55)] transition-all duration-200 hover:-translate-y-0.5">
       <Icon
         aria-hidden="true"
         className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 -rotate-12 text-white/15 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
@@ -123,7 +123,7 @@ export function PartnerStatCard({
     return (
       <Link
         to={to}
-        className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff8c00]/40"
+        className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B49F8]/40"
       >
         {content}
       </Link>

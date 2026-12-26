@@ -58,7 +58,7 @@ const AddressList = () => {
             className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-4 py-2.5 text-xs font-bold transition-all active:scale-[0.98] ${
               showForm
                 ? "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                : "border-[#e68000] bg-[#ff8f00] text-white shadow-xs hover:bg-[#e68000]"
+                : "border-[#1E37D4] bg-[#2B49F8] text-white shadow-xs hover:bg-[#1E37D4]"
             }`}
           >
             {showForm ? (
@@ -109,7 +109,7 @@ const AddressList = () => {
                 <button
                   type="button"
                   onClick={openCreateForm}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1E37D4]"
                 >
                   <Plus size={14} />
                   <span>Add First Address</span>

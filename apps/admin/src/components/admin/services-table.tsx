@@ -46,7 +46,7 @@ const ServicesTable = () => {
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   featuredFilter === "all"
-                    ? "bg-[#ff8c00] text-white"
+                    ? "bg-[#2B49F8] text-white"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -60,7 +60,7 @@ const ServicesTable = () => {
                 }}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   featuredFilter === "featured"
-                    ? "bg-[#ff8c00] text-white"
+                    ? "bg-[#2B49F8] text-white"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -182,7 +182,7 @@ const ServicesTable = () => {
                       <Link
                         to="/service/$id"
                         params={{ id: pkg.id }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-orange-100"
+                        className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition-colors hover:bg-blue-100"
                       >
                         <span>Manage</span>
                         <ChevronRight size={13} className="stroke-[2.5]" />

@@ -101,7 +101,7 @@ const AdminCustomersTable = () => {
             </div>
             <input
               type="text"
-              className="block w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-3 pl-9 text-sm placeholder-slate-400 transition-colors focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+              className="block w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-3 pl-9 text-sm placeholder-slate-400 transition-colors focus:border-[#2B49F8] focus:bg-white focus:outline-none"
               placeholder="Filter this page by name or email..."
               value={searchTerm}
               onChange={(e) => {
@@ -170,7 +170,7 @@ const AdminCustomersTable = () => {
                     {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <td className="px-6 py-3.5">
                       <div className="flex items-center space-x-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-[#ff8c00]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-[#2B49F8]">
                           {customer.name.charAt(0).toUpperCase()}
                         </div>
                         <span className="text-sm font-bold text-slate-800">
@@ -190,7 +190,7 @@ const AdminCustomersTable = () => {
                           Not in an area
                         </span>
                       ) : (
-                        <span className="inline-flex max-w-40 truncate rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-800">
+                        <span className="inline-flex max-w-40 truncate rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
                           {customer.franchiseName}
                         </span>
                       )}
@@ -226,7 +226,7 @@ const AdminCustomersTable = () => {
                           onClick={() => {
                             setSelectedCustomerId(customer.id);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#e67300] transition-colors hover:bg-orange-100"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition-colors hover:bg-blue-100"
                           title="View Details"
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -285,7 +285,7 @@ const AdminCustomersTable = () => {
             </div>
 
             <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-lg font-bold text-[#ff8c00]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-[#2B49F8]">
                 {selectedCustomer.name.charAt(0).toUpperCase()}
               </div>
               <div>
@@ -363,7 +363,7 @@ const AdminCustomersTable = () => {
                   customerId: selectedCustomer.userId,
                   customerName: selectedCustomer.name,
                 }}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 py-2.5 text-xs font-bold text-[#e67300] transition hover:bg-orange-100"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-xs font-bold text-[#1E37D4] transition hover:bg-blue-100"
               >
                 <CalendarDays size={14} />
                 <span>View Bookings</span>

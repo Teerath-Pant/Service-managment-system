@@ -18,7 +18,7 @@ const PasswordSchema = z
   });
 
 const inputClass = (hasError: boolean) =>
-  `w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm ${
+  `w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2B49F8] focus:bg-white transition-all text-sm ${
     hasError ? "border-red-500" : "border-slate-200"
   }`;
 
@@ -82,7 +82,7 @@ export default function ResetPasswordPage({ token, linkError }: Props) {
             </p>
             <Link
               to="/forgot-password"
-              className="mt-6 inline-block py-3 px-6 rounded-xl text-sm font-bold text-white bg-linear-to-r from-orange-500 to-orange-600"
+              className="mt-6 inline-block py-3 px-6 rounded-xl text-sm font-bold text-white bg-linear-to-r from-[#2B49F8] to-[#1E37D4] hover:from-[#233FE0] hover:to-[#182EB8]"
             >
               Request new link
             </Link>
@@ -140,7 +140,7 @@ export default function ResetPasswordPage({ token, linkError }: Props) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-linear-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-3 px-4 rounded-xl shadow-md shadow-blue-600/20 text-sm font-bold text-white bg-linear-to-r from-[#2B49F8] to-[#1E37D4] hover:from-[#233FE0] hover:to-[#182EB8] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2B49F8] transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? "Updating..." : "Update password"}
               </button>
@@ -148,7 +148,7 @@ export default function ResetPasswordPage({ token, linkError }: Props) {
 
             <Link
               to="/login"
-              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-[#2B49F8] hover:text-[#1E37D4]"
             >
               <ArrowLeft className="w-4 h-4" /> Back to sign in
             </Link>

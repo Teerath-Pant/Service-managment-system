@@ -32,9 +32,9 @@ export const DashboardDesktopNav = () => {
               <Link
                 key={to}
                 to={to}
-                className={`inline-flex items-center gap-2 border-b-2 px-1 py-3 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#ff8c00]/30 transition-colors ${
+                className={`inline-flex items-center gap-2 border-b-2 px-1 py-3 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#2B49F8]/30 transition-colors ${
                   active
-                    ? "border-[#ff8c00] text-[#ff8c00]"
+                    ? "border-[#2B49F8] text-[#2B49F8]"
                     : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900"
                 }`}
               >
@@ -48,7 +48,7 @@ export const DashboardDesktopNav = () => {
         <Link
           to="/"
           hash="our-services"
-          className="absolute right-4 sm:right-6 lg:right-8 text-xs font-semibold text-slate-500 transition hover:text-[#ff8c00]"
+          className="absolute right-4 sm:right-6 lg:right-8 text-xs font-semibold text-slate-500 transition hover:text-[#2B49F8]"
         >
           Browse Services →
         </Link>
@@ -74,15 +74,15 @@ export const DashboardMobileNav = () => {
               key={to}
               to={to}
               className={`relative flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-bold transition ${
-                active ? "text-[#ff8c00]" : "text-slate-500 hover:text-slate-800"
+                active ? "text-[#2B49F8]" : "text-slate-500 hover:text-slate-800"
               }`}
             >
               {active && (
-                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#ff8c00]" />
+                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#2B49F8]" />
               )}
               <span
                 className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
-                  active ? "bg-orange-50 text-[#ff8c00]" : ""
+                  active ? "bg-blue-50 text-[#2B49F8]" : ""
                 }`}
               >
                 <Icon size={18} />

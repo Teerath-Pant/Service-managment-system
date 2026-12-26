@@ -69,7 +69,7 @@ export function RecentCouponsList() {
             {isLoading && (
               <tr>
                 <td colSpan={6} className="py-12 text-center text-slate-400">
-                  <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#ff8c00]" />
+                  <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#2B49F8]" />
                   <span className="text-xs font-medium">
                     Loading coupons...
                   </span>
@@ -96,7 +96,7 @@ export function RecentCouponsList() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 font-mono text-xs font-extrabold text-[#e67300] ring-1 ring-orange-200/70">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 font-mono text-xs font-extrabold text-[#1E37D4] ring-1 ring-blue-200/70">
                           <Tag size={12} /> {coupon.code}
                         </span>
                         {isGlobal ? (
@@ -104,7 +104,7 @@ export function RecentCouponsList() {
                             <Globe size={10} /> Global
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-[#e67300]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-[#1E37D4]">
                             <Building2 size={10} /> Franchise
                           </span>
                         )}

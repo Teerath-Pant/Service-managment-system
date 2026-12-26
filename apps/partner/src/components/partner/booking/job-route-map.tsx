@@ -184,7 +184,7 @@ export default function JobRouteMap({
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
-          <RouteIcon size={15} className="text-[#ff8c00]" />
+          <RouteIcon size={15} className="text-[#2B49F8]" />
           Route to customer
         </p>
         {(route !== null || straightM !== null) && (
@@ -257,7 +257,7 @@ export default function JobRouteMap({
         href={navigateUrl}
         target="_blank"
         rel="noreferrer"
-        className="flex items-center justify-center gap-2 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#e67e00] active:scale-[0.99]"
+        className="flex items-center justify-center gap-2 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1E37D4] active:scale-[0.99]"
       >
         <Navigation size={15} />
         Start navigation

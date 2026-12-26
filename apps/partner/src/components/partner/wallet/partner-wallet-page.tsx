@@ -170,7 +170,7 @@ const PartnerWalletPage = () => {
               onChange={(event) => {
                 setAmount(event.target.value);
               }}
-              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-semibold focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-semibold focus:border-[#2B49F8] focus:bg-white focus:outline-none"
             />
             <button
               type="button"
@@ -192,7 +192,7 @@ const PartnerWalletPage = () => {
             onClick={() => {
               withdraw.mutate({ amount });
             }}
-            className="w-full shrink-0 rounded-xl bg-[#ff8c00] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#e67e00] disabled:opacity-50 sm:w-auto"
+            className="w-full shrink-0 rounded-xl bg-[#2B49F8] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#1E37D4] disabled:opacity-50 sm:w-auto"
           >
             {withdraw.isPending ? "Requesting…" : "Withdraw"}
           </button>
@@ -219,7 +219,7 @@ const PartnerWalletPage = () => {
               }}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-bold capitalize transition ${
                 tab === name
-                  ? "bg-[#ff8c00] text-white"
+                  ? "bg-[#2B49F8] text-white"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >

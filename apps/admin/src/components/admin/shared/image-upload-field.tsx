@@ -38,7 +38,7 @@ const ImageUploadField = ({ label, existingUrl, onChange }: ImageUploadFieldProp
           </button>
         </div>
       ) : (
-        <label className="flex items-center gap-2 text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 px-3 py-2.5 rounded-xl cursor-pointer w-fit transition">
+        <label className="flex items-center gap-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 rounded-xl cursor-pointer w-fit transition">
           <ImagePlus size={14} /> Upload Image
           <input type="file" accept="image/*" onChange={(e)=>{void handleFile(e)}} className="hidden" />
         </label>

@@ -457,7 +457,7 @@ function PolicyBlockView({ block }: { block: PolicyBlock }) {
       );
     case "table":
       return (
-        <div className="overflow-x-auto rounded-2xl border border-orange-100">
+        <div className="overflow-x-auto rounded-2xl border border-blue-100">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#fff7ed] text-slate-950">
               <tr>
@@ -468,7 +468,7 @@ function PolicyBlockView({ block }: { block: PolicyBlock }) {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-orange-100">
+            <tbody className="divide-y divide-blue-100">
               {block.rows.map((row) => (
                 <tr key={row[0]}>
                   {row.map((cell, i) => (
@@ -500,7 +500,7 @@ function PolicyBlockView({ block }: { block: PolicyBlock }) {
       return (
         <p className="text-sm leading-7 text-slate-600">
           {block.lead && <>{block.lead} </>}
-          <a href={block.href} className="font-extrabold text-orange-700 hover:text-orange-900">
+          <a href={block.href} className="font-extrabold text-blue-700 hover:text-blue-900">
             {block.label}
           </a>
         </p>
@@ -514,22 +514,22 @@ function PrivacyPolicyPage() {
   return (
     <main className="overflow-hidden text-slate-800">
       {/* Hero */}
-      <section className="relative isolate border-b border-orange-100">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_12%,rgba(255,190,120,0.25),transparent_38%),linear-gradient(180deg,#fffaf4_0%,#fff7ed_100%)]" />
+      <section className="relative isolate border-b border-blue-100">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_12%,rgba(255,190,120,0.25),transparent_38%),linear-gradient(180deg,#f6f8ff_0%,#fff7ed_100%)]" />
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-orange-700"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700"
           >
             <ArrowLeft className="h-4 w-4" /> Back to home
           </Link>
           <div className="mt-10">
-            <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[.14em] text-orange-700 shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[.14em] text-blue-700 shadow-sm">
               <ShieldCheck className="h-4 w-4" /> Your privacy at a glance
             </span>
             <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
               Privacy{" "}
-              <span className="text-[#e87916]">Policy</span>
+              <span className="text-[#2B49F8]">Policy</span>
             </h1>
             <p className="mt-6 text-base leading-8 text-slate-600 sm:text-lg">
               This policy explains how OdyNow, the operator of the OdyNow website and app ("OdyNow", "we", "us" or "our"), collects, uses, shares and protects your personal data when you book home services, work with us as a service partner, or use our field service management tools.
@@ -548,7 +548,7 @@ function PrivacyPolicyPage() {
       </section>
 
       {/* Policy content */}
-      <section className="border-y border-orange-100 bg-white">
+      <section className="border-y border-blue-100 bg-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
 
           <div className="min-w-0 ">
@@ -563,7 +563,7 @@ function PrivacyPolicyPage() {
                     
                     <div className="min-w-0">
                       {group && (
-                        <p className="text-xs font-bold uppercase tracking-[.14em] text-orange-700">
+                        <p className="text-xs font-bold uppercase tracking-[.14em] text-blue-700">
                           {group}
                         </p>
                       )}

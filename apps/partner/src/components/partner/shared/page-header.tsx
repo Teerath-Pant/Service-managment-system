@@ -25,12 +25,12 @@ export function PartnerPageHeader({
         <div className="flex items-start gap-3.5 sm:items-center">
           {lottie === undefined ? (
             Icon !== undefined && (
-              <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-[#ff8c00] ring-1 ring-orange-200/70 shadow-xs sm:flex">
+              <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-200/70 shadow-xs sm:flex">
                 <Icon className="h-5 w-5" strokeWidth={2.2} />
               </div>
             )
           ) : (
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-50/70 ring-1 ring-orange-200/70 shadow-xs sm:flex">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50/70 ring-1 ring-blue-200/70 shadow-xs sm:flex">
               <LottieBadge animationData={lottie} className="h-11 w-11" />
             </div>
           )}

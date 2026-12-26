@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-8 md:p-10">
         {sent ? (
           <div className="text-center">
-            <MailCheck className="w-12 h-12 text-orange-600 mx-auto" />
+            <MailCheck className="w-12 h-12 text-[#2B49F8] mx-auto" />
             <h1 className="mt-4 text-2xl font-bold text-slate-900">
               Check your email
             </h1>
@@ -85,7 +85,7 @@ export default function ForgotPasswordPage() {
                     setError(null);
                   }}
                   placeholder="name@example.com"
-                  className={`w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm ${
+                  className={`w-full px-4 py-3 border rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2B49F8] focus:bg-white transition-all text-sm ${
                     error ? "border-red-500" : "border-slate-200"
                   }`}
                 />
@@ -99,7 +99,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-linear-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-3 px-4 rounded-xl shadow-md shadow-blue-600/20 text-sm font-bold text-white bg-linear-to-r from-[#2B49F8] to-[#1E37D4] hover:from-[#233FE0] hover:to-[#182EB8] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2B49F8] transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? "Sending..." : "Send reset link"}
               </button>
@@ -109,7 +109,7 @@ export default function ForgotPasswordPage() {
 
         <Link
           to="/login"
-          className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+          className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-[#2B49F8] hover:text-[#1E37D4]"
         >
           <ArrowLeft className="w-4 h-4" /> Back to sign in
         </Link>

@@ -98,7 +98,7 @@ function SettleControls({ payout }: { payout: AdminPayoutOutput }) {
         onChange={(event) => {
           setText(event.target.value);
         }}
-        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-[#ff8c00] focus:outline-none"
+        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-[#2B49F8] focus:outline-none"
       />
       <div className="flex gap-2">
         <button
@@ -111,7 +111,7 @@ function SettleControls({ payout }: { payout: AdminPayoutOutput }) {
               failed.mutate({ id: payout.id, reason: text });
             }
           }}
-          className="flex-1 rounded-lg bg-[#ff8c00] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#e67e00] disabled:opacity-50"
+          className="flex-1 rounded-lg bg-[#2B49F8] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1E37D4] disabled:opacity-50"
         >
           Confirm
         </button>
@@ -160,7 +160,7 @@ export default function PayoutsTable() {
         description="Review withdrawal requests, transfer to partner bank accounts, and record UTR references."
         badge={
           data !== undefined && (
-            <span className="rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-[#e67300]">
+            <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1E37D4]">
               {data.total} {status === "all" ? "requests" : status}
             </span>
           )
@@ -210,7 +210,7 @@ export default function PayoutsTable() {
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                   status === filter.value
-                    ? "bg-[#ff8c00] text-white shadow-xs"
+                    ? "bg-[#2B49F8] text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >

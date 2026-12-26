@@ -127,7 +127,7 @@ export function StaffView() {
             onClick={() => {
               setModalTarget("add");
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#ff8c00] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-[#e67e00]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2B49F8] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#1E37D4]"
           >
             <Plus size={16} /> Add Staff Member
           </button>
@@ -148,7 +148,7 @@ export function StaffView() {
               setPage(1);
             }}
             placeholder="Search staff by name, email, phone, or role..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-3.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-3.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -163,7 +163,7 @@ export function StaffView() {
               }}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
                 statusFilter === pill.value
-                  ? "bg-[#ff8c00] text-white shadow-xs"
+                  ? "bg-[#2B49F8] text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -187,7 +187,7 @@ export function StaffView() {
                 onClick={() => {
                   setModalTarget("add");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#e67e00]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1E37D4]"
               >
                 <Plus size={14} /> Add Staff Member
               </button>
@@ -237,7 +237,7 @@ export function StaffView() {
                         {member.permissions.map((perm) => (
                           <span
                             key={perm}
-                            className="rounded-md bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-[#e67300] ring-1 ring-orange-200/70"
+                            className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-[#1E37D4] ring-1 ring-blue-200/70"
                           >
                             {STAFF_PERMISSION_LABEL.get(perm) ?? perm}
                           </span>

@@ -175,7 +175,7 @@ export default function AdminWalletPage() {
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                   status === filter.value
-                    ? "bg-[#ff8c00] text-white shadow-xs"
+                    ? "bg-[#2B49F8] text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >

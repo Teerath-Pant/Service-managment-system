@@ -39,7 +39,7 @@ type FormState = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 transition-all focus:border-[#ff8c00] focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/15";
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 transition-all focus:border-[#2B49F8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/15";
 
 const labelClass =
   "block text-xs font-bold uppercase tracking-wider text-slate-400";
@@ -457,7 +457,7 @@ export default function FranchiseFormModal({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-3">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#ff8c00]">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#2B49F8]">
             Franchise Business Details
           </p>
 
@@ -641,7 +641,7 @@ export default function FranchiseFormModal({
               <button
                 type="button"
                 onClick={addPostalCodes}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 hover:border-orange-200 hover:text-[#ff8c00]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 hover:border-blue-200 hover:text-[#2B49F8]"
               >
                 <Plus size={14} /> Add
               </button>
@@ -651,7 +651,7 @@ export default function FranchiseFormModal({
                 {form.postalCodes.map((code) => (
                   <span
                     key={code}
-                    className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 font-mono text-xs font-bold text-[#e67300] ring-1 ring-orange-200/70"
+                    className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-[#1E37D4] ring-1 ring-blue-200/70"
                   >
                     {code}
                     <button
@@ -660,7 +660,7 @@ export default function FranchiseFormModal({
                       onClick={() => {
                         removePostalCode(code);
                       }}
-                      className="text-orange-400 hover:text-rose-600"
+                      className="text-blue-400 hover:text-rose-600"
                     >
                       <X size={12} />
                     </button>
@@ -674,7 +674,7 @@ export default function FranchiseFormModal({
 
         <div className="space-y-3 border-t border-slate-100 pt-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#ff8c00]">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#2B49F8]">
               Franchise Owner Portal Login
             </p>
             {!isEditing && (
@@ -748,7 +748,7 @@ export default function FranchiseFormModal({
                     onChange={(e) => {
                       setField("ownerIsActive", e.target.checked);
                     }}
-                    className="h-4 w-4 rounded accent-[#ff8c00]"
+                    className="h-4 w-4 rounded accent-[#2B49F8]"
                   />
                   <span>Owner Login Active</span>
                 </label>
@@ -797,7 +797,7 @@ export default function FranchiseFormModal({
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-[#ff8c00] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition-colors hover:bg-[#e67e00] disabled:opacity-50"
+            className="rounded-xl bg-[#2B49F8] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-[#1E37D4] disabled:opacity-50"
           >
             {getSubmitText(isPending, isEditing)}
           </button>

@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, PackageSearch } from "lucide-react";
+import { SplitTextHeading } from "@/components/user/motion-primitives";
 import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { getDiscountPercent, useSeeAllNavigate } from '@/components/user/categoryTemplates/shared';
 import type { CategoryTemplateProps } from '@/components/user/categoryTemplates/shared';
@@ -16,9 +17,12 @@ const PremiumTemplate = ({ category }: CategoryTemplateProps) => {
           <span className="text-xs font-semibold uppercase tracking-widest text-gray-600">
             User Favorites
           </span>
-          <h2 className="text-3xl font-extrabold tracking-tight mt-1">
-            {category.name}
-          </h2>
+          <SplitTextHeading
+            as="h2"
+            text={category.name}
+            highlightWords={category.name.split(/\s+/u).slice(-1)}
+            className="text-3xl font-extrabold tracking-tight mt-1"
+          />
         </div>
 
         <div className="flex gap-3">

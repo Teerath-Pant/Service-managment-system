@@ -98,13 +98,13 @@ export function StartCodeSection({
   return (
     <section
       aria-labelledby="start-code-title"
-      className="space-y-3 rounded-2xl border border-orange-200 bg-orange-50/50 p-4"
+      className="space-y-3 rounded-2xl border border-blue-200 bg-blue-50/50 p-4"
     >
       <div className="flex items-start gap-2.5">
         <KeyRound
           size={16}
           aria-hidden="true"
-          className="mt-0.5 shrink-0 text-[#ff8c00]"
+          className="mt-0.5 shrink-0 text-[#2B49F8]"
         />
         <div>
           <h3 id="start-code-title" className="text-sm font-bold text-slate-800">
@@ -145,9 +145,9 @@ export function StartCodeSection({
             aria-describedby={
               shownError === null ? "start-code-status" : "start-code-error start-code-status"
             }
-            className={`w-full rounded-xl border bg-white px-4 py-3 text-center font-mono text-2xl font-bold tracking-[0.5em] text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ff8f00]/30 ${
+            className={`w-full rounded-xl border bg-white px-4 py-3 text-center font-mono text-2xl font-bold tracking-[0.5em] text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-[#2B49F8]/30 ${
               error === null
-                ? "border-slate-200 focus:border-[#ff8f00]"
+                ? "border-slate-200 focus:border-[#2B49F8]"
                 : "border-rose-400 focus:border-rose-500"
             }`}
           />
@@ -174,7 +174,7 @@ export function StartCodeSection({
           onClick={() => {
             resend.mutate({ bookingId });
           }}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold text-orange-700 transition-colors hover:bg-orange-100 disabled:cursor-not-allowed disabled:text-slate-500 disabled:hover:bg-transparent"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:text-slate-500 disabled:hover:bg-transparent"
         >
           {resend.isPending ? (
             <Loader2 size={14} aria-hidden="true" className="animate-spin" />

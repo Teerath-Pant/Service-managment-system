@@ -175,7 +175,7 @@ const AddSubcategoryModal = ({
         <button
           type="submit"
           disabled={isPending}
-          className="w-full bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
+          className="w-full bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
         >
           {buttonLabel}
           {/* {isPending ? "Saving..." : isEdit ? "Update" : "Create"} */}

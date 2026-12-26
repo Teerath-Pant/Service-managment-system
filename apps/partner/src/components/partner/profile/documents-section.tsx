@@ -161,13 +161,13 @@ const DocumentsSection = () => {
     <div className="sm:p-6 border bg-white rounded-2xl min-h-78  shadow-sm border-slate-100 space-y-5">
       <div className="flex items-center justify-between border-b border-slate-50 pb-3">
         <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-          <FileText size={18} className="text-[#ff8f00]" /> KYC Documents
+          <FileText size={18} className="text-[#2B49F8]" /> KYC Documents
         </h3>
         <button
           onClick={() => {
             setShowForm(true);
           }}
-          className="flex items-center gap-1 text-xs font-bold text-orange-600 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-lg transition"
+          className="flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition"
         >
           <Plus size={14} /> Add Document
         </button>
@@ -200,7 +200,7 @@ const DocumentsSection = () => {
                 onClick={() => {
                   setShowForm(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#e67e00]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1E37D4]"
               >
                 <Plus size={14} />
                 <span>Add Document</span>
@@ -423,7 +423,7 @@ const DocumentsSection = () => {
             <button
               onClick={handleSubmit}
               disabled={addMutation.isPending}
-              className="w-full bg-[#ff8f00] hover:bg-[#e68000] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
+              className="w-full bg-[#2B49F8] hover:bg-[#1E37D4] text-white font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
             >
               {addMutation.isPending ? "Uploading..." : "Submit Document"}
             </button>

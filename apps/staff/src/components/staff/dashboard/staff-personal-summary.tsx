@@ -32,17 +32,17 @@ export function StaffPersonalSummary() {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <div className="rounded-2xl border border-orange-200/70 bg-linear-to-br from-orange-50/70 via-white to-white p-5 shadow-sm lg:col-span-2">
+      <div className="rounded-2xl border border-blue-200/70 bg-linear-to-br from-blue-50/70 via-white to-white p-5 shadow-sm lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#e67300]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#1E37D4]">
               Today&apos;s Priority Queue
             </p>
             <h2 className="mt-0.5 text-base font-extrabold text-slate-900">
               {staff ? `Hi ${staff.fullName.split(" ")[0]}, here is today’s work` : "Today’s Action Queue"}
             </h2>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-orange-100/80 px-2.5 py-1 text-[11px] font-bold text-[#e67300]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100/80 px-2.5 py-1 text-[11px] font-bold text-[#1E37D4]">
             <Sparkles size={12} /> Live Queue
           </span>
         </div>
@@ -52,15 +52,15 @@ export function StaffPersonalSummary() {
             <Link
               to="/bookings"
               search={{ status: "pending" }}
-              className="group rounded-xl border border-slate-200/80 bg-white p-3.5 transition hover:border-orange-300 hover:shadow-xs"
+              className="group rounded-xl border border-slate-200/80 bg-white p-3.5 transition hover:border-blue-300 hover:shadow-xs"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-[#ff8c00]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-[#2B49F8]">
                   <Clock size={16} />
                 </span>
                 <ArrowRight
                   size={14}
-                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                 />
               </div>
               <p className="mt-3 text-2xl font-black text-slate-900 tabular-nums">
@@ -78,7 +78,7 @@ export function StaffPersonalSummary() {
           {canSupport && (
             <Link
               to="/support"
-              className="group rounded-xl border border-slate-200/80 bg-white p-3.5 transition hover:border-orange-300 hover:shadow-xs"
+              className="group rounded-xl border border-slate-200/80 bg-white p-3.5 transition hover:border-blue-300 hover:shadow-xs"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
@@ -86,7 +86,7 @@ export function StaffPersonalSummary() {
                 </span>
                 <ArrowRight
                   size={14}
-                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                 />
               </div>
               <p className="mt-3 text-2xl font-black text-slate-900 tabular-nums">
@@ -102,7 +102,7 @@ export function StaffPersonalSummary() {
           {canVerifyPartners && (
             <Link
               to="/partners"
-              className="group rounded-xl border border-slate-200/80 bg-white p-3.5 transition hover:border-orange-300 hover:shadow-xs"
+              className="group rounded-xl border border-slate-200/80 bg-white p-3.5 transition hover:border-blue-300 hover:shadow-xs"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
@@ -110,7 +110,7 @@ export function StaffPersonalSummary() {
                 </span>
                 <ArrowRight
                   size={14}
-                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]"
+                  className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]"
                 />
               </div>
               <p className="mt-3 text-2xl font-black text-slate-900 tabular-nums">
@@ -138,7 +138,7 @@ export function StaffPersonalSummary() {
         <div className="mt-4 space-y-3">
           <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-orange-100/80 text-[#e67300]">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100/80 text-[#1E37D4]">
                 <CalendarClock size={17} />
               </span>
               <div>

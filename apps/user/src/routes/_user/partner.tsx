@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import { partnerUrl } from "@shared/lib/urls";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  FadeIn,
+  FaqRevealItem,
+  FaqRevealList,
+  ScrollCard,
+  SplitTextHeading,
+  StepReveal,
+} from "@/components/user/motion-primitives";
+import {
   ArrowRight,
   BriefcaseBusiness,
   CheckCircle2,
@@ -328,10 +336,10 @@ const jsonLd = {
 /* Small shared pieces                                                 */
 /* ------------------------------------------------------------------ */
 const inlineLink =
-  "font-semibold text-[#b85f00] underline decoration-2 underline-offset-4 hover:text-[#8f4800] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff8c00]";
+  "font-semibold text-[#1E37D4] underline decoration-2 underline-offset-4 hover:text-[#162B9E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B49F8]";
 
 const primaryBtn =
-  "inline-flex items-center gap-2 rounded-lg bg-[#ff8c00] px-6 py-3.5 font-bold text-[#0e2238] shadow-[0_3px_0_#b85f00] transition active:translate-y-[2px] active:shadow-[0_1px_0_#b85f00] hover:bg-[#ff9d26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e2238]";
+  "inline-flex items-center gap-2 rounded-lg bg-[#2B49F8] px-6 py-3.5 font-bold text-white shadow-[0_3px_0_#162B9E] transition active:translate-y-[2px] active:shadow-[0_1px_0_#162B9E] hover:bg-[#1E37D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B49F8]";
 
 function BecomePartnerPage() {
   const [active, setActive] = useState(0);
@@ -377,15 +385,23 @@ function BecomePartnerPage() {
       <section className="ps-grid border-b border-[#d5dee8]">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-24">
           <div>
-            <h1 className="ps-head text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.4rem]">
-              Partner with OdyNow and get more home service jobs in Rudrapur
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
-              Air conditioning technicians, plumbers, electricians, cleaners,
-              painters and pest control workers Get jobs from customers around
-              you. Manage all your jobs in one app.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <SplitTextHeading
+              as="h1"
+              text="Partner with OdyNow and get more home service jobs in Rudrapur"
+              highlightWords={["OdyNow", "Rudrapur"]}
+              className="ps-head text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.4rem]"
+            />
+            <FadeIn delay={0.22}>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
+                Air conditioning technicians, plumbers, electricians, cleaners,
+                painters and pest control workers Get jobs from customers around
+                you. Manage all your jobs in one app.
+              </p>
+            </FadeIn>
+            <FadeIn
+              delay={0.34}
+              className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"
+            >
               <a href="#partner-application" className={primaryBtn}>
                 Become a Partner
                 <ArrowRight className="h-4 w-4" />
@@ -393,10 +409,10 @@ function BecomePartnerPage() {
               <Link to="/contact-us" className={inlineLink}>
                 Speak with our team
               </Link>
-            </div>
+            </FadeIn>
           </div>
 
-          <div className="relative mx-auto w-full max-w-full">
+          <FadeIn delay={0.2} className="relative mx-auto w-full max-w-full">
             <img
               src={`/become-partner.webp`}
               alt="Technician preparing tools for a service call"
@@ -405,18 +421,20 @@ function BecomePartnerPage() {
                 e.currentTarget.style.display = "none";
               }}
             />
-          </div>
+          </FadeIn>
         </div>
 
         <dl className="mx-auto grid max-w-7xl grid-cols-3 border-t border-[#d5dee8] px-4 sm:px-6 lg:px-8">
           {stats.map((n, i) => (
-            <div
+            <ScrollCard
               key={n.v}
+              variant="pop"
+              delay={i * 0.09}
               className={`py-6 ${i > 0 ? "md:border-l md:pl-8" : ""} border-[#d5dee8]`}
             >
               <dt className="ps-head text-3xl font-extrabold">{n.k}</dt>
               <dd className="mt-1 text-sm text-[#5b7089]">{n.v}</dd>
-            </div>
+            </ScrollCard>
           ))}
         </dl>
       </section>
@@ -460,7 +478,7 @@ function BecomePartnerPage() {
                     <span
                       key={p.id}
                       className={`h-1.5 rounded-full transition-colors duration-500 ${
-                        i <= active ? "bg-[#ff8c00]" : "bg-[#d5dee8]"
+                        i <= active ? "bg-[#2B49F8]" : "bg-[#d5dee8]"
                       }`}
                     />
                   ))}
@@ -484,9 +502,12 @@ function BecomePartnerPage() {
                 }}
               />
             </div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Two ways to work with OdyNow
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="Two ways to work with OdyNow"
+              highlightWords={["OdyNow"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               You're good at the job. The bit that consumes your week is getting
               the next customer, remembering every appointment, chasing
@@ -500,65 +521,67 @@ function BecomePartnerPage() {
                 Register as a professional →
               </a>
             </p>
-            <ul className="mt-10 divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
+            <ul className="mt-10 divide-y divide-[#d5dee8] border-y border-[#d5dee8] overflow-x-clip">
               {ways.map(
-                ({
-                  icon: Icon,
-                  title,
-                  description,
-                  listTitle,
-                  items,
-                  ctas,
-                }) => (
-                  <li key={title} className="flex gap-4 py-5">
-                    <Icon
-                      className="mt-1 h-6 w-6 shrink-0 text-[#b85f00]"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <h3 className="ps-head text-lg font-extrabold">
-                        {title}
-                      </h3>
-                      <p className="mt-1 max-w-lg leading-relaxed text-[#3d5168]">
-                        {description}
-                      </p>
-                      <p className="mt-4 font-bold">{listTitle}</p>
-                      <ul className="mt-2 space-y-2">
-                        {items.map((item) => (
-                          <li
-                            key={item}
-                            className="flex items-start gap-2 text-[#3d5168]"
-                          >
-                            <CheckCircle2
-                              className="mt-0.5 h-5 w-5 shrink-0 text-[#137a3a]"
-                              aria-hidden="true"
-                            />
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-                        {ctas.map((cta) =>
-                          cta.internal === true ? (
-                            <Link
-                              key={cta.label}
-                              to={cta.href}
-                              className={inlineLink}
+                (
+                  { icon: Icon, title, description, listTitle, items, ctas },
+                  index,
+                ) => (
+                  <li key={title} className="py-5">
+                    <ScrollCard
+                      variant="slide-right"
+                      delay={(index % 3) * 0.1}
+                      className="flex gap-4"
+                    >
+                      <Icon
+                        className="mt-1 h-6 w-6 shrink-0 text-[#1E37D4]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <h3 className="ps-head text-lg font-extrabold">
+                          {title}
+                        </h3>
+                        <p className="mt-1 max-w-lg leading-relaxed text-[#3d5168]">
+                          {description}
+                        </p>
+                        <p className="mt-4 font-bold">{listTitle}</p>
+                        <ul className="mt-2 space-y-2">
+                          {items.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-start gap-2 text-[#3d5168]"
                             >
-                              {cta.label}
-                            </Link>
-                          ) : (
-                            <a
-                              key={cta.label}
-                              href={cta.href}
-                              className={inlineLink}
-                            >
-                              {cta.label}
-                            </a>
-                          ),
-                        )}
+                              <CheckCircle2
+                                className="mt-0.5 h-5 w-5 shrink-0 text-[#137a3a]"
+                                aria-hidden="true"
+                              />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                          {ctas.map((cta) =>
+                            cta.internal === true ? (
+                              <Link
+                                key={cta.label}
+                                to={cta.href}
+                                className={inlineLink}
+                              >
+                                {cta.label}
+                              </Link>
+                            ) : (
+                              <a
+                                key={cta.label}
+                                href={cta.href}
+                                className={inlineLink}
+                              >
+                                {cta.label}
+                              </a>
+                            ),
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    </ScrollCard>
                   </li>
                 ),
               )}
@@ -582,9 +605,12 @@ function BecomePartnerPage() {
                 }}
               />
             </div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Who can join OdyNow
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="Who can join OdyNow"
+              highlightWords={["OdyNow"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               We're looking for skilled professionals and service businesses in
               Rudrapur who do these jobs:
@@ -594,12 +620,18 @@ function BecomePartnerPage() {
               <span>Example jobs you'd get</span>
             </div>
             <ul className="mt-2 divide-y divide-[#d5dee8] border-y border-[#d5dee8]">
-              {partnerTypes.map((t) => (
-                <li key={t.title} className="flex justify-between gap-4 py-4">
-                  <span className="ps-head font-extrabold">{t.title}</span>
-                  <span className="max-w-[55%] text-right leading-relaxed text-[#3d5168]">
-                    {t.description}
-                  </span>
+              {partnerTypes.map((t, index) => (
+                <li key={t.title} className="py-4">
+                  <ScrollCard
+                    variant="lift"
+                    delay={(index % 4) * 0.06}
+                    className="flex justify-between gap-4"
+                  >
+                    <span className="ps-head font-extrabold">{t.title}</span>
+                    <span className="max-w-[55%] text-right leading-relaxed text-[#3d5168]">
+                      {t.description}
+                    </span>
+                  </ScrollCard>
                 </li>
               ))}
             </ul>
@@ -627,13 +659,17 @@ function BecomePartnerPage() {
                 }}
               />
             </div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Become a partner of OdyNow
-            </h2>
-            <ol className="mt-10 space-y-0">
+            <SplitTextHeading
+              as="h2"
+              text="Become a partner of OdyNow"
+              highlightWords={["partner", "OdyNow"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
+            <ol className="mt-10 space-y-0 overflow-x-clip">
               {steps.map((s, i) => (
-                <li
+                <StepReveal
                   key={s.number}
+                  index={i}
                   className="relative flex gap-5 pb-9 last:pb-0"
                 >
                   {i < steps.length - 1 && (
@@ -648,7 +684,7 @@ function BecomePartnerPage() {
                   <p className="max-w-md pt-1 leading-relaxed text-[#3d5168]">
                     {s.description}
                   </p>
-                </li>
+                </StepReveal>
               ))}
             </ol>
             <p className="mt-10 max-w-xl text-[#3d5168]">
@@ -680,9 +716,12 @@ function BecomePartnerPage() {
                 }}
               />
             </div>
-            <h2 className="ps-head text-3xl font-extrabold md:text-4xl">
-              Why do professionals go for OdyNow
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="Why do professionals go for OdyNow"
+              highlightWords={["OdyNow"]}
+              className="ps-head text-3xl font-extrabold md:text-4xl"
+            />
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5168]">
               The customer knows the price before they book so that conversation
               at the door is easier for you. Every booking has the customer
@@ -702,34 +741,36 @@ function BecomePartnerPage() {
       </div>
 
       {/* FAQ */}
-      <section className="relative overflow-hidden bg-[#fffaf4] py-20 sm:py-24 lg:py-28">
-        <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-orange-200/30 blur-[100px]" />
+      <section className="relative overflow-hidden bg-[#f6f8ff] py-20 sm:py-24 lg:py-28">
+        <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-blue-200/30 blur-[100px]" />
         <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-amber-100/50 blur-[110px]" />
 
         <div className="relative mx-auto max-w-375 px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-5xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-[#c96a16] shadow-sm">
+          <FadeIn className="mb-8 max-w-5xl">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-bold text-[#1E37D4] shadow-sm">
               <HelpCircle size={16} />
               Got questions?
             </div>
-            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-              Questions about becoming a{" "}
-              <span className="text-[#e87916]">OdyNow partner</span>
-            </h2>
-          </div>
+            <SplitTextHeading
+              as="h2"
+              text="Questions about becoming a OdyNow partner"
+              highlightWords={["OdyNow", "partner"]}
+              className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl"
+            />
+          </FadeIn>
 
-          <div className="mx-auto max-w-375 space-y-4">
+          <FaqRevealList className="mx-auto max-w-375 space-y-4">
             {faqs.map((faq, index) => {
               const isOpen = openIndex === index;
               return (
-                <div
-                  key={faq.question}
-                  className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
-                    isOpen
-                      ? "border-orange-200 shadow-[0_12px_35px_rgba(234,120,22,0.09)]"
-                      : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-orange-200 hover:shadow-md"
-                  }`}
-                >
+                <FaqRevealItem key={faq.question} index={index}>
+                  <div
+                    className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
+                      isOpen
+                        ? "border-blue-200 shadow-[0_12px_35px_rgba(43,73,248,0.09)]"
+                        : "border-slate-200/80 shadow-[0_3px_12px_rgba(15,23,42,0.025)] hover:border-blue-200 hover:shadow-md"
+                    }`}
+                  >
                   <button
                     type="button"
                     onClick={() => {
@@ -742,15 +783,15 @@ function BecomePartnerPage() {
                       <span
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors ${
                           isOpen
-                            ? "bg-orange-500 text-white"
-                            : "bg-orange-50 text-[#d97706]"
+                            ? "bg-blue-600 text-white"
+                            : "bg-blue-50 text-[#1E37D4]"
                         }`}
                       >
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span
                         className={`text-base font-bold leading-7 sm:text-lg ${
-                          isOpen ? "text-[#c96a16]" : "text-slate-800"
+                          isOpen ? "text-[#1E37D4]" : "text-slate-800"
                         }`}
                       >
                         {faq.question}
@@ -759,7 +800,7 @@ function BecomePartnerPage() {
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                         isOpen
-                          ? "rotate-180 bg-orange-100 text-orange-600"
+                          ? "rotate-180 bg-blue-100 text-blue-700"
                           : "bg-slate-100 text-slate-500"
                       }`}
                     >
@@ -774,17 +815,18 @@ function BecomePartnerPage() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="ml-17 mr-5 border-t border-orange-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
+                      <div className="ml-17 mr-5 border-t border-blue-100/80 pb-6 pt-4 sm:ml-21 sm:mr-7">
                         <p className="text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
                           {faq.answer}
                         </p>
                       </div>
                     </div>
                   </div>
-                </div>
+                  </div>
+                </FaqRevealItem>
               );
             })}
-          </div>
+          </FaqRevealList>
         </div>
       </section>
 

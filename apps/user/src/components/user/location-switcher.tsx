@@ -235,9 +235,9 @@ const LocationSwitcher = () => {
           setOpen(true);
         }}
         aria-label="Change location"
-        className="flex min-w-0 max-w-44 sm:max-w-60 items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1.5 text-left text-[#1f2937] hover:border-[#ff8c00]/60 transition-colors cursor-pointer"
+        className="flex min-w-0 max-w-44 sm:max-w-60 items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1.5 text-left text-[#1f2937] hover:border-[#2B49F8]/60 transition-colors cursor-pointer"
       >
-        <MapPin className="h-4 w-4 shrink-0 text-[#ff8c00]" />
+        <MapPin className="h-4 w-4 shrink-0 text-[#FC7A1B]" />
         <span className="min-w-0 truncate text-xs sm:text-sm font-semibold">
           {locationLabel}
         </span>
@@ -289,7 +289,7 @@ const LocationSwitcher = () => {
                 type="button"
                 disabled={locating}
                 onClick={handleUseCurrentLocation}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-50 px-4 py-3 text-sm font-bold text-[#e67300] ring-1 ring-orange-200/80 transition hover:bg-orange-100/80 disabled:opacity-60 cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-[#1E37D4] ring-1 ring-blue-200/80 transition hover:bg-blue-100/80 disabled:opacity-60 cursor-pointer"
               >
                 {locating ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -321,11 +321,11 @@ const LocationSwitcher = () => {
                       }
                     }}
                     placeholder="Enter pincode (e.g. 263153)"
-                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#ff8c00] focus:outline-none"
+                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#2B49F8] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="shrink-0 rounded-xl bg-[#ff8c00] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#e67e00] cursor-pointer"
+                    className="shrink-0 rounded-xl bg-[#2B49F8] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1E37D4] cursor-pointer"
                   >
                     Apply
                   </button>
@@ -381,11 +381,11 @@ const LocationSwitcher = () => {
                         }}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                           isActive
-                            ? "border-[#ff8c00] bg-orange-50 text-[#e67300]"
-                            : "border-slate-200 bg-white text-slate-700 hover:border-[#ff8c00]/60 hover:text-[#e67300]"
+                            ? "border-[#2B49F8] bg-blue-50 text-[#1E37D4]"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-[#2B49F8]/60 hover:text-[#1E37D4]"
                         }`}
                       >
-                        <MapPin className="h-3 w-3 text-[#ff8c00]" />
+                        <MapPin className="h-3 w-3 text-[#2B49F8]" />
                         {cityName}
                       </button>
                     );
@@ -410,7 +410,7 @@ const LocationSwitcher = () => {
                 onClick={() => {
                   setAdding(true);
                 }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#ff8f00] py-2.5 text-sm font-bold text-[#e68000] hover:bg-orange-50 cursor-pointer"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2B49F8] py-2.5 text-sm font-bold text-[#1E37D4] hover:bg-blue-50 cursor-pointer"
               >
                 <Plus size={16} /> Add new address
               </button>

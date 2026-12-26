@@ -1,12 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
 import { authClient } from "@shared/lib/auth-client";
+import { ArrowRight, CheckCircle2, Clock3, ShieldCheck, Tag } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import {
-  ArrowRight,
-  CheckCircle2,
-  Clock3,
-  ShieldCheck,
-  Tag,
-} from "lucide-react";
+  FadeIn,
+  SplitTextHeading,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/user/motion-primitives";
 
 /* ---------- Small icon helper ---------- */
 function Icon({ d, className = "size-6" }: { d: string; className?: string }) {
@@ -92,6 +94,70 @@ const steps = [
 export default function WhyHovisuSection() {
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();
+  const diffRef = useRef<HTMLDivElement | null>(null);
+  const [diffVisible, setDiffVisible] = useState(false);
+
+  useEffect(() => {
+    const el = diffRef.current;
+    if (!el) {
+      return;
+    }
+
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    let rafId = 0;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) {
+          return;
+        }
+        if (entry.isIntersecting) {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            setDiffVisible(true);
+          });
+          if (isMobile) {
+            observer.disconnect();
+          }
+        } else if (!isMobile) {
+          cancelAnimationFrame(rafId);
+          setDiffVisible(false);
+        }
+      },
+      {
+        threshold: 0,
+        rootMargin: isMobile ? "0px 0px -8% 0px" : "-10% 0px -10% 0px",
+      }
+    );
+
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, []);
+
+  const diffReveal = (delay: number, y = 24): CSSProperties => ({
+    opacity: diffVisible ? 1 : 0,
+    transform: diffVisible ? "translateY(0px)" : `translateY(${y}px)`,
+    transition: diffVisible
+      ? `transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, opacity 0.6s ease ${delay}s`
+      : "transform 0.2s ease-out 0s, opacity 0.2s ease-out 0s",
+    willChange: "transform, opacity",
+  });
+
+  const queueCardStyle = (index: number): CSSProperties => {
+    const delay = 0.16 + index * 0.15;
+    return {
+      opacity: diffVisible ? 1 : 0,
+      transform: diffVisible ? "translateX(0px)" : "translateX(64px)",
+      transition: diffVisible
+        ? `transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, opacity 0.55s ease ${delay}s`
+        : "transform 0.2s ease-out 0s, opacity 0.2s ease-out 0s",
+      willChange: "transform, opacity",
+    };
+  };
 
   // Signed-out visitors go to customer registration; signed-in ones to services.
   const handleBookClick = () => {
@@ -109,7 +175,7 @@ export default function WhyHovisuSection() {
   return (
     <section
       id="why-OdyNow"
-      className="relative isolate w-full overflow-hidden bg-[#fffaf4] py-20 sm:py-24 lg:py-28"
+      className="relative isolate w-full overflow-hidden bg-[#f6f8ff] py-20 sm:py-24 lg:py-28"
       style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
       {/* Background decoration */}
@@ -120,32 +186,41 @@ export default function WhyHovisuSection() {
         <div
           className="absolute inset-0 opacity-40"
           style={{
-            backgroundImage: "radial-gradient(#e8a66b 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(#93b4ff 1px, transparent 1px)",
             backgroundSize: "26px 26px",
             maskImage: "linear-gradient(to bottom, black, transparent 85%)",
           }}
         />
 
-        <div className="absolute -left-48 top-10 size-112.5 rounded-full bg-orange-100/70 blur-[120px]" />
+        <div className="absolute -left-48 top-10 size-112.5 rounded-full bg-blue-100/70 blur-[120px]" />
         <div className="absolute -right-48 bottom-0 size-125 rounded-full bg-amber-100/70 blur-[120px]" />
       </div>
 
       <div className="relative mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
+        <div ref={diffRef}>
         {/* WHY OdyNow INTRO */}
         <div className=" max-w-4xl ">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 shadow-sm">
-            <span className="size-2 rounded-full bg-orange-500" />
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#b85f00] sm:text-sm">
+          <div
+            style={diffReveal(0, 18)}
+            className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 shadow-sm"
+          >
+            <span className="size-2 rounded-full bg-[#FC7A1B]" />
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E37D4] sm:text-sm">
               The OdyNow difference
             </span>
           </div>
 
-          <h2 className="mt-6 text-3xl font-extrabold leading-[1.12] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
-            A better way to take care of your{" "}
-            <span className="text-[#e87916]">home.</span>
-          </h2>
+          <SplitTextHeading
+            as="h2"
+            text="A better way to take care of your home."
+            highlightWords={["home."]}
+            className="mt-6 text-3xl font-extrabold leading-[1.14] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl"
+          />
 
-          <p className=" mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+          <p
+            style={diffReveal(0.26, 22)}
+            className=" mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg"
+          >
             Why people in Rudrapur book home services with OdyNow. From
             transparent pricing to verified professionals, we make every booking
             simpler and more convenient.
@@ -154,68 +229,70 @@ export default function WhyHovisuSection() {
 
         {/* REASONS GRID */}
         <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {reasons.map((reason) => (
-            <article
-              key={reason.title}
-              className="group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_-20px_rgba(15,23,42,0.2)] transition duration-300 hover:-translate-y-1.5 hover:border-orange-200 hover:shadow-[0_22px_45px_-25px_rgba(194,100,14,0.2)] sm:p-7"
-            >
-              <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-linear-to-r from-orange-400 to-amber-300 transition-transform duration-300 group-hover:scale-x-100" />
+          {reasons.map((reason, index) => (
+            <div key={reason.title} style={queueCardStyle(index)} className="h-full">
+              <article className="group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_-20px_rgba(15,23,42,0.2)] transition duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-[0_22px_45px_-25px_rgba(43,73,248,0.18)] sm:p-7">
+                <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-linear-to-r from-[#2B49F8] to-[#FC7A1B] transition-transform duration-300 group-hover:scale-x-100" />
 
-              <div className="flex items-start justify-between">
-                <div
-                  className={`flex size-14 items-center justify-center rounded-2xl ${reason.tile} transition duration-300 group-hover:scale-105`}
-                >
-                  <Icon d={reason.icon} className="size-7" />
+                <div className="flex items-start justify-between">
+                  <div
+                    className={`flex size-14 items-center justify-center rounded-2xl ${reason.tile} transition duration-300 group-hover:scale-105`}
+                  >
+                    <Icon d={reason.icon} className="size-7" />
+                  </div>
+
+                  <span className="text-sm font-bold tracking-widest text-slate-300 transition-colors group-hover:text-blue-400">
+                    {reason.number}
+                  </span>
                 </div>
 
-                <span className="text-sm font-bold tracking-widest text-slate-300 transition-colors group-hover:text-orange-400">
-                  {reason.number}
-                </span>
-              </div>
+                <h3 className="mt-6 text-lg font-bold leading-snug tracking-tight text-slate-900 sm:text-xl">
+                  {reason.title}
+                </h3>
 
-              <h3 className="mt-6 text-lg font-bold leading-snug tracking-tight text-slate-900 sm:text-xl">
-                {reason.title}
-              </h3>
+                <p className="mt-3 flex-1 text-sm leading-7 text-slate-500 sm:text-[15px]">
+                  {reason.text}
+                </p>
 
-              <p className="mt-3 flex-1 text-sm leading-7 text-slate-500 sm:text-[15px]">
-                {reason.text}
-              </p>
-
-              <div className="mt-6 flex items-center gap-2 border-t border-slate-100 pt-5 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 className="size-4" />
-                {reason.benefit}
-              </div>
-            </article>
+                <div className="mt-6 flex items-center gap-2 border-t border-slate-100 pt-5 text-xs font-semibold text-emerald-700">
+                  <CheckCircle2 className="size-4" />
+                  {reason.benefit}
+                </div>
+              </article>
+            </div>
           ))}
         </div>
 
         {/* BOOKING CTA */}
-        <div className="mt-10 flex justify-center">
+        <div style={diffReveal(0.78, 20)} className="mt-10 flex justify-center">
           <button
             onClick={handleBookClick}
-            className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#e87916] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-orange-600/20 transition duration-300 hover:-translate-y-1 hover:bg-[#d96b0b] hover:shadow-xl hover:shadow-orange-600/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 sm:w-auto"
+            className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#2B49F8] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-blue-700/20 transition duration-300 hover:-translate-y-1 hover:bg-[#1E37D4] hover:shadow-xl hover:shadow-blue-700/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto"
           >
             See rates &amp; book
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
+        </div>
 
         {/* HOW BOOKING WORKS */}
-        <div className="mt-24 border-t border-orange-200/70 pt-16 sm:mt-28 sm:pt-20">
+        <div className="mt-24 border-t border-blue-200/70 pt-16 sm:mt-28 sm:pt-20">
           {/* Section heading + description + CTA */}
           <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 shadow-sm">
-                <span className="size-2 rounded-full bg-orange-500" />
-                <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#b85f00] sm:text-sm">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 shadow-sm">
+                <span className="size-2 rounded-full bg-[#FC7A1B]" />
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E37D4] sm:text-sm">
                   Simple from start to finish
                 </span>
               </div>
 
-              <h2 className="mt-6 text-3xl font-extrabold leading-[1.12] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
-                How to book home services in{" "}
-                <span className="text-[#e87916]">OdyNow?</span>
-              </h2>
+              <SplitTextHeading
+                as="h2"
+                text="How to book home services in OdyNow?"
+                highlightWords={["OdyNow?"]}
+                className="mt-6 text-3xl font-extrabold leading-[1.14] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl"
+              />
             </div>
 
             <div className="lg:pt-10">
@@ -226,7 +303,7 @@ export default function WhyHovisuSection() {
 
               <button
                 onClick={handleBookClick}
-                className="group mt-6 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#e87916] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-orange-600/20 transition duration-300 hover:-translate-y-1 hover:bg-[#d96b0b] hover:shadow-xl hover:shadow-orange-600/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 sm:w-auto"
+                className="group mt-6 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#2B49F8] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-blue-700/20 transition duration-300 hover:-translate-y-1 hover:bg-[#1E37D4] hover:shadow-xl hover:shadow-blue-700/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto"
               >
                 Book a service
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -235,65 +312,64 @@ export default function WhyHovisuSection() {
           </div>
 
           {/* Steps */}
-          <div className="relative mt-14 grid gap-5 lg:grid-cols-3 lg:gap-6">
+          <StaggerGroup className="relative mt-14 grid gap-5 lg:grid-cols-3 lg:gap-6">
             <div
               aria-hidden="true"
-              className="absolute left-[17%] right-[17%] top-10 hidden border-t-2 border-dashed border-orange-200 lg:block"
+              className="absolute left-[17%] right-[17%] top-10 hidden border-t-2 border-dashed border-blue-200 lg:block"
             />
 
             {steps.map((step, index) => {
               const StepIcon = step.icon;
 
               return (
-                <article
-                  key={step.number}
-                  className="group relative rounded-[24px] border border-slate-200/80 bg-white p-7 shadow-[0_8px_30px_-20px_rgba(15,23,42,0.2)] transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_20px_40px_-25px_rgba(194,100,14,0.2)] sm:p-8"
-                >
-                  <div className="relative z-10 flex items-center justify-between">
-                    <div className="flex size-16 items-center justify-center rounded-2xl bg-orange-50 text-[#e87916] ring-1 ring-orange-100 transition duration-300 group-hover:bg-[#e87916] group-hover:text-white">
-                      <StepIcon className="size-7" strokeWidth={1.8} />
+                <StaggerItem key={step.number}>
+                  <article className="group relative h-full rounded-[24px] border border-slate-200/80 bg-white p-7 shadow-[0_8px_30px_-20px_rgba(15,23,42,0.2)] transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_20px_40px_-25px_rgba(43,73,248,0.18)] sm:p-8">
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div className="flex size-16 items-center justify-center rounded-2xl bg-blue-50 text-[#2B49F8] ring-1 ring-blue-100 transition duration-300 group-hover:bg-[#2B49F8] group-hover:text-white">
+                        <StepIcon className="size-7" strokeWidth={1.8} />
+                      </div>
+
+                      <span className="text-3xl font-extrabold tracking-tight text-blue-100 transition-colors group-hover:text-blue-200">
+                        {step.number}
+                      </span>
                     </div>
 
-                    <span className="text-3xl font-extrabold tracking-tight text-orange-100 transition-colors group-hover:text-orange-200">
-                      {step.number}
-                    </span>
-                  </div>
+                    <h3 className="mt-7 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                      {step.title}
+                    </h3>
 
-                  <h3 className="mt-7 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                    {step.title}
-                  </h3>
+                    <p className="mt-3 text-sm leading-7 text-slate-500 sm:text-base">
+                      {step.text}
+                    </p>
 
-                  <p className="mt-3 text-sm leading-7 text-slate-500 sm:text-base">
-                    {step.text}
-                  </p>
-
-                  {index < steps.length - 1 && (
-                    <div
-                      aria-hidden="true"
-                      className="absolute -bottom-3 left-1/2 z-20 hidden size-6 -translate-x-1/2 rotate-45 border-b border-r border-slate-200 bg-white lg:block"
-                    />
-                  )}
-                </article>
+                    {index < steps.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute -bottom-3 left-1/2 z-20 hidden size-6 -translate-x-1/2 rotate-45 border-b border-r border-slate-200 bg-white lg:block"
+                      />
+                    )}
+                  </article>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGroup>
         </div>
 
 
 {/* FOR SERVICE BUSINESSES */}
-<div className="relative mt-24 overflow-hidden rounded-[30px] border border-orange-200/70 bg-white shadow-[0_20px_60px_-30px_rgba(124,65,13,0.18)]">
+<FadeIn className="relative mt-24 overflow-hidden rounded-[30px] border border-blue-200/70 bg-white shadow-[0_20px_60px_-30px_rgba(43,73,248,0.18)]">
   {/* Decorative background */}
   <div
     aria-hidden="true"
     className="pointer-events-none absolute inset-0 overflow-hidden"
   >
-    <div className="absolute -right-24 -top-32 size-96 rounded-full bg-orange-100/70 blur-[90px]" />
+    <div className="absolute -right-24 -top-32 size-96 rounded-full bg-blue-100/70 blur-[90px]" />
     <div className="absolute -bottom-40 -left-20 size-80 rounded-full bg-amber-100/70 blur-[90px]" />
     <div
       className="absolute inset-0 opacity-30"
       style={{
         backgroundImage:
-          "radial-gradient(#e8a66b 1px, transparent 1px)",
+          "radial-gradient(#93b4ff 1px, transparent 1px)",
         backgroundSize: "25px 25px",
       }}
     />
@@ -302,19 +378,19 @@ export default function WhyHovisuSection() {
   <div className="relative grid items-center gap-10 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:px-14 lg:py-16">
     {/* Left content */}
     <div>
-      <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-2">
-        <span className="size-2 rounded-full bg-orange-500" />
-        <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#b85f00] sm:text-sm">
+      <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2">
+        <span className="size-2 rounded-full bg-[#FC7A1B]" />
+        <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E37D4] sm:text-sm">
           For service businesses
         </span>
       </div>
 
-      <h2 className="mt-6 text-3xl font-extrabold leading-[1.12] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
-        Run a home service business?{" "}
-        <span className="text-[#e87916]">
-          Grow it with OdyNow.
-        </span>
-      </h2>
+      <SplitTextHeading
+        as="h2"
+        text="Run a home service business? Grow it with OdyNow."
+        highlightWords={["Grow", "it", "with", "OdyNow."]}
+        className="mt-6 text-3xl font-extrabold leading-[1.14] tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl"
+      />
 
       <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
         If you're an AC technician, plumber, electrician, cleaning
@@ -332,7 +408,7 @@ export default function WhyHovisuSection() {
           onClick={() => {
             void navigate({ to: "/become-partner" });
           }}
-          className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#e87916] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-orange-600/20 transition duration-300 hover:-translate-y-1 hover:bg-[#d96b0b] hover:shadow-xl hover:shadow-orange-600/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#2B49F8] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-blue-700/20 transition duration-300 hover:-translate-y-1 hover:bg-[#1E37D4] hover:shadow-xl hover:shadow-blue-700/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           Become a Partner
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -342,7 +418,7 @@ export default function WhyHovisuSection() {
           onClick={() => {
             void navigate({ to: "/contact-us" });
           }}
-          className="group inline-flex items-center justify-center gap-3 rounded-full border border-orange-200 bg-white px-7 py-4 text-sm font-bold text-[#b85f00] transition duration-300 hover:-translate-y-1 hover:border-orange-400 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="group inline-flex items-center justify-center gap-3 rounded-full border border-blue-200 bg-white px-7 py-4 text-sm font-bold text-[#1E37D4] transition duration-300 hover:-translate-y-1 hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           Talk to Our Team
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -355,7 +431,7 @@ export default function WhyHovisuSection() {
             <img src="/about.png" alt="Illustration of a home with its AC unit" className="w-full h-full object-contain" />
           </div>
   </div>
-</div>
+</FadeIn>
 
       </div>
     </section>

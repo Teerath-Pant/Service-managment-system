@@ -139,8 +139,8 @@ const RescheduleBookingDialog = ({
                     }}
                     className={`flex flex-col items-center justify-center w-12 py-2 rounded-xl border transition-all ${
                       active
-                        ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                        : "bg-white border-slate-200 text-slate-600 hover:border-[#ff8f00]/40"
+                        ? "bg-[#2B49F8] border-[#1E37D4] text-white shadow-sm"
+                        : "bg-white border-slate-200 text-slate-600 hover:border-[#2B49F8]/40"
                     }`}
                   >
                     <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
@@ -167,8 +167,8 @@ const RescheduleBookingDialog = ({
                   }}
                   className={`text-[11px] sm:text-xs font-bold py-2 rounded-lg border transition-all ${
                     selectedTime === time
-                      ? "bg-[#ff8f00] border-[#e68000] text-white shadow-sm"
-                      : "bg-white border-slate-200 text-slate-600 hover:border-[#ff8f00]/40"
+                      ? "bg-[#2B49F8] border-[#1E37D4] text-white shadow-sm"
+                      : "bg-white border-slate-200 text-slate-600 hover:border-[#2B49F8]/40"
                   }`}
                 >
                   {formatTimeLabel(time)}
@@ -217,7 +217,7 @@ const RescheduleBookingDialog = ({
                 selectedTime === null ||
                 selectedTime === ""
               }
-              className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#ff8f00] hover:bg-[#e68000] disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all"
+              className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#2B49F8] hover:bg-[#1E37D4] disabled:opacity-50 px-4 py-2.5 rounded-xl transition-all"
             >
               {rescheduleMutation.isPending && (
                 <Loader2 size={13} className="animate-spin" />

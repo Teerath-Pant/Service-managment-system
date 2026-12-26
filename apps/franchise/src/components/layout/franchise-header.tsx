@@ -55,7 +55,7 @@ export function FranchiseHeader({ setSidebarOpen }: Props) {
         <button
           type="button"
           aria-label="Open navigation"
-          className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#ff8c00] lg:hidden"
+          className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#2B49F8] lg:hidden"
           onClick={() => {
             setSidebarOpen(true);
           }}
@@ -63,7 +63,7 @@ export function FranchiseHeader({ setSidebarOpen }: Props) {
           <Menu className="h-5 w-5" />
         </button>
         <div className="hidden items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-1.5 sm:flex">
-          <Building2 className="h-3.5 w-3.5 text-[#ff8c00]" />
+          <Building2 className="h-3.5 w-3.5 text-[#2B49F8]" />
           <span className="max-w-60 truncate text-xs font-bold text-slate-700">
             {franchiseLabel}
           </span>
@@ -79,10 +79,10 @@ export function FranchiseHeader({ setSidebarOpen }: Props) {
           disabled={refreshing}
           title="Refresh current view"
           aria-label="Refresh current view"
-          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-orange-200 hover:bg-orange-50/70 hover:text-[#e67300] disabled:opacity-60"
+          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-blue-200 hover:bg-blue-50/70 hover:text-[#1E37D4] disabled:opacity-60"
         >
           <RefreshCw
-            className={`h-4 w-4 ${spinning ? "animate-spin text-[#ff8c00]" : ""}`}
+            className={`h-4 w-4 ${spinning ? "animate-spin text-[#2B49F8]" : ""}`}
           />
         </button>
 
@@ -90,7 +90,7 @@ export function FranchiseHeader({ setSidebarOpen }: Props) {
           to="/settings"
           title="Profile & Settings"
           aria-label="Profile & Settings"
-          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-orange-200 hover:bg-orange-50/70 hover:text-[#e67300]"
+          className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-xs transition-colors hover:border-blue-200 hover:bg-blue-50/70 hover:text-[#1E37D4]"
         >
           <Settings className="h-4 w-4" />
         </Link>

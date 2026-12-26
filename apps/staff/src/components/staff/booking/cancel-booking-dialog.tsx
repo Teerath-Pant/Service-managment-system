@@ -156,7 +156,7 @@ const CancelBookingDialog = ({
                     setReason(preset);
                     setReasonTouched(true);
                   }}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#e67300]"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#1E37D4]"
                 >
                   {preset}
                 </button>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { FadeIn, SplitTextHeading } from "@/components/user/motion-primitives";
 import {
   CategoriesGrid,
   CategoryModal,
@@ -31,17 +32,19 @@ export default function HomeAboutSection() {
         <div className="relative z-10 max-w-375 mx-auto px-4 sm:px-6 lg:px-8">
           {/* ---- Intro ---- */}
           <div className="max-w-2xl">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-              Home services we provide in{" "}
-              <span className="text-[#ff8c00]">Rudrapur</span>
-            </h2>
+            <SplitTextHeading
+              as="h2"
+              text="Home services we provide in Rudrapur"
+              highlightWords={["Rudrapur"]}
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]"
+            />
             <p className="mt-4 text-base sm:text-lg text-slate-500 leading-relaxed">
               Pick a service to see its price and slots available in your area.
             </p>
           </div>
 
           {/* ---- Pick a service ---- */}
-          <div className="mt-10">
+          <FadeIn delay={0.08} className="mt-10">
             <div className="rounded-3xl border border-slate-200/80 bg-white p-3 sm:p-6 shadow-sm">
               <CategoriesGrid
                 variant="light"
@@ -56,13 +59,13 @@ export default function HomeAboutSection() {
               Can&apos;t find what you need?{" "}
               <Link
                 to="/contact-us"
-                className="font-semibold text-[#ff8c00] hover:text-orange-600 transition-colors duration-200"
+                className="font-semibold text-[#2B49F8] hover:text-blue-700 transition-colors duration-200"
               >
                 Tell us the job →
               </Link>{" "}
               and we&apos;ll match you with the right professional.
             </p>
-          </div>
+          </FadeIn>
         </div>
       </section>
 

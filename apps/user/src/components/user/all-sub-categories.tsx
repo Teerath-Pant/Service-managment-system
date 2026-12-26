@@ -63,7 +63,7 @@ export default function AllSubCategories() {
               <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                 {category.name}
               </h2>
-              <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-[#e67300] ring-1 ring-orange-200/70">
+              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-[#1E37D4] ring-1 ring-blue-200/70">
                 {subs.length}
               </span>
             </div>
@@ -74,7 +74,7 @@ export default function AllSubCategories() {
                   key={sub.id}
                   to="/service"
                   search={{ city: "rudrapur", id: sub.id }}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
                 >
                   <div className="flex aspect-4/3 items-center justify-center overflow-hidden bg-slate-50">
                     {sub.image === null ? (
@@ -99,7 +99,7 @@ export default function AllSubCategories() {
                         </p>
                       )}
                     </div>
-                    <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#ff8c00]" />
+                    <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#2B49F8]" />
                   </div>
                 </Link>
               ))}

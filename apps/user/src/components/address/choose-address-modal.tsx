@@ -46,9 +46,9 @@ export const ChooseAddressButton = ({
 }: ChooseAddressButtonProps) => {
   if (selectedAddress) {
     return (
-      <div className="flex items-start justify-between gap-3 rounded-xl border border-[#ff8f00]/50 bg-orange-50/40 p-3">
+      <div className="flex items-start justify-between gap-3 rounded-xl border border-[#2B49F8]/50 bg-blue-50/40 p-3">
         <div className="flex min-w-0 items-start gap-2.5">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#ff8f00] text-white">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2B49F8] text-white">
             <MapPin size={15} />
           </span>
           <div className="min-w-0">
@@ -64,7 +64,7 @@ export const ChooseAddressButton = ({
         <button
           type="button"
           onClick={onClick}
-          className="shrink-0 rounded-lg border border-[#ff8f00]/50 bg-white px-3 py-1.5 text-xs font-bold text-[#e67300] transition hover:bg-orange-50 cursor-pointer"
+          className="shrink-0 rounded-lg border border-[#2B49F8]/50 bg-white px-3 py-1.5 text-xs font-bold text-[#1E37D4] transition hover:bg-blue-50 cursor-pointer"
         >
           Choose Your Address
         </button>
@@ -76,10 +76,10 @@ export const ChooseAddressButton = ({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-[#ff8f00] bg-orange-50/40 px-4 py-3 text-left transition hover:bg-orange-50 cursor-pointer"
+      className="flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-[#2B49F8] bg-blue-50/40 px-4 py-3 text-left transition hover:bg-blue-50 cursor-pointer"
     >
       <span className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#ff8f00]/15 text-[#e67300]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2B49F8]/15 text-[#1E37D4]">
           <MapPin size={16} />
         </span>
         <span>
@@ -91,7 +91,7 @@ export const ChooseAddressButton = ({
           </span>
         </span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-[#e67300]" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-[#1E37D4]" />
     </button>
   );
 };
@@ -259,7 +259,7 @@ const ChooseAddressDialogBody = ({
 
           {isLoading && (
             <div className="flex items-center justify-center gap-2 py-8 text-slate-500 text-sm">
-              <Loader2 size={16} className="animate-spin text-[#ff8f00]" />
+              <Loader2 size={16} className="animate-spin text-[#2B49F8]" />
               Loading saved addresses...
             </div>
           )}
@@ -286,8 +286,8 @@ const ChooseAddressDialogBody = ({
                     key={address.id}
                     className={`rounded-2xl border p-3.5 transition ${
                       selected
-                        ? "border-[#ff8f00] bg-orange-50/70 ring-1 ring-[#ff8f00]/30"
-                        : "border-slate-200 bg-white hover:border-[#ff8f00]/50"
+                        ? "border-[#2B49F8] bg-blue-50/70 ring-1 ring-[#2B49F8]/30"
+                        : "border-slate-200 bg-white hover:border-[#2B49F8]/50"
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
@@ -301,7 +301,7 @@ const ChooseAddressDialogBody = ({
                         <span
                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                             selected
-                              ? "bg-[#ff8f00] text-white"
+                              ? "bg-[#2B49F8] text-white"
                               : "bg-slate-100 text-slate-500"
                           }`}
                         >
@@ -365,7 +365,7 @@ const ChooseAddressDialogBody = ({
               onClick={() => {
                 setAdding(true);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#ff8f00] px-4 py-2 text-xs font-bold text-[#e68000] transition hover:bg-orange-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2B49F8] px-4 py-2 text-xs font-bold text-[#1E37D4] transition hover:bg-blue-50 cursor-pointer"
             >
               <Plus size={15} /> Add new address
             </button>
@@ -387,7 +387,7 @@ const ChooseAddressDialogBody = ({
                     onConfirm(pickedAddress);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff8f00] hover:bg-[#e68000] px-5 py-2 text-xs font-bold text-white shadow-sm transition disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B49F8] hover:bg-[#1E37D4] px-5 py-2 text-xs font-bold text-white shadow-sm transition disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isConfirming && <Loader2 size={13} className="animate-spin" />}
                 <span>{confirmLabel}</span>

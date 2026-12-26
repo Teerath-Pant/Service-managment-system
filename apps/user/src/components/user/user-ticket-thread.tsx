@@ -73,7 +73,7 @@ const UserTicketThread = ({ ticketId, onClose }: UserTicketThreadProps) => {
 
               {ticket.bookingNumber !== null && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                  <CalendarCheck size={11} className="text-[#ff8c00]" />
+                  <CalendarCheck size={11} className="text-[#2B49F8]" />
                   {ticket.bookingNumber}
                 </span>
               )}
@@ -85,7 +85,7 @@ const UserTicketThread = ({ ticketId, onClose }: UserTicketThreadProps) => {
         <div className="flex-1 overflow-y-auto overscroll-contain bg-slate-50/50 px-4 py-4 sm:px-6 space-y-4">
           {isLoading && (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-400">
-              <Loader2 size={22} className="animate-spin text-[#ff8c00]" />
+              <Loader2 size={22} className="animate-spin text-[#2B49F8]" />
               <span className="text-xs font-medium">Loading conversation...</span>
             </div>
           )}
@@ -117,7 +117,7 @@ const UserTicketThread = ({ ticketId, onClose }: UserTicketThreadProps) => {
                         <div
                           className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-wrap wrap-break-word ${
                             mine
-                              ? "rounded-br-md bg-[#ff8c00] text-white shadow-xs"
+                              ? "rounded-br-md bg-[#2B49F8] text-white shadow-xs"
                               : "rounded-bl-md border border-slate-200/80 bg-white text-slate-800 shadow-2xs"
                           }`}
                         >
@@ -165,13 +165,13 @@ const UserTicketThread = ({ ticketId, onClose }: UserTicketThreadProps) => {
                     rows={2}
                     maxLength={5000}
                     placeholder="Write a reply..."
-                    className="flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-800 focus:border-[#ff8c00] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff8c00]/20"
+                    className="flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-800 focus:border-[#2B49F8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B49F8]/20"
                   />
                   <button
                     type="submit"
                     disabled={replyMutation.isPending || message.trim() === ""}
                     aria-label="Send reply"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ff8c00] text-white shadow-sm shadow-orange-500/20 transition hover:bg-[#e67300] disabled:opacity-50"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2B49F8] text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#1E37D4] disabled:opacity-50"
                   >
                     {replyMutation.isPending ? (
                       <Loader2 size={16} className="animate-spin" />

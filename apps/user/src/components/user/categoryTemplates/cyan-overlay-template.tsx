@@ -1,4 +1,5 @@
 import { ChevronLeft, PackageSearch, ChevronRight, ArrowUpRight } from "lucide-react";
+import { SplitTextHeading } from "@/components/user/motion-primitives";
 import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { getDiscountPercent, useSeeAllNavigate } from '@/components/user/categoryTemplates/shared';
 import type { CategoryTemplateProps } from '@/components/user/categoryTemplates/shared';
@@ -13,9 +14,12 @@ const CyanOverlayTemplate = ({ category }: CategoryTemplateProps) => {
     <section className="relative w-full max-w-7xl mx-auto px-6 py-6 sm:py-10 bg-white group">
       <div className="flex items-end justify-between mb-8">
         <div>
-          <h2 className="text-3xl font-bold text-slate-950 tracking-tight">
-            {category.name}
-          </h2>
+          <SplitTextHeading
+            as="h2"
+            text={category.name}
+            highlightWords={category.name.split(/\s+/u).slice(-1)}
+            className="text-3xl font-bold text-slate-950 tracking-tight"
+          />
           <p className="text-sm text-cyan-600 font-medium mt-1">
             ✨ Trusted professionals, quality guaranteed
           </p>

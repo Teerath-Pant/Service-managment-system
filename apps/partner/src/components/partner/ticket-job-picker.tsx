@@ -5,7 +5,7 @@ import AssignmentStatusBadge from "@/components/partner/booking/assignment-statu
 import { formatDateTime } from "@/components/partner/booking/booking-format";
 
 const optionClass =
-  "flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-orange-200 has-checked:border-[#ff8c00] has-checked:bg-orange-50/60 has-focus-visible:ring-2 has-focus-visible:ring-[#ff8c00]/30";
+  "flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-blue-200 has-checked:border-[#2B49F8] has-checked:bg-blue-50/60 has-focus-visible:ring-2 has-focus-visible:ring-[#2B49F8]/30";
 
 // Which job a new ticket is about, shown with enough detail to tell them apart.
 const TicketJobPicker = ({
@@ -36,7 +36,7 @@ const TicketJobPicker = ({
             onChange={() => {
               onChange("");
             }}
-            className="mt-1 shrink-0 accent-[#ff8c00]"
+            className="mt-1 shrink-0 accent-[#2B49F8]"
           />
           <span className="text-sm font-semibold text-slate-700">
             Not about a specific job
@@ -60,7 +60,7 @@ const TicketJobPicker = ({
                 onChange={() => {
                   onChange(assignment.bookingId);
                 }}
-                className="mt-1 shrink-0 accent-[#ff8c00]"
+                className="mt-1 shrink-0 accent-[#2B49F8]"
               />
               <span className="min-w-0 flex-1 space-y-0.5">
                 <span className="flex items-start justify-between gap-2">
