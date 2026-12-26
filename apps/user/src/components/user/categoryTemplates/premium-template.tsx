@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight,PackageSearch, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, PackageSearch } from "lucide-react";
 import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { getDiscountPercent, useSeeAllNavigate } from '@/components/user/categoryTemplates/shared';
 import type { CategoryTemplateProps } from '@/components/user/categoryTemplates/shared';
@@ -67,19 +67,6 @@ const PremiumTemplate = ({ category }: CategoryTemplateProps) => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                       loading="lazy"
                     />
-                  )}
-
-                  {discountPercent !== null && (
-                    <span className="absolute top-3 left-3 bg-emerald-500 text-slate-950 font-bold text-xs px-2.5 py-1 rounded-md shadow-md tracking-wider">
-                      {discountPercent}% OFF
-                    </span>
-                  )}
-
-                  {pkg.isFeatured && (
-                    <span className="absolute bottom-3 right-3 bg-slate-950/80 backdrop-blur-md text-amber-400 font-medium text-xs px-2.5 py-1 rounded-md flex items-center gap-1 border border-amber-400/20">
-                      <Sparkles className="w-3 h-3 fill-amber-400 text-amber-400" />{" "}
-                      Featured
-                    </span>
                   )}
                 </div>
 

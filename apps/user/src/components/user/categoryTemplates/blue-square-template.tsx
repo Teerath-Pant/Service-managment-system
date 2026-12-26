@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Sparkles,PackageSearch, ArrowUpRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, PackageSearch, ArrowUpRight } from "lucide-react";
 import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { getDiscountPercent, useSeeAllNavigate } from '@/components/user/categoryTemplates/shared';
 import type { CategoryTemplateProps } from '@/components/user/categoryTemplates/shared';
@@ -59,11 +59,6 @@ const BlueSquareTemplate = ({ category }: CategoryTemplateProps) => {
                       alt={pkg.name}
                       className="w-full h-full object-cover"
                     />
-                  )}
-                  {pkg.isFeatured && (
-                    <div className="absolute top-3 left-3 bg-blue-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 shadow-sm">
-                      <Sparkles className="w-3 h-3 text-white fill-white" /> FEATURED
-                    </div>
                   )}
                 </div>
                 <div className="mt-1 px-1 flex-1 flex flex-col gap-2">

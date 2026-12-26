@@ -1,4 +1,4 @@
-import { ChevronLeft,PackageSearch, ChevronRight, Sparkles, ArrowUpRight } from "lucide-react";
+import { ChevronLeft, PackageSearch, ChevronRight, ArrowUpRight } from "lucide-react";
 import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { getDiscountPercent, useSeeAllNavigate } from '@/components/user/categoryTemplates/shared';
 import type { CategoryTemplateProps } from '@/components/user/categoryTemplates/shared';
@@ -61,13 +61,6 @@ const ApplianceTemplate = ({ category }: CategoryTemplateProps) => {
                       className="w-full h-full object-cover transform hover:scale-102 transition-transform duration-300"
                       loading="lazy"
                     />
-                  )}
-
-                  {pkg.isFeatured && (
-                    <div className="absolute top-3 left-3 bg-white/80 backdrop-blur-md px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-800 flex items-center gap-1 shadow-sm border border-white/20">
-                      <Sparkles className="w-3 h-3 text-indigo-500 fill-indigo-500" />{" "}
-                      FEATURED
-                    </div>
                   )}
                 </div>
 

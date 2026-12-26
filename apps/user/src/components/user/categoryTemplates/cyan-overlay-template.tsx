@@ -1,4 +1,4 @@
-import { ChevronLeft,PackageSearch, ChevronRight, Sparkles, ArrowUpRight } from "lucide-react";
+import { ChevronLeft, PackageSearch, ChevronRight, ArrowUpRight } from "lucide-react";
 import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { getDiscountPercent, useSeeAllNavigate } from '@/components/user/categoryTemplates/shared';
 import type { CategoryTemplateProps } from '@/components/user/categoryTemplates/shared';
@@ -65,13 +65,6 @@ const CyanOverlayTemplate = ({ category }: CategoryTemplateProps) => {
                 )}
 
                 <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/25 to-transparent" />
-
-                {pkg.isFeatured && (
-                  <div className="absolute top-3 left-3 z-20 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-bold text-cyan-800 flex items-center gap-1 shadow-sm">
-                    <Sparkles className="w-3 h-3 text-amber-500 fill-amber-500" />
-                    FEATURED
-                  </div>
-                )}
 
                 <div className="absolute bottom-0 left-0 right-0 z-10 p-5 text-white">
                   <h3 className="font-bold text-lg leading-tight line-clamp-2">
