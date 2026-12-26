@@ -9,6 +9,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { SplashOverlay } from '@/components/shared/splash-overlay';
 import { AppToaster } from '@/components/shared/app-toaster';
+import { OfflineScreen } from '@/components/shared/offline-screen';
 import { AddressGate } from '@/components/user/address-gate';
 import { applySavedAppearance } from '@/lib/shared/appearance';
 import { usePushNotifications } from '@/lib/shared/push';
@@ -59,6 +60,7 @@ export default function RootLayout() {
                 <Stack.Screen name="(user)/booking-confirmed" options={{ animation: 'fade' }} />
               </Stack>
               <AddressGate />
+              <OfflineScreen />
               <AppToaster />
             </ThemeProvider>
           </AppStoreProvider>

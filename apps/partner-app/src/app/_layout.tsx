@@ -8,6 +8,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { SplashOverlay } from '@/components/shared/splash-overlay';
 import { AppToaster } from '@/components/shared/app-toaster';
+import { OfflineScreen } from '@/components/shared/offline-screen';
 import { applySavedAppearance } from '@/lib/shared/appearance';
 import { usePushNotifications } from '@/lib/shared/push';
 import { useTheme } from '@/lib/shared/use-theme';
@@ -46,6 +47,7 @@ export default function RootLayout() {
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
                 <Stack.Screen name="partner" options={{ gestureEnabled: false }} />
               </Stack>
+              <OfflineScreen />
               <AppToaster />
             </ThemeProvider>
           </AppStoreProvider>

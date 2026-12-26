@@ -1,14 +1,28 @@
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { useTheme } from '@/lib/shared/use-theme';
 
 type Props = { slots: string[]; booked: string[]; selected: string; onSelect: (slot: string) => void };
 
-/** One horizontal, scrollable row of time chips (like the days). Taken slots are dashed and can't be picked. */
+/**
+ * One horizontal, scrollable row of time chips (like the days). Taken slots are dashed and can't be picked.
+ * The row scrolls to the first free slot (or the picked one), so the times on offer are in view without a swipe.
+ */
 export function SlotPicker({ slots, booked, selected, onSelect }: Props) {
   const theme = useTheme();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const xs = useRef(new Map<string, number>());
+  const target = selected || slots.find((s) => !booked.includes(s));
+  const show = (x: number | undefined) => x !== undefined && scroll.current?.scrollTo({ x: Math.max(0, x - 8), animated: true });
+
+  // A new day changes which slots are free; the chips stay where they are, so scroll from the saved positions.
+  useEffect(() => {
+    if (target) show(xs.current.get(target));
+  }, [target]);
+
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} role="radiogroup" aria-label="Time">
+    <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} role="radiogroup" aria-label="Time">
       {slots.map((slot) => {
         const taken = booked.includes(slot);
         const on = slot === selected;
@@ -21,6 +35,11 @@ export function SlotPicker({ slots, booked, selected, onSelect }: Props) {
             aria-label={taken ? `${slot}, booked` : slot}
             disabled={taken}
             onPress={() => onSelect(slot)}
+            onLayout={(e) => {
+              xs.current.set(slot, e.nativeEvent.layout.x);
+              // First layout: positions were unknown when the effect ran.
+              if (slot === target) show(e.nativeEvent.layout.x);
+            }}
             style={({ pressed }) => [
               styles.chip,
               {

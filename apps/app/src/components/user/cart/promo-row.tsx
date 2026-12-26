@@ -16,11 +16,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Check, ChevronRight, Crown, ShieldCheck, TicketPercent, X } from 'lucide-react-native';
+import LottieView from 'lottie-react-native';
+import { Check, ChevronRight, ShieldCheck, TicketPercent, X } from 'lucide-react-native';
 
 import { BottomSheet } from '@/components/shared/ui/bottom-sheet';
 import { Button } from '@/components/shared/ui/button';
-import { brand, common, promos } from '@/constants/colors';
+import { brand, common } from '@/constants/colors';
 import { useTheme } from '@/lib/shared/use-theme';
 import { money } from '@/lib/shared/format';
 
@@ -35,6 +36,7 @@ type Props = {
   onRemove: () => void;
 };
 
+const COUPON = require('@/assets/lootie/discount_coupen.json');
 const MOVE = LinearTransition.duration(240);
 const NOTCH = 18;
 const TILE = 44;
@@ -202,21 +204,12 @@ function CouponForm({ onSubmit }: { onSubmit: (code: string) => void }) {
   );
 }
 
-/** The sheet's tilted ticket badge: it floats gently. */
+/** The sheet's animated coupon. */
 function HeroBadge() {
-  const reduced = useReducedMotion();
-  const p = useSharedValue(0);
-  useEffect(() => {
-    if (!reduced) p.set(withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [reduced, p]);
-  const float = useAnimatedStyle(() => ({ transform: [{ translateY: 3 - 6 * p.get() }, { rotate: `${-10 + 4 * p.get()}deg` }] }));
   return (
-    <Animated.View style={float}>
-      {/* Gold, so it reads as a reward against the blue sheet. */}
-      <LinearGradient colors={promos.summer.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
-        <Crown size={30} color={common.white} fill={common.white} strokeWidth={2} />
-      </LinearGradient>
-    </Animated.View>
+    <View accessible={false}>
+      <LottieView source={COUPON} autoPlay loop style={styles.badge} />
+    </View>
   );
 }
 
@@ -354,7 +347,7 @@ const styles = StyleSheet.create({
   shootingTail: { width: 56, height: 1.5, borderRadius: 1 },
   shootingHead: { width: 4, height: 4, borderRadius: 2, marginLeft: -2, backgroundColor: common.white },
   heroHead: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 4, paddingTop: 4 },
-  badge: { width: 60, height: 60, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 72, height: 72 },
   heroTitle: { color: common.white, fontSize: 19, fontWeight: '800', letterSpacing: -0.4 },
   heroNote: { color: common.onHeadMuted, fontSize: 13, fontWeight: '600', marginTop: 3 },
   tearLine: { marginHorizontal: 4, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.4)' },
